@@ -10,6 +10,7 @@ import numpy as np
 import osm_roads
 import world_builder
 import worldcover
+import region_ai
 from PIL import Image
 
 SIZE_M, BORDER_M, N, Z = 10000.0, 500.0, 2049, 14
@@ -104,7 +105,7 @@ def landcover(sat, slope, tex, esa=None, biome='temperate'):
     the best score wins only if it is clear (>= 0.35) and ahead of the runner-up, otherwise UNKNOWN.
     Thresholds measured on hand-checked boxes of the Esri z15 photo (Ardennes, summer): meadow v 0.26-0.35,
     forest v 0.17-0.23 with r < 0.16, dry crop g-r < 0, town saturation < 0.2 and fine texture > 0.05.
-    Green crops cannot be told from meadow by colour: left for OSM land use (F2)."""
+    Green crops cannot be told from meadow by colour: inside WorldCover cropland they are crops."""
     f = np.stack([blur(sat[..., i], 1) for i in range(3)], -1)
     r, g, b = f[..., 0], f[..., 1], f[..., 2]
     v = f.max(-1)
@@ -112,11 +113,27 @@ def landcover(sat, slope, tex, esa=None, biome='temperate'):
     gr = g - r
     exg = (2 * g - r - b) / np.maximum(r + g + b, 1e-3)
     ramp = lambda x, a, b_: np.clip((x - a) / (b_ - a), 0, 1)
+    # Self-calibration: the woods/meadow brightness steps were measured in the Ardennes (woods v ~0.20, open
+    # green ~0.30). Here they are mapped onto this place's own woods and open fields as WorldCover marks them,
+    # so "too dark a green = woods" means darker than the local fields, whatever the light, season or crop.
+    vv, rr = v, r
+    if esa is not None:
+        tree, open_ = (esa == 10), (esa == 30) | (esa == 40)
+        if tree.mean() > 0.01 and open_.mean() > 0.01:
+            vt, vo = float(np.median(v[tree])), float(np.median(v[open_]))
+            if vo - vt > 0.015:
+                k = 0.10 / (vo - vt)
+                vv = 0.20 + (v - vt) * k
+                rr = 0.15 + (r - float(np.median(r[tree]))) * k
+                print(f'COLOUR calibrated: woods v {vt:.3f}, open {vo:.3f} (Ardennes 0.20 / 0.30)')
     veg = ramp(exg, 0.12, 0.22) * ramp(gr, 0.02, 0.05)
     sc = np.zeros((len(LC_NAMES),) + v.shape, np.float32)
-    sc[MEADOW] = veg * ramp(v, 0.235, 0.28)
-    sc[CONIFER] = veg * (1 - ramp(v, 0.185, 0.215)) * (1 - ramp(r, 0.14, 0.18))
-    sc[BROADLEAF] = veg * (1 - ramp(v, 0.23, 0.265)) * ramp(v, 0.185, 0.21) * (1 - ramp(r, 0.16, 0.2))
+    sc[MEADOW] = veg * ramp(vv, 0.235, 0.28)
+    sc[CONIFER] = veg * (1 - ramp(vv, 0.185, 0.215)) * (1 - ramp(rr, 0.14, 0.18))
+    sc[BROADLEAF] = veg * (1 - ramp(vv, 0.23, 0.265)) * ramp(vv, 0.185, 0.21) * (1 - ramp(rr, 0.16, 0.2))
+    if esa is not None:
+        # green crops look like meadow from above: inside WorldCover cropland, living green is a crop
+        sc[CROP_GREEN] = veg * (esa == 40) * 1.05
     sc[CROP_DRY] = ramp(-gr, -0.01, 0.02) * ramp(v, 0.31, 0.37) * (1 - ramp(tex, 0.035, 0.05)) * ramp(s, 0.15, 0.22)
     sc[BARE] = ramp(r - b, 0.04, 0.08) * ramp(-gr, -0.01, 0.02) * ramp(v, 0.16, 0.2) * (1 - ramp(v, 0.31, 0.37))
     # built-up only by its fine texture (roofs, streets, cars): grey field rims are not paved; roads come from OSM
@@ -242,7 +259,35 @@ def cover(out, sat_file, H, span, road, bld, geo=None, biome='temperate', n=2048
     Image.fromarray(rgba, 'RGBA').save(os.path.join(out, 'tint.png'), optimize=True)
     counts = np.bincount(lc.ravel(), minlength=len(LC_NAMES)) / lc.size
     print('landcover', {k: round(float(c), 3) for k, c in zip(LC_NAMES, counts)}, 'sure', round(float((conf > 0.6).mean()), 3))
-    return lc, conf
+    return lc, conf, esa
+
+
+def water(out, H, lc, span, n=512, depth=3.0):
+    """Rivers and lakes: the relief there is the water surface (DEMs see the water, not the bed).
+    Keeps a smooth water level (masked mean over ~150 m, follows the river's fall), digs the bed `depth` m below
+    it with soft banks, and writes water.bin: level per cell of an n x n grid (float32, NaN = dry).
+    Returns the carved relief."""
+    m = H.shape[0]
+    wm = np.asarray(Image.fromarray((lc == WATER).astype(np.uint8) * 255).resize((m, m), Image.BILINEAR), np.float32) / 255
+    if wm.mean() < 0.0005:
+        return H, None
+    px = span / (m - 1)
+    r = max(2, int(150 / px))
+    den = blur(wm, r)
+    level = blur(H * wm, r) / np.maximum(den, 1e-4)
+    # the surface never sits above the bank it touches
+    level = np.minimum(level, blur(H, 2) + 0.3)
+    soft = np.clip(blur(blur(wm, 2), 2) * 1.6 - 0.3, 0, 1)
+    bed = np.where(soft > 0, np.minimum(H, level - depth * soft), H)
+    Hc = (H * (1 - soft) + bed * soft).astype(np.float32)
+    # level grid: cells touched by water (slightly dilated so the surface reaches into the banks)
+    k = (m - 1) // n
+    wet = blur(wm, 3)[:n * k, :n * k].reshape(n, k, n, k).max(axis=(1, 3)) > 0.02
+    lv = level[:n * k, :n * k].reshape(n, k, n, k).mean(axis=(1, 3))
+    grid = np.where(wet, lv, np.nan).astype('<f4')
+    grid.tofile(os.path.join(out, 'water.bin'))
+    print('WATER', round(float(wm.mean()), 4), 'of the field, level', round(float(np.nanmin(grid)), 1), '..', round(float(np.nanmax(grid)), 1), 'm')
+    return Hc, {'file': 'water.bin', 'n': n, 'depth': depth}
 
 
 def main(out, lat0, lon0, name):
@@ -313,11 +358,27 @@ def main(out, lat0, lon0, name):
                                            store_dir=os.path.join(repo, 'public', 'data', 'sites'),
                                            arid=clim['group'] == 'arid')
     road, bld = osm_roads.rasterize(roads, buildings, span)
-    cover(out, sat, H, span, road, bld, geo=(lat0, lon0, m_lat, m_lon), biome=clim['group'])
+    lc, _conf, esa = cover(out, sat, H, span, road, bld, geo=(lat0, lon0, m_lat, m_lon), biome=clim['group'])
+    H, water_meta = water(out, H, lc, span)
+    H.astype('<f4').tofile(os.path.join(out, 'height.bin'))
+    # region description by Claude (vision), cached in the pack: skipped without the anthropic package or credentials
+    if not os.path.exists(os.path.join(out, 'region.json')):
+        esa_share = {} if esa is None else {k: round(float((esa == k).mean()), 3) for k in np.unique(esa).tolist()}
+        lc_share = np.bincount(lc.ravel(), minlength=len(LC_NAMES)) / lc.size
+        kinds = {}
+        for r in roads:
+            k = f"{r.get('class')}/{r.get('surface')}"
+            kinds[k] = kinds.get(k, 0) + 1
+        facts = {'place': name, 'lat': lat0, 'lon': lon0, 'climate': clim,
+                 'height_m': [round(float(H.min())), round(float(H.max()))],
+                 'worldcover_share (10 tree, 20 shrub, 30 grass, 40 crop, 50 built, 60 bare, 80 water)': esa_share,
+                 'colour_landcover_share': {k: round(float(v), 3) for k, v in zip(LC_NAMES, lc_share) if v > 0.002},
+                 'osm_buildings': len(buildings), 'osm_roads_by_kind': dict(sorted(kinds.items(), key=lambda x: -x[1])[:12])}
+        region_ai.describe(out, sat, H, esa, road, bld, facts)
     meta = {
         'version': 1, 'name': name, 'lat': lat0, 'lon': lon0, 'sizeM': SIZE_M, 'borderM': BORDER_M,
         'height': {'file': 'height.bin', 'n': N, 'spanM': span, 'min': float(H.min()), 'max': float(H.max())},
-        'climate': clim, 'time': {'hour': 15.5, 'dayOfYear': 250}, 'weather': {'cloud': 0.35, 'fog': 0.15},
+        'climate': clim, 'water': water_meta, 'time': {'hour': 15.5, 'dayOfYear': 250}, 'weather': {'cloud': 0.35, 'fog': 0.15},
         'cover': {'file': 'cover.png', 'n': 4096}, 'landcover': {'file': 'landcover.png', 'n': 2048}, 'tint': {'file': 'tint.png', 'n': 2048},
         'sources': ['Terrarium / Mapzen elevation on AWS Open Data (z14)', 'Esri World Imagery (z15)', 'ESA WorldCover 2021 v200 (CC-BY 4.0)', 'Open-Meteo / ERA5 climate (CC-BY 4.0)'],
     }

@@ -50,6 +50,11 @@ func _ready() -> void:
 	tb.import_pack(pack)
 	await _step(ls, "Materiais do solo", 0.55)
 	tb.set_textures()
+	var water := WaterField.new()
+	if water.build(pack):
+		add_child(water)
+	else:
+		water.free()
 	times.terrain = Time.get_ticks_msec() - t0
 
 	rig = CameraRig.new()
