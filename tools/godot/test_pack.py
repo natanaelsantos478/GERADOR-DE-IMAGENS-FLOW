@@ -173,10 +173,20 @@ def landcover(sat, slope, tex, esa=None, biome='temperate'):
     return lc, conf
 
 
-def materials(out, lc, road, bld, m=4096):
+# ground under the vegetation where the climate differs from the temperate default
+MATERIAL_BIOME = {
+    'arid': {BROADLEAF: (GRASS_DIRT, DIRT, 0.45, 0.5), MEADOW: (GRASS_DIRT, SAND, 0.3, 0.6), UNKNOWN: (SAND, DIRT, 0.3, 0.5),
+             BUILTUP: (DIRT, SAND, 0.3, 0.5), BARE: (SAND, ROCK, 0.15, 0.4), CROP_DRY: (SAND, DIRT, 0.3, 0.4)},
+    'mediterranean': {BROADLEAF: (GRASS_DIRT, DIRT, 0.35, 0.5), UNKNOWN: (DIRT, GRASS_DIRT, 0.3, 0.5)},
+    'polar': {MEADOW: (GRASS_DIRT, ROCK, 0.3, 0.6), UNKNOWN: (ROCK, GRAVEL, 0.3, 0.5)},
+}
+
+
+def materials(out, lc, road, bld, m=4096, biome='temperate'):
     """cover.png at the terrain resolution (m x m): base material, overlay material, blend.
     Inside a class: its own two materials with noise. At class borders the neighbour's material is blended in
     over ~6 m with a noisy edge, so borders are soft and irregular instead of 5 m pixel steps."""
+    mat_table = {**MATERIAL_OF, **MATERIAL_BIOME.get(biome, {})}
     rng = np.random.default_rng(7)
     noise = blur(rng.random((m, m), np.float32), 8)
     noise = (noise - noise.min()) / (np.ptp(noise) + 1e-6)
@@ -184,7 +194,7 @@ def materials(out, lc, road, bld, m=4096):
     fine = (fine - fine.min()) / (np.ptp(fine) + 1e-6)
     big = np.asarray(Image.fromarray(lc).resize((m, m), Image.NEAREST))
     mat_of = np.zeros(256, np.uint8)
-    for c, (b0, _o, _k, _b) in MATERIAL_OF.items():
+    for c, (b0, _o, _k, _b) in mat_table.items():
         mat_of[c] = b0
     base_mat = mat_of[big]
     ids = np.unique(base_mat)
@@ -201,7 +211,7 @@ def materials(out, lc, road, bld, m=4096):
     edge = np.clip(w2 / np.maximum(w1 + w2, 1e-3), 0, 0.5)
     over = np.zeros((m, m), np.uint8)
     blend = np.zeros((m, m), np.float32)
-    for c, (b0, o0, k, b1) in MATERIAL_OF.items():
+    for c, (b0, o0, k, b1) in mat_table.items():
         sel = big == c
         over[sel] = o0
         blend[sel] = np.clip(k + b1 * (noise[sel] - 0.5), 0, 1)
@@ -249,7 +259,7 @@ def cover(out, sat_file, H, span, road, bld, geo=None, biome='temperate', n=2048
     lc[bld_n > 0], conf[bld_n > 0] = ROOF, 1.0
     Image.fromarray(np.dstack([lc, (conf * 255).astype(np.uint8), esa if esa is not None else np.zeros_like(lc)]), 'RGB').save(
         os.path.join(out, 'landcover.png'), optimize=True)
-    materials(out, lc, road, bld)
+    materials(out, lc, road, bld, biome=biome)
     # colour map: satellite relative to its local mean, mild, never brighter than 1
     lum = sat.mean(-1, keepdims=True)
     rel = sat / np.maximum(blur(lum[..., 0], 40)[..., None], 0.02)

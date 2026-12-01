@@ -2,19 +2,56 @@ class_name TreeField
 extends Node3D
 ## Woods from the land cover: every tree of the field is placed once at load (256 m cells).
 ## Cells near the camera draw the 3D models (with shadows); the others draw crossed-quad impostors.
-## Trees: godot/assets/trees (tools/models/arvores/preparar_arvores.py).
+## Trees: godot/assets/trees (European set, tools/models/arvores/preparar_arvores.py) and godot/assets/trees_world
+## (palms, dry and tropical plants, preparar_arvores_mundo.py). The climate of the pack picks the planting table.
 
 const CELL := 256.0
 const NEAR := 600.0          # cell-centre distance under which the 3D models are used
 const FAR := 7000.0
 
-# land cover class -> [[tree type, spacing m, probability x confidence], ...]
-const PLANTING := {
-	BattlePack.LandCover.CONIFER: [["conifer", 6.0, 0.95], ["under", 14.0, 0.25]],
-	BattlePack.LandCover.BROADLEAF: [["broadleaf", 8.0, 0.9], ["conifer", 16.0, 0.25], ["under", 9.0, 0.5]],
-	BattlePack.LandCover.UNKNOWN: [["broadleaf", 30.0, 0.18], ["under", 25.0, 0.2]],
-	BattlePack.LandCover.MEADOW: [["broadleaf", 90.0, 0.08]],
+const LC := BattlePack.LandCover
+# climate -> land cover class -> [[species group, spacing m, probability x confidence], ...]
+const PLANTING_BY_BIOME := {
+	"temperate": {
+		LC.CONIFER: [["conifer", 6.0, 0.95], ["under", 14.0, 0.25]],
+		LC.BROADLEAF: [["broadleaf", 8.0, 0.9], ["conifer", 16.0, 0.25], ["under", 9.0, 0.5]],
+		LC.UNKNOWN: [["broadleaf", 30.0, 0.18], ["under", 25.0, 0.2]],
+		LC.MEADOW: [["broadleaf", 90.0, 0.08]],
+	},
+	"boreal": {
+		LC.CONIFER: [["conifer", 5.5, 0.95], ["under", 14.0, 0.2]],
+		LC.BROADLEAF: [["conifer", 9.0, 0.6], ["broadleaf", 10.0, 0.6], ["under", 10.0, 0.4]],
+		LC.UNKNOWN: [["conifer", 30.0, 0.15], ["under", 25.0, 0.2]],
+		LC.MEADOW: [["conifer", 90.0, 0.06]],
+	},
+	"mediterranean": {
+		LC.CONIFER: [["conifer", 8.0, 0.8], ["dry_shrub", 10.0, 0.4]],
+		LC.BROADLEAF: [["tropical", 9.0, 0.8], ["broadleaf", 14.0, 0.3], ["dry_shrub", 9.0, 0.4]],
+		LC.UNKNOWN: [["tropical", 35.0, 0.15], ["dry_shrub", 18.0, 0.3]],
+		LC.MEADOW: [["tropical", 90.0, 0.06], ["dry_shrub", 40.0, 0.15]],
+		LC.CROP_DRY: [["tropical", 120.0, 0.04]],
+	},
+	"arid": {
+		# trees in a desert climate are palm groves and orchards, with scattered thorn bushes
+		LC.BROADLEAF: [["palm", 7.0, 0.95], ["tropical", 22.0, 0.15], ["dry_shrub", 14.0, 0.2]],
+		LC.UNKNOWN: [["dry_shrub", 30.0, 0.15], ["palm", 70.0, 0.05]],
+		LC.MEADOW: [["palm", 50.0, 0.1], ["dry_shrub", 40.0, 0.12]],
+		LC.CROP_GREEN: [["palm", 60.0, 0.05]],
+		LC.BARE: [["dry_shrub", 70.0, 0.04], ["dry_tree", 160.0, 0.03]],
+		LC.CROP_DRY: [["dry_shrub", 60.0, 0.05]],
+	},
+	"tropical": {
+		LC.BROADLEAF: [["tropical", 7.0, 0.95], ["palm_coco", 22.0, 0.2], ["under_tropical", 6.0, 0.6]],
+		LC.UNKNOWN: [["tropical", 30.0, 0.2], ["under_tropical", 18.0, 0.3]],
+		LC.MEADOW: [["tropical", 60.0, 0.1], ["palm_coco", 70.0, 0.08]],
+		LC.CROP_GREEN: [["palm_coco", 80.0, 0.04]],
+	},
+	"polar": {
+		LC.MEADOW: [["under", 40.0, 0.1]],
+		LC.UNKNOWN: [["under", 40.0, 0.1]],
+	},
 }
+const BUNDLES := ["res://assets/trees", "res://assets/trees_world"]
 # relative weight of each model inside its group (the detailed hero models are rarer)
 const WEIGHT := {"c_pine_hero": 0.35, "b_beech": 0.5}
 
@@ -24,7 +61,9 @@ var focus: Node3D
 var names: Array[String] = []
 var meta := {}
 var meshes: Array[Mesh] = []
-var groups := {}             # "conifer" -> [indices], with weights
+var groups := {}             # species group ("conifer", "palm", ...) -> [indices], with weights
+var _dir := {}               # tree name -> bundle folder (impostor pictures)
+var planting := {}
 var cells := {}              # Vector2i -> {idx: PackedInt32Array, xf: Array[Transform3D]}
 var _near := {}              # Vector2i -> Array[MultiMeshInstance3D]
 var _far := {}               # Vector2i -> MultiMeshInstance3D
@@ -37,12 +76,24 @@ func setup(p: BattlePack, t: Terrain3D, f: Node3D) -> void:
 	pack = p
 	terrain = t
 	focus = f
-	meta = JSON.parse_string(FileAccess.get_file_as_string("res://assets/trees/trees.json"))
-	var scene: Node = (load("res://assets/trees/trees.glb") as PackedScene).instantiate()
-	for n in meta.keys():
+	planting = PLANTING_BY_BIOME.get(pack.biome, PLANTING_BY_BIOME["temperate"])
+	for b in BUNDLES:
+		var file: String = b.path_join(b.get_file() + ".json")
+		if FileAccess.file_exists(file):
+			_load_bundle(b, file)
+	_build_impostor_material()
+
+
+func _load_bundle(b: String, file: String) -> void:
+	var bmeta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	var scene: Node = (load(b.path_join(b.get_file() + ".glb")) as PackedScene).instantiate()
+	for n in bmeta.keys():
+		meta[n] = bmeta[n]
+		_dir[n] = b
 		var mi := scene.find_child(n, true, false) as MeshInstance3D
 		if mi == null:
 			push_warning("tree model missing: " + n)
+			meta.erase(n)
 			continue
 		var m := mi.mesh.duplicate() as Mesh
 		for s in m.get_surface_count():
@@ -60,12 +111,11 @@ func setup(p: BattlePack, t: Terrain3D, f: Node3D) -> void:
 				m.surface_set_material(s, mat)
 		names.append(n)
 		meshes.append(m)
-		var g: String = {"conifer": "conifer", "broadleaf": "broadleaf", "under": "under"}[meta[n].species]
+		var g: String = meta[n].species
 		if not groups.has(g):
 			groups[g] = []
 		groups[g].append(names.size() - 1)
 	scene.free()
-	_build_impostor_material()
 
 
 ## Place every tree of the field (loading screen).
@@ -74,12 +124,8 @@ func plant_all() -> void:
 	var n := pack.landcover.get_width()
 	var half := pack.size_m * 0.5 + pack.border_m * 0.6
 	var rng := RandomNumberGenerator.new()
-	# conifers only where the climate grows them (no pines in a desert or a rainforest)
-	var no_conifer: bool = pack.biome in ["arid", "tropical", "polar"]
-	for cls in PLANTING.keys():
-		for rule in PLANTING[cls]:
-			if no_conifer and rule[0] == "conifer":
-				continue
+	for cls in planting.keys():
+		for rule in planting[cls]:
 			var group: Array = groups.get(rule[0], [])
 			if group.is_empty():
 				continue
@@ -214,7 +260,7 @@ func _build_impostor_material() -> void:
 	var atlas := Image.create_empty(w * names.size(), h + w, false, Image.FORMAT_RGBA8)
 	for i in names.size():
 		for part in [["", Vector2i(w, h), 0], ["_top", Vector2i(w, w), h]]:
-			var img := (load("res://assets/trees/impostors/%s%s.png" % [names[i], part[0]]) as Texture2D).get_image()
+			var img := (load(_dir[names[i]].path_join("impostors/%s%s.png" % [names[i], part[0]])) as Texture2D).get_image()
 			if img.is_compressed():
 				img.decompress()
 			img.convert(Image.FORMAT_RGBA8)

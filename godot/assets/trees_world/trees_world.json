@@ -1,0 +1,164 @@
+{
+ "p_date": {
+  "species": "palm",
+  "height": 14.0,
+  "width": 6.9,
+  "tris": 1840,
+  "imp_w": 7.140000000000001,
+  "imp_h": 14.280000000000001,
+  "top_y": 0.608
+ },
+ "p_date_b": {
+  "species": "palm",
+  "height": 11.0,
+  "width": 6.5,
+  "tris": 1840,
+  "imp_w": 6.63,
+  "imp_h": 13.26,
+  "top_y": 0.514
+ },
+ "p_date_young": {
+  "species": "palm",
+  "height": 6.5,
+  "width": 5.21,
+  "tris": 1840,
+  "imp_w": 5.3142000000000005,
+  "imp_h": 10.628400000000001,
+  "top_y": 0.379
+ },
+ "p_coco": {
+  "species": "palm_coco",
+  "height": 17.0,
+  "width": 9.27,
+  "tris": 1160,
+  "imp_w": 9.4554,
+  "imp_h": 18.9108,
+  "top_y": 0.557
+ },
+ "p_coco_b": {
+  "species": "palm_coco",
+  "height": 13.0,
+  "width": 8.82,
+  "tris": 1160,
+  "imp_w": 8.996400000000001,
+  "imp_h": 17.992800000000003,
+  "top_y": 0.448
+ },
+ "t_island_a": {
+  "species": "tropical",
+  "height": 10.0,
+  "width": 9.57,
+  "tris": 16000,
+  "imp_w": 9.7614,
+  "imp_h": 19.5228,
+  "top_y": 0.318
+ },
+ "t_island_b": {
+  "species": "tropical",
+  "height": 8.5,
+  "width": 10.2,
+  "tris": 16000,
+  "imp_w": 10.404,
+  "imp_h": 20.808,
+  "top_y": 0.253
+ },
+ "t_island_c": {
+  "species": "tropical",
+  "height": 7.0,
+  "width": 7.95,
+  "tris": 16000,
+  "imp_w": 8.109,
+  "imp_h": 16.218,
+  "top_y": 0.268
+ },
+ "d_searsia": {
+  "species": "dry_tree",
+  "height": 5.5,
+  "width": 14.17,
+  "tris": 22434,
+  "imp_w": 14.4534,
+  "imp_h": 28.9068,
+  "top_y": 0.118
+ },
+ "d_lucida": {
+  "species": "dry_shrub",
+  "height": 3.0,
+  "width": 6.16,
+  "tris": 5999,
+  "imp_w": 6.2832,
+  "imp_h": 12.5664,
+  "top_y": 0.148
+ },
+ "d_rooibos_a": {
+  "species": "dry_shrub",
+  "height": 1.4,
+  "width": 3.03,
+  "tris": 3000,
+  "imp_w": 3.0906,
+  "imp_h": 6.1812,
+  "top_y": 0.065
+ },
+ "d_rooibos_b": {
+  "species": "dry_shrub",
+  "height": 1.19,
+  "width": 1.25,
+  "tris": 3000,
+  "imp_w": 1.275,
+  "imp_h": 2.55,
+  "top_y": 0.075
+ },
+ "s_quiver_a": {
+  "species": "succulent",
+  "height": 6.0,
+  "width": 2.61,
+  "tris": 8000,
+  "imp_w": 3.06,
+  "imp_h": 6.12,
+  "top_y": 0.608
+ },
+ "s_quiver_b": {
+  "species": "succulent",
+  "height": 4.0,
+  "width": 2.39,
+  "tris": 6000,
+  "imp_w": 2.4378,
+  "imp_h": 4.8756,
+  "top_y": 0.509
+ },
+ "u_tropic_a": {
+  "species": "under_tropical",
+  "height": 2.5,
+  "width": 1.39,
+  "tris": 3999,
+  "imp_w": 1.4178,
+  "imp_h": 2.8356,
+  "top_y": 0.529
+ },
+ "u_tropic_b": {
+  "species": "under_tropical",
+  "height": 2.125,
+  "width": 1.8,
+  "tris": 4000,
+  "imp_w": 1.836,
+  "imp_h": 3.672,
+  "top_y": 0.306
+ },
+ "u_green_a": {
+  "species": "under",
+  "height": 1.6,
+  "width": 2.78,
+  "tris": 2999,
+  "imp_w": 2.8356,
+  "imp_h": 5.6712,
+  "top_y": 0.106
+ },
+ "u_green_b": {
+  "species": "under",
+  "height": 1.36,
+  "width": 1.32,
+  "tris": 3000,
+  "imp_w": 1.3464,
+  "imp_h": 2.6928,
+  "top_y": 0.134
+ }
+}
