@@ -3,6 +3,7 @@ checked and completed with the satellite photo, with every analysed value kept i
 (site_params.py) so the next rebuild of the same place reuses it instead of analysing again.
 """
 import json, math, os, time, urllib.parse, urllib.request
+import overture
 import numpy as np
 from PIL import Image
 
@@ -118,6 +119,9 @@ def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, cache_dir, store_dir, a
     s_, n_ = lat0 - half / m_lat, lat0 + half / m_lat
     w_, e_ = lon0 - half / m_lon, lon0 + half / m_lon
     data = osm_roads.fetch(os.path.join(cache_dir, f'osm_{lat0:.4f}_{lon0:.4f}.json'), s_, w_, n_, e_)
+    # buildings OSM lacks (Microsoft / Google footprints via Overture), same format as OSM ways
+    data = dict(data, elements=data['elements'] + overture.fetch(
+        os.path.join(cache_dir, f'overture_{lat0:.4f}_{lon0:.4f}.json'), s_, w_, n_, e_))
     extra = fetch_extra(os.path.join(cache_dir, f'osm_extra_{lat0:.4f}_{lon0:.4f}.json'), s_, w_, n_, e_)
     sat = np.asarray(Image.open(sat_file).convert('RGB'), np.float32) / 255
     sn = sat.shape[0]
