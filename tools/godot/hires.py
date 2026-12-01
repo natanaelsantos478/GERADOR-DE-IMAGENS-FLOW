@@ -1,5 +1,5 @@
 """High-resolution satellite tiles (Esri World Imagery, z18 ~ 0.4 m/px at 50°N) fetched only where they are needed
-(roofs, road markings), cached on disk outside the project (tools/.cache/godot/tiles)."""
+(roofs, road markings), cached in the game cache (<cache>/raw/tiles)."""
 import io, math, os, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np

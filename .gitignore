@@ -5,3 +5,7 @@ test-results/
 playwright-report/
 *.log
 .DS_Store
+
+# battle maps are generated on the player machine into the game cache, never kept in the project
+godot/packs/
+public/data/sites/

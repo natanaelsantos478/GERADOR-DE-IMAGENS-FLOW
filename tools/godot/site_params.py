@@ -1,6 +1,6 @@
 """Learned parameters per place, saved as small data (not the rendered world) and reused on the next rebuild.
 
-One JSON file per z14 tile (~2.4 km at 50°N) in public/data/sites/z14/<x>/<y>.json:
+One JSON file per z14 tile (~2.4 km at 50°N) in <game cache>/sites/z14/<x>/<y>.json:
   {"v": analysis version, "b": {osm_id: building params}, "r": {osm_id: road params}, "n": {osm_id: node params}}
 When a battle pack is built, elements already analysed (same OSM id and same geometry hash) are taken from here
 and skip the satellite analysis; new or changed ones are analysed and written back.

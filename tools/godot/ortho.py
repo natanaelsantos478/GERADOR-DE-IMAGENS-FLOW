@@ -2,7 +2,7 @@
 
 Wallonia (Belgium): Service public de Wallonie, IMAGERIE/ORTHO_LAST (latest year, ~10 cm display, open data with
 attribution "SPW"). Read through the ArcGIS 'export' endpoint in Web Mercator cells of CELL metres at RES m/px,
-cached on disk outside the project (tools/.cache/godot/ortho/...).
+cached in the game cache (<cache>/raw/ortho/...).
 
 sample(lat, lon) -> RGB 0..1 (NaN where nothing could be read). Same interface as hires.Tiles.sample, in lat/lon.
 """

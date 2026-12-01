@@ -1,5 +1,5 @@
 """Overture Maps buildings (ODbL / CDLA, global): footprints traced by Microsoft and Google from imagery fill the
-towns where OpenStreetMap is sparse (Assiut: 610 OSM buildings for a city of ~400 000).
+towns where OpenStreetMap is sparse (in many countries it maps only a few percent of the buildings).
 
 Overture already contains the OSM buildings, so only features whose sources do not include OpenStreetMap are
 returned, as OSM-like elements the world builder treats like any other building (tags: building, height,

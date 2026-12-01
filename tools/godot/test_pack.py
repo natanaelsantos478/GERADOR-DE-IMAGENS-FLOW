@@ -1,8 +1,10 @@
 """Builds a test battle pack (relief only) for the Godot battle, from Terrarium z14 tiles.
 
 The real pack builder lives in the web game (docs/BATALHA_GODOT.md, F2); this one only feeds F1.
-Usage: python tools/godot/test_pack.py <out_dir> <lat> <lon> [name]
-Writes battle.json and height.bin (float32 LE, row-major, row 0 = north edge, +X east, +Z south).
+Usage: python tools/godot/test_pack.py <pack id> <lat> <lon> [name]
+Every map is generated into the game's cache, never into the project: <cache>/packs/<pack id>/ (battle.json,
+height.bin float32 LE row-major, row 0 = north edge, +X east, +Z south, ...). Raw downloads go to <cache>/raw and
+learned per-place parameters to <cache>/sites. <cache> = the Godot user folder of the game (MERIDIANO_CACHE overrides).
 """
 import io, json, math, os, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -14,6 +16,19 @@ import region_ai
 from PIL import Image
 
 SIZE_M, BORDER_M, N, Z = 10000.0, 500.0, 2049, 14
+
+
+def cache_root():
+    """Same folder as Godot's user:// for the project "Meridiano Batalha"."""
+    if os.environ.get('MERIDIANO_CACHE'):
+        return os.environ['MERIDIANO_CACHE']
+    if sys.platform == 'win32':
+        base = os.environ['APPDATA']
+    elif sys.platform == 'darwin':
+        base = os.path.expanduser('~/Library/Application Support')
+    else:
+        base = os.environ.get('XDG_DATA_HOME', os.path.expanduser('~/.local/share'))
+    return os.path.join(base, 'Godot', 'app_userdata', 'Meridiano Batalha')
 URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'
 
 
@@ -353,11 +368,10 @@ def main(out, lat0, lon0, name):
     os.makedirs(out, exist_ok=True)
     H.astype('<f4').tofile(os.path.join(out, 'height.bin'))
     # the raw satellite mosaic is only an intermediate: cached outside the pack
-    sat = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.cache', 'godot', f'sat_{lat0:.4f}_{lon0:.4f}.jpg')
+    sat = os.path.join(cache_root(), 'raw', f'sat_{lat0:.4f}_{lon0:.4f}.jpg')
     if not os.path.exists(sat):
         os.makedirs(os.path.dirname(sat), exist_ok=True)
         color(sat, lat0, lon0, span, m_lat, m_lon)
-    repo = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
     try:
         clim = worldcover.climate(lat0, lon0)
     except Exception as ex:
@@ -365,7 +379,7 @@ def main(out, lat0, lon0, name):
         clim = {'koppen': '', 'group': 'temperate'}
     print('CLIMATE', clim)
     roads, buildings = world_builder.build(out, sat, lat0, lon0, span, m_lat, m_lon, cache_dir=os.path.dirname(sat),
-                                           store_dir=os.path.join(repo, 'public', 'data', 'sites'),
+                                           store_dir=os.path.join(cache_root(), 'sites'),
                                            arid=clim['group'] == 'arid')
     road, bld = osm_roads.rasterize(roads, buildings, span)
     lc, _conf, esa = cover(out, sat, H, span, road, bld, geo=(lat0, lon0, m_lat, m_lon), biome=clim['group'])
@@ -398,4 +412,5 @@ def main(out, lat0, lon0, name):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), sys.argv[4] if len(sys.argv) > 4 else 'test')
+    main(os.path.join(cache_root(), 'packs', sys.argv[1]), float(sys.argv[2]), float(sys.argv[3]),
+         sys.argv[4] if len(sys.argv) > 4 else sys.argv[1])

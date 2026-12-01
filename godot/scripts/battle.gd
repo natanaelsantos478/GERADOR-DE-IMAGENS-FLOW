@@ -1,7 +1,8 @@
 extends Node3D
 ## Close battle: reads the battle pack and builds the field from scratch behind a loading screen.
 ## Usage: Godot --path godot -- --battle <pack dir> [--shots <dir>]
-## Without --battle it opens the test pack res://packs/ardennes.
+## Maps are generated on the player's machine into the cache (user://packs/<id>); without --battle the most
+## recently generated one opens.
 
 
 var pack: BattlePack
@@ -17,7 +18,11 @@ var _debug_flags: PackedStringArray = []  # --off grass,msaa,ssao,shadow,fog : p
 
 func _ready() -> void:
 	var args := _args()
-	var dir: String = args.get("battle", ProjectSettings.globalize_path("res://packs/ardennes"))
+	var dir: String = args.get("battle", _latest_pack())
+	if dir == "":
+		push_error("no battle map in the cache (user://packs): generate one first")
+		get_tree().quit(1)
+		return
 	_shots_dir = args.get("shots", "")
 	_debug_flags = String(args.get("off", "")).split(",", false)
 	if _debug_flags.has("msaa"):
@@ -573,3 +578,16 @@ func _action() -> void:
 			var eye := ap + side_v * 28.0 + flyer.global_transform.basis.z.normalized() * 14.0 + Vector3(0, 4.0, 0)
 			rig.cam.global_position = eye
 			rig.cam.look_at(ap + Vector3(0, 1.0, 0))
+
+
+## Most recently generated map in the cache, or "" when there is none.
+func _latest_pack() -> String:
+	var root := OS.get_user_data_dir().path_join("packs")
+	var best := ""
+	var best_t := -1
+	for d in DirAccess.get_directories_at(root):
+		var f := root.path_join(d).path_join("battle.json")
+		if FileAccess.file_exists(f) and FileAccess.get_modified_time(f) > best_t:
+			best_t = FileAccess.get_modified_time(f)
+			best = root.path_join(d)
+	return best
