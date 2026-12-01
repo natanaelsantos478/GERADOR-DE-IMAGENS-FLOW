@@ -13,6 +13,8 @@ func create(parent: Node3D) -> Terrain3D:
 	terrain.name = "Terrain"
 	terrain.region_size = REGION
 	terrain.collision_mode = 1  # dynamic, around the camera
+	# extra render layer 20 = "ground only": decals (selection ring, craters) use it so they never paint trees or houses
+	terrain.render_layers = 1 | (1 << 19)
 	terrain.material = Terrain3DMaterial.new()
 	terrain.assets = Terrain3DAssets.new()
 	terrain.material.world_background = 0  # nothing outside the field

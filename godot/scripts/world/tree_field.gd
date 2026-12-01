@@ -52,6 +52,10 @@ func setup(p: BattlePack, t: Terrain3D, f: Node3D) -> void:
 				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 				mat.alpha_scissor_threshold = 0.45
 				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+				# trees close to the camera dissolve (pixel dither), so the view is never blocked by a canopy
+				mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+				mat.distance_fade_min_distance = 4.0
+				mat.distance_fade_max_distance = 14.0
 				mat.roughness = 0.9
 				m.surface_set_material(s, mat)
 		names.append(n)

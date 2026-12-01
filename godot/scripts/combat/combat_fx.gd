@@ -157,7 +157,7 @@ func explosion(p: Vector3, size := 1.0) -> void:
 	var d := Decal.new()
 	d.texture_albedo = _crater_tex
 	d.size = Vector3(5.0, 3.0, 5.0) * size
-	d.cull_mask = 1
+	d.cull_mask = 1 << 19   # ground only
 	add_child(d)
 	d.global_position = p
 	var delay := 0.0 if camera == null else camera.global_position.distance_to(p) / SOUND_SPEED

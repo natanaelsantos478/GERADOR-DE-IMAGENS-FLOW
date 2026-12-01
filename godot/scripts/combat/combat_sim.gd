@@ -19,7 +19,7 @@ var mortars := [MORTAR_ROUNDS, MORTAR_ROUNDS]
 var _next_mortar := [8.0, 8.0]
 var _hud_t := 0.0
 var _hud: Label
-var _ring: MeshInstance3D
+var _ring: Decal
 var started := false
 var cover := CoverMap.new()
 var tanks: Array[Tank] = []
@@ -58,17 +58,12 @@ func setup(t: Terrain3D, camera_rig: CameraRig, start: Vector3, toward: Vector3,
 		tk.rotation.y = atan2(f.x, f.z)
 		tanks.append(tk)
 	_build_hud()
-	_ring = MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 13.0
-	tm.outer_radius = 14.0
-	_ring.mesh = tm
-	var rm := StandardMaterial3D.new()
-	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rm.albedo_color = Color(0.3, 1.0, 0.4, 0.6)
-	rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_ring.material_override = rm
-	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# selection ring projected on the ground (follows the relief, never cuts through trees)
+	_ring = Decal.new()
+	_ring.texture_albedo = _ring_texture()
+	_ring.size = Vector3(26.0, 20.0, 26.0)
+	_ring.modulate = Color(0.35, 1.0, 0.45, 0.85)
+	_ring.cull_mask = 1 << 19   # ground only
 	add_child(_ring)
 
 
@@ -304,7 +299,7 @@ func _physics_process(dt: float) -> void:
 	if selected:
 		_ring.visible = not selected.alive().is_empty()
 		var c := selected.centre()
-		_ring.global_position = c + Vector3(0, 0.3, 0)
+		_ring.global_position = c + Vector3(0, 2.0, 0)
 
 
 func _impact(p: Vector3) -> void:
@@ -368,3 +363,15 @@ func _update_hud() -> void:
 		t += "%s: %d/%d · %s · moral %d%%\n" % [s.name, s.alive().size(), s.members.size(), Squad.MODE_NAMES[s.mode], int(s.average("morale") * 100.0)]
 	t += "Clique: selecionar · Botão direito: mover (Shift = andando) · G: devolver à IA · WASD/roda: câmera"
 	_hud.text = t
+
+
+## Thin soft ring for the selection decal.
+static func _ring_texture() -> Texture2D:
+	var n := 256
+	var img := Image.create_empty(n, n, false, Image.FORMAT_RGBA8)
+	for y in n:
+		for x in n:
+			var d := Vector2(x - n / 2.0 + 0.5, y - n / 2.0 + 0.5).length() / (n / 2.0)
+			var a := clampf(1.0 - absf(d - 0.9) / 0.05, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	return ImageTexture.create_from_image(img)
