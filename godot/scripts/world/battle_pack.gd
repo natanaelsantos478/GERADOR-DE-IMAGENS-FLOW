@@ -10,7 +10,8 @@ var border_m := 500.0
 var span_m := 11000.0
 var height: Image        # FORMAT_RF, n x n, row 0 = north edge
 var cover: Image         # RGB8: base material, overlay material, blend
-var landcover: Image     # RGB8: class (see LandCover), confidence
+var landcover: Image     # RGB8: class (see LandCover), confidence, ESA WorldCover class
+var biome := "temperate" # climate group: tropical, arid, mediterranean, temperate, boreal, polar (Köppen)
 var tint: Image          # RGBA8: colour map (rgb <= 1, a = roughness 0.5 neutral)
 
 enum LandCover { UNKNOWN, MEADOW, CROP_GREEN, CROP_DRY, BARE, BROADLEAF, CONIFER, BUILT_UP, ROOF, WATER, ROCK, ROAD }
@@ -28,6 +29,7 @@ static func open(path: String) -> BattlePack:
 	p.size_m = p.meta.get("sizeM", 10000.0)
 	p.border_m = p.meta.get("borderM", 500.0)
 	p.span_m = p.meta.height.spanM
+	p.biome = p.meta.get("climate", {}).get("group", "temperate")
 	return p
 
 

@@ -74,8 +74,12 @@ func plant_all() -> void:
 	var n := pack.landcover.get_width()
 	var half := pack.size_m * 0.5 + pack.border_m * 0.6
 	var rng := RandomNumberGenerator.new()
+	# conifers only where the climate grows them (no pines in a desert or a rainforest)
+	var no_conifer: bool = pack.biome in ["arid", "tropical", "polar"]
 	for cls in PLANTING.keys():
 		for rule in PLANTING[cls]:
+			if no_conifer and rule[0] == "conifer":
+				continue
 			var group: Array = groups.get(rule[0], [])
 			if group.is_empty():
 				continue

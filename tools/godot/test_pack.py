@@ -81,17 +81,25 @@ MATERIAL_OF = {
 }
 
 
-# ESA WorldCover class -> colour classes it agrees with (their colour score is raised), and the class used
-# where the colour reading is unsure. The colour reading stays the judge; WorldCover is only a second opinion.
-ESA_AGREES = {
-    10: (BROADLEAF, CONIFER), 20: (MEADOW, BARE, UNKNOWN), 30: (MEADOW,), 40: (CROP_GREEN, CROP_DRY, MEADOW, BARE),
-    50: (BUILTUP, ROOF), 60: (BARE, ROCKY, CROP_DRY), 70: (ROCKY,), 80: (WATER,), 90: (MEADOW, WATER),
-    95: (BROADLEAF,), 100: (MEADOW, ROCKY),
+# Hierarchy: ESA WorldCover (what covers the ground) + climate (which kind) decide WHICH classes can exist at a
+# pixel; the colour reading only chooses among those. No conifer in a desert, no cactus at the pole.
+# WorldCover class -> classes the colour may pick there (trees are narrowed further by the climate below)
+ESA_ALLOWS = {
+    10: (BROADLEAF, CONIFER, MEADOW), 20: (MEADOW, BARE, CROP_DRY), 30: (MEADOW, CROP_DRY, BARE),
+    40: (CROP_GREEN, CROP_DRY, BARE, MEADOW), 50: (BUILTUP, ROOF, MEADOW, BROADLEAF, CONIFER, BARE),
+    60: (BARE, ROCKY, CROP_DRY), 70: (ROCKY, BARE), 80: (WATER, BARE, MEADOW), 90: (MEADOW, WATER),
+    95: (BROADLEAF, WATER), 100: (MEADOW, ROCKY, BARE),
 }
-ESA_FALLBACK = {10: BROADLEAF, 30: MEADOW, 40: CROP_GREEN, 50: BUILTUP, 60: BARE, 70: ROCKY, 80: WATER, 90: MEADOW, 95: BROADLEAF, 100: MEADOW}
+# class used where the colour cannot decide
+ESA_FALLBACK = {10: BROADLEAF, 20: MEADOW, 30: MEADOW, 40: CROP_GREEN, 50: BUILTUP, 60: BARE, 70: ROCKY, 80: WATER,
+                90: MEADOW, 95: BROADLEAF, 100: MEADOW}
+# climate group -> tree classes that grow there (BROADLEAF stands for palms/acacias in arid and tropical biomes;
+# the game picks the models by biome)
+TREES_OF = {'tropical': (BROADLEAF,), 'arid': (BROADLEAF,), 'mediterranean': (BROADLEAF, CONIFER),
+            'temperate': (BROADLEAF, CONIFER), 'boreal': (CONIFER, BROADLEAF), 'polar': ()}
 
 
-def landcover(sat, slope, tex, esa=None):
+def landcover(sat, slope, tex, esa=None, biome='temperate'):
     """Per-pixel class with a confidence 0..1. Each rule scores how far inside its colour range the pixel is;
     the best score wins only if it is clear (>= 0.35) and ahead of the runner-up, otherwise UNKNOWN.
     Thresholds measured on hand-checked boxes of the Esri z15 photo (Ardennes, summer): meadow v 0.26-0.35,
@@ -116,15 +124,22 @@ def landcover(sat, slope, tex, esa=None):
     sc[ROOF] = ramp(r - g, 0.04, 0.08) * ramp(s, 0.25, 0.35) * ramp(tex, 0.03, 0.05)
     sc[WATER] = ramp(b - g, 0.0, 0.03) * ramp(b - r, 0.03, 0.06) * (1 - ramp(v, 0.3, 0.36)) * ramp(s, 0.28, 0.38)  # dark grey roofs are not water
     sc[ROCKY] = ramp(slope, 30, 38)
+    # allowed classes per pixel: WorldCover class narrowed by the climate (no data -> everything but foreign trees)
+    trees = TREES_OF.get(biome, (BROADLEAF, CONIFER))
+    allowed = np.ones((len(LC_NAMES),) + v.shape, bool)
+    for c in (BROADLEAF, CONIFER):
+        if c not in trees:
+            allowed[c] = False
     if esa is not None:
-        # second opinion: scores of classes WorldCover agrees with x1.35, the others x0.8
-        agree = np.zeros((len(LC_NAMES),) + v.shape, bool)
-        for k, cls in ESA_AGREES.items():
+        for k, cls in ESA_ALLOWS.items():
+            sel = esa == k
+            allowed[:, sel] = False
             for c in cls:
-                agree[c] |= esa == k
-        sc *= np.where(agree, 1.35, 0.8).astype(np.float32)
-    # soft majority over ~16 m so isolated pixels follow their neighbours
-    sc = np.stack([blur(x, 1) for x in sc])
+                if c not in (BROADLEAF, CONIFER) or c in trees:
+                    allowed[c, sel] = True
+    allowed[ROCKY] |= slope > 30           # steep faces are rock whatever the map says
+    # soft majority over ~16 m so isolated pixels follow their neighbours, then the mask again (no leaking)
+    sc = np.stack([blur(x, 1) for x in sc * allowed]) * allowed
     order = np.sort(sc, axis=0)
     best, second = order[-1], order[-2]
     lc = sc.argmax(0).astype(np.uint8)
@@ -135,7 +150,7 @@ def landcover(sat, slope, tex, esa=None):
         # where the colour cannot decide, WorldCover fills in with a modest confidence
         fb = np.zeros(256, np.uint8)
         for k, c in ESA_FALLBACK.items():
-            fb[k] = c
+            fb[k] = c if c not in (BROADLEAF, CONIFER) or c in trees else (trees[0] if trees else MEADOW)
         fill = (lc == UNKNOWN) & (fb[esa] != UNKNOWN)
         lc[fill], conf[fill] = fb[esa][fill], 0.45
     return lc, conf
@@ -188,7 +203,7 @@ def materials(out, lc, road, bld, m=4096):
     Image.fromarray(rgb, 'RGB').save(os.path.join(out, 'cover.png'), optimize=True)
 
 
-def cover(out, sat_file, H, span, road, bld, geo=None, n=2048):
+def cover(out, sat_file, H, span, road, bld, geo=None, biome='temperate', n=2048):
     """F1 only: ground class from the satellite colour + slope (F2 takes the classes from OSM land use).
     cover.png: R base material, G overlay material, B overlay blend 0..255. tint.png: colour map (<= 1, alpha = roughness)."""
     full = Image.open(sat_file).convert('RGB')
@@ -209,7 +224,7 @@ def cover(out, sat_file, H, span, road, bld, geo=None, n=2048):
             esa = worldcover.read(lat0 - Zs / m_lat, lon0 + X / m_lon)
         except Exception as ex:
             print('WorldCover unavailable, colour only:', ex)
-    lc, conf = landcover(sat, slope, tex, esa)
+    lc, conf = landcover(sat, slope, tex, esa, biome)
     k = road.shape[0] // n
     road_n = road.reshape(n, k, n, k).max(axis=(1, 3))
     bld_n = bld.reshape(n, k, n, k).max(axis=(1, 3))
@@ -288,16 +303,23 @@ def main(out, lat0, lon0, name):
         os.makedirs(os.path.dirname(sat), exist_ok=True)
         color(sat, lat0, lon0, span, m_lat, m_lon)
     repo = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+    try:
+        clim = worldcover.climate(lat0, lon0)
+    except Exception as ex:
+        print('climate unavailable, assuming temperate:', ex)
+        clim = {'koppen': '', 'group': 'temperate'}
+    print('CLIMATE', clim)
     roads, buildings = world_builder.build(out, sat, lat0, lon0, span, m_lat, m_lon, cache_dir=os.path.dirname(sat),
-                                           store_dir=os.path.join(repo, 'public', 'data', 'sites'))
+                                           store_dir=os.path.join(repo, 'public', 'data', 'sites'),
+                                           arid=clim['group'] == 'arid')
     road, bld = osm_roads.rasterize(roads, buildings, span)
-    cover(out, sat, H, span, road, bld, geo=(lat0, lon0, m_lat, m_lon))
+    cover(out, sat, H, span, road, bld, geo=(lat0, lon0, m_lat, m_lon), biome=clim['group'])
     meta = {
         'version': 1, 'name': name, 'lat': lat0, 'lon': lon0, 'sizeM': SIZE_M, 'borderM': BORDER_M,
         'height': {'file': 'height.bin', 'n': N, 'spanM': span, 'min': float(H.min()), 'max': float(H.max())},
-        'time': {'hour': 15.5, 'dayOfYear': 250}, 'weather': {'cloud': 0.35, 'fog': 0.15},
+        'climate': clim, 'time': {'hour': 15.5, 'dayOfYear': 250}, 'weather': {'cloud': 0.35, 'fog': 0.15},
         'cover': {'file': 'cover.png', 'n': 4096}, 'landcover': {'file': 'landcover.png', 'n': 2048}, 'tint': {'file': 'tint.png', 'n': 2048},
-        'sources': ['Terrarium / Mapzen elevation on AWS Open Data (z14)', 'Esri World Imagery (z15)', 'ESA WorldCover 2021 v200 (CC-BY 4.0)'],
+        'sources': ['Terrarium / Mapzen elevation on AWS Open Data (z14)', 'Esri World Imagery (z15)', 'ESA WorldCover 2021 v200 (CC-BY 4.0)', 'Open-Meteo / ERA5 climate (CC-BY 4.0)'],
     }
     with open(os.path.join(out, 'battle.json'), 'w', encoding='utf-8') as f:
         json.dump(meta, f, indent=1)

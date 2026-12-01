@@ -86,3 +86,47 @@ def read(lat, lon):
         sel = (f_lat == la) & (f_lon == lo) & (rows // tw == ty) & (cols // tw == tx)
         res[sel] = t[rows[sel] - ty * tw, cols[sel] - tx * tw]
     return res.reshape(lat.shape)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Climate: Köppen-Geiger class from 10 years of ERA5 daily means (Open-Meteo archive, free, no key, one request).
+# WorldCover says WHAT covers the ground (tree, crop, bare); the climate says WHICH kind (palm vs pine, sand vs mud).
+ARCHIVE = ('https://archive-api.open-meteo.com/v1/archive?latitude={lat:.4f}&longitude={lon:.4f}'
+           '&start_date=2014-01-01&end_date=2023-12-31&daily=temperature_2m_mean,precipitation_sum&timezone=UTC')
+# Köppen first letter -> biome group used by the game
+GROUP = {'A': 'tropical', 'B': 'arid', 'C': 'temperate', 'D': 'boreal', 'E': 'polar'}
+
+
+def climate(lat, lon):
+    """{'koppen': 'BWh', 'group': 'arid', 't_mean', 't_hot', 't_cold', 'rain_mm'} (Peel et al. 2007 rules)."""
+    import json
+    d = json.loads(_get(ARCHIVE.format(lat=lat, lon=lon)))['daily']
+    month = np.array([int(s[5:7]) for s in d['time']])
+    t = np.array([np.nan if v is None else v for v in d['temperature_2m_mean']], float)
+    p = np.array([0.0 if v is None else v for v in d['precipitation_sum']], float)
+    years = len(d['time']) / 365.25
+    T = np.array([np.nanmean(t[month == m]) for m in range(1, 13)])
+    P = np.array([p[month == m].sum() / years for m in range(1, 13)])
+    mat, map_ = float(T.mean()), float(P.sum())
+    summer = np.arange(3, 9) if lat >= 0 else np.r_[0:3, 9:12]          # Apr-Sep in the north, Oct-Mar in the south
+    winter = np.setdiff1d(np.arange(12), summer)
+    ps, pw = P[summer].sum(), P[winter].sum()
+    pth = 2 * mat + (28 if ps >= 0.7 * map_ else 0 if pw >= 0.7 * map_ else 14)
+    hot, cold = float(T.max()), float(T.min())
+    if hot < 10:
+        k = 'ET' if hot > 0 else 'EF'
+    elif map_ < 10 * pth:
+        k = ('BW' if map_ < 5 * pth else 'BS') + ('h' if mat >= 18 else 'k')
+    elif cold >= 18:
+        k = 'Af' if P.min() >= 60 else 'Am' if P.min() >= 100 - map_ / 25 else 'Aw'
+    else:
+        k = 'C' if cold > 0 else 'D'
+        dry_s = P[summer].min() < 40 and P[summer].min() < P[winter].max() / 3
+        dry_w = P[winter].min() < P[summer].max() / 10
+        k += 's' if dry_s else 'w' if dry_w else 'f'
+        warm = int((T > 10).sum())
+        k += 'a' if hot >= 22 else 'b' if warm >= 4 else 'c'
+    g = GROUP[k[0]]
+    if k[:2] == 'Cs':
+        g = 'mediterranean'
+    return {'koppen': k, 'group': g, 't_mean': round(mat, 1), 't_hot': round(hot, 1), 't_cold': round(cold, 1), 'rain_mm': round(map_)}

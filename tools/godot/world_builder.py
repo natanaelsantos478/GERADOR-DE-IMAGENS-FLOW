@@ -111,7 +111,7 @@ def markings(tiles, latlon, width):
     return {'centre': ctype, 'edge': bool(e > 0.45), 'painted': round(float(painted), 2), 'samples': n}
 
 
-def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, cache_dir, store_dir, analyse=True, read_radius=1500.0):
+def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, cache_dir, store_dir, analyse=True, read_radius=1500.0, arid=None):
     """read_radius: the photo is analysed in detail (roofs, road paint) only this close to the battle centre;
     beyond it rules decide. Keeps a first visit to a new place well under a minute."""
     half = span / 2
@@ -130,10 +130,10 @@ def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, cache_dir, store_dir, a
 
     # Roofs: no high-resolution photos any more (too heavy for a load). Material from the colour of the ordinary
     # satellite photo already downloaded (sat, ~3 m) inside the footprint; shape from OSM tags or rules.
-    # Dry regions (desert colour, little green) default to flat concrete roofs, as built there.
+    # Dry climates (Köppen B, or desert colour when no climate is given) default to flat concrete roofs, as built there.
     g = sat[..., 1] - np.maximum(sat[..., 0], sat[..., 2])
-    arid = bool(float((g > 0.02).mean()) < 0.25 and float(sat.mean()) > 0.42)
-    print('ARID' if arid else 'TEMPERATE', round(float((g > 0.02).mean()), 3), round(float(sat.mean()), 3))
+    if arid is None:   # no climate given: guess from the photo colour
+        arid = bool(float((g > 0.02).mean()) < 0.25 and float(sat.mean()) > 0.42)
 
     # z19 photo reading of the paved roads within read_radius of the battle centre (parallel prefetch)
     tiles19 = hires.Tiles(cache_dir, z=19)
@@ -179,12 +179,13 @@ def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, cache_dir, store_dir, a
             an = _roof_colour(sat, to_sat, pts, arid) if area >= 25 else None
             rect = rectangularity(pts)
             shape, mat, src = roofs.decide(an, t.get('roof:shape'), area, rect, t['building'], 3.0)
-            if arid and not t.get('roof:shape') and shape in ('gable', 'hip', 'pyramid'):
-                shape, src = 'flat', 'rule:arid'
             if t.get('roof:colour') in ('white', '#ffffff'):
                 mat = 'white'
             prm = {'roof': shape, 'mat': mat, 'src': src, 'col': an['color'] if an else None}
             store.put('b', el['id'], cla, clo, h, prm)
+        # climate rule applied after the cache (cached decisions predate it and stay valid elsewhere)
+        if arid and not t.get('roof:shape') and prm['roof'] in ('gable', 'hip', 'pyramid'):
+            prm = dict(prm, roof='flat', src='rule:arid')
         bump('roof_src', prm['src']); bump('roof_shape', prm['roof']); bump('roof_mat', prm['mat'])
         buildings.append({'id': el['id'], 'p': rnd(pts), 'kind': t['building'], 'levels': num(t.get('building:levels')),
                           'height': num(t.get('height')), 'min_level': num(t.get('building:min_level')),
