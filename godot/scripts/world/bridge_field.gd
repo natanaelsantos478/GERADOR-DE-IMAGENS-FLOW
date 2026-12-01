@@ -17,6 +17,8 @@ var terrain: Terrain3D
 var bridges := []              # {r, line: PackedVector2Array, deck: PackedFloat32Array, w, thick}
 var count := 0
 var embank_vertices := 0
+var _grid := {}               # Vector2i -> PackedInt32Array of `under` segment indices
+const GRID := 64.0
 
 
 func plan(world: Dictionary, t: Terrain3D) -> void:
@@ -27,7 +29,14 @@ func plan(world: Dictionary, t: Terrain3D) -> void:
 			continue
 		var clr := CLEAR_PATH if r["class"] in ["footway", "path", "cycleway", "steps", "bridleway", "track"] else CLEAR_ROAD
 		for i in r.p.size() - 1:
-			under.append([Vector2(r.p[i][0], r.p[i][1]), Vector2(r.p[i + 1][0], r.p[i + 1][1]), clr, r.width])
+			var ua := Vector2(r.p[i][0], r.p[i][1])
+			var ub := Vector2(r.p[i + 1][0], r.p[i + 1][1])
+			under.append([ua, ub, clr, r.width])
+			# spatial grid (64 m cells): a bridge only tests the segments around it, not the whole city
+			for c in _cells_of(ua, ub):
+				if not _grid.has(c):
+					_grid[c] = []
+				_grid[c].append(under.size() - 1)
 	for r in world.get("roads", []):
 		if not r.bridge or r.p.size() < 2:
 			continue
@@ -48,7 +57,12 @@ func plan(world: Dictionary, t: Terrain3D) -> void:
 		for i in n:
 			need[i] = ground[i] + 0.4
 		for i in n - 1:
-			for u in under:
+			var seen := {}
+			for c in _cells_of(line[i], line[i + 1]):
+				for ui in _grid.get(c, []):
+					seen[ui] = true
+			for ui in seen.keys():
+				var u: Array = under[ui]
 				var hit = Geometry2D.segment_intersects_segment(line[i], line[i + 1], u[0], u[1])
 				if hit == null:
 					continue
@@ -79,6 +93,14 @@ func plan(world: Dictionary, t: Terrain3D) -> void:
 		_embank(line[n - 1], (line[n - 1] - line[n - 2]).normalized(), b.deck[n - 1] - b.ground[n - 1], b.w)
 	if embank_vertices > 0:
 		terrain.data.update_maps(Terrain3DRegion.TYPE_HEIGHT)
+
+
+static func _cells_of(a: Vector2, b: Vector2) -> Array:
+	var out := []
+	for gx in range(floori(minf(a.x, b.x) / GRID), floori(maxf(a.x, b.x) / GRID) + 1):
+		for gz in range(floori(minf(a.y, b.y) / GRID), floori(maxf(a.y, b.y) / GRID) + 1):
+			out.append(Vector2i(gx, gz))
+	return out
 
 
 ## Smooth vertical curve (no waves): moving average, never below what the clearance needs.

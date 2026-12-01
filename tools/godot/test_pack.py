@@ -4,10 +4,12 @@ The real pack builder lives in the web game (docs/BATALHA_GODOT.md, F2); this on
 Usage: python tools/godot/test_pack.py <out_dir> <lat> <lon> [name]
 Writes battle.json and height.bin (float32 LE, row-major, row 0 = north edge, +X east, +Z south).
 """
-import io, json, math, os, sys, urllib.request
+import io, json, math, os, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import osm_roads
 import world_builder
+import worldcover
 from PIL import Image
 
 SIZE_M, BORDER_M, N, Z = 10000.0, 500.0, 2049, 14
@@ -34,11 +36,14 @@ def color(dst, lat0, lon0, span, m_lat, m_lon, n=4096, z=15):
     x0, y0 = int(px.min()) // 256, int(py.min()) // 256
     x1, y1 = int(px.max()) // 256, int(py.max()) // 256
     mos = np.zeros(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256, 3), np.uint8)
-    for ty in range(y0, y1 + 1):
-        for tx in range(x0, x1 + 1):
-            req = urllib.request.Request(url.format(z=z, x=tx, y=ty), headers={'User-Agent': 'meridiano-tools'})
-            mos[(ty - y0) * 256:(ty - y0 + 1) * 256, (tx - x0) * 256:(tx - x0 + 1) * 256] = np.asarray(
-                Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=30).read())).convert('RGB'))
+    def get(k):
+        tx, ty = k
+        req = urllib.request.Request(url.format(z=z, x=tx, y=ty), headers={'User-Agent': 'meridiano-tools'})
+        return k, np.asarray(Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=30).read())).convert('RGB'))
+    keys = [(tx, ty) for ty in range(y0, y1 + 1) for tx in range(x0, x1 + 1)]
+    with ThreadPoolExecutor(24) as ex:          # ~225 tiles: in parallel, a few seconds
+        for (tx, ty), img in ex.map(get, keys):
+            mos[(ty - y0) * 256:(ty - y0 + 1) * 256, (tx - x0) * 256:(tx - x0 + 1) * 256] = img
     u = np.clip(px - x0 * 256, 0, mos.shape[1] - 1.001)
     v = np.clip(py - y0 * 256, 0, mos.shape[0] - 1.001)
     iu, iv = u.astype(int), v.astype(int)
@@ -63,7 +68,8 @@ def blur(a, r):
     return a
 
 
-# Land cover read from the satellite colour (vegetation type, paved, water...). landcover.png: R class, G confidence.
+# Land cover read from the satellite colour (vegetation type, paved, water...). landcover.png: R class, G confidence,
+# B raw ESA WorldCover class (10 tree, 40 crop, 60 bare...; biome / vegetation choice in the game).
 LC_NAMES = ['unknown', 'meadow', 'crop_green', 'crop_dry', 'bare_soil', 'broadleaf', 'conifer', 'built_up', 'roof', 'water', 'rock', 'road']
 UNKNOWN, MEADOW, CROP_GREEN, CROP_DRY, BARE, BROADLEAF, CONIFER, BUILTUP, ROOF, WATER, ROCKY, ROAD = range(len(LC_NAMES))
 # class -> (base material, overlay material, mean blend, blend noise amplitude)
@@ -75,7 +81,17 @@ MATERIAL_OF = {
 }
 
 
-def landcover(sat, slope, tex):
+# ESA WorldCover class -> colour classes it agrees with (their colour score is raised), and the class used
+# where the colour reading is unsure. The colour reading stays the judge; WorldCover is only a second opinion.
+ESA_AGREES = {
+    10: (BROADLEAF, CONIFER), 20: (MEADOW, BARE, UNKNOWN), 30: (MEADOW,), 40: (CROP_GREEN, CROP_DRY, MEADOW, BARE),
+    50: (BUILTUP, ROOF), 60: (BARE, ROCKY, CROP_DRY), 70: (ROCKY,), 80: (WATER,), 90: (MEADOW, WATER),
+    95: (BROADLEAF,), 100: (MEADOW, ROCKY),
+}
+ESA_FALLBACK = {10: BROADLEAF, 30: MEADOW, 40: CROP_GREEN, 50: BUILTUP, 60: BARE, 70: ROCKY, 80: WATER, 90: MEADOW, 95: BROADLEAF, 100: MEADOW}
+
+
+def landcover(sat, slope, tex, esa=None):
     """Per-pixel class with a confidence 0..1. Each rule scores how far inside its colour range the pixel is;
     the best score wins only if it is clear (>= 0.35) and ahead of the runner-up, otherwise UNKNOWN.
     Thresholds measured on hand-checked boxes of the Esri z15 photo (Ardennes, summer): meadow v 0.26-0.35,
@@ -100,6 +116,13 @@ def landcover(sat, slope, tex):
     sc[ROOF] = ramp(r - g, 0.04, 0.08) * ramp(s, 0.25, 0.35) * ramp(tex, 0.03, 0.05)
     sc[WATER] = ramp(b - g, 0.0, 0.03) * ramp(b - r, 0.03, 0.06) * (1 - ramp(v, 0.3, 0.36)) * ramp(s, 0.28, 0.38)  # dark grey roofs are not water
     sc[ROCKY] = ramp(slope, 30, 38)
+    if esa is not None:
+        # second opinion: scores of classes WorldCover agrees with x1.35, the others x0.8
+        agree = np.zeros((len(LC_NAMES),) + v.shape, bool)
+        for k, cls in ESA_AGREES.items():
+            for c in cls:
+                agree[c] |= esa == k
+        sc *= np.where(agree, 1.35, 0.8).astype(np.float32)
     # soft majority over ~16 m so isolated pixels follow their neighbours
     sc = np.stack([blur(x, 1) for x in sc])
     order = np.sort(sc, axis=0)
@@ -108,6 +131,13 @@ def landcover(sat, slope, tex):
     conf = np.clip(best * (0.5 + 0.5 * ramp(best - second, 0.0, 0.25)), 0, 1)
     lc[best < 0.35] = UNKNOWN
     conf[lc == UNKNOWN] = 0
+    if esa is not None:
+        # where the colour cannot decide, WorldCover fills in with a modest confidence
+        fb = np.zeros(256, np.uint8)
+        for k, c in ESA_FALLBACK.items():
+            fb[k] = c
+        fill = (lc == UNKNOWN) & (fb[esa] != UNKNOWN)
+        lc[fill], conf[fill] = fb[esa][fill], 0.45
     return lc, conf
 
 
@@ -158,7 +188,7 @@ def materials(out, lc, road, bld, m=4096):
     Image.fromarray(rgb, 'RGB').save(os.path.join(out, 'cover.png'), optimize=True)
 
 
-def cover(out, sat_file, H, span, road, bld, n=2048):
+def cover(out, sat_file, H, span, road, bld, geo=None, n=2048):
     """F1 only: ground class from the satellite colour + slope (F2 takes the classes from OSM land use).
     cover.png: R base material, G overlay material, B overlay blend 0..255. tint.png: colour map (<= 1, alpha = roughness)."""
     full = Image.open(sat_file).convert('RGB')
@@ -169,13 +199,23 @@ def cover(out, sat_file, H, span, road, bld, n=2048):
     h = np.asarray(Image.fromarray(H).resize((n, n), Image.BILINEAR), np.float32)
     gy, gx = np.gradient(h, span / (n - 1))
     slope = np.degrees(np.arctan(np.hypot(gx, gy)))
-    lc, conf = landcover(sat, slope, tex)
+    esa = None
+    if geo is not None:
+        # ESA WorldCover on the same grid (row 0 = north), ~4 s of range requests
+        lat0, lon0, m_lat, m_lon = geo
+        t = (np.arange(n) + 0.5) / n * span - span / 2
+        X, Zs = np.meshgrid(t, t)
+        try:
+            esa = worldcover.read(lat0 - Zs / m_lat, lon0 + X / m_lon)
+        except Exception as ex:
+            print('WorldCover unavailable, colour only:', ex)
+    lc, conf = landcover(sat, slope, tex, esa)
     k = road.shape[0] // n
     road_n = road.reshape(n, k, n, k).max(axis=(1, 3))
     bld_n = bld.reshape(n, k, n, k).max(axis=(1, 3))
     lc[road_n > 0], conf[road_n > 0] = ROAD, 1.0
     lc[bld_n > 0], conf[bld_n > 0] = ROOF, 1.0
-    Image.fromarray(np.dstack([lc, (conf * 255).astype(np.uint8), np.zeros_like(lc)]), 'RGB').save(
+    Image.fromarray(np.dstack([lc, (conf * 255).astype(np.uint8), esa if esa is not None else np.zeros_like(lc)]), 'RGB').save(
         os.path.join(out, 'landcover.png'), optimize=True)
     materials(out, lc, road, bld)
     # colour map: satellite relative to its local mean, mild, never brighter than 1
@@ -205,16 +245,20 @@ def main(out, lat0, lon0, name):
     x0, y0 = int(np.floor(px.min())) - 2, int(np.floor(py.min())) - 2
     x1, y1 = int(np.ceil(px.max())) + 3, int(np.ceil(py.max())) + 3
     mosaic = np.zeros((y1 - y0, x1 - x0), np.float32)
-    for ty_ in range(y0 // 256, y1 // 256 + 1):
-        for tx_ in range(x0 // 256, x1 // 256 + 1):
-            req = urllib.request.Request(URL.format(z=Z, x=tx_, y=ty_), headers={'User-Agent': 'meridiano-tools'})
-            a = np.asarray(Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=30).read())).convert('RGB'), np.float32)
-            h = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
-            sx, sy = tx_ * 256 - x0, ty_ * 256 - y0
-            dx0, dy0 = max(sx, 0), max(sy, 0)
-            dx1, dy1 = min(sx + 256, mosaic.shape[1]), min(sy + 256, mosaic.shape[0])
-            if dx1 > dx0 and dy1 > dy0:
-                mosaic[dy0:dy1, dx0:dx1] = h[dy0 - sy:dy1 - sy, dx0 - sx:dx1 - sx]
+    def get_dem(k):
+        tx_, ty_ = k
+        req = urllib.request.Request(URL.format(z=Z, x=tx_, y=ty_), headers={'User-Agent': 'meridiano-tools'})
+        return k, np.asarray(Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=30).read())).convert('RGB'), np.float32)
+    dem_keys = [(tx_, ty_) for ty_ in range(y0 // 256, y1 // 256 + 1) for tx_ in range(x0 // 256, x1 // 256 + 1)]
+    with ThreadPoolExecutor(16) as ex:
+        dem = list(ex.map(get_dem, dem_keys))
+    for (tx_, ty_), a in dem:
+        h = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+        sx, sy = tx_ * 256 - x0, ty_ * 256 - y0
+        dx0, dy0 = max(sx, 0), max(sy, 0)
+        dx1, dy1 = min(sx + 256, mosaic.shape[1]), min(sy + 256, mosaic.shape[0])
+        if dx1 > dx0 and dy1 > dy0:
+            mosaic[dy0:dy1, dx0:dx1] = h[dy0 - sy:dy1 - sy, dx0 - sx:dx1 - sx]
     # Terrarium has corrupt rows (e.g. two rows ~125 m too low at exactly 50°N, z14 tile 8452/5556):
     # replace pixels far from their 5x5 median.
     p = np.pad(mosaic, 2, mode='edge')
@@ -247,13 +291,13 @@ def main(out, lat0, lon0, name):
     roads, buildings = world_builder.build(out, sat, lat0, lon0, span, m_lat, m_lon, cache_dir=os.path.dirname(sat),
                                            store_dir=os.path.join(repo, 'public', 'data', 'sites'))
     road, bld = osm_roads.rasterize(roads, buildings, span)
-    cover(out, sat, H, span, road, bld)
+    cover(out, sat, H, span, road, bld, geo=(lat0, lon0, m_lat, m_lon))
     meta = {
         'version': 1, 'name': name, 'lat': lat0, 'lon': lon0, 'sizeM': SIZE_M, 'borderM': BORDER_M,
         'height': {'file': 'height.bin', 'n': N, 'spanM': span, 'min': float(H.min()), 'max': float(H.max())},
         'time': {'hour': 15.5, 'dayOfYear': 250}, 'weather': {'cloud': 0.35, 'fog': 0.15},
         'cover': {'file': 'cover.png', 'n': 4096}, 'landcover': {'file': 'landcover.png', 'n': 2048}, 'tint': {'file': 'tint.png', 'n': 2048},
-        'sources': ['Terrarium / Mapzen elevation on AWS Open Data (z14)', 'Esri World Imagery (z15)'],
+        'sources': ['Terrarium / Mapzen elevation on AWS Open Data (z14)', 'Esri World Imagery (z15)', 'ESA WorldCover 2021 v200 (CC-BY 4.0)'],
     }
     with open(os.path.join(out, 'battle.json'), 'w', encoding='utf-8') as f:
         json.dump(meta, f, indent=1)

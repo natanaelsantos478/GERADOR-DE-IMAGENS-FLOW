@@ -111,7 +111,9 @@ def markings(tiles, latlon, width):
     return {'centre': ctype, 'edge': bool(e > 0.45), 'painted': round(float(painted), 2), 'samples': n}
 
 
-def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, cache_dir, store_dir, analyse=True, read_radius=2000.0):
+def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, cache_dir, store_dir, analyse=True, read_radius=1500.0):
+    """read_radius: the photo is analysed in detail (roofs, road paint) only this close to the battle centre;
+    beyond it rules decide. Keeps a first visit to a new place well under a minute."""
     half = span / 2
     s_, n_ = lat0 - half / m_lat, lat0 + half / m_lat
     w_, e_ = lon0 - half / m_lon, lon0 + half / m_lon
@@ -126,16 +128,12 @@ def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, cache_dir, store_dir, a
     rnd = lambda pts: [[round(x, 2), round(z, 2)] for x, z in pts]
     t0 = time.time()
 
-    # z18 tiles only where buildings and marked roads are (prefetched in parallel)
-    if analyse:
-        keys = set()
-        for el in data['elements']:
-            t = el.get('tags', {})
-            if 'building' in t or t.get('highway') in MARKED:
-                for p in el.get('geometry', [])[::3]:
-                    keys.add((int(tiles.px(p['lat'], p['lon'])[0] // 256), int(tiles.px(p['lat'], p['lon'])[1] // 256)))
-        got = tiles.prefetch(keys)
-        print(f'HIRES tiles {len(keys)} (downloaded {got}) {time.time() - t0:.0f}s')
+    # Roofs: no high-resolution photos any more (too heavy for a load). Material from the colour of the ordinary
+    # satellite photo already downloaded (sat, ~3 m) inside the footprint; shape from OSM tags or rules.
+    # Dry regions (desert colour, little green) default to flat concrete roofs, as built there.
+    g = sat[..., 1] - np.maximum(sat[..., 0], sat[..., 2])
+    arid = bool(float((g > 0.02).mean()) < 0.25 and float(sat.mean()) > 0.42)
+    print('ARID' if arid else 'TEMPERATE', round(float((g > 0.02).mean()), 3), round(float(sat.mean()), 3))
 
     # z19 photo reading of the paved roads within read_radius of the battle centre (parallel prefetch)
     tiles19 = hires.Tiles(cache_dir, z=19)
@@ -159,7 +157,7 @@ def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, cache_dir, store_dir, a
                             gx = (lo + 180) / 360 * tiles19.n * 256
                             gy = (1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * tiles19.n * 256
                             keys.add((int(gx // 256), int(gy // 256)))
-        got = tiles19.prefetch(keys, workers=16)
+        got = tiles19.prefetch(keys, workers=24)
         print(f'READ tiles z19 {len(keys)} (downloaded {got}) {time.time() - t0:.0f}s')
 
     buildings, roads = [], []
@@ -178,9 +176,11 @@ def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, cache_dir, store_dir, a
         prm = store.get('b', el['id'], cla, clo, h)
         if prm is None:
             area = abs(sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))) / 2
-            an = roofs.analyse(tiles, ll) if analyse and area >= 25 else None
+            an = _roof_colour(sat, to_sat, pts, arid) if area >= 25 else None
             rect = rectangularity(pts)
-            shape, mat, src = roofs.decide(an, t.get('roof:shape'), area, rect, t['building'], tiles.m_per_px(cla))
+            shape, mat, src = roofs.decide(an, t.get('roof:shape'), area, rect, t['building'], 3.0)
+            if arid and not t.get('roof:shape') and shape in ('gable', 'hip', 'pyramid'):
+                shape, src = 'flat', 'rule:arid'
             if t.get('roof:colour') in ('white', '#ffffff'):
                 mat = 'white'
             prm = {'roof': shape, 'mat': mat, 'src': src, 'col': an['color'] if an else None}
@@ -227,7 +227,7 @@ def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, cache_dir, store_dir, a
                 surface, src = ('dirt' if hw in ('track', 'path', 'bridleway') else 'paved'), 'guess'
             width, wsrc = road_width(t, hw, base_w)
             mk = None
-            if analyse and surface == 'paved' and hw in MARKED and width >= 4.5:
+            if False:   # z18 paint reading replaced by the z19 road reader below (and too heavy for a load)
                 mk = markings(tiles, ll, width)
             prm = {'surface': surface, 'src': src, 'w': round(width, 2), 'wsrc': wsrc, 'mk': mk}
             store.put('r', el['id'], ll[0][0], ll[0][1], h, prm)
@@ -338,3 +338,28 @@ def rectangularity(pts):
         a, b = p @ d, p @ n
         best = min(best, np.ptp(a) * np.ptp(b))
     return float(area / best) if best > 0 else 0.0
+
+
+def _roof_colour(sat, to_sat, pts, arid):
+    """Roof material from the mean colour of the ordinary satellite photo inside the footprint (no extra download)."""
+    xs, ys = zip(*[to_sat(x, z) for x, z in pts])
+    h, w = sat.shape[:2]
+    x0, x1 = max(0, int(min(xs))), min(w - 1, int(max(xs)) + 1)
+    y0, y1 = max(0, int(min(ys))), min(h - 1, int(max(ys)) + 1)
+    if x1 <= x0 or y1 <= y0:
+        return None
+    c = sat[y0:y1 + 1, x0:x1 + 1].reshape(-1, 3).mean(0)
+    r, g, b = float(c[0]), float(c[1]), float(c[2])
+    v = max(r, g, b)
+    sv = (v - min(r, g, b)) / max(v, 1e-3)
+    if v > 0.72 and sv < 0.15:
+        mat = 'white'
+    elif r > g + 0.06 and sv > 0.22:
+        mat = 'tiles'
+    elif g > r + 0.03 and g > b:
+        mat = 'green'
+    elif v < 0.3:
+        mat = 'flat_grey' if arid else 'slate'
+    else:
+        mat = 'flat_grey' if arid or sv < 0.12 else 'metal'
+    return {'material': mat, 'split': 0.0, 'curv': 0.0, 'period_px': 0.0, 'color': [round(r, 3), round(g, 3), round(b, 3)]}

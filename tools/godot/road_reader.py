@@ -31,10 +31,10 @@ def strip(tiles, pts, width, to_latlon):
     z = np.interp(s, cum, p[:, 1])
     # smoothed direction (over ~6 m) so the strip does not kink at OSM vertices
     k = max(1, int(3.0 / ALONG))
-    dx = np.gradient(np.convolve(x, np.ones(2 * k + 1) / (2 * k + 1), mode='same'))
-    dz = np.gradient(np.convolve(z, np.ones(2 * k + 1) / (2 * k + 1), mode='same'))
-    dx[:k], dz[:k] = dx[k], dz[k]
-    dx[-k:], dz[-k:] = dx[-k - 1], dz[-k - 1]
+    ker = np.ones(2 * k + 1) / (2 * k + 1)
+    # padded 'valid' convolution keeps the length also on strips shorter than the kernel
+    dx = np.gradient(np.convolve(np.pad(x, k, mode='edge'), ker, mode='valid'))
+    dz = np.gradient(np.convolve(np.pad(z, k, mode='edge'), ker, mode='valid'))
     n = np.hypot(dx, dz) + 1e-9
     nx, nz = -dz / n, dx / n                     # left normal
     half = width / 2 + MARGIN
