@@ -473,5 +473,15 @@
   "size_m": 7.0,
   "tris": 34999,
   "source_tris": 67180
+ },
+ "fighter_su34": {
+  "size_m": 23.3,
+  "tris": 21585,
+  "source_tris": 21585
+ },
+ "fighter_su37": {
+  "size_m": 22.2,
+  "tris": 35000,
+  "source_tris": 110898
  }
 }
