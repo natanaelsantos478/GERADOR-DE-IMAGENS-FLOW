@@ -7,10 +7,12 @@
 - turned so the longest side of the footprint runs along X (minimum-area rectangle of the convex hull);
 - origin at the centre of the base, scale in metres (kept if plausible for the kind, else set to its typical height);
 - triangles reduced to the kind's budget, textures to 512 px;
-- writes <out>/<id>.glb and <out>/<id>.json: footprint w x d, height h, floors, roof (flat / pitched), tris.
+- writes <out>/<id>.glb and <out>/<id>.json: footprint w x d, height h, fill (share of the w x d rectangle covered
+  from above), floors, roof (flat / pitched), tris.
 """
 import bpy, bmesh, json, math, os, sys
 from mathutils import Matrix, Vector, geometry
+from mathutils.bvhtree import BVHTree
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 SRC, OUT, MID, KIND = argv[:4]
@@ -120,6 +122,21 @@ if k != 1.0:
 if size.x < 2.0 or size.z < 2.0 or size.x / max(size.z, 0.01) > 30:
     fail(f'odd size {size}')
 
+# footprint fill: share of the bounding rectangle the building covers seen from above (rays on a 32 x 32 grid).
+# The game puts a whole model only on a rectangular footprint and only a model that fills its rectangle, so the
+# walls fall on the real outline (an L-shaped model would leave a corner of the footprint empty).
+tree = BVHTree.FromPolygons([v.co.copy() for v in ob.data.vertices], [list(p.vertices) for p in ob.data.polygons])
+hit = 0
+N = 32
+for i in range(N):
+    for j in range(N):
+        x = (i + 0.5) / N * size.x - size.x / 2
+        y = (j + 0.5) / N * size.y - size.y / 2
+        loc, nrm, idx, dist = tree.ray_cast(Vector((x, y, size.z + 1.0)), Vector((0, 0, -1)))
+        if loc is not None and loc.z > 0.3:
+            hit += 1
+fill = hit / (N * N)
+
 # triangle budget
 tris = sum(len(p.vertices) - 2 for p in ob.data.polygons)
 if tris > BUDGET[KIND]:
@@ -153,6 +170,6 @@ except TypeError:
     bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_apply=True,
                               export_image_format='JPEG', export_yup=True)
 meta = {'kind': KIND, 'w': round(size.x, 2), 'd': round(size.y, 2), 'h': round(size.z, 2),
-        'floors': max(1, round(size.z / 3.2)), 'roof': roof, 'tris': tris, 'rescaled': k != 1.0}
+        'fill': round(fill, 3), 'floors': max(1, round(size.z / 3.2)), 'roof': roof, 'tris': tris, 'rescaled': k != 1.0}
 json.dump(meta, open(os.path.join(OUT, MID + '.json'), 'w'))
 print('BUILDING', MID, json.dumps(meta), flush=True)

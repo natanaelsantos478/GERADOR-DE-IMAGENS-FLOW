@@ -34,6 +34,8 @@ var _hlod := {}              # cell -> MeshInstance3D (block version)
 var _loaded := {}            # cell -> true while its detailed version is built (even when empty)
 var models: BuildingModels   # artist models fitted to footprints (null or empty: procedural only)
 var use_models := true
+var lat := 0.0               # map centre: picks the building style region
+var lon := 0.0
 var _mm := {}                # cell -> [MultiMeshInstance3D] (fitted models, one per model)
 var fitted := 0
 
@@ -46,7 +48,8 @@ func build_all(world: Dictionary, t: Terrain3D) -> void:
 	_mat.set_shader_parameter("nrm", load("res://assets/buildings/building_nrm.png"))
 	if use_models:
 		models = BuildingModels.new()
-		print("BUILDING MODELS ", models.cat.size())
+		models.region = BuildingModels.region_at(lat, lon)
+		print("BUILDING MODELS ", models.cat.size(), " region ", models.region)
 	var list: Array = world.get("buildings", [])
 	for b in list:
 		var c := _cell_of(b.p[0])

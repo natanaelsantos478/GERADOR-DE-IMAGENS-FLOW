@@ -2,9 +2,8 @@
 
   SKETCHFAB_TOKEN=... COUNT=320 python tools/models/predios/buscar_predios.py <out dir>
 
-Search API: downloadable models, licence CC Attribution or CC0 only, most liked first, one search per building
-kind (house, townhouse, apartment, office, skyscraper, shop, warehouse, church, regional styles) up to a quota
-per kind. Scenes, interiors, kits, ruins and toy styles are left out by name. Writes <out>/<id>.glb and
+Search API: downloadable models, licence CC Attribution or CC0 only, most liked first, searches per region and
+kind (STYLES: the building style of each part of the world) up to a quota each. Scenes, interiors, kits, ruins and toy styles are left out by name. Writes <out>/<id>.glb and
 <out>/list.json ({id: {uid, kind, title, author, url, license, license_url, faces}}).
 """
 import io, json, os, re, sys, time, urllib.parse, urllib.request, zipfile
@@ -14,37 +13,102 @@ TOKEN = os.environ.get('SKETCHFAB_TOKEN', '')
 COUNT = int(os.environ.get('COUNT', '320') or 320)
 UA = {'User-Agent': 'meridiano-models'}
 
-# kind -> (quota, search phrases, max faces)
-KINDS = {
-    'house':      (80, ['house', 'family house', 'suburban house', 'cottage', 'farmhouse', 'wooden house', 'brick house', 'villa'], 150000),
-    'townhouse':  (30, ['townhouse', 'row house', 'brownstone', 'terraced house'], 150000),
-    'apartment':  (45, ['apartment building', 'residential building', 'block of flats', 'tenement building'], 250000),
-    'office':     (30, ['office building', 'commercial building', 'bank building'], 250000),
-    'skyscraper': (30, ['skyscraper', 'high rise building', 'tower building'], 300000),
-    'shop':       (25, ['shop building', 'store building', 'gas station', 'restaurant building'], 150000),
-    'warehouse':  (20, ['warehouse', 'factory building', 'industrial building', 'hangar'], 150000),
-    'civic':      (15, ['church', 'mosque', 'school building', 'town hall'], 250000),
-    'regional':   (45, ['adobe house', 'mud brick house', 'arabic house', 'middle east building', 'japanese house',
-                        'chinese house', 'soviet apartment', 'khrushchevka', 'favela house', 'african hut',
-                        'mediterranean house', 'european old building', 'latin american house'], 200000),
+# region -> kind -> (quota, search phrases). Building style follows the country: the game picks the models of the
+# map's region (building_models.gd), so each region gets its own houses, blocks, shops and churches.
+STYLES = {
+    'north_america': {
+        'house': (25, ['american house', 'suburban house', 'farmhouse', 'wooden house']),
+        'townhouse': (10, ['brownstone', 'townhouse', 'row house']),
+        'apartment': (15, ['new york apartment building', 'apartment building', 'tenement building']),
+        'office': (12, ['office building', 'bank building', 'commercial building']),
+        'skyscraper': (15, ['skyscraper', 'new york building', 'high rise building']),
+        'shop': (8, ['gas station', 'store building', 'diner']),
+        'warehouse': (10, ['warehouse', 'factory building', 'barn']),
+        'civic': (5, ['church', 'school building'])},
+    'western_europe': {
+        'house': (18, ['european house', 'english cottage', 'german house', 'french house']),
+        'townhouse': (10, ['terraced house', 'european townhouse', 'dutch house']),
+        'apartment': (12, ['european apartment building', 'paris building', 'haussmann']),
+        'office': (5, ['london office building', 'european office building']),
+        'shop': (6, ['european shop', 'corner shop']),
+        'civic': (4, ['european church', 'town hall'])},
+    'eastern_europe': {
+        'house': (12, ['russian house', 'wooden russian house', 'dacha', 'izba']),
+        'apartment': (14, ['soviet apartment', 'khrushchevka', 'panel building', 'soviet building']),
+        'civic': (4, ['orthodox church']),
+        'warehouse': (3, ['soviet factory']),
+        'shop': (2, ['soviet shop', 'kiosk'])},
+    'mediterranean': {
+        'house': (12, ['mediterranean house', 'greek house', 'spanish house', 'italian house']),
+        'apartment': (5, ['italian building', 'spanish building']),
+        'civic': (3, ['mediterranean church'])},
+    'middle_east': {
+        'house': (14, ['arabic house', 'middle east house', 'iraq house', 'syria house', 'mud brick house']),
+        'apartment': (10, ['middle east building', 'arabic building', 'syria building']),
+        'civic': (5, ['mosque']),
+        'shop': (6, ['arabic shop', 'middle east shop', 'market building'])},
+    'africa': {
+        'house': (10, ['african house', 'african hut', 'mud house', 'rondavel']),
+        'shop': (2, ['african shop']),
+        'civic': (3, ['african mosque', 'african church'])},
+    'south_asia': {
+        'house': (6, ['indian house', 'pakistan house', 'afghan house']),
+        'apartment': (4, ['indian building']),
+        'civic': (2, ['hindu temple'])},
+    'east_asia': {
+        'house': (10, ['japanese house', 'chinese house', 'korean house']),
+        'apartment': (8, ['hong kong building', 'chinese apartment', 'japanese apartment']),
+        'shop': (5, ['japanese shop', 'chinese shop']),
+        'civic': (4, ['japanese temple', 'chinese temple', 'pagoda']),
+        'skyscraper': (3, ['asian skyscraper'])},
+    'latin_america': {
+        'house': (12, ['latin american house', 'mexican house', 'favela house', 'brazilian house', 'colonial house']),
+        'apartment': (5, ['latin american building', 'brazil building']),
+        'civic': (3, ['colonial church'])},
 }
-SKIP = re.compile(r'interior|room|kitchen|bedroom|bathroom|scene|diorama|\bcity\b|\btown\b(?! hall)|village|street|'
-                  r'\bkit\b|pack|collection|ruin|destroy|abandon|lego|minecraft|voxel|cartoon|toon|stylized|stylised|'
-                  r'chibi|low ?poly|lowpoly|game ?asset ?set|map|level|district|neighbo|miniature|toy|dollhouse|'
-                  r'sketch|wip|test|floor ?plan|blueprint|furniture|hallway|corridor|stair|bench|box|shelv|lamp|light|'
-                  r'statue|sofa|chair|table|plant|shield|boat|ship|car|truck|robot|sci-?fi|fantasy|medieval|witch|'
-                  r'tree ?house|gothic|post-?apoc|apocalyp|war.?damag|damaged|bombed|isometric|pixel|abound|entry|wedding|'
-                  r'zombie|horror|haunted|prop|weapon|'
+MAX_FACES = {'house': 150000, 'townhouse': 150000, 'apartment': 250000, 'office': 250000, 'skyscraper': 300000,
+             'shop': 150000, 'warehouse': 150000, 'civic': 250000}
+# a place named in the title wins over the search phrase (a "[France]" shop found by "corner shop")
+NAME_REGION = [
+    (r'france|paris|belgi|nivelles|mons\b|london|england|english|brit|ireland|cork|german|dutch|amsterdam|'
+     r'netherland|swiss|austria|scandinav|swed|norw|danish|denmark|bordeaux|angers|troyes', 'western_europe'),
+    (r'russia|soviet|ussr|ukrain|khrushch|panel|belarus|poland|polish|czech|karelia|orthodox|dacha|izba', 'eastern_europe'),
+    (r'italy|italian|spain|spanish|greece|greek|portug|mediterr|croatia|malta', 'mediterranean'),
+    (r'arab|middle.?east|iraq|syria|iran|persian|saudi|dubai|qatar|yemen|morocc|egypt|jordan|leban|mosque|adobe', 'middle_east'),
+    (r'japan|china|chinese|korea|hong.?kong|taiwan|pagoda|asian|tokyo|shanghai|singapore', 'east_asia'),
+    (r'india|pakistan|afghan|nepal|bangla|hindu', 'south_asia'),
+    (r'mexic|brazil|favela|latin|argentin|peru|colomb|cuba|colonial', 'latin_america'),
+    (r'africa|kenya|nigeria|ethiop|congo|rondavel|\bhut\b', 'africa'),
+    (r'new.?york|america|usa\b|atlanta|chicago|brownstone|suburban|diner|flatiron|chrysler', 'north_america'),
+]
+
+
+def region_of(name, default):
+    for rx, reg in NAME_REGION:
+        if re.search(rx, name, re.I):
+            return reg
+    return default
+
+
+SKIP = re.compile(r'interior|\broom|kitchen|bedroom|bathroom|scene|diorama|\bcity\b|\btown\b(?! hall)|village|street|'
+                  r'\bkit\b|\bpack\b|collection|ruin|destroy|abandon|lego|minecraft|voxel|cartoon|\btoon|stylized|'
+                  r'stylised|chibi|low ?poly|lowpoly|game ?asset ?set|\bmap\b|\blevel\b|district|neighbo|miniature|'
+                  r'\btoy\b|dollhouse|sketch|\bwip\b|\btest|floor ?plan|blueprint|furniture|hallway|corridor|stair|'
+                  r'bench|\bbox|shelv|\blamp|\blights?\b|statue|sofa|chair|table|\bplant\b|shield|\bboat|\bship\b|'
+                  r'\bcar\b|truck|robot|sci-?fi|fantasy|medieval|witch|tree ?house|gothic|post-?apoc|apocalyp|'
+                  r'war.?damag|damaged|bombed|isometric|pixel|abound|\bentry|wedding|zombie|horror|haunted|\bprops?\b|'
+                  r'weapon|'
                   # rips of commercial games: not the uploader's to licence
-                  r'silent hill|pubg|gta|fortnite|call of duty|cod|halo|fallout|skyrim|zelda|pok[eé]mon|minecraft|'
-                  r'resident evil|counter.?strike|cs:?go|dust ?2|half.?life|battlefield|rust|ripped|rip', re.I)
+                  r'silent hill|pubg|\bgta\b|fortnite|call of duty|\bcod\b|\bhalo\b|fallout|skyrim|zelda|pok[eé]mon|'
+                  r'resident evil|counter.?strike|cs:?go|dust ?2|half.?life|battlefield|\brust\b|ripped|\brip\b', re.I)
 # the name must say it is a building of some kind
-KEEP = re.compile(r'house|home|cottage|villa|bungalow|cabin|hut|farm|barn|building|tower|skyscraper|high.?rise|'
-                  r'apartment|flat|block|tenement|condo|brownstone|townhouse|terrace|row ?house|khrushchev|panel|'
-                  r'office|bank|hotel|shop|store|market|restaurant|caf[eé]|bar|pub|gas station|petrol|'
-                  r'warehouse|factory|industrial|hangar|depot|plant|mill|church|chapel|cathedral|mosque|temple|'
-                  r'school|hall|station|library|museum|hospital|dacha|izba|adobe|riad|minka|machiya|favela|'
-                  r'casa|maison|haus|dom', re.I)
+KEEP = re.compile(r'house|home|cottage|villa|bungalow|cabin|\bhut\b|farm|barn|building|tower|skyscraper|high.?rise|'
+                  r'apartment|\bflats?\b|\bblock\b|tenement|condo|brownstone|townhouse|terrace|row ?house|khrushch|'
+                  r'panel|office|\bbank\b|hotel|\bshop|\bstore\b|market|restaurant|caf[eé]|\bbar\b|\bpub\b|'
+                  r'gas station|petrol|warehouse|factory|industrial|hangar|depot|\bmill\b|church|chapel|cathedral|'
+                  r'mosque|temple|school|\bhall\b|station|library|museum|hospital|dacha|izba|adobe|riad|minka|'
+                  r'machiya|favela|\bcasa\b|maison|\bhaus\b|\bdom\b|diner|kiosk|haussmann|pagoda|hanok|rondavel|'
+                  r'\bmud\b|dutch', re.I)
 OK_LICENCES = ('CC Attribution', 'CC0 Public Domain', 'Public Domain')
 
 
@@ -105,40 +169,44 @@ def download(uid, dst):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    scale = COUNT / sum(k[0] for k in KINDS.values())
+    total = sum(q for kinds in STYLES.values() for q, _ in kinds.values())
+    scale = COUNT / total
     picked, seen = {}, set()
-    for kind, (quota, phrases, max_faces) in KINDS.items():
-        want = max(1, round(quota * scale))
-        cands = []
-        for q in phrases:
-            for c in search(q, max_faces, want):
-                if c[0] not in seen:
-                    seen.add(c[0])
-                    cands.append(c)
-        # alternate between the phrases' results so a kind is not all one phrase
-        got = 0
-        for uid, name, faces in cands:
-            if got >= want:
-                break
-            info = json.loads(get(f'https://api.sketchfab.com/v3/models/{uid}'))
-            lic = (info.get('license') or {})
-            if not any(lic.get('label', '').startswith(x) for x in OK_LICENCES) or 'NonCommercial' in lic.get('label', ''):
-                continue
-            mid = f'{kind}_{got + 1:03d}'
-            dst = os.path.join(OUT, mid + '.glb')
-            try:
-                if not download(uid, dst):
+    for region, kinds in STYLES.items():
+        for kind, (quota, phrases) in kinds.items():
+            want = max(1, round(quota * scale))
+            cands = []
+            for q in phrases:
+                for c in search(q, MAX_FACES[kind], want):
+                    if c[0] not in seen:
+                        seen.add(c[0])
+                        cands.append(c)
+            got = 0
+            for uid, name, faces in cands:
+                if got >= want:
+                    break
+                reg = region_of(name, region)
+                info = json.loads(get(f'https://api.sketchfab.com/v3/models/{uid}'))
+                lic = (info.get('license') or {})
+                if not any(lic.get('label', '').startswith(x) for x in OK_LICENCES) or 'NonCommercial' in lic.get('label', ''):
                     continue
-            except Exception as ex:
-                print('FAIL', mid, uid, ex, flush=True)
-                continue
-            picked[mid] = {'uid': uid, 'kind': kind, 'title': info.get('name'),
-                           'author': (info.get('user') or {}).get('displayName') or (info.get('user') or {}).get('username'),
-                           'url': info.get('viewerUrl'), 'license': lic.get('label'), 'license_url': lic.get('url'), 'faces': faces}
-            got += 1
-            print('GOT', mid, faces, 'faces', name[:60], flush=True)
-            time.sleep(4)
-        print('KIND', kind, got, '/', want, flush=True)
+                n = sum(1 for e in picked.values() if e['region'] == reg and e['kind'] == kind) + 1
+                mid = f'{reg}_{kind}_{n:03d}'
+                dst = os.path.join(OUT, mid + '.glb')
+                try:
+                    if not download(uid, dst):
+                        continue
+                except Exception as ex:
+                    print('FAIL', mid, uid, ex, flush=True)
+                    continue
+                picked[mid] = {'uid': uid, 'kind': kind, 'region': reg, 'title': info.get('name'),
+                               'author': (info.get('user') or {}).get('displayName') or (info.get('user') or {}).get('username'),
+                               'url': info.get('viewerUrl'), 'license': lic.get('label'), 'license_url': lic.get('url'),
+                               'faces': faces}
+                got += 1
+                print('GOT', mid, faces, 'faces', name[:60], flush=True)
+                time.sleep(4)
+            print('KIND', region, kind, got, '/', want, flush=True)
     json.dump(picked, open(os.path.join(OUT, 'list.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('TOTAL', len(picked), flush=True)
 

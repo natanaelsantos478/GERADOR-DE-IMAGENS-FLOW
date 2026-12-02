@@ -106,6 +106,8 @@ func _ready() -> void:
 		var bld := BuildingField.new()
 		add_child(bld)
 		bld.use_models = not _debug_flags.has("models")
+		bld.lat = pack.meta.get("lat", 0.0)
+		bld.lon = pack.meta.get("lon", 0.0)
 		bld.build_all(world, terrain)
 		bld.focus = rig
 		bld.build_near_now(rig.global_position)

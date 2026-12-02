@@ -2,7 +2,7 @@
 
   python tools/models/predios/catalogo.py <download dir with list.json> <built dir> <repo root>
 
-Writes <built>/catalog.json: {id: {kind, w, d, h, floors, roof, tris}} for every model that was built, and merges
+Writes <built>/catalog.json: {id: {kind, region, w, d, h, fill, floors, roof, tris}} for every model that was built, and merges
 their authors and licences into tools/models/model_credits.json (CC Attribution requires the credit).
 """
 import json, os, sys
@@ -16,6 +16,7 @@ for mid in sorted(lst):
         continue
     m = json.load(open(meta))
     os.remove(meta)
+    m['region'] = lst[mid].get('region', 'north_america')
     cat[mid] = m
 json.dump(cat, open(os.path.join(BUILT, 'catalog.json'), 'w', encoding='utf-8'), indent=1)
 
@@ -35,5 +36,6 @@ for mid in cat:
 open(os.path.join(BUILT, 'LICENSE.txt'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
 kinds = {}
 for m in cat.values():
-    kinds[m['kind']] = kinds.get(m['kind'], 0) + 1
+    k = m['region'] + '/' + m['kind']
+    kinds[k] = kinds.get(k, 0) + 1
 print('CATALOG', len(cat), 'of', len(lst), kinds)

@@ -1,16 +1,35 @@
 extends RefCounted
 ## Artist-made building and house models (godot/assets/buildings_models, built in the cloud by
-## .github/workflows/buildings.yml) fitted to OSM footprints: the model whose kind, footprint and height come
-## closest is turned along the footprint's long side and stretched to it, within limits that keep its windows
-## and doors believable. Footprints no model fits keep the procedural building.
+## .github/workflows/buildings.yml) fitted to OSM footprints:
+##  - style follows the map's region (models of that part of the world first, then its neighbours);
+##  - the building keeps the exact OSM outline: a whole model goes only on a rectangular footprint, only a model
+##    that fills its own rectangle, scaled exactly to that rectangle (and to the real height when known), within
+##    limits that keep its windows and doors believable. Every other footprint keeps the procedural building.
 
 const DIR := "res://assets/buildings_models/"
 const STRETCH := 0.28        # footprint stretch allowed per axis (±28 %)
 const SKEW := 0.2            # extra stretch of one axis against the other (keeps proportions)
-const MIN_RECT := 0.82       # footprint fill of its oriented rectangle (L / T / courtyard shapes keep the procedural)
+const MIN_RECT := 0.93       # footprint fill of its oriented rectangle (L / T / courtyard shapes keep the procedural)
+const MODEL_FILL := 0.9      # the model must cover its own rectangle seen from above (no recesses, no L shapes)
 
-var cat := {}                # id -> {kind, w, d, h, roof}
-var by_kind := {}            # kind -> [id]
+# where a region has no model of a kind, its neighbours in style lend theirs (never a far-off style)
+const NEAR := {
+	"north_america": ["western_europe"],
+	"western_europe": ["mediterranean", "north_america"],
+	"eastern_europe": ["western_europe"],
+	"mediterranean": ["western_europe", "middle_east"],
+	"middle_east": ["africa", "mediterranean", "south_asia"],
+	"africa": ["middle_east"],
+	"south_asia": ["middle_east"],
+	"east_asia": [],
+	"latin_america": ["mediterranean"],
+}
+# modern towers, offices and sheds look alike everywhere: any region may lend them last
+const GLOBAL_KINDS := ["skyscraper", "office", "warehouse"]
+
+var cat := {}                # id -> {kind, region, w, d, h, fill, roof}
+var by_kind := {}            # "region/kind" -> [id]
+var region := "north_america"
 var _mesh := {}              # id -> Mesh (null when it failed to load)
 
 
@@ -21,12 +40,56 @@ func _init() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(f))
 	if not d is Dictionary:
 		return
-	cat = d
-	for id in cat.keys():
-		var k: String = cat[id].kind
+	for id in d.keys():
+		var m: Dictionary = d[id]
+		if float(m.get("fill", 0.0)) < MODEL_FILL:
+			continue
+		cat[id] = m
+		var k: String = String(m.get("region", "north_america")) + "/" + String(m.kind)
 		if not by_kind.has(k):
 			by_kind[k] = []
 		by_kind[k].append(id)
+
+
+## Building style region of a place (rough boxes by latitude / longitude, as the map packs carry no country).
+static func region_at(lat: float, lon: float) -> String:
+	if lon < -30.0:
+		return "north_america" if lat > 30.0 or (lat > 24.0 and lon < -100.0) else "latin_america"
+	if lat > 35.0 and lon < 20.0:
+		return "mediterranean" if lat < 44.0 and lon > -10.0 else "western_europe"
+	if lat > 44.0 and lon < 180.0 and lon >= 20.0:
+		return "eastern_europe"
+	if lat > 36.0 and lat <= 44.0 and lon >= 20.0 and lon < 30.0:
+		return "mediterranean"
+	if lat > 36.0 and lon >= 50.0 and lon < 90.0:
+		return "eastern_europe"       # Caucasus / Central Asia: Soviet blocks and houses
+	if lat > 12.0 and lat <= 44.0 and lon >= -17.0 and lon < 63.0:
+		return "middle_east"           # North Africa, Levant, Arabia, Iran
+	if lat <= 15.0 and lon >= -20.0 and lon < 52.0:
+		return "africa"
+	if lon >= 60.0 and lon < 92.0:
+		return "south_asia"
+	if lon >= 92.0 and lat > -12.0:
+		return "east_asia"
+	return "western_europe"         # Australia, New Zealand
+
+
+## Model ids of a kind for this region: its own, then its neighbours', then (modern kinds) any region.
+func ids(kind: String) -> Array:
+	var own: Array = by_kind.get(region + "/" + kind, [])
+	if not own.is_empty():
+		return own
+	for r in NEAR.get(region, []):
+		var near: Array = by_kind.get(r + "/" + kind, [])
+		if not near.is_empty():
+			return near
+	if kind in GLOBAL_KINDS:
+		var all := []
+		for k in by_kind.keys():
+			if k.ends_with("/" + kind):
+				all.append_array(by_kind[k])
+		return all
+	return []
 
 
 func empty() -> bool:
@@ -91,7 +154,7 @@ static func kinds_for(osm: String, h: float, area: float) -> Array:
 func fit(kinds: Array, c: Vector2, dir: Vector2, L: float, W: float, h: float, real: bool, y: float, seed: int) -> Dictionary:
 	var cands := []
 	for k in kinds:
-		for id in by_kind.get(k, []):
+		for id in ids(k):
 			var m: Dictionary = cat[id]
 			var sx := L / maxf(float(m.w), 0.1)
 			var sz := W / maxf(float(m.d), 0.1)
