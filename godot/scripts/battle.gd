@@ -98,6 +98,7 @@ func _ready() -> void:
 		rmat.shader = load("res://shaders/road.gdshader")
 		rmat.set_shader_parameter("alb", load("res://assets/buildings/road_alb.png"))
 		rmat.set_shader_parameter("nrm", load("res://assets/buildings/road_nrm.png"))
+		bridges.focus = rig
 		bridges.build(bmat, rmat)
 		bridges.visible = not _debug_flags.has("bridges")
 		print("CITY %s %d ms" % ["bridges.build", Time.get_ticks_msec() - t0])
@@ -105,6 +106,8 @@ func _ready() -> void:
 		var bld := BuildingField.new()
 		add_child(bld)
 		bld.build_all(world, terrain)
+		bld.focus = rig
+		bld.build_near_now(rig.global_position)
 		_buildings = bld
 		bld.visible = not _debug_flags.has("buildings")
 		print("CITY %s %d ms" % ["bld.build_all", Time.get_ticks_msec() - t0])
@@ -327,6 +330,8 @@ func _take_shots() -> void:
 		print("SHOT %s frame %.1f ms gpu %.1f ms render-cpu %.1f ms draws %d prims %d" % [v[0], frame_ms, gpu / 30.0, cpu / 30.0,
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+		if _debug_flags.has("dump"):
+			_dump_heavy(v[0])
 	if only_rag or _args().get("views", "") == "combat":
 		await _ragdoll_test()
 	if only_ai:
@@ -659,3 +664,55 @@ func _sides_from_args() -> Array:
 		p.y = terrain.data.get_height(p)
 		out.append(p)
 	return out
+
+
+## Profiling (`--off dump`): the pieces with the most triangles in the camera's view, by owner node.
+func _dump_heavy(view: String) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var planes := cam.get_frustum()
+	var by := {}
+	for g in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+		var gi := g as GeometryInstance3D
+		if not gi.is_visible_in_tree():
+			continue
+		var tris := 0
+		var aabb := AABB()
+		if gi is MeshInstance3D and (gi as MeshInstance3D).mesh:
+			tris = _mesh_tris((gi as MeshInstance3D).mesh)
+			aabb = gi.global_transform * (gi as MeshInstance3D).mesh.get_aabb()
+		elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh and (gi as MultiMeshInstance3D).multimesh.mesh:
+			var mm := (gi as MultiMeshInstance3D).multimesh
+			var n := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
+			tris = _mesh_tris(mm.mesh) * n
+			aabb = gi.global_transform * gi.get_aabb()
+		else:
+			continue
+		if gi.visibility_range_end > 0.0 and aabb.get_center().distance_to(cam.global_position) - aabb.size.length() * 0.5 > gi.visibility_range_end:
+			continue
+		var inside := true
+		for pl in planes:
+			var far := aabb.position + Vector3(aabb.size.x if pl.normal.x < 0 else 0.0, aabb.size.y if pl.normal.y < 0 else 0.0, aabb.size.z if pl.normal.z < 0 else 0.0)
+			if pl.distance_to(far) > 0.0:
+				inside = false
+				break
+		if not inside:
+			continue
+		var owner_name := String(gi.get_parent().name) + "/" + gi.get_class()
+		if not by.has(owner_name):
+			by[owner_name] = [0, 0, 0]
+		by[owner_name][0] += tris
+		by[owner_name][1] += 1
+		by[owner_name][2] = maxi(by[owner_name][2], tris)
+	var keys := by.keys()
+	keys.sort_custom(func(a, b): return by[a][0] > by[b][0])
+	for k in keys.slice(0, 8):
+		print("DUMP %s %s tris %d nodes %d biggest %d" % [view, k, by[k][0], by[k][1], by[k][2]])
+
+
+static func _mesh_tris(m: Mesh) -> int:
+	var t := 0
+	for s in m.get_surface_count():
+		var a := m.surface_get_arrays(s)
+		var idx = a[Mesh.ARRAY_INDEX]
+		t += (idx.size() if idx != null and idx.size() > 0 else (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
+	return t

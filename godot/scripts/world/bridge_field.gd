@@ -194,38 +194,80 @@ func _embank(end: Vector2, dir: Vector2, rise: float, w: float) -> void:
 ## One concrete mesh and one road-surface mesh per 256 m cell, drawn only within FAR of the camera
 ## (a city has hundreds of bridges: one map-wide mesh was drawn from everywhere). Tangents are written per face,
 ## so no slow generate_tangents pass over millions of vertices.
+## Streaming: only the cells within FAR of the camera focus are built (at load: those around the start), the
+## others a cell per frame as the camera comes near, and dropped again when it goes away.
 const CELL := 256.0
 const FAR := 2000.0
 
+var focus: Node3D
+var _by_cell := {}            # Vector2i -> [bridge dict]
+var _built := {}              # Vector2i -> [MeshInstance3D]
+var _mats := []
+
 
 func build(building_mat: Material, road_mat: Material) -> void:
-	var cells := {}
+	_mats = [building_mat, road_mat]
 	for b in bridges:
 		var line: PackedVector2Array = b.line
 		var mid := line[line.size() / 2]
 		var c := Vector2i(floori(mid.x / CELL), floori(mid.y / CELL))
-		if not cells.has(c):
-			var cst := SurfaceTool.new()
-			cst.begin(Mesh.PRIMITIVE_TRIANGLES)
-			var sst := SurfaceTool.new()
-			sst.begin(Mesh.PRIMITIVE_TRIANGLES)
-			cells[c] = [cst, sst]
-		_bridge(b, cells[c][0], cells[c][1])
-	for c in cells.keys():
-		for pair in [[cells[c][0], building_mat, true], [cells[c][1], road_mat, false]]:
-			var st: SurfaceTool = pair[0]
-			var mesh := st.commit()
-			if mesh.get_surface_count() == 0:
-				continue
-			var mi := MeshInstance3D.new()
-			mi.mesh = mesh
-			mi.material_override = pair[1]
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if pair[2] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mi.visibility_range_end = FAR
-			mi.visibility_range_end_margin = 150.0
-			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-			add_child(mi)
-	print("BRIDGES ", count, " cells ", cells.size(), " embankment vertices ", embank_vertices)
+		if not _by_cell.has(c):
+			_by_cell[c] = []
+		_by_cell[c].append(b)
+	if focus:
+		var p := Vector2(focus.global_position.x, focus.global_position.z)
+		for c in _by_cell.keys():
+			if _centre(c).distance_to(p) < FAR:
+				_build_cell(c)
+	print("BRIDGES ", bridges.size(), " cells ", _by_cell.size(), " built now ", _built.size(), " embankment vertices ", embank_vertices)
+
+
+func _centre(c: Vector2i) -> Vector2:
+	return Vector2((c.x + 0.5) * CELL, (c.y + 0.5) * CELL)
+
+
+func _process(_dt: float) -> void:
+	if focus == null or _mats.is_empty():
+		return
+	var p := Vector2(focus.global_position.x, focus.global_position.z)
+	var best := Vector2i.ZERO
+	var bd := INF
+	for c in _by_cell.keys():
+		var d := _centre(c).distance_to(p)
+		if d < FAR and not _built.has(c) and d < bd:
+			bd = d
+			best = c
+		elif d > FAR + CELL * 2.0 and _built.has(c):
+			for mi in _built[c]:
+				mi.queue_free()
+			_built.erase(c)
+	if bd < INF:
+		_build_cell(best)
+
+
+func _build_cell(c: Vector2i) -> void:
+	var cst := SurfaceTool.new()
+	cst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sst := SurfaceTool.new()
+	sst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for b in _by_cell[c]:
+		_bridge(b, cst, sst)
+	var list := []
+	for pair in [[cst, _mats[0], true], [sst, _mats[1], false]]:
+		var st: SurfaceTool = pair[0]
+		var mesh := st.commit()
+		if mesh.get_surface_count() == 0:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = pair[1]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if pair[2] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = FAR
+		mi.visibility_range_end_margin = 150.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(mi)
+		list.append(mi)
+	_built[c] = list
 
 
 func _bridge(b: Dictionary, cst: SurfaceTool, sst: SurfaceTool) -> void:

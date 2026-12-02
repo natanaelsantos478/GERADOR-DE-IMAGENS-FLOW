@@ -185,21 +185,34 @@ func _box(size: Vector3) -> ArrayMesh:
 func _mm(mesh: Mesh, xs: Array, mat: Material, idx: PackedFloat32Array) -> void:
 	if xs.is_empty():
 		return
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = not idx.is_empty()
-	mm.mesh = mesh
-	mm.instance_count = xs.size()
+	# one multimesh per 256 m cell: the draw distance is measured from each cell, not from the middle of the map
+	# (one map-wide multimesh drew every sign of the city near the centre and none anywhere else)
+	var by := {}
 	for i in xs.size():
-		mm.set_instance_transform(i, xs[i])
-		if not idx.is_empty():
-			mm.set_instance_custom_data(i, Color(idx[i], 0, 0, 0))
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm
-	if mat:
-		mi.material_override = mat
-	mi.visibility_range_end = FAR
-	add_child(mi)
+		var o: Vector3 = (xs[i] as Transform3D).origin
+		var c := Vector2i(floori(o.x / 256.0), floori(o.z / 256.0))
+		if not by.has(c):
+			by[c] = []
+		by[c].append(i)
+	for c in by.keys():
+		var ks: Array = by[c]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = not idx.is_empty()
+		mm.mesh = mesh
+		mm.instance_count = ks.size()
+		for j in ks.size():
+			mm.set_instance_transform(j, xs[ks[j]])
+			if not idx.is_empty():
+				mm.set_instance_custom_data(j, Color(idx[ks[j]], 0, 0, 0))
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		if mat:
+			mi.material_override = mat
+		mi.visibility_range_end = FAR
+		mi.visibility_range_end_margin = 60.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(mi)
 
 
 const SEG_CELL := 32.0

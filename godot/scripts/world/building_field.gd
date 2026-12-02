@@ -3,9 +3,17 @@ extends Node3D
 ## 3D buildings from the OSM footprints of the pack (world.json): walls extruded on the real relief,
 ## gable / hip / flat roofs by type and size. One mesh + one material per 256 m cell (Texture2DArray,
 ## windows drawn by the shader) and an occluder per cell so hidden geometry behind houses is skipped.
+## Streaming with HLOD, as open-world city games do:
+##  - every cell has a cheap block version (each house a plain prism at its real height, same facade shader,
+##    no shadows) built at load and drawn out to FAR;
+##  - the detailed version (roof shapes, occluders, shadows) is built only for the cells within DETAIL_R of the
+##    camera focus, a cell per frame, and dropped again when the focus moves away. Where it exists, the block
+##    version of that cell hides itself beyond the hand-over distance.
 
 const CELL := 256.0
 const FAR := 6000.0
+const DETAIL_R := 800.0      # detailed cells within this distance of the focus
+const HANDOVER := 700.0      # camera distance where a detailed cell hands over to its block version
 
 enum Wall { STONE, SANDSTONE, BRICK, PLASTER, CONCRETE, CORRUGATED }
 enum Roof { SLATE = 6, TILES = 7, SHEET = 8, FLAT = 9, WHITE = 10, GREEN = 11 }
@@ -20,6 +28,9 @@ var _mi := {}                # cell -> MeshInstance3D
 var _oi := {}                # cell -> OccluderInstance3D
 var _mat: ShaderMaterial
 var destroyed := 0
+var focus: Node3D            # camera focus (the rig): what is near gets the detailed version
+var _hlod := {}              # cell -> MeshInstance3D (block version)
+var _loaded := {}            # cell -> true while its detailed version is built (even when empty)
 
 
 func build_all(world: Dictionary, t: Terrain3D) -> void:
@@ -35,11 +46,164 @@ func build_all(world: Dictionary, t: Terrain3D) -> void:
 		if not _by_cell.has(c):
 			_by_cell[c] = []
 		_by_cell[c].append(b)
-	for b in list:
-		_building(b)
-	for c in _cells.keys():
-		_commit(c)
-	print("BUILDINGS ", count, " tris ", tris, " cells ", _cells.size())
+	for c in _by_cell.keys():
+		_build_hlod(c)
+	print("BUILDINGS ", list.size(), " block tris ", tris, " cells ", _by_cell.size())
+
+
+## Detailed cells around p now (loading screen), before the first frame.
+func build_near_now(p: Vector3) -> void:
+	for c in _by_cell.keys():
+		if _cell_centre(c).distance_to(Vector2(p.x, p.z)) < DETAIL_R:
+			_build_detail(c)
+
+
+func _process(_dt: float) -> void:
+	if focus == null:
+		return
+	var p := Vector2(focus.global_position.x, focus.global_position.z)
+	var best := Vector2i.ZERO
+	var bd := INF
+	for c in _by_cell.keys():
+		var d := _cell_centre(c).distance_to(p)
+		if d < DETAIL_R and not _loaded.has(c) and d < bd:
+			bd = d
+			best = c
+		elif d > DETAIL_R + CELL and _loaded.has(c):
+			_drop_detail(c)
+	if bd < INF:
+		_build_detail(best)
+
+
+func _cell_centre(c: Vector2i) -> Vector2:
+	return Vector2((c.x + 0.5) * CELL, (c.y + 0.5) * CELL)
+
+
+func _build_detail(c: Vector2i) -> void:
+	_cells.erase(c)
+	for b in _by_cell[c]:
+		if not b.get("_gone", false):
+			_building(b)
+	_commit(c)
+	_loaded[c] = true
+	if _hlod.has(c) and _mi.has(c):
+		_hlod[c].visibility_range_begin = HANDOVER
+		_hlod[c].visibility_range_begin_margin = 60.0
+
+
+func _drop_detail(c: Vector2i) -> void:
+	_cells.erase(c)
+	_loaded.erase(c)
+	for d in [_mi, _oi]:
+		if d.has(c):
+			d[c].queue_free()
+			d.erase(c)
+	if _hlod.has(c):
+		_hlod[c].visibility_range_begin = 0.0
+
+
+## Block version of a cell: each house a prism on its footprint (simplified to its oriented rectangle when the
+## outline is long), flat top at the eave, the facade shader with windows; no roof shapes, no shadows.
+func _build_hlod(c: Vector2i) -> void:
+	if _hlod.has(c):
+		_hlod[c].queue_free()
+		_hlod.erase(c)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var any := false
+	for b in _by_cell[c]:
+		if b.get("_gone", false):
+			continue
+		var pts := PackedVector2Array()
+		for q in b.p:
+			var v := Vector2(q[0], q[1])
+			if pts.is_empty() or pts[pts.size() - 1].distance_to(v) > 0.3:
+				pts.append(v)
+		if pts.size() > 3 and pts[0].distance_to(pts[pts.size() - 1]) < 0.3:
+			pts.remove_at(pts.size() - 1)
+		pts = _simplify(pts)
+		if pts.size() < 3:
+			continue
+		var area := absf(_area(pts))
+		if area < 8.0:
+			continue
+		if pts.size() > 8:
+			pts = _obb(pts)
+		var centre := Vector2.ZERO
+		for q in pts:
+			centre += q
+		centre /= pts.size()
+		var lo := INF
+		var hi := -INF
+		for q in pts:
+			var h := terrain.data.get_height(Vector3(q.x, 0, q.y))
+			if is_nan(h):
+				lo = NAN
+				break
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+		if is_nan(lo):
+			continue
+		var dense: bool = _density.get(c, 0) > 70
+		var spec := _spec(b, area, dense, hash(Vector2i(int(centre.x * 10), int(centre.y * 10))))
+		var base := lo - 0.6
+		var top: float = hi + float(spec.height)
+		var col := Color(spec.floor_h / 10.0 if spec.windows else 0.0, (hi - base) / 10.0, (top - base) / 40.0, spec.tint)
+		for i in pts.size():
+			var a := pts[i]
+			var bb := pts[(i + 1) % pts.size()]
+			var L := a.distance_to(bb)
+			_quad(st, [Vector3(a.x, base, a.y), Vector3(bb.x, base, bb.y), Vector3(bb.x, top, bb.y), Vector3(a.x, top, a.y)],
+				[Vector2(0, 0), Vector2(L, 0), Vector2(L, top - base), Vector2(0, top - base)], Vector2(spec.wall, L), col, _outward(a, bb, centre))
+		var poly := Geometry2D.triangulate_polygon(pts)
+		for k in range(0, poly.size(), 3):
+			var vs := []
+			var uvs := []
+			for q in [pts[poly[k]], pts[poly[k + 1]], pts[poly[k + 2]]]:
+				vs.append(Vector3(q.x, top, q.y))
+				uvs.append(q)
+			_tri(st, vs, uvs, Vector2(Roof.FLAT, -1.0), Color(0.5, 0.5, 0.5, 0.0), Vector3.UP)
+		any = true
+	if not any:
+		return
+	st.generate_tangents()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = _mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = FAR
+	mi.visibility_range_end_margin = 200.0
+	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	if _mi.has(c):
+		mi.visibility_range_begin = HANDOVER
+		mi.visibility_range_begin_margin = 60.0
+	add_child(mi)
+	_hlod[c] = mi
+
+
+## The footprint's oriented bounding rectangle (4 corners).
+static func _obb(p: PackedVector2Array) -> PackedVector2Array:
+	var best := INF
+	var out := p
+	for i in p.size():
+		var d := (p[(i + 1) % p.size()] - p[i]).normalized()
+		if d.length() < 0.5:
+			continue
+		var n := Vector2(-d.y, d.x)
+		var a0 := INF
+		var a1 := -INF
+		var b0 := INF
+		var b1 := -INF
+		for q in p:
+			a0 = minf(a0, q.dot(d))
+			a1 = maxf(a1, q.dot(d))
+			b0 = minf(b0, q.dot(n))
+			b1 = maxf(b1, q.dot(n))
+		var ar := (a1 - a0) * (b1 - b0)
+		if ar < best:
+			best = ar
+			out = PackedVector2Array([d * a0 + n * b0, d * a1 + n * b0, d * a1 + n * b1, d * a0 + n * b1])
+	return out
 
 
 ## One mesh and one occluder for the cell's houses (replaces what the cell had).
@@ -58,8 +222,8 @@ func _commit(c: Vector2i) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = _mat
-	mi.visibility_range_end = FAR
-	mi.visibility_range_end_margin = 200.0
+	mi.visibility_range_end = HANDOVER
+	mi.visibility_range_end_margin = 60.0
 	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_child(mi)
 	_mi[c] = mi
@@ -101,11 +265,9 @@ func destroy_near(p: Vector3, r: float) -> Array:
 				var h := clampf(lv * 0.9, 1.5, 6.0)
 				out.append([Vector3(centre.x, 0, centre.y), size, h])
 	for c in touched.keys():
-		_cells.erase(c)
-		for b in _by_cell[c]:
-			if not b.get("_gone", false):
-				_building(b)
-		_commit(c)
+		if _loaded.has(c):
+			_build_detail(c)
+		_build_hlod(c)
 	for heap in out:
 		_rubble(heap[0], heap[1], heap[2])
 	return out
@@ -187,7 +349,7 @@ func _building(b: Dictionary) -> void:
 			return
 		lo = minf(lo, h)
 		hi = maxf(hi, h)
-	var c := _cell_of([pts[0].x, pts[0].y])
+	var c := _cell_of(b.p[0])         # the cell the house is listed in (streaming builds by that list)
 	var dense: bool = _density.get(c, 0) > 70
 	var spec := _spec(b, area, dense, hash(Vector2i(int(centre.x * 10), int(centre.y * 10))))
 	var base := lo - 0.6

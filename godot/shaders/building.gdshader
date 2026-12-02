@@ -19,6 +19,49 @@ void vertex() {
 	v_c = COLOR;
 }
 
+float rnd(vec3 k) {
+	return fract(sin(dot(k, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+}
+
+// Interior mapping: behind each window a room (bay wide, floor high, 3.5 m deep) is ray-traced in the shader,
+// so the glass shows a back wall, side walls, floor and ceiling with parallax, at no geometry cost.
+// x: metres from the window centre along the wall; fy: metres above this floor; view/normal in view space.
+vec3 interior(float x, float fy, float bay, float fh, float floor_i, vec3 view, vec3 normal, mat4 inv_view, float u, float y0, float y1) {
+	vec3 d = (inv_view * vec4(-view, 0.0)).xyz;
+	vec3 n = normalize((inv_view * vec4(normal, 0.0)).xyz);
+	vec3 t = normalize(cross(vec3(0.0, 1.0, 0.0), n));
+	vec3 r = vec3(dot(d, t), d.y, -dot(d, n));
+	r.z = max(r.z, 0.02);
+	float depth = 3.5;
+	float hw = bay * 0.5;
+	float tx = ((r.x > 0.0 ? hw : -hw) - x) / (abs(r.x) > 1e-4 ? r.x : 1e-4);
+	float ty = ((r.y > 0.0 ? fh : 0.0) - fy) / (abs(r.y) > 1e-4 ? r.y : 1e-4);
+	float tz = depth / r.z;
+	float tt = min(min(tx, ty), tz);
+	vec3 hit = vec3(x, fy, 0.0) + r * tt;
+	float room = rnd(vec3(floor(u / bay), floor_i, bay));
+	vec3 wall = mix(vec3(0.78, 0.72, 0.62), vec3(0.62, 0.68, 0.72), step(0.55, room));
+	vec3 c;
+	if (tt == tz) {
+		c = wall;
+		// furniture: a darker band low on the back wall, a picture or shelf on some rooms
+		if (hit.y < 0.9 && abs(hit.x) < hw * 0.7) c *= 0.55;
+		if (room > 0.7 && hit.y > 1.3 && hit.y < 1.9 && abs(hit.x) < 0.35) c = vec3(0.25, 0.3, 0.35);
+	} else if (tt == ty) {
+		c = r.y > 0.0 ? vec3(0.86) : mix(vec3(0.36, 0.25, 0.16), vec3(0.42, 0.4, 0.38), step(0.5, room));
+	} else {
+		c = wall * 0.78;
+	}
+	// light falls off into the room; some rooms are lit (warm), most are in shade
+	c *= mix(1.0, 0.45, clamp(hit.z / depth, 0.0, 1.0));
+	c *= room < 0.12 ? 0.9 : 0.32;
+	if (room < 0.12) c *= vec3(1.15, 1.0, 0.8);
+	// blinds pulled part way down on some windows
+	float blind = rnd(vec3(floor(u / bay), floor_i, 7.0));
+	if (blind < 0.3 && fy > y1 - (y1 - y0) * (0.25 + blind * 1.5)) c = vec3(0.7, 0.68, 0.62) * 0.75;
+	return c;
+}
+
 void fragment() {
 	vec3 t = vec3(UV / tex_m, v_layer);
 	vec4 a = texture(alb, t);
@@ -74,9 +117,9 @@ void fragment() {
 				if (glass && !door) {
 					// glass: dark, glossy -> reflects the real sky; glazing bars in a cross
 					bool bar = abs(x) < 0.025 || abs(fy - (y0 + y1) * 0.5) < 0.025;
-					col = bar ? vec3(0.85) : vec3(0.03, 0.04, 0.05);
-					rough = bar ? 0.6 : 0.04;
-					spec = bar ? 0.4 : 0.9;
+					col = bar ? vec3(0.85) : interior(x, fy, bay, fh, floor_i, VIEW, NORMAL, INV_VIEW_MATRIX, UV.x, y0, y1);
+					rough = bar ? 0.6 : 0.05;
+					spec = bar ? 0.4 : 0.75;
 					nm = vec3(0.5, 0.5, 1.0);
 				} else if (glass && door) {
 					col = vec3(0.22, 0.13, 0.08) * (0.8 + 0.2 * h * 5.0);
