@@ -8,7 +8,8 @@ import io, json, math, os, urllib.parse, urllib.request
 import numpy as np
 from PIL import Image, ImageDraw
 
-OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
+OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter',
+            'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter']
 
 PAVED = {'asphalt', 'concrete', 'paved', 'paving_stones', 'sett', 'concrete:plates', 'concrete:lanes', 'cobblestone', 'metal'}
 GRAVEL = {'gravel', 'fine_gravel', 'compacted', 'pebblestone', 'unpaved'}

@@ -28,8 +28,6 @@ PH = {
     'shrub_02': ('u_green', 'under', 1.6, 3000, 2),
     'jacaranda_tree': ('t_jacaranda', 'tropical', 12.0, 18000, 1),
     'tree_small_02': ('b_small', 'broadleaf', 8.0, 14000, 1),
-    'fir_tree_01': ('c_fir', 'conifer', 26.0, 20000, 1),
-    'pine_tree_01': ('c_pine', 'conifer', 22.0, 20000, 1),
     'fir_sapling_medium': ('u_fir', 'under_conifer', 3.0, 3000, 1),
     'pine_sapling_medium': ('u_pine', 'under_conifer', 2.5, 3000, 1),
     'fir_sapling': ('u_fir_small', 'under_conifer', 1.2, 2000, 1),
@@ -67,7 +65,7 @@ def evaluated_copy(o):
     me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
     me.transform(o.matrix_world)
     c = bpy.data.objects.new(o.name + '_c', me)
-    scene.collection.objects.link(c)
+    bpy.context.scene.collection.objects.link(c)
     return c
 
 
@@ -130,12 +128,31 @@ def process(path, prefix, species, height, budget, keep):
         finish(o, name, species, height * (1.0 if k == 0 else 0.85))
 
 
+TMP = os.path.join(OUT, '_parts')
+os.makedirs(TMP, exist_ok=True)
+
+
+def one_source(path, *args):
+    """Each source in a fresh Blender session, its trees saved to small files: memory stays low."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    export_objs.clear()
+    process(path, *args)
+    for img in bpy.data.images:
+        if max(img.size) > 1024:
+            img.scale(max(img.size[0] // 2, 1), max(img.size[1] // 2, 1))
+    for t in export_objs:
+        bpy.ops.object.select_all(action='DESELECT')
+        t.select_set(True)
+        bpy.ops.export_scene.gltf(filepath=os.path.join(TMP, t.name + '.glb'), use_selection=True,
+                                  export_format='GLB', export_image_format='AUTO', export_apply=True)
+
+
 for asset, (prefix, species, height, budget, keep) in PH.items():
     files = glob.glob(os.path.join(SRC, 'polyhaven', asset, '*.gltf'))
     if not files:
         print('MISSING', asset)
         continue
-    process(files[0], prefix, species, height, budget, keep)
+    one_source(files[0], prefix, species, height, budget, keep)
 
 SOURCES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model_sources.json'), encoding='utf-8'))
 for k, e in SOURCES['sketchfab']['trees'].items():
@@ -143,11 +160,21 @@ for k, e in SOURCES['sketchfab']['trees'].items():
     if not os.path.exists(f):
         print('MISSING', k)
         continue
-    process(f, 'sf_' + k[len('tree_'):], e['species'], e['height'], e['tris'], e['keep'])
+    one_source(f, 'sf_' + k[len('tree_'):], e['species'], e['height'], e['tris'], e['keep'])
 
-for img in bpy.data.images:
-    if max(img.size) > 1024:
-        img.scale(img.size[0] // 2, img.size[1] // 2)
+# all the small trees in one scene for the combined file and the far-view pictures
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+export_objs.clear()
+for name in meta:
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(TMP, name + '.glb'))
+    new = [o for o in bpy.data.objects if o not in before and o.type == 'MESH']
+    o = new[0]
+    o.name = name
+    o.parent = None
+    o.location = (0, 0, 0)
+    export_objs.append(o)
 
 # ---------------------------------------------------------------------------------------- export + impostors
 for i, t in enumerate(export_objs):
@@ -201,6 +228,8 @@ for t in export_objs:
     scene.render.filepath = os.path.join(OUT, 'impostors', t.name + '_top.png')
     bpy.ops.render.render(write_still=True)
     m['top_y'] = round(min(0.62 * m['height'], m['height'] - 1.0) / m['imp_h'], 3)
+import shutil
+shutil.rmtree(TMP, ignore_errors=True)
 with open(os.path.join(OUT, 'trees_world.json'), 'w') as f:
     json.dump(meta, f, indent=1)
 print('DONE', len(export_objs))

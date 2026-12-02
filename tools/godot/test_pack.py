@@ -1,12 +1,14 @@
 """Builds a test battle pack (relief only) for the Godot battle, from Terrarium z14 tiles.
 
 The real pack builder lives in the web game (docs/BATALHA_GODOT.md, F2); this one only feeds F1.
-Usage: python tools/godot/test_pack.py <pack id> <lat> <lon> [name]
+Usage: python tools/godot/test_pack.py <pack id> <lat> <lon> [name] [--keep]
 Every map is generated into the game's cache, never into the project: <cache>/packs/<pack id>/ (battle.json,
 height.bin float32 LE row-major, row 0 = north edge, +X east, +Z south, ...). Raw downloads go to <cache>/raw and
-learned per-place parameters to <cache>/sites. <cache> = the Godot user folder of the game (MERIDIANO_CACHE overrides).
+learned per-place parameters to <cache>/sites; both are deleted when the map is built. The game deletes the map
+itself when it closes. --keep (while working on one place) keeps the downloads and marks the map to be kept.
+<cache> = the Godot user folder of the game (MERIDIANO_CACHE overrides).
 """
-import io, json, math, os, sys, time, urllib.request
+import io, json, math, os, shutil, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import osm_roads
@@ -510,5 +512,22 @@ def main(out, lat0, lon0, name):
 
 
 if __name__ == '__main__':
-    main(os.path.join(cache_root(), 'packs', sys.argv[1]), float(sys.argv[2]), float(sys.argv[3]),
-         sys.argv[4] if len(sys.argv) > 4 else sys.argv[1])
+    keep = '--keep' in sys.argv
+    args = [a for a in sys.argv[1:] if a != '--keep']
+    out = os.path.join(cache_root(), 'packs', args[0])
+    try:
+        main(out, float(args[1]), float(args[2]), args[3] if len(args) > 3 else args[0])
+    except BaseException:
+        # a failed build leaves nothing behind: no half map, no downloads
+        if not keep:
+            shutil.rmtree(out, ignore_errors=True)
+            for d in ('raw', 'sites'):
+                shutil.rmtree(os.path.join(cache_root(), d), ignore_errors=True)
+        raise
+    if keep:
+        # the game keeps a map with this marker when it closes
+        open(os.path.join(out, 'keep'), 'w').close()
+    else:
+        for d in ('raw', 'sites'):
+            shutil.rmtree(os.path.join(cache_root(), d), ignore_errors=True)
+        print('downloads deleted (map is deleted by the game when it closes)')

@@ -38,7 +38,9 @@ def fetch_extra(cache, s, w, n, e):
             return d
         except Exception as ex:
             last = ex
-    raise last
+    # only details (signs, crossings, airports): the map is still built without them
+    print('OSM details unavailable, map built without signs/crossings/airports:', last)
+    return {'elements': []}
 
 
 def num(v, default=None):

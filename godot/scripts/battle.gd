@@ -2,7 +2,8 @@ extends Node3D
 ## Close battle: reads the battle pack and builds the field from scratch behind a loading screen.
 ## Usage: Godot --path godot -- --battle <pack dir> [--shots <dir>]
 ## Maps are generated on the player's machine into the cache (user://packs/<id>); without --battle the most
-## recently generated one opens.
+## recently generated one opens. The map is deleted when the battle closes, unless it carries a "keep" file or the
+## game runs with --keep (while working on one place, so it is not rebuilt every time).
 
 
 var pack: BattlePack
@@ -605,3 +606,21 @@ func _latest_pack() -> String:
 			best_t = FileAccess.get_modified_time(f)
 			best = root.path_join(d)
 	return best
+
+
+func _exit_tree() -> void:
+	_discard_map()
+
+
+## Deletes this battle's map from the cache (only maps inside user://packs, never a folder given from elsewhere).
+func _discard_map() -> void:
+	if pack == null or OS.get_cmdline_user_args().has("--keep"):
+		return
+	var root := OS.get_user_data_dir().path_join("packs").replace("\\", "/").to_lower()
+	var d := pack.dir.replace("\\", "/").simplify_path()
+	if not d.to_lower().begins_with(root + "/") or FileAccess.file_exists(d.path_join("keep")):
+		return
+	for f in DirAccess.get_files_at(d):
+		DirAccess.remove_absolute(d.path_join(f))
+	DirAccess.remove_absolute(d)
+	print("MAP deleted from the cache: ", d.get_file())
