@@ -281,6 +281,15 @@ func _take_shots() -> void:
 	views.append(["15_montanha_chao", _start, to_peak, 25.0, -0.12])
 	views.append(["16_montanha", peak, to_peak, 3500.0, 0.0])
 	views.append(["17_montanha_lado", peak, to_peak + 90.0, 2500.0, 0.0])
+	# buildings dressed with artist facade modules (views=buildings: only these)
+	var mod_views := []
+	if _buildings != null:
+		var spots: Array = _buildings.mod_spots
+		for i in mini(4, spots.size()):
+			var q: Vector3 = spots[(i * spots.size()) / 4]
+			mod_views.append(["18_modulos_%d" % i, q, 30.0 + i * 80.0, 55.0, 0.02])
+			mod_views.append(["19_modulos_rua_%d" % i, q, 210.0 + i * 80.0, 22.0, 0.08])
+	views.append_array(mod_views)
 	# a street corner with paint, a crossing and signs
 	for n in pack.load_world().get("nodes", []):
 		if n.k == "zebra":
@@ -301,6 +310,8 @@ func _take_shots() -> void:
 	var only_ai: bool = _args().get("views", "") == "ai"
 	var only_film: bool = _args().get("views", "") in ["film", "tour", "action"]
 	views = [] if (only_rag or only_ai or only_film) else (combat_views if only_combat else combat_views + views)
+	if _args().get("views", "") == "buildings":
+		views = mod_views
 	for v in views:
 		if v[0] == "11_tiroteio":
 			v[1] = combat.squads[0].centre().lerp(combat.squads[1].centre(), 0.5)

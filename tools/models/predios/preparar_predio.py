@@ -7,8 +7,9 @@
 - turned so the longest side of the footprint runs along X (minimum-area rectangle of the convex hull);
 - origin at the centre of the base, scale in metres (kept if plausible for the kind, else set to its typical height);
 - triangles reduced to the kind's budget, textures to 512 px;
+- facade modules cut from both long sides (modulos.py), in the same .glb beside the whole model ("whole");
 - writes <out>/<id>.glb and <out>/<id>.json: footprint w x d, height h, fill (share of the w x d rectangle covered
-  from above), floors, roof (flat / pitched), tris.
+  from above), floors, roof (flat / pitched), tris, size (small / medium / large), mod (module measures).
 """
 import bpy, bmesh, json, math, os, sys
 from mathutils import Matrix, Vector, geometry
@@ -160,6 +161,16 @@ for p in ob.data.polygons:
             up_top += p.area
 roof = 'flat' if up_all > 0 and up_top / up_all > 0.5 else 'pitched'
 
+# facade modules (modulos.py): the same file carries the whole model ("whole") and its pieces ("A_g", "A_m", ...)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import modulos
+ob.name = 'whole'
+try:
+    mods, mod_meta = modulos.extract(ob, size, roof)
+except Exception as ex:
+    print('MODULES FAIL', MID, repr(ex), flush=True)
+    mods, mod_meta = [], {}
+
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.object.select_all(action='SELECT')
 glb = os.path.join(OUT, MID + '.glb')
@@ -170,6 +181,9 @@ except TypeError:
     bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_apply=True,
                               export_image_format='JPEG', export_yup=True)
 meta = {'kind': KIND, 'w': round(size.x, 2), 'd': round(size.y, 2), 'h': round(size.z, 2),
-        'fill': round(fill, 3), 'floors': max(1, round(size.z / 3.2)), 'roof': roof, 'tris': tris, 'rescaled': k != 1.0}
+        'fill': round(fill, 3), 'floors': max(1, round(size.z / 3.2)), 'roof': roof, 'tris': tris, 'rescaled': k != 1.0,
+        # house size by footprint: small (< 90 m²), medium (< 220 m²), large
+        'size': 'small' if size.x * size.y < 90 else ('medium' if size.x * size.y < 220 else 'large'),
+        'mod': mod_meta}
 json.dump(meta, open(os.path.join(OUT, MID + '.json'), 'w'))
 print('BUILDING', MID, json.dumps(meta), flush=True)

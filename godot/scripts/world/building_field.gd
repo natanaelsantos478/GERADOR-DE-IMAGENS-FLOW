@@ -36,8 +36,11 @@ var models: BuildingModels   # artist models fitted to footprints (null or empty
 var use_models := true
 var lat := 0.0               # map centre: picks the building style region
 var lon := 0.0
-var _mm := {}                # cell -> [MultiMeshInstance3D] (fitted models, one per model)
+var _mm := {}                # cell -> [MultiMeshInstance3D] (fitted models / facade modules, one per mesh)
 var fitted := 0
+var modded := 0              # buildings dressed with facade modules
+var mod_spots := []          # a corner of the first such buildings (test pictures)
+const MOD_INSET := 0.5       # the core wall steps this far back behind facade modules
 
 
 func build_all(world: Dictionary, t: Terrain3D) -> void:
@@ -67,7 +70,7 @@ func build_near_now(p: Vector3) -> void:
 	for c in _by_cell.keys():
 		if _cell_centre(c).distance_to(Vector2(p.x, p.z)) < DETAIL_R:
 			_build_detail(c)
-	print("BUILDINGS near: artist models fitted ", fitted, " of ", count)
+	print("BUILDINGS near: artist models fitted ", fitted, ", facade modules ", modded, " of ", count)
 
 
 func _process(_dt: float) -> void:
@@ -266,9 +269,12 @@ func _commit_models(c: Vector2i, cell: Dictionary) -> void:
 	var list := []
 	for id in placed.keys():
 		var xs: Array = placed[id]
+		var mesh: Mesh = models.part(id.get_slice("|", 0), id.get_slice("|", 1)) if "|" in id else models.mesh(id)
+		if mesh == null:
+			continue
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = models.mesh(id)
+		mm.mesh = mesh
 		mm.instance_count = xs.size()
 		for i in xs.size():
 			mm.set_instance_transform(i, xs[i])
@@ -423,6 +429,8 @@ func _building(b: Dictionary) -> void:
 	if _fit_model(b, pts, area, spec, lo, hi, cell):
 		count += 1
 		return
+	# facade modules of an artist model on the walls they suit; the core wall steps back behind them
+	var inset := _fit_modules(b, pts, area, spec, lo, eave, cell)
 	var st: SurfaceTool = cell.st
 	var col := Color(spec.floor_h / 10.0 if spec.windows else 0.0, found / 10.0, (eave - base) / 40.0, spec.tint)
 	# walls
@@ -435,8 +443,19 @@ func _building(b: Dictionary) -> void:
 		var B0 := Vector3(bb.x, base, bb.y)
 		var A1 := Vector3(a.x, top, a.y)
 		var B1 := Vector3(bb.x, top, bb.y)
-		_quad(st, [A0, B0, B1, A1], [Vector2(0, 0), Vector2(L, 0), Vector2(L, top - base), Vector2(0, top - base)], Vector2(spec.wall, L), col, n)
 		_occluder(cell, [A0, B0, B1, A1], area)
+		if inset.has(i):
+			var back: Vector2 = -inset[i] * MOD_INSET
+			# the core keeps its foundation at the outline up to the modules' bottom
+			var zf := lo - 0.05
+			_quad(st, [A0, B0, Vector3(bb.x, zf, bb.y), Vector3(a.x, zf, a.y)], [Vector2(0, 0), Vector2(L, 0), Vector2(L, zf - base), Vector2(0, zf - base)], Vector2(spec.wall, L), col, n)
+			var a2 := a + back
+			var b2 := bb + back
+			A0 = Vector3(a2.x, zf, a2.y)
+			B0 = Vector3(b2.x, zf, b2.y)
+			A1 = Vector3(a2.x, top, a2.y)
+			B1 = Vector3(b2.x, top, b2.y)
+		_quad(st, [A0, B0, B1, A1], [Vector2(0, 0), Vector2(L, 0), Vector2(L, top - base), Vector2(0, top - base)], Vector2(spec.wall, L), col, n)
 	# roof colour seen on the photo (tints the texture), alpha 1 marks a known colour
 	var rc = b.get("roof_col")
 	var roof_col := Color(rc[0], rc[1], rc[2], 1.0) if rc != null and mat != "" and trust_photo else Color(0.5, 0.5, 0.5, 0.0)
@@ -514,6 +533,84 @@ func _fit_model(b: Dictionary, pts: PackedVector2Array, area: float, spec: Dicti
 	cell.models[f.id].append(f.xform)
 	fitted += 1
 	return true
+
+
+## Facade modules (BuildingModels.modules_for) along the walls of the exact outline: on each wall the model's bay
+## repeated a whole number of times and stretched a little to its length, storeys stacked from the ground to the
+## eave (the exact height). Long walls get the model's main facade (A, the entrance in the middle of the longest
+## one), short walls its other side (B). Returns {wall index: outward normal} for the walls that got modules.
+func _fit_modules(b: Dictionary, pts: PackedVector2Array, area: float, spec: Dictionary, lo: float, eave: float, cell: Dictionary) -> Dictionary:
+	var out := {}
+	if models == null or models.empty() or not spec.windows:
+		return out
+	# from the lowest ground of the outline (the street side on a slope); the uphill side buries its foot
+	var z0 := lo - 0.05
+	var H := eave - z0
+	if H < 2.5:
+		return out
+	var kinds: Array = BuildingModels.kinds_for(String(b.get("kind", "yes")), float(spec.height), area)
+	var id := models.modules_for(kinds, float(spec.floor_h), area, hash(Vector2i(int(pts[0].x * 10), int(pts[0].y * 10))))
+	if id == "":
+		return out
+	var mod: Dictionary = models.cat[id].mod
+	var ccw := _area(pts) > 0.0
+	var longest := 0.0
+	for i in pts.size():
+		longest = maxf(longest, pts[i].distance_to(pts[(i + 1) % pts.size()]))
+	for i in pts.size():
+		var a := pts[i]
+		var bb := pts[(i + 1) % pts.size()]
+		var L := a.distance_to(bb)
+		if L < 1.5:
+			continue
+		var side := "A" if (L >= longest * 0.5 and mod.has("A")) or not mod.has("B") else "B"
+		if not mod.has(side) or models.part(id, side + "_g") == null:
+			continue
+		var P: Dictionary = mod[side].parts
+		var bay := float(P.g[0])
+		var n := maxi(1, roundi(L / bay))
+		var sx := L / (n * bay)
+		var g := float(P.g[1])
+		var f := float(P.m[1]) if P.has("m") and models.part(id, side + "_m") != null else 0.0
+		var t := float(P.t[1]) if P.has("t") and models.part(id, side + "_t") != null else 0.0
+		var k := maxi(0, roundi((H - g - t) / f)) if f > 0.0 else 0
+		var sy := H / (g + k * f + t)
+		# a bay or storey stretched beyond this would no longer look like the model: plain wall there
+		if sx < 0.7 or sx > 1.45 or sy < 0.7 or sy > 1.45:
+			continue
+		var d := (bb - a) / L
+		var nrm := Vector2(d.y, -d.x) if ccw else Vector2(-d.y, d.x)
+		var start := a
+		# module axes: X along the wall, Y up, +Z out; walk the wall the way that keeps them right-handed
+		if Vector3(d.x, 0, d.y).cross(Vector3.UP).dot(Vector3(nrm.x, 0, nrm.y)) < 0.0:
+			start = bb
+			d = -d
+		var basis := Basis(Vector3(d.x, 0, d.y) * sx, Vector3(0, sy, 0), Vector3(nrm.x, 0, nrm.y))
+		var door := side == "A" and is_equal_approx(L, longest) and P.has("d") and models.part(id, "A_d") != null
+		for j in n:
+			var o := start + d * (j * bay * sx)
+			var y := z0
+			_put(cell, id + "|" + (side + "_d" if door and j == n / 2 else side + "_g"), Transform3D(basis, Vector3(o.x, y, o.y)))
+			y += g * sy
+			for _s in k:
+				_put(cell, id + "|" + side + "_m", Transform3D(basis, Vector3(o.x, y, o.y)))
+				y += f * sy
+			if t > 0.0:
+				_put(cell, id + "|" + side + "_t", Transform3D(basis, Vector3(o.x, y, o.y)))
+		out[i] = nrm
+	if not out.is_empty():
+		modded += 1
+		if mod_spots.size() < 64:
+			mod_spots.append(Vector3(pts[0].x, z0, pts[0].y))
+	return out
+
+
+func _put(cell: Dictionary, key: String, xf: Transform3D) -> void:
+	if not cell.has("models"):
+		cell["models"] = {}
+	if not cell.models.has(key):
+		cell.models[key] = []
+	cell.models[key].append(xf)
 
 
 ## Height, roof and materials from the OSM type, size and how dense the neighbourhood is.

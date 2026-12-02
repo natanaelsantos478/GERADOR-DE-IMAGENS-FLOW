@@ -4,7 +4,10 @@ extends RefCounted
 ##  - style follows the map's region (models of that part of the world first, then its neighbours);
 ##  - the building keeps the exact OSM outline: a whole model goes only on a rectangular footprint, only a model
 ##    that fills its own rectangle, scaled exactly to that rectangle (and to the real height when known), within
-##    limits that keep its windows and doors believable. Every other footprint keeps the procedural building.
+##    limits that keep its windows and doors believable;
+##  - every other footprint (L / T / courtyard / curved outlines, odd sizes) is built from a model's facade
+##    modules (tools/models/predios/modulos.py): its bays repeated along each wall of the exact outline, its
+##    storeys stacked to the exact height, on the procedural core and roof.
 
 const DIR := "res://assets/buildings_models/"
 const STRETCH := 0.28        # footprint stretch allowed per axis (±28 %)
@@ -28,9 +31,10 @@ const NEAR := {
 const GLOBAL_KINDS := ["skyscraper", "office", "warehouse"]
 
 var cat := {}                # id -> {kind, region, w, d, h, fill, roof}
-var by_kind := {}            # "region/kind" -> [id]
+var by_kind := {}            # "region/kind" -> [id] (whole models: fill their rectangle)
+var all_by_kind := {}        # "region/kind" -> [id] (every model: facade modules)
 var region := "north_america"
-var _mesh := {}              # id -> Mesh (null when it failed to load)
+var _mesh := {}              # id -> {node name: Mesh} ("whole", "A_g", ...)
 
 
 func _init() -> void:
@@ -42,10 +46,14 @@ func _init() -> void:
 		return
 	for id in d.keys():
 		var m: Dictionary = d[id]
-		if float(m.get("fill", 0.0)) < MODEL_FILL:
-			continue
 		cat[id] = m
 		var k: String = String(m.get("region", "north_america")) + "/" + String(m.kind)
+		if not all_by_kind.has(k):
+			all_by_kind[k] = []
+		all_by_kind[k].append(id)
+		# whole models only where they fill their rectangle; every model lends its facade modules
+		if float(m.get("fill", 0.0)) < MODEL_FILL:
+			continue
 		if not by_kind.has(k):
 			by_kind[k] = []
 		by_kind[k].append(id)
@@ -96,29 +104,79 @@ func empty() -> bool:
 	return cat.is_empty()
 
 
+## The whole model.
 func mesh(id: String) -> Mesh:
+	var p := _parts_of(id)
+	if p.has("whole"):
+		return p["whole"]
+	return p.values()[0] if not p.is_empty() else null
+
+
+## One facade module of a model ("A_g", "A_m", "A_t", "A_d", "B_g", ...), null when it has none.
+func part(id: String, name: String) -> Mesh:
+	return _parts_of(id).get(name)
+
+
+func _parts_of(id: String) -> Dictionary:
 	if _mesh.has(id):
 		return _mesh[id]
-	var m: Mesh = null
+	var out := {}
 	var ps := load(DIR + id + ".glb") as PackedScene
 	if ps != null:
 		var scene := ps.instantiate()
-		var mi := _first_mesh(scene)
-		if mi != null:
-			m = mi.mesh
+		_collect(scene, out)
 		scene.free()
-	_mesh[id] = m
-	return m
+	_mesh[id] = out
+	return out
 
 
-static func _first_mesh(n: Node) -> MeshInstance3D:
-	if n is MeshInstance3D:
-		return n
+static func _collect(n: Node, out: Dictionary) -> void:
+	if n is MeshInstance3D and n.mesh != null:
+		out[String(n.name).get_slice(".", 0)] = n.mesh
 	for ch in n.get_children():
-		var r := _first_mesh(ch)
-		if r != null:
-			return r
-	return null
+		_collect(ch, out)
+
+
+## A model whose facade modules suit a building of these kinds, storey height and footprint area (best few take
+## turns by seed). Returns its id or "".
+func modules_for(kinds: Array, floor_h: float, area: float, seed: int) -> String:
+	var cands := []
+	for k in kinds:
+		for id in ids_any(k):
+			var m: Dictionary = cat[id]
+			var mod = m.get("mod")
+			if not mod is Dictionary or mod.is_empty():
+				continue
+			var side: Dictionary = mod.get("A", mod.get("B", {}))
+			var fl := float(side.get("floor", 0.0))
+			var score := kinds.find(k) * 0.25
+			if fl > 0.0:
+				score += absf(log(fl / maxf(floor_h, 2.0)))
+			if k in ["house", "townhouse", "shop"]:
+				score += absf(log(float(m.w) * float(m.d) / maxf(area, 10.0))) * 0.3
+			cands.append([score, id])
+	if cands.is_empty():
+		return ""
+	cands.sort_custom(func(a, b): return a[0] < b[0])
+	return cands[absi(seed) % mini(cands.size(), 4)][1]
+
+
+## Like ids(), but also the models that do not fill their rectangle (their facades are still good modules).
+func ids_any(kind: String) -> Array:
+	var own: Array = all_by_kind.get(region + "/" + kind, [])
+	if not own.is_empty():
+		return own
+	for r in NEAR.get(region, []):
+		var near: Array = all_by_kind.get(r + "/" + kind, [])
+		if not near.is_empty():
+			return near
+	if kind in GLOBAL_KINDS:
+		var all := []
+		for k in all_by_kind.keys():
+			if k.ends_with("/" + kind):
+				all.append_array(all_by_kind[k])
+		return all
+	return []
 
 
 ## Model kinds for an OSM building of this type and height (best first).
