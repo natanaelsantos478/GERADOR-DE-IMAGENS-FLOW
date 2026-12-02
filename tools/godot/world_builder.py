@@ -214,7 +214,7 @@ def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, cache_dir, store_dir, a
     for el in data['elements']:
         t = el.get('tags', {})
         hw = t.get('highway')
-        if hw not in osm_roads.CLASS or len(el.get('geometry', [])) < 2:
+        if hw not in osm_roads.CLASS or len(el.get('geometry', [])) < 2 or osm_roads.underground(t):
             continue
         ll = [(p['lat'], p['lon']) for p in el['geometry']]
         pts = [loc(a, b) for a, b in ll]

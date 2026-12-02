@@ -191,22 +191,41 @@ func _embank(end: Vector2, dir: Vector2, rise: float, w: float) -> void:
 			embank_vertices += 1
 
 
+## One concrete mesh and one road-surface mesh per 256 m cell, drawn only within FAR of the camera
+## (a city has hundreds of bridges: one map-wide mesh was drawn from everywhere). Tangents are written per face,
+## so no slow generate_tangents pass over millions of vertices.
+const CELL := 256.0
+const FAR := 2000.0
+
+
 func build(building_mat: Material, road_mat: Material) -> void:
-	var concrete := SurfaceTool.new()
-	concrete.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cells := {}
 	for b in bridges:
-		_bridge(b, concrete, surface)
-	for pair in [[concrete, building_mat, true], [surface, road_mat, false]]:
-		var st: SurfaceTool = pair[0]
-		st.generate_tangents()
-		var mi := MeshInstance3D.new()
-		mi.mesh = st.commit()
-		mi.material_override = pair[1]
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if pair[2] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
-	print("BRIDGES ", count, " embankment vertices ", embank_vertices)
+		var line: PackedVector2Array = b.line
+		var mid := line[line.size() / 2]
+		var c := Vector2i(floori(mid.x / CELL), floori(mid.y / CELL))
+		if not cells.has(c):
+			var cst := SurfaceTool.new()
+			cst.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var sst := SurfaceTool.new()
+			sst.begin(Mesh.PRIMITIVE_TRIANGLES)
+			cells[c] = [cst, sst]
+		_bridge(b, cells[c][0], cells[c][1])
+	for c in cells.keys():
+		for pair in [[cells[c][0], building_mat, true], [cells[c][1], road_mat, false]]:
+			var st: SurfaceTool = pair[0]
+			var mesh := st.commit()
+			if mesh.get_surface_count() == 0:
+				continue
+			var mi := MeshInstance3D.new()
+			mi.mesh = mesh
+			mi.material_override = pair[1]
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if pair[2] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = FAR
+			mi.visibility_range_end_margin = 150.0
+			mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			add_child(mi)
+	print("BRIDGES ", count, " cells ", cells.size(), " embankment vertices ", embank_vertices)
 
 
 func _bridge(b: Dictionary, cst: SurfaceTool, sst: SurfaceTool) -> void:
@@ -326,12 +345,23 @@ func _quad(st: SurfaceTool, a0: Vector3, b0: Vector3, b1: Vector3, a1: Vector3, 
 		return
 	var vs := [a0, b0, b1, a0, b1, a1]
 	var uvs := [uv[0], uv[1], uv[2], uv[0], uv[2], uv[3]]
+	# tangent along the texture's u direction (from the first triangle's UVs)
+	var e1 := b0 - a0
+	var e2 := a1 - a0
+	var d1: Vector2 = uv[1] - uv[0]
+	var d2: Vector2 = uv[3] - uv[0]
+	var det := d1.x * d2.y - d2.x * d1.y
+	var tan := (e1 * d2.y - e2 * d1.y) / det if absf(det) > 1e-6 else e1
+	tan = (tan - n * n.dot(tan)).normalized()
+	if tan.length() < 0.5:
+		tan = Vector3(1, 0, 0)
 	for tri in [[0, 1, 2], [3, 4, 5]]:
 		# double-sided pieces (railings, deck edges): emit both windings
 		for o in [[0, 1, 2], [0, 2, 1]]:
 			var nn := n if o == [0, 1, 2] else -n
 			for k in o:
 				st.set_normal(nn)
+				st.set_tangent(Plane(tan, 1.0))
 				st.set_uv(uvs[tri[k]])
 				st.set_uv2(uv2)
 				st.set_color(col)

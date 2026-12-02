@@ -82,7 +82,7 @@ func build(pack: BattlePack) -> bool:
 
 func _material(pack: BattlePack) -> ShaderMaterial:
 	var look: String = BY_BIOME.get(pack.biome, "green_blue")
-	var region = JSON.parse_string(FileAccess.get_file_as_string(pack.dir.path_join("region.json")))
+	var region = (JSON.parse_string(FileAccess.get_file_as_string(pack.dir.path_join("region.json"))) if FileAccess.file_exists(pack.dir.path_join("region.json")) else null)
 	if region is Dictionary and region.get("water", {}).get("look", "") in LOOKS:
 		look = region.water.look
 	var mat := ShaderMaterial.new()

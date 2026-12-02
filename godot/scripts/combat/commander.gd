@@ -23,6 +23,10 @@ var _map: MapView
 var _map_big := false
 var _layer: CanvasLayer
 var _cross: Label
+var _bar: UnitBar                   # unit cards along the bottom, with the order buttons
+var _banners: Banners               # flags over the units in the 3D view
+var _banner_hits: Array = []        # [Rect2, unit] of the flags drawn this frame (click to select)
+var walk := false                   # orders are given walking instead of running
 # direct control
 var _tank: Tank
 var _man: Soldier
@@ -54,6 +58,12 @@ func setup(s: CombatSim) -> void:
 	add_child(_arrows)
 	_layer = CanvasLayer.new()
 	add_child(_layer)
+	_banners = Banners.new()
+	_banners.commander = self
+	_layer.add_child(_banners)
+	_bar = UnitBar.new()
+	_bar.commander = self
+	_layer.add_child(_bar)
 	_map = MapView.new()
 	_map.commander = self
 	_layer.add_child(_map)
@@ -115,9 +125,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.keycode == KEY_A and e.ctrl_pressed:
 			sel = own.duplicate()
 		elif e.keycode == KEY_G:
-			for u in sel:
-				if u is Squad:
-					u.release()
+			give_back()
 		elif e.keycode == KEY_T:
 			_take_control()
 		elif e.keycode == KEY_C:
@@ -133,9 +141,15 @@ func _unhandled_input(e: InputEvent) -> void:
 		if not e.pressed:
 			var hit = sim._ground_under_mouse(e.position)
 			if hit != null:
-				order(hit, not Input.is_key_pressed(KEY_SHIFT))
+				order(hit, not (walk or Input.is_key_pressed(KEY_SHIFT)))
 		return
 	if e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
+		for bh in _banner_hits:
+			if (bh[0] as Rect2).has_point(e.position):
+				_pick(bh[1], e.ctrl_pressed)
+				if e.double_click:
+					rig.position = _pos(bh[1])
+				return
 		var hit = sim._ground_under_mouse(e.position)
 		if hit == null:
 			return
@@ -292,6 +306,8 @@ func _set_mode(m: Mode) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if m == Mode.DIRECT else Input.MOUSE_MODE_VISIBLE
 	_cross.visible = m == Mode.DIRECT
 	_map.visible = m != Mode.CINEMA
+	_bar.visible = m == Mode.COMMAND
+	_banners.visible = m == Mode.COMMAND
 	sim._hud.visible = m != Mode.CINEMA
 	if m == Mode.CINEMA:
 		_shot_t = 0.0
@@ -375,6 +391,8 @@ func _process(dt: float) -> void:
 	_draw_rings()
 	_draw_arrows()
 	_map.queue_redraw()
+	_bar.queue_redraw()
+	_banners.queue_redraw()
 
 
 func _draw_rings() -> void:
@@ -471,30 +489,42 @@ func _layout_map() -> void:
 	var s := minf(vp.x, vp.y) * 0.82 if _map_big else 240.0
 	_map.size = Vector2(s, s)
 	_map.position = Vector2((vp.x - s) * 0.5, (vp.y - s) * 0.5) if _map_big else Vector2(vp.x - s - 16.0, vp.y - s - 16.0)
+	_banners.size = vp
+	var bw := vp.x - (240.0 + 48.0)
+	_bar.size = Vector2(bw, UnitBar.H)
+	_bar.position = Vector2(16.0, vp.y - UnitBar.H - 16.0)
 
 
 func hud_text() -> String:
-	var t := ""
-	var own := units()
-	for i in own.size():
-		var u = own[i]
-		var mark := ">" if sel.has(u) else " "
-		if u is Squad:
-			t += "%s %d  %s: %d/%d · %s · moral %d%%\n" % [mark, i + 1, u.name, u.alive().size(), u.members.size(), Squad.MODE_NAMES[u.mode], int(u.average("morale") * 100.0)]
-		else:
-			t += "%s %d  %s\n" % [mark, i + 1, _name(u)]
 	var men := sim.enemies_of(sim.player_side).size()
 	var enemy_tanks := 0
 	for tk in sim.tanks:
 		if tk.side != sim.player_side and tk.alive():
 			enemy_tanks += 1
-	t += "Inimigo: %d soldados, %d tanques\n" % [men, enemy_tanks]
-	match mode:
-		Mode.DIRECT:
-			t += "CONTROLE DIRETO · W/S/A/D mover · mouse mirar · clique atirar · T ou Esc sair"
-		_:
-			t += "Clique selecionar (Ctrl soma) · 1-9 unidade · Ctrl+A todas · botão direito mover (Shift andando) · G IA · T controlar · C câmera de cinema · M mapa · WASD/roda câmera"
+	var t := "Inimigo: %d soldados, %d tanques" % [men, enemy_tanks]
+	if mode == Mode.DIRECT:
+		t += "\nCONTROLE DIRETO · W/S/A/D mover · mouse mirar · clique atirar · T ou Esc sair"
 	return t
+
+
+## Unit health 0..1: men standing in a squad, hull points of a tank.
+func health(u) -> float:
+	if u is Squad:
+		return float(u.alive().size()) / maxf(1.0, float(u.members.size()))
+	return clampf(u.hp / 160.0, 0.0, 1.0)
+
+
+func _ok(u) -> bool:
+	return is_instance_valid(u) and ((u is Squad and not u.alive().is_empty()) or (u is Tank and u.alive()))
+
+
+func give_back() -> void:
+	for u in sel:
+		if u is Squad:
+			u.release()
+		elif u is Tank:
+			u.ai = true
+			u.goal_override = Vector3.INF
 
 
 ## Map of the field: land cover colours, the player's units, enemies the player's men can see near them,
@@ -538,7 +568,7 @@ class MapView:
 			if e.button_index == MOUSE_BUTTON_LEFT:
 				commander.rig.position = p
 			elif e.button_index == MOUSE_BUTTON_RIGHT:
-				commander.order(p, not Input.is_key_pressed(KEY_SHIFT))
+				commander.order(p, not (commander.walk or Input.is_key_pressed(KEY_SHIFT)))
 			accept_event()
 
 	func _draw() -> void:
@@ -577,3 +607,200 @@ class MapView:
 		var cp := _to_map(commander.rig.position)
 		draw_arc(cp, 6.0, 0, TAU, 16, Color(1, 1, 1), 1.5)
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.5), false, 1.0)
+
+
+## Unit cards along the bottom of the screen (as in Total War): one card per unit with its number key, kind,
+## strength (men standing or hull) and morale; click selects (Ctrl adds), double click goes to the unit.
+## Above the cards, the order buttons.
+class UnitBar:
+	extends Control
+
+	const H := 150.0
+	const CARD := Vector2(118, 104)
+	const BTN_H := 30.0
+	var commander: Commander
+	var _cards: Array = []      # [Rect2, unit]
+	var _buttons: Array = []    # [Rect2, id, label, on]
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _has_point(p: Vector2) -> bool:
+		for c in _cards:
+			if (c[0] as Rect2).has_point(p):
+				return true
+		for b in _buttons:
+			if (b[0] as Rect2).has_point(p):
+				return true
+		return false
+
+	func _gui_input(e: InputEvent) -> void:
+		if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
+			return
+		for b in _buttons:
+			if (b[0] as Rect2).has_point(e.position):
+				_press(b[1])
+				accept_event()
+				return
+		for c in _cards:
+			if (c[0] as Rect2).has_point(e.position):
+				commander._pick(c[1], e.ctrl_pressed)
+				if e.double_click:
+					commander.rig.position = commander._pos(c[1])
+				accept_event()
+				return
+
+	func _press(id: String) -> void:
+		match id:
+			"all":
+				commander.sel = commander.units().duplicate()
+			"run":
+				commander.walk = false
+			"walk":
+				commander.walk = true
+			"ai":
+				commander.give_back()
+			"take":
+				commander._take_control()
+			"cine":
+				commander._set_mode(Commander.Mode.CINEMA)
+			"map":
+				commander._map_big = not commander._map_big
+				commander._layout_map()
+
+	func _draw() -> void:
+		var f := ThemeDB.fallback_font
+		var own := commander.units()
+		_cards.clear()
+		_buttons.clear()
+		# order buttons
+		var defs := [["all", "Todas (Ctrl+A)", false], ["run", "Correr", not commander.walk], ["walk", "Andar (Shift)", commander.walk],
+			["ai", "Devolver à IA (G)", false], ["take", "Controlar (T)", false], ["cine", "Câmera cinema (C)", false],
+			["map", "Mapa (M)", commander._map_big]]
+		var x := 0.0
+		for d in defs:
+			var w := f.get_string_size(d[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 22.0
+			var r := Rect2(x, 0, w, BTN_H)
+			draw_rect(r, Color(0.16, 0.42, 0.22, 0.92) if d[2] else Color(0.08, 0.09, 0.1, 0.82))
+			draw_rect(r, Color(1, 1, 1, 0.35), false, 1.0)
+			draw_string(f, Vector2(x + 11, 21), d[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1))
+			_buttons.append([r, d[0]])
+			x += w + 6.0
+		# hint for the right button
+		var hint := "Botão direito no chão ou no mapa: mover a seleção" if not commander.sel.is_empty() else "Clique num cartão ou numa bandeira para selecionar"
+		draw_string(f, Vector2(x + 8, 21), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.85))
+		# cards
+		var y := BTN_H + 10.0
+		x = 0.0
+		for i in own.size():
+			if x + CARD.x > size.x:
+				break
+			var u = own[i]
+			var r := Rect2(x, y, CARD.x, CARD.y)
+			_cards.append([r, u])
+			_card(f, r, u, i, commander.sel.has(u))
+			x += CARD.x + 6.0
+
+	func _card(f: Font, r: Rect2, u, i: int, on: bool) -> void:
+		draw_rect(r, Color(0.13, 0.2, 0.14, 0.92) if on else Color(0.07, 0.08, 0.09, 0.85))
+		draw_rect(r, Color(0.4, 1.0, 0.5) if on else Color(1, 1, 1, 0.3), false, 2.0 if on else 1.0)
+		var o := r.position
+		# number key and kind
+		if i < 9:
+			draw_string(f, o + Vector2(7, 18), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.9, 0.4))
+		var hp := commander.health(u)
+		if u is Squad:
+			# one dot per man: standing in white, fallen in dark red
+			var men: Array = u.members
+			var cols := 8
+			for k in men.size():
+				var c := Vector2(30 + (k % cols) * 10, 12 + (k / cols) * 10)
+				var up: bool = is_instance_valid(men[k]) and men[k].alive()
+				draw_circle(o + c, 3.5, Color(0.92, 0.95, 0.9) if up else Color(0.45, 0.12, 0.1))
+			var nm: String = u.name
+			draw_string(f, o + Vector2(7, 60), nm, HORIZONTAL_ALIGNMENT_LEFT, CARD.x - 12, 13, Color(1, 1, 1))
+			draw_string(f, o + Vector2(7, 76), Squad.MODE_NAMES[u.mode], HORIZONTAL_ALIGNMENT_LEFT, CARD.x - 12, 12, Color(0.75, 0.85, 1.0))
+			_bar(o + Vector2(7, 84), CARD.x - 14, hp, Color(0.35, 0.9, 0.4).lerp(Color(0.95, 0.25, 0.2), 1.0 - hp))
+			_bar(o + Vector2(7, 93), CARD.x - 14, u.average("morale"), Color(0.35, 0.6, 1.0))
+		else:
+			# tank seen from above: hull, turret and gun
+			var c := o + Vector2(CARD.x * 0.5 + 8, 26)
+			var col := Color(0.8, 0.85, 0.75)
+			draw_rect(Rect2(c - Vector2(24, 11), Vector2(48, 22)), col)
+			draw_rect(Rect2(c - Vector2(24, 11), Vector2(48, 4)), col.darkened(0.4))
+			draw_rect(Rect2(c + Vector2(-24, 7), Vector2(48, 4)), col.darkened(0.4))
+			draw_circle(c, 8.0, col.darkened(0.2))
+			draw_line(c, c + Vector2(30, 0), col.darkened(0.2), 3.0)
+			draw_string(f, o + Vector2(7, 60), u.label, HORIZONTAL_ALIGNMENT_LEFT, CARD.x - 12, 13, Color(1, 1, 1))
+			var st := "ordem do jogador" if u.goal_override != Vector3.INF else ("IA" if u.ai else "aguarda ordem")
+			draw_string(f, o + Vector2(7, 76), st, HORIZONTAL_ALIGNMENT_LEFT, CARD.x - 12, 12, Color(0.75, 0.85, 1.0))
+			_bar(o + Vector2(7, 84), CARD.x - 14, hp, Color(0.35, 0.9, 0.4).lerp(Color(0.95, 0.25, 0.2), 1.0 - hp))
+
+	func _bar(p: Vector2, w: float, v: float, col: Color) -> void:
+		draw_rect(Rect2(p, Vector2(w, 6)), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(p, Vector2(w * clampf(v, 0.0, 1.0), 6)), col)
+
+
+## Flags over the units in the 3D view: the player's with their number (green when selected) and a strength bar,
+## enemies the player's men can see in red. Clicking a flag selects the unit (handled by the commander).
+class Banners:
+	extends Control
+
+	var commander: Commander
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		commander._banner_hits.clear()
+		var cam := commander.rig.cam
+		var f := ThemeDB.fallback_font
+		var own := commander.units()
+		var eyes := []
+		for i in own.size():
+			var u = own[i]
+			eyes.append(commander._pos(u))
+			var on: bool = commander.sel.has(u)
+			var col := Color(0.3, 0.9, 0.4) if on else Color(0.25, 0.5, 0.95)
+			var r = _flag(cam, f, commander._pos(u) + Vector3(0, 9.0 if u is Squad else 6.0, 0), str(i + 1) if i < 9 else "", col, commander.health(u))
+			if r != null:
+				commander._banner_hits.append([r, u])
+		var sim := commander.sim
+		for s in sim.squads:
+			if s.side == sim.player_side or s.alive().is_empty():
+				continue
+			var c: Vector3 = s.centre()
+			for e in eyes:
+				if e.distance_to(c) < 700.0:
+					_flag(cam, f, c + Vector3(0, 9.0, 0), "", Color(0.9, 0.2, 0.15), -1.0)
+					break
+		for t in sim.tanks:
+			if t.side == sim.player_side or not t.alive():
+				continue
+			for e in eyes:
+				if e.distance_to(t.global_position) < 900.0:
+					_flag(cam, f, t.global_position + Vector3(0, 6.0, 0), "", Color(0.9, 0.2, 0.15), -1.0)
+					break
+
+	func _flag(cam: Camera3D, f: Font, p: Vector3, txt: String, col: Color, hp: float):
+		if cam.is_position_behind(p):
+			return null
+		var d := cam.global_position.distance_to(p)
+		if d > 6000.0:
+			return null
+		var s := cam.unproject_position(p)
+		if not Rect2(Vector2.ZERO, size).has_point(s):
+			return null
+		var k := clampf(1.3 - d / 3000.0, 0.65, 1.0)
+		var w := 26.0 * k
+		var h := 20.0 * k
+		draw_line(s, s - Vector2(0, h + 10.0 * k), Color(0, 0, 0, 0.8), 2.0)
+		var r := Rect2(s - Vector2(0, h + 10.0 * k), Vector2(w, h))
+		draw_rect(r, col)
+		draw_rect(r, Color(0, 0, 0, 0.8), false, 1.0)
+		if txt != "":
+			draw_string(f, r.position + Vector2(7 * k, h - 5 * k), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, int(15 * k), Color(1, 1, 1))
+		if hp >= 0.0:
+			draw_rect(Rect2(r.position + Vector2(0, h + 1), Vector2(w, 3)), Color(0, 0, 0, 0.8))
+			draw_rect(Rect2(r.position + Vector2(0, h + 1), Vector2(w * hp, 3)), Color(0.35, 0.9, 0.4).lerp(Color(0.95, 0.25, 0.2), 1.0 - hp))
+		return r.grow(4.0)

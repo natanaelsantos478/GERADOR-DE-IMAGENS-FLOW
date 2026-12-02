@@ -29,6 +29,11 @@ func _ready() -> void:
 	_debug_flags = String(args.get("off", "")).split(",", false)
 	if _debug_flags.has("msaa"):
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	if not _debug_flags.has("fsr"):
+		# FSR 2: renders at 77% and rebuilds the full picture (its own anti-aliasing, so no MSAA)
+		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+		get_viewport().scaling_3d_scale = 0.77
 	pack = BattlePack.open(dir)
 	if pack == null:
 		get_tree().quit(1)
@@ -83,6 +88,7 @@ func _ready() -> void:
 		var roads := RoadField.new()
 		add_child(roads)
 		roads.build_all(world, terrain)
+		roads.visible = not _debug_flags.has("roads")
 		print("CITY %s %d ms" % ["roads.build_all", Time.get_ticks_msec() - t0])
 		var bmat := ShaderMaterial.new()
 		bmat.shader = load("res://shaders/building.gdshader")
@@ -93,16 +99,19 @@ func _ready() -> void:
 		rmat.set_shader_parameter("alb", load("res://assets/buildings/road_alb.png"))
 		rmat.set_shader_parameter("nrm", load("res://assets/buildings/road_nrm.png"))
 		bridges.build(bmat, rmat)
+		bridges.visible = not _debug_flags.has("bridges")
 		print("CITY %s %d ms" % ["bridges.build", Time.get_ticks_msec() - t0])
 		_bridge_spot = bridges.view_spot()
 		var bld := BuildingField.new()
 		add_child(bld)
 		bld.build_all(world, terrain)
 		_buildings = bld
+		bld.visible = not _debug_flags.has("buildings")
 		print("CITY %s %d ms" % ["bld.build_all", Time.get_ticks_msec() - t0])
 		var signs := SignField.new()
 		add_child(signs)
 		signs.build_all(world, terrain)
+		signs.visible = not _debug_flags.has("signs")
 		print("CITY %s %d ms" % ["signs.build_all", Time.get_ticks_msec() - t0])
 	times.city = Time.get_ticks_msec() - t0
 

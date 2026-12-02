@@ -201,6 +201,8 @@ func _building(b: Dictionary) -> void:
 		roof = "hip" if area < 320.0 else "flat"
 	if roof in ["hip", "pyramid"] and area >= 450.0:
 		roof = "flat"
+	if float(spec.height) >= 12.0 and spec.roof == "flat":
+		roof = "flat"
 	var mat: String = String(b.get("roof_mat", "")) if b.get("roof_mat") != null else ""
 	var layer: int = {"slate": Roof.SLATE, "tiles": Roof.TILES, "metal": Roof.SHEET, "flat_grey": Roof.FLAT,
 		"white": Roof.WHITE, "green": Roof.GREEN}.get(mat, spec.roof_layer)
@@ -288,12 +290,28 @@ func _spec(b: Dictionary, area: float, dense: bool, h: int) -> Dictionary:
 	var rw: float = r.call(16)
 	s.wall = Wall.STONE if rw < 0.3 else (Wall.SANDSTONE if rw < 0.45 else (Wall.BRICK if rw < 0.65 else Wall.PLASTER))
 	var lv := 2.0
+	# the real height (OSM height, or levels) wins over every rule: city blocks and towers keep their size
+	var real_h = b.get("height")
+	if real_h == null and levels != null and float(levels) >= 5.0:
+		real_h = float(levels) * 3.3
+	if real_h != null and float(real_h) >= 12.0 and not kind in ["industrial", "warehouse", "manufacture", "church", "cathedral"]:
+		var hm := clampf(float(real_h), 12.0, 600.0)
+		s.floor_h = 3.4
+		s.roof = "flat"
+		s.roof_layer = Roof.FLAT
+		# mid-rise: brick and stone fronts; high-rise: concrete and rendered fronts
+		if hm < 45.0:
+			s.wall = Wall.BRICK if rw < 0.5 else (Wall.STONE if rw < 0.7 else Wall.PLASTER)
+		else:
+			s.wall = Wall.CONCRETE if rw < 0.6 else Wall.PLASTER
+		s.height = hm
+		return s
 	if kind in ["shed", "garage", "garages", "hut", "carport", "roof"] or area < 35.0:
 		s.merge({"windows": false, "wall": Wall.CORRUGATED if r.call(4) < 0.5 else Wall.CONCRETE,
 			"roof_layer": Roof.SHEET, "pitch": 18.0}, true)
 		s.height = 2.7
 		return s
-	if kind in ["industrial", "warehouse", "manufacture"] or area > 1500.0:
+	if kind in ["industrial", "warehouse", "manufacture"] or (area > 1500.0 and not dense):
 		s.merge({"windows": false, "wall": Wall.CORRUGATED if r.call(4) < 0.6 else Wall.CONCRETE,
 			"roof": "flat", "roof_layer": Roof.SHEET if r.call(12) < 0.5 else Roof.FLAT}, true)
 		s.height = 8.0 + r.call(20) * 3.0
@@ -316,7 +334,9 @@ func _spec(b: Dictionary, area: float, dense: bool, h: int) -> Dictionary:
 	elif dense:
 		lv = 3.0
 	if levels != null:
-		lv = clampf(float(levels), 1.0, 20.0)
+		lv = clampf(float(levels), 1.0, 120.0)
+	elif real_h != null:
+		lv = clampf(float(real_h) / s.floor_h, 1.0, 4.0)
 	s.height = lv * s.floor_h + 0.3
 	return s
 

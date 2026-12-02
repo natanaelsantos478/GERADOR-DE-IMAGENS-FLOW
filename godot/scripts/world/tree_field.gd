@@ -6,8 +6,12 @@ extends Node3D
 ## (palms, dry and tropical plants, preparar_arvores_mundo.py). The climate of the pack picks the planting table.
 
 const CELL := 256.0
-const NEAR := 600.0          # cell-centre distance under which the light 3D models are used
-const NEAR_HEAVY := 220.0    # detailed models (many triangles: artist palms, jacaranda...) only this close
+# Level of detail per tree (not per cell): each tree is in 3D or a picture by its own distance to the camera focus.
+const HEAVY_R := 70.0        # detailed models (many triangles: artist palms, jacaranda...) only this close
+const LIGHT_R := 260.0       # light models in 3D up to here; every tree farther is a picture (impostor)
+const SHADOW_R := 110.0      # 3D trees cast shadows only this close
+const MOVE := 18.0           # a cell is sorted again when the focus moved this much since its last sorting
+const NEAR := LIGHT_R + CELL * 0.75   # cells whose centre is closer than this hold trees in 3D
 const HEAVY_TRIS := 6000     # a model above this is "heavy"; farther away it stays a picture (impostor)
 const FAR := 7000.0
 
@@ -70,6 +74,7 @@ var cells := {}              # Vector2i -> {idx: PackedInt32Array, xf: Array[Tra
 var _near := {}              # Vector2i -> {tier: 1 light 3D / 2 all 3D, list: Array[MultiMeshInstance3D]}
 var _heavy := {}             # model index -> true when heavy
 var _far := {}               # Vector2i -> MultiMeshInstance3D
+var _fbuf := {}              # Vector2i -> PackedFloat32Array: the cell's full picture buffer (16 floats per tree)
 var _imp_mesh: ArrayMesh
 var _imp_mat: ShaderMaterial
 var count := 0
@@ -98,7 +103,7 @@ const REGION_KIND := {"date_palm": "palm", "coconut_palm": "palm_coco", "fan_pal
 ## Species the region description names but the climate table lacks (cactus in the Sonoran desert, eucalyptus in
 ## Australia...) are planted in the woods and open land in proportion to their share.
 func _add_regional_trees() -> void:
-	var region = JSON.parse_string(FileAccess.get_file_as_string(pack.dir.path_join("region.json")))
+	var region = (JSON.parse_string(FileAccess.get_file_as_string(pack.dir.path_join("region.json"))) if FileAccess.file_exists(pack.dir.path_join("region.json")) else null)
 	if not (region is Dictionary):
 		return
 	for t in region.get("vegetation", {}).get("trees", []):
@@ -225,77 +230,84 @@ func _add(idx: int, x: float, z: float, rng: RandomNumberGenerator) -> void:
 	count += 1
 
 
-func _tier(c: Vector2i, p: Vector2) -> int:
-	var d := Vector2((c.x + 0.5) * CELL, (c.y + 0.5) * CELL).distance_to(p)
-	return 2 if d < NEAR_HEAVY else (1 if d < NEAR else 0)
+func _cell_dist(c: Vector2i, p: Vector2) -> float:
+	return Vector2((c.x + 0.5) * CELL, (c.y + 0.5) * CELL).distance_to(p)
 
 
 func _process(_dt: float) -> void:
 	if focus == null:
 		return
 	var p := Vector2(focus.global_position.x, focus.global_position.z)
-	var budget := 2
+	# nearest cells first, a few per frame: no hitch when the camera jumps
+	var todo := []
 	for c in cells.keys():
-		var t := _tier(c, p)
-		var now: int = _near[c].tier if _near.has(c) else 0
-		if t == now:
-			continue
-		if t > now and budget <= 0:
-			continue
-		_set_tier(c, t)
-		if t > now:
-			budget -= 1
+		var near := _cell_dist(c, p) < NEAR
+		if near:
+			if not _near.has(c) or (_near[c].at as Vector2).distance_to(p) > MOVE:
+				todo.append(c)
+		elif _near.has(c):
+			_sort(c, p, false)
+	todo.sort_custom(func(x, y): return _cell_dist(x, p) < _cell_dist(y, p))
+	for k in mini(todo.size(), 3):
+		_sort(todo[k], p, true)
 
 
 func build_near_now() -> void:
 	var p := Vector2(focus.global_position.x, focus.global_position.z)
 	for c in cells.keys():
-		var t := _tier(c, p)
-		if t > 0:
-			_set_tier(c, t)
+		if _cell_dist(c, p) < NEAR:
+			_sort(c, p, true)
 
 
-## 0: pictures only; 1: light models in 3D, heavy ones still pictures; 2: everything in 3D.
-func _set_tier(c: Vector2i, tier: int) -> void:
+## Split the cell's trees: heavy models in 3D within HEAVY_R, light ones within LIGHT_R, the rest pictures.
+## near = false gives the whole cell back to the pictures.
+func _sort(c: Vector2i, p: Vector2, near: bool) -> void:
 	if _near.has(c):
 		for mi in _near[c].list:
 			mi.queue_free()
 		_near.erase(c)
 	var far: MultiMeshInstance3D = _far.get(c)
-	if tier == 0:
+	var full: PackedFloat32Array = _fbuf.get(c, PackedFloat32Array())
+	if not near:
 		if far:
+			far.multimesh.instance_count = full.size() / 16
+			far.multimesh.buffer = full
 			far.visible = true
-			far.multimesh.visible_instance_count = -1
 		return
 	var cell: Dictionary = cells[c]
-	var per := {}
+	var per := {}            # [model, shadow] -> [Transform3D]
+	var pics := PackedFloat32Array()
 	for k in cell.idx.size():
 		var idx: int = cell.idx[k]
-		if tier == 1 and _heavy.has(idx):
-			continue
-		if not per.has(idx):
-			per[idx] = []
-		per[idx].append(cell.xf[k])
+		var xf: Transform3D = cell.xf[k]
+		var d := Vector2(xf.origin.x, xf.origin.z).distance_to(p)
+		if d < (HEAVY_R if _heavy.has(idx) else LIGHT_R):
+			var key := Vector2i(idx, 1 if d < SHADOW_R else 0)
+			if not per.has(key):
+				per[key] = []
+			per[key].append(xf)
+		else:
+			pics.append_array(full.slice(k * 16, k * 16 + 16))
 	var list := []
-	for idx in per.keys():
-		var xs: Array = per[idx]
+	for key in per.keys():
+		var xs: Array = per[key]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = meshes[idx]
+		mm.mesh = meshes[key.x]
 		mm.instance_count = xs.size()
 		for k in xs.size():
 			mm.set_instance_transform(k, xs[k])
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
-		# shadows only close by: farther trees in 3D are many draws for the shadow cascades
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tier == 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if key.y == 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 		list.append(mi)
-	_near[c] = {"tier": tier, "list": list}
+	_near[c] = {"at": p, "list": list}
 	if far:
-		# tier 1: the heavy models (first cell.h instances) stay as pictures
-		far.visible = tier == 1 and int(cell.get("h", 0)) > 0
-		far.multimesh.visible_instance_count = int(cell.get("h", 0))
+		far.multimesh.instance_count = pics.size() / 16
+		if pics.size() > 0:
+			far.multimesh.buffer = pics
+		far.visible = pics.size() > 0
 
 
 func _build_far(c: Vector2i) -> void:
@@ -314,6 +326,7 @@ func _build_far(c: Vector2i) -> void:
 		var b := xf.basis.scaled(Vector3(m.imp_w, m.imp_h, m.imp_w))
 		mm.set_instance_transform(k, Transform3D(b, xf.origin))
 		mm.set_instance_custom_data(k, Color(idx, rng.randf_range(0.85, 1.05), m.get("top_y", 0.3), 0))
+	_fbuf[c] = mm.buffer
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.material_override = _imp_mat

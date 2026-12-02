@@ -42,6 +42,23 @@ def fetch(cache, s, w, n, e):
     raise last
 
 
+def underground(t):
+    """Ways that are not on the ground surface: subway corridors, platforms and passages, road tunnels,
+    indoor walkways and rail-side footways. Drawing them on the surface paints lines along the metro."""
+    if t.get('tunnel') in ('yes', 'culvert', 'flooded') or t.get('covered') == 'yes' and t.get('layer', '0').startswith('-'):
+        return True
+    if t.get('location') == 'underground' or t.get('indoor') in ('yes', 'corridor', 'room', 'area'):
+        return True
+    if t.get('highway') in ('corridor', 'elevator', 'platform') or 'railway' in t or 'public_transport' in t:
+        return True
+    try:
+        if float(str(t.get('layer', '0')).split(';')[0]) < 0 or float(str(t.get('level', '0')).split(';')[0]) < 0:
+            return True
+    except ValueError:
+        pass
+    return False
+
+
 def tag_surface(t):
     s = t.get('surface', '')
     if s in PAVED: return 'paved'
@@ -117,7 +134,7 @@ def build(out, sat_file, lat0, lon0, span, m_lat, m_lon, n=4096, cache_dir='.'):
                               'levels': lv, 'height': hm, 'roof': t.get('roof:shape')})
             continue
         hw = t.get('highway')
-        if hw not in CLASS:
+        if hw not in CLASS or underground(t):
             continue
         width, default = CLASS[hw]
         tagged = tag_surface(t)
