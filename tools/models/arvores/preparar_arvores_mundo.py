@@ -16,23 +16,23 @@ os.makedirs(os.path.join(OUT, 'impostors'), exist_ok=True)
 
 # Poly Haven asset -> (name prefix, species group, height m, triangle budget, how many plants to keep)
 PH = {
-    'island_tree_01': ('t_island_a', 'tropical', 10.0, 16000, 1),
-    'island_tree_02': ('t_island_b', 'tropical', 8.5, 16000, 1),
-    'island_tree_03': ('t_island_c', 'tropical', 7.0, 16000, 1),
-    'searsia_burchellii': ('d_searsia', 'dry_tree', 5.5, 12000, 1),
+    'island_tree_01': ('t_island_a', 'tropical', 10.0, 7000, 1),
+    'island_tree_02': ('t_island_b', 'tropical', 8.5, 7000, 1),
+    'island_tree_03': ('t_island_c', 'tropical', 7.0, 7000, 1),
+    'searsia_burchellii': ('d_searsia', 'dry_tree', 5.5, 6000, 1),
     'searsia_lucida': ('d_lucida', 'dry_shrub', 3.0, 6000, 1),
     'wild_rooibos_bush': ('d_rooibos', 'dry_shrub', 1.4, 3000, 2),
     'quiver_tree_01': ('s_quiver_a', 'succulent', 6.0, 8000, 1),
     'quiver_tree_02': ('s_quiver_b', 'succulent', 4.0, 6000, 1),
     'pachira_aquatica_01': ('u_tropic', 'under_tropical', 2.5, 4000, 2),
     'shrub_02': ('u_green', 'under', 1.6, 3000, 2),
-    'jacaranda_tree': ('t_jacaranda', 'tropical', 12.0, 18000, 1),
-    'tree_small_02': ('b_small', 'broadleaf', 8.0, 14000, 1),
+    'jacaranda_tree': ('t_jacaranda', 'tropical', 12.0, 8000, 1),
+    'tree_small_02': ('b_small', 'broadleaf', 8.0, 6000, 1),
     'fir_sapling_medium': ('u_fir', 'under_conifer', 3.0, 3000, 1),
     'pine_sapling_medium': ('u_pine', 'under_conifer', 2.5, 3000, 1),
     'fir_sapling': ('u_fir_small', 'under_conifer', 1.2, 2000, 1),
     'othonna_cerarioides': ('d_othonna', 'dry_shrub', 1.2, 3000, 1),
-    'didelta_spinosa': ('d_didelta', 'dry_shrub', 0.9, 3000, 1),
+    'didelta_spinosa': ('d_didelta', 'dry_shrub', 0.9, 2500, 1),
     'fern_02': ('u_fern', 'under_tropical', 1.0, 2000, 1),
 }
 
@@ -138,7 +138,7 @@ def one_source(path, *args):
     export_objs.clear()
     process(path, *args)
     for img in bpy.data.images:
-        if max(img.size) > 1024:
+        while max(img.size) > 512:
             img.scale(max(img.size[0] // 2, 1), max(img.size[1] // 2, 1))
     for t in export_objs:
         bpy.ops.object.select_all(action='DESELECT')

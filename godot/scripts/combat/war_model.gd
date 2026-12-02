@@ -3,8 +3,8 @@ class_name WarModel
 
 
 ## The model scaled so its longest horizontal side is `length`, centred, standing on y = 0, turned by `yaw_fix` so that
-## +Z is its nose.
-static func make(path: String, length: float, yaw_fix: float, tint: Color) -> Node3D:
+## +Z is its nose. Textured models (Sketchfab, assets/vehicles/sf) keep their own materials: pass keep_materials.
+static func make(path: String, length: float, yaw_fix: float, tint: Color, keep_materials := false) -> Node3D:
 	var inner: Node3D = (load(path) as PackedScene).instantiate()
 	var box := _bounds(inner, Transform3D.IDENTITY)
 	var s := length / maxf(box.size.x, box.size.z)
@@ -13,7 +13,8 @@ static func make(path: String, length: float, yaw_fix: float, tint: Color) -> No
 		* Transform3D(Basis.IDENTITY, Vector3(-mid.x, -box.position.y, -mid.z)) * inner.transform
 	var root := Node3D.new()
 	root.add_child(inner)
-	paint(root, tint)
+	if not keep_materials:
+		paint(root, tint)
 	return root
 
 

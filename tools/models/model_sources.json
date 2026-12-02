@@ -6,84 +6,84 @@
     "uid": "f59f6acc24bd42e5a5d59fc0a5ec686b",
     "species": "palm",
     "height": 14.0,
-    "tris": 15000,
+    "tris": 5000,
     "keep": 1
    },
    "tree_date_palm_young": {
     "uid": "7b16be71b86d45f29bddf8be5913161f",
     "species": "palm",
     "height": 5.0,
-    "tris": 12000,
+    "tris": 4000,
     "keep": 1
    },
    "tree_date_palm_cluster": {
     "uid": "517a167a3a1e4be099017a0561197be9",
     "species": "palm",
     "height": 12.0,
-    "tris": 25000,
+    "tris": 8000,
     "keep": 1
    },
    "tree_canary_palm": {
     "uid": "622ffb9dc2904166a1b6f58de6cee854",
     "species": "palm",
     "height": 10.0,
-    "tris": 12000,
+    "tris": 5000,
     "keep": 1
    },
    "tree_coconut_palm": {
     "uid": "26e787f2ff2e4c0fb004c3b0210805a3",
     "species": "palm_coco",
     "height": 16.0,
-    "tris": 12000,
+    "tris": 4000,
     "keep": 2
    },
    "tree_palm_pack": {
     "uid": "fd439b0f82c34497aabb21c68ad2fb34",
     "species": "palm_coco",
     "height": 15.0,
-    "tris": 6000,
+    "tris": 3000,
     "keep": 3
    },
    "tree_acacia": {
     "uid": "bb14c2bb679b4d0bb1c578a27e2ddabf",
     "species": "dry_tree",
     "height": 8.0,
-    "tris": 12000,
+    "tris": 5000,
     "keep": 1
    },
    "tree_cypress": {
     "uid": "249d8cb553a8469e9d645713f8e96ed1",
     "species": "cypress",
     "height": 14.0,
-    "tris": 12000,
+    "tris": 5000,
     "keep": 1
    },
    "tree_saguaro_a": {
     "uid": "fb499e4ae4c749f58a9f10f60e38cf1a",
     "species": "cactus",
     "height": 9.0,
-    "tris": 8000,
+    "tris": 3000,
     "keep": 1
    },
    "tree_saguaro_b": {
     "uid": "386db8a965c443c390b91e2cc2528c7c",
     "species": "cactus",
     "height": 7.0,
-    "tris": 8000,
+    "tris": 3000,
     "keep": 1
    },
    "tree_saguaro_c": {
     "uid": "532f007acf504ef49e231efbe357f79f",
     "species": "cactus",
     "height": 8.0,
-    "tris": 8000,
+    "tris": 3000,
     "keep": 1
    },
    "tree_bamboo": {
     "uid": "a02bf0e3ffe44617ad49daf3cd94fe59",
     "species": "bamboo",
     "height": 10.0,
-    "tris": 10000,
+    "tris": 3000,
     "keep": 1
    }
   },

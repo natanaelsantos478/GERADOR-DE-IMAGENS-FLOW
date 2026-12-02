@@ -4,6 +4,11 @@ extends Node3D
 ## machine-guns men who come close, and when destroyed blows up, throws its turret and burns (the wreck is cover).
 
 const KEEP := 80.0        # does not drive closer than this to the enemy
+# real tanks per side (assets/vehicles/sf, built in the cloud): [model id, length m, yaw so the gun points to +Z]
+const MODELS := [
+	[["mbt_leopard2", 10.9, PI], ["mbt_m1abrams", 9.8, 0.0]],     # NATO
+	[["mbt_t72", 9.5, PI], ["mbt_t90", 9.6, PI]],                 # Russia
+]
 
 var side := 0
 var sim: CombatSim
@@ -17,8 +22,13 @@ var _mg := 2.0
 func setup(s: int, world: CombatSim) -> void:
 	side = s
 	sim = world
-	_model = WarModel.make("res://assets/vehicles/near_mbt.glb", 8.5, 0.0,
-		Color(0.28, 0.33, 0.2) if s == 0 else Color(0.2, 0.22, 0.14))
+	var pick: Array = MODELS[s][randi() % MODELS[s].size()]
+	var path := "res://assets/vehicles/sf/%s.glb" % pick[0]
+	if ResourceLoader.exists(path):
+		_model = WarModel.make(path, pick[1], pick[2], Color.WHITE, true)
+	else:
+		_model = WarModel.make("res://assets/vehicles/near_mbt.glb", 8.5, 0.0,
+			Color(0.28, 0.33, 0.2) if s == 0 else Color(0.2, 0.22, 0.14))
 	add_child(_model)
 	_turret = _model.find_child("turret", true, false) as Node3D
 	_cool = randf_range(8.0, 14.0)
@@ -68,6 +78,11 @@ func _physics_process(dt: float) -> void:
 		var want := atan2(to.x, to.z) - rotation.y
 		_turret.rotation.y = rotate_toward(_turret.rotation.y, want, dt * 0.8)
 		turned = absf(angle_difference(_turret.rotation.y, want)) < 0.08
+	elif aim != Vector3.INF:
+		# one-piece model (no separate turret): the whole tank turns to lay the gun
+		var want := atan2(to.x, to.z)
+		rotation.y = rotate_toward(rotation.y, want, dt * 0.5)
+		turned = absf(angle_difference(rotation.y, want)) < 0.1
 	if aim == Vector3.INF:
 		return
 	var muzzle := global_position + to.normalized() * 5.0 + Vector3(0, 2.4, 0)

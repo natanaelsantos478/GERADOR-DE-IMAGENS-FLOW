@@ -6,7 +6,9 @@ extends Node3D
 ## (palms, dry and tropical plants, preparar_arvores_mundo.py). The climate of the pack picks the planting table.
 
 const CELL := 256.0
-const NEAR := 600.0          # cell-centre distance under which the 3D models are used
+const NEAR := 600.0          # cell-centre distance under which the light 3D models are used
+const NEAR_HEAVY := 220.0    # detailed models (many triangles: artist palms, jacaranda...) only this close
+const HEAVY_TRIS := 6000     # a model above this is "heavy"; farther away it stays a picture (impostor)
 const FAR := 7000.0
 
 const LC := BattlePack.LandCover
@@ -65,7 +67,8 @@ var groups := {}             # species group ("conifer", "palm", ...) -> [indice
 var _dir := {}               # tree name -> bundle folder (impostor pictures)
 var planting := {}
 var cells := {}              # Vector2i -> {idx: PackedInt32Array, xf: Array[Transform3D]}
-var _near := {}              # Vector2i -> Array[MultiMeshInstance3D]
+var _near := {}              # Vector2i -> {tier: 1 light 3D / 2 all 3D, list: Array[MultiMeshInstance3D]}
+var _heavy := {}             # model index -> true when heavy
 var _far := {}               # Vector2i -> MultiMeshInstance3D
 var _imp_mesh: ArrayMesh
 var _imp_mat: ShaderMaterial
@@ -127,8 +130,10 @@ func _load_bundle(b: String, file: String) -> void:
 			var mat := m.surface_get_material(s)
 			if mat is StandardMaterial3D:
 				mat = mat.duplicate()
-				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-				mat.alpha_scissor_threshold = 0.45
+				# leaves: alpha cut-out (never sorted blending); trunks and other opaque parts stay opaque
+				if mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+					mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+					mat.alpha_scissor_threshold = 0.45
 				mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 				# trees close to the camera dissolve (pixel dither), so the view is never blocked by a canopy
 				mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
@@ -174,6 +179,22 @@ func plant_all() -> void:
 						continue
 					_add(group[_pick(group, rng)], x, zz, rng)
 	print("TREES ", count, " in ", cells.size(), " cells")
+	# heavy models first in every cell: the far pictures can then show only them (visible_instance_count)
+	for i in names.size():
+		if int(meta[names[i]].get("tris", 0)) > HEAVY_TRIS:
+			_heavy[i] = true
+	for c in cells.keys():
+		var cell: Dictionary = cells[c]
+		var hi := PackedInt32Array()
+		var lo := PackedInt32Array()
+		for k in cell.idx.size():
+			(hi if _heavy.has(cell.idx[k]) else lo).append(k)
+		var idx := PackedInt32Array()
+		var xf := []
+		for k in hi + lo:
+			idx.append(cell.idx[k])
+			xf.append(cell.xf[k])
+		cells[c] = {"idx": idx, "xf": xf, "h": hi.size()}
 	for c in cells.keys():
 		_build_far(c)
 
@@ -204,35 +225,54 @@ func _add(idx: int, x: float, z: float, rng: RandomNumberGenerator) -> void:
 	count += 1
 
 
+func _tier(c: Vector2i, p: Vector2) -> int:
+	var d := Vector2((c.x + 0.5) * CELL, (c.y + 0.5) * CELL).distance_to(p)
+	return 2 if d < NEAR_HEAVY else (1 if d < NEAR else 0)
+
+
 func _process(_dt: float) -> void:
 	if focus == null:
 		return
 	var p := Vector2(focus.global_position.x, focus.global_position.z)
 	var budget := 2
 	for c in cells.keys():
-		var near := Vector2((c.x + 0.5) * CELL, (c.y + 0.5) * CELL).distance_to(p) < NEAR
-		if near and not _near.has(c) and budget > 0:
-			_build_near(c)
+		var t := _tier(c, p)
+		var now: int = _near[c].tier if _near.has(c) else 0
+		if t == now:
+			continue
+		if t > now and budget <= 0:
+			continue
+		_set_tier(c, t)
+		if t > now:
 			budget -= 1
-		elif not near and _near.has(c):
-			for mi in _near[c]:
-				mi.queue_free()
-			_near.erase(c)
-			_far[c].visible = true
 
 
 func build_near_now() -> void:
 	var p := Vector2(focus.global_position.x, focus.global_position.z)
 	for c in cells.keys():
-		if Vector2((c.x + 0.5) * CELL, (c.y + 0.5) * CELL).distance_to(p) < NEAR:
-			_build_near(c)
+		var t := _tier(c, p)
+		if t > 0:
+			_set_tier(c, t)
 
 
-func _build_near(c: Vector2i) -> void:
+## 0: pictures only; 1: light models in 3D, heavy ones still pictures; 2: everything in 3D.
+func _set_tier(c: Vector2i, tier: int) -> void:
+	if _near.has(c):
+		for mi in _near[c].list:
+			mi.queue_free()
+		_near.erase(c)
+	var far: MultiMeshInstance3D = _far.get(c)
+	if tier == 0:
+		if far:
+			far.visible = true
+			far.multimesh.visible_instance_count = -1
+		return
 	var cell: Dictionary = cells[c]
 	var per := {}
 	for k in cell.idx.size():
 		var idx: int = cell.idx[k]
+		if tier == 1 and _heavy.has(idx):
+			continue
 		if not per.has(idx):
 			per[idx] = []
 		per[idx].append(cell.xf[k])
@@ -247,12 +287,15 @@ func _build_near(c: Vector2i) -> void:
 			mm.set_instance_transform(k, xs[k])
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		# shadows only close by: farther trees in 3D are many draws for the shadow cascades
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if tier == 2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
 		list.append(mi)
-	_near[c] = list
-	if _far.has(c):
-		_far[c].visible = false
+	_near[c] = {"tier": tier, "list": list}
+	if far:
+		# tier 1: the heavy models (first cell.h instances) stay as pictures
+		far.visible = tier == 1 and int(cell.get("h", 0)) > 0
+		far.multimesh.visible_instance_count = int(cell.get("h", 0))
 
 
 func _build_far(c: Vector2i) -> void:
