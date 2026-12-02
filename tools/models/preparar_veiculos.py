@@ -28,7 +28,7 @@ SIZE = {
     'fighter_f18': 18.3, 'fighter_f22': 18.9, 'fighter_f35': 15.7, 'fighter_f4': 19.2, 'fighter_gripen': 14.1,
     'fighter_harrier': 14.1, 'fighter_j20': 20.3, 'fighter_jaguar': 16.8, 'fighter_mig21': 14.5,
     'fighter_mirage2000': 14.4, 'fighter_miragef1': 15.3, 'fighter_rafale': 15.3, 'fighter_su25': 15.5,
-    'fighter_su33': 21.2, 'fighter_su35': 21.9, 'fighter_su57': 20.1, 'fighter_superetendard': 14.3,
+    'fighter_su33': 21.2, 'fighter_su34': 23.3, 'fighter_su35': 21.9, 'fighter_su37': 22.2, 'fighter_su57': 20.1, 'fighter_superetendard': 14.3,
     'fighter_viggen': 16.4, 'fighter_yak130': 11.5,
     'bomber_b1b': 44.5, 'bomber_b2': 52.4, 'bomber_b52': 56.4, 'bomber_tu160': 54.1, 'bomber_tu22': 42.5,
     'bomber_tu95': 50.1, 'drone_mq9': 20.1, 'drone_tb2': 12.0,
@@ -51,8 +51,12 @@ def budget(k):
 
 
 SOURCES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model_sources.json'), encoding='utf-8'))
-meta = {}
+ONLY = {x.strip() for x in os.environ.get('ONLY', '').split(',') if x.strip()}
+meta_path = os.path.join(OUT, 'vehicles.json')
+meta = json.load(open(meta_path)) if ONLY and os.path.exists(meta_path) else {}
 for k in sorted(SOURCES['sketchfab']['vehicles']):
+    if ONLY and k not in ONLY:
+        continue
     path = os.path.join(SRC, 'sketchfab', k + '.glb')
     if k not in SIZE or not os.path.exists(path):
         print('MISSING', k)

@@ -7,7 +7,11 @@ import json, os, sys
 FETCH, REPO = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = json.load(open(os.path.join(HERE, 'model_sources.json'), encoding='utf-8'))
-credits = json.load(open(os.path.join(FETCH, 'credits.json'), encoding='utf-8'))
+# credits of every model ever built are kept in the repository and merged with this run's
+store = os.path.join(REPO, 'tools', 'models', 'model_credits.json')
+credits = json.load(open(store, encoding='utf-8')) if os.path.exists(store) else {}
+credits.update(json.load(open(os.path.join(FETCH, 'credits.json'), encoding='utf-8')))
+json.dump(dict(sorted(credits.items())), open(store, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
 
 
 def table(ids):

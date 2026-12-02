@@ -4,16 +4,17 @@
 # Needs the repository secret SKETCHFAB_TOKEN (Sketchfab > Settings > Password & API).
 name: models
 
+# Manual only: every full run stores ~430 MB of new files in Git LFS (quota), so build just what changed.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - tools/models/model_sources.json
-      - tools/models/fetch_models.py
-      - tools/models/preparar_veiculos.py
-      - tools/models/write_credits.py
-      - tools/models/arvores/preparar_arvores_mundo.py
-      - .github/workflows/models.yml
+    inputs:
+      only:
+        description: 'Ids to build, comma separated (empty = every vehicle)'
+        default: ''
+      trees:
+        description: 'Rebuild the trees too'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,6 +29,8 @@ jobs:
     timeout-minutes: 300
     env:
       SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
+      ONLY: ${{ inputs.only }}
+      TREES: ${{ inputs.trees }}
       BLENDER_URL: https://download.blender.org/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz
     steps:
       - name: Check the Sketchfab key
@@ -59,7 +62,7 @@ jobs:
         run: python3 tools/models/fetch_models.py /tmp/src
 
       - name: Build trees
-        if: steps.key.outputs.ok == 'true'
+        if: steps.key.outputs.ok == 'true' && inputs.trees
         run: |
           rm -rf godot/assets/trees_world
           mkdir -p godot/assets/trees_world
@@ -69,7 +72,7 @@ jobs:
       - name: Build vehicles
         if: steps.key.outputs.ok == 'true'
         run: |
-          rm -rf godot/assets/vehicles/sf
+          if [ -z "$ONLY" ]; then rm -rf godot/assets/vehicles/sf; fi
           /tmp/blender/blender -b --factory-startup -P tools/models/preparar_veiculos.py -- /tmp/src godot/assets/vehicles/sf 2>&1 | grep -E "VEHICLE|MISSING|FAIL|DONE|Error|Traceback" || true
           test -f godot/assets/vehicles/sf/vehicles.json
 
@@ -83,7 +86,7 @@ jobs:
           git config user.name "models-bot"
           git config user.email "models-bot@users.noreply.github.com"
           git lfs install --local
-          git add -A godot/assets/trees_world godot/assets/vehicles/sf
+          git add -A godot/assets/trees_world godot/assets/vehicles/sf tools/models/model_credits.json
           if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
           git commit -q -m "Models built in the cloud from tools/models/model_sources.json"
           git push origin HEAD:${{ github.ref_name }}

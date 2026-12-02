@@ -11,6 +11,8 @@ OUT = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = json.load(open(os.path.join(HERE, 'model_sources.json'), encoding='utf-8'))
 TOKEN = os.environ.get('SKETCHFAB_TOKEN', '')
+ONLY = {x.strip() for x in os.environ.get('ONLY', '').split(',') if x.strip()}   # build just these ids
+TREES = os.environ.get('TREES', 'true') == 'true'
 UA = {'User-Agent': 'meridiano-models'}
 
 
@@ -31,7 +33,9 @@ def get(url, headers=None, tries=6):
 
 def sketchfab():
     os.makedirs(os.path.join(OUT, 'sketchfab'), exist_ok=True)
-    items = {**SRC['sketchfab']['trees'], **SRC['sketchfab']['vehicles']}
+    items = {**(SRC['sketchfab']['trees'] if TREES else {}), **SRC['sketchfab']['vehicles']}
+    if ONLY:
+        items = {k: v for k, v in items.items() if k in ONLY}
     credits, done = {}, {}
     for k, e in items.items():
         uid = e['uid']
@@ -77,7 +81,8 @@ def polyhaven():
 if __name__ == '__main__':
     if not TOKEN:
         sys.exit('SKETCHFAB_TOKEN is not set')
-    polyhaven()
+    if TREES:
+        polyhaven()
     credits = sketchfab()
     json.dump(credits, open(os.path.join(OUT, 'credits.json'), 'w'), indent=1, ensure_ascii=False)
     print('DONE', len(credits), 'Sketchfab models')

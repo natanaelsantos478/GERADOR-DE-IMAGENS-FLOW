@@ -1,0 +1,765 @@
+{
+ "apc_boxer": {
+  "title": "ARX Medic",
+  "author": "bunny",
+  "url": "https://sketchfab.com/3d-models/arx-medic-f1e92e4bb0624250821e1fc6e0e1b37e",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "apc_btr80": {
+  "title": "Abandoned Soviet BTR - 80",
+  "author": "Coozy",
+  "url": "https://sketchfab.com/3d-models/abandoned-soviet-btr-80-32145d6303e5487e9d92097b9845ef02",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "apc_fennek": {
+  "title": "Fennek Scout Car",
+  "author": "spacelynxcanfly",
+  "url": "https://sketchfab.com/3d-models/fennek-scout-car-d1d35961db334630977a8395c7fa1772",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "attack_heli_apache": {
+  "title": "Boeing AH-64D Apache Combat Helicopter",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/boeing-ah-64d-apache-combat-helicopter-c3b58008c46b45048fdd7dd283a3c8c8",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "attack_heli_ka50": {
+  "title": "Russian Ka-52 Alligator",
+  "author": "42manako",
+  "url": "https://sketchfab.com/3d-models/russian-ka-52-alligator-9b31733ceed24be49b2f621487b35ea9",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "attack_heli_mi24": {
+  "title": "Mi-24 Hind",
+  "author": "Duane's Mind",
+  "url": "https://sketchfab.com/3d-models/mi-24-hind-004d68143e1a4df88e136dbc0a05f181",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "attack_heli_tiger": {
+  "title": "Eurocopter Tiger Attack Helicopter",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/eurocopter-tiger-attack-helicopter-a8ae9b61995a49a1a2fa2de57e8ce4ef",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "bomber_b1b": {
+  "title": "Rockwell B-1B Lancer",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/rockwell-b-1b-lancer-d32a5cbbd16f4521bdd37e8b4b1c79bc",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "bomber_b2": {
+  "title": "b-2 spirit",
+  "author": "Kevin Love SketchFab",
+  "url": "https://sketchfab.com/3d-models/b-2-spirit-06464acbeca94381893c037b6dfa3d12",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "bomber_b52": {
+  "title": "Boeing B-52 Stratofortress",
+  "author": "bohmerang",
+  "url": "https://sketchfab.com/3d-models/boeing-b-52-stratofortress-38b0c64bd552431394efa8625d7f5144",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "bomber_tu160": {
+  "title": "Tupolev TU-160",
+  "author": "KOG_THORNS",
+  "url": "https://sketchfab.com/3d-models/tupolev-tu-160-d3af9e67f8024dcc9b23a3e91d492e40",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "bomber_tu22": {
+  "title": "Tu-22M3",
+  "author": "shermannwolf",
+  "url": "https://sketchfab.com/3d-models/tu-22m3-da59874e999a41f4a73da4c0bc5d1f43",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "bomber_tu95": {
+  "title": "Tupolev Tu-95 \"Bear\"",
+  "author": "helijah",
+  "url": "https://sketchfab.com/3d-models/tupolev-tu-95-bear-c0f87ce4c461451a96e9d0a0990831b3",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "cargo_ship": {
+  "title": "Container Ship",
+  "author": "RM02",
+  "url": "https://sketchfab.com/3d-models/container-ship-aaa41cca946b4a08bc08cf692b7757be",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "carrier_nimitz": {
+  "title": "USS DWIGHT D.EISENHOWER CVN-69 AIRCRAFT CARRIER",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/uss-dwight-deisenhower-cvn-69-aircraft-carrier-f22c344e834f4c3781f676b372a94b2d",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "civil_737_800": {
+  "title": "Boeing737",
+  "author": "manilov.ap",
+  "url": "https://sketchfab.com/3d-models/boeing737-259de41be0c7410e86b7e79be33d6b3a",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "civil_747_400": {
+  "title": "Boeing YAL-1 Military Aircaft",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/boeing-yal-1-military-aircaft-76927e86891c450c956c3809eff4e8bf",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "civil_787_8": {
+  "title": "Boeing-787- Dreamliner",
+  "author": "themaker845",
+  "url": "https://sketchfab.com/3d-models/boeing-787-dreamliner-524f485c748146b7968e0dd8eb84e786",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "civil_a320": {
+  "title": "AIRBUS A320 (Indonesian Presidential Livery)",
+  "author": "drcrazzie",
+  "url": "https://sketchfab.com/3d-models/airbus-a320-indonesian-presidential-livery-548d038ab9774d079d8d4e7e560a69bd",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "civil_a340_600": {
+  "title": "plane a340",
+  "author": "Ford mondeo",
+  "url": "https://sketchfab.com/3d-models/plane-a340-d3ad0996a8564a94a24ee4b3528b554b",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "civil_atr72": {
+  "title": "ATR 72 - 600",
+  "author": "Sofyan Kurniawan",
+  "url": "https://sketchfab.com/3d-models/atr-72-600-1e1a7186f7444d288675262fcee44744",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "civil_c172": {
+  "title": "Plane",
+  "author": "osmosikum",
+  "url": "https://sketchfab.com/3d-models/plane-cedc8a07370747f7b0d14400cdf2faf9",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "civil_citation": {
+  "title": "Cessna Citation X",
+  "author": "SnowCrow",
+  "url": "https://sketchfab.com/3d-models/cessna-citation-x-1d7bb0b48301482f8145cb121268dd7f",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "civil_crj200": {
+  "title": "CRJ 200",
+  "author": "Yo Boy",
+  "url": "https://sketchfab.com/3d-models/crj-200-29606b99371f443ead571802a91f9734",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "civil_erj145": {
+  "title": "Embraer ERJ 145",
+  "author": "helijah",
+  "url": "https://sketchfab.com/3d-models/embraer-erj-145-d0e93f7b8717493b959d797cad7a7051",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "civil_tu134": {
+  "title": "Tupolev Tu 134",
+  "author": "helijah",
+  "url": "https://sketchfab.com/3d-models/tupolev-tu-134-725ba7f81f494f4ebf7117056bfb69fc",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "civil_tu154": {
+  "title": "Tu154",
+  "author": "manilov.ap",
+  "url": "https://sketchfab.com/3d-models/tu154-dca474693e4b4b2da2e415c14ccf8900",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "destroyer_arleigh_burke": {
+  "title": "1:1 Low poly US NAVY DDG-51 USS Arleigh Burke.",
+  "author": "Yi Tsung Lee",
+  "url": "https://sketchfab.com/3d-models/11-low-poly-us-navy-ddg-51-uss-arleigh-burke-17be09c31c6047e4a5969b68c29eba03",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "destroyer_cg47": {
+  "title": "Ticonderoga Missile Cruiser",
+  "author": "waelXcm",
+  "url": "https://sketchfab.com/3d-models/ticonderoga-missile-cruiser-397bd2b7bcd946e4b508869f4ca1e1cf",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "drone_mq9": {
+  "title": "MQ-9 Reaper",
+  "author": "Tyler V Howell",
+  "url": "https://sketchfab.com/3d-models/mq-9-reaper-eff549610fee4f20904f7b388a3a0830",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "drone_tb2": {
+  "title": "Baykar Bayraktar TB2",
+  "author": "TheDevilsEye",
+  "url": "https://sketchfab.com/3d-models/baykar-bayraktar-tb2-8e5b6972f7d049f19688096e03949487",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_a10": {
+  "title": "YA-10B Warthog",
+  "author": "42manako",
+  "url": "https://sketchfab.com/3d-models/ya-10b-warthog-246bd96e40724759a449d5648596b862",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_eurofighter": {
+  "title": "Eurofighter Typhoon EF-2000",
+  "author": "andertan",
+  "url": "https://sketchfab.com/3d-models/eurofighter-typhoon-ef-2000-84c33660f1824d14babc9267967af865",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_f117": {
+  "title": "Lockheed Martin F-117 \"Nighthawk\"",
+  "author": "andertan",
+  "url": "https://sketchfab.com/3d-models/lockheed-martin-f-117-nighthawk-757581776f56449c939cb0a72683dce2",
+  "license": "CC Attribution-ShareAlike",
+  "license_url": "http://creativecommons.org/licenses/by-sa/4.0/"
+ },
+ "fighter_f14": {
+  "title": "F-14 Tomcat Top Gun (Gear UP) Downloadable",
+  "author": "dwsd",
+  "url": "https://sketchfab.com/3d-models/f-14-tomcat-top-gun-gear-up-downloadable-9d2d0c87539046aa8c2198fcc47cdcf8",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_f16": {
+  "title": "JASDF F-2A Low Poly model",
+  "author": "Yi Tsung Lee",
+  "url": "https://sketchfab.com/3d-models/jasdf-f-2a-low-poly-model-e91124b750b74223bd5cb18d03a254cb",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_f18": {
+  "title": "Boeing F/A-18E/F \"Super Hornet\"",
+  "author": "andertan",
+  "url": "https://sketchfab.com/3d-models/boeing-fa-18ef-super-hornet-f71e9fea01e24fea9b1b380161d21d38",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_f22": {
+  "title": "FREE - Fighter Jet Collection - Low Poly",
+  "author": "bohmerang",
+  "url": "https://sketchfab.com/3d-models/free-fighter-jet-collection-low-poly-cb5966c988d9403895be89b364c2252f",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_f35": {
+  "title": "F-35A Lightning II",
+  "author": "shangus930",
+  "url": "https://sketchfab.com/3d-models/f-35a-lightning-ii-a06d6113cfb44a0aa7b8f17106aca9c4",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_f4": {
+  "title": "McDonnell Douglas F-4 Phantom II",
+  "author": "andertan",
+  "url": "https://sketchfab.com/3d-models/mcdonnell-douglas-f-4-phantom-ii-1ea38a66a59048529d27b24a570c5e07",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_gripen": {
+  "title": "JAS39  Gripen",
+  "author": "helijah",
+  "url": "https://sketchfab.com/3d-models/jas39-gripen-a2b70c2f92af45d18d95f02b60621dbf",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_harrier": {
+  "title": "AV-8B Harrier II",
+  "author": "42manako",
+  "url": "https://sketchfab.com/3d-models/av-8b-harrier-ii-8482e199f18b44f3bede5a5806aa1cb1",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_j20": {
+  "title": "Chinese Chengdu J-20",
+  "author": "42manako",
+  "url": "https://sketchfab.com/3d-models/chinese-chengdu-j-20-b9e81062c94545ffb0232d3ac6b7adc5",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_jaguar": {
+  "title": "SEPECAT Jaguar",
+  "author": "helijah",
+  "url": "https://sketchfab.com/3d-models/sepecat-jaguar-c0ac78b8a5de491a96606ec077418c98",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_mig21": {
+  "title": "MiG-21 Chibi",
+  "author": "Oleh",
+  "url": "https://sketchfab.com/3d-models/mig-21-chibi-8a46e5b9d03d41a6b7611c1b5d6aacb6",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_mirage2000": {
+  "title": "Mirage2000",
+  "author": "manilov.ap",
+  "url": "https://sketchfab.com/3d-models/mirage2000-3efefc5b6230418eb5d39a4afcb95657",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_miragef1": {
+  "title": "Dassault Mirage F1",
+  "author": "Civorsky",
+  "url": "https://sketchfab.com/3d-models/dassault-mirage-f1-9f7ea1b8ca934986833ab8f265f4b661",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_rafale": {
+  "title": "Dassault Rafale",
+  "author": "andertan",
+  "url": "https://sketchfab.com/3d-models/dassault-rafale-fabb8472bc2e413282c80406b13ff1a7",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_su25": {
+  "title": "Su-25",
+  "author": "Ford mondeo",
+  "url": "https://sketchfab.com/3d-models/su-25-88b71eb848cf4418a95dff497c07cefc",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_su33": {
+  "title": "Sukhoi Su-30 flanker c",
+  "author": "andertan",
+  "url": "https://sketchfab.com/3d-models/sukhoi-su-30-flanker-c-92ca062c90fd45ffb6ce8144dc46004a",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_su34": {
+  "title": "Sukhoi Su-30 flanker c",
+  "author": "andertan",
+  "url": "https://sketchfab.com/3d-models/sukhoi-su-30-flanker-c-92ca062c90fd45ffb6ce8144dc46004a",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_su35": {
+  "title": "Su35",
+  "author": "manilov.ap",
+  "url": "https://sketchfab.com/3d-models/su35-e278943cc81449ffbffed19e5fb289a3",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_su37": {
+  "title": "Su35",
+  "author": "manilov.ap",
+  "url": "https://sketchfab.com/3d-models/su35-e278943cc81449ffbffed19e5fb289a3",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_su57": {
+  "title": "Sukhoi Su-57 \"Felon\"",
+  "author": "andertan",
+  "url": "https://sketchfab.com/3d-models/sukhoi-su-57-felon-09d546b4355c4fa6882ca46e05069bee",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_superetendard": {
+  "title": "Super Etendard (SEM) (War Thunder)",
+  "author": "KojfDiscord",
+  "url": "https://sketchfab.com/3d-models/super-etendard-sem-war-thunder-c9c28f6eff534320b46054d796e52b99",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_viggen": {
+  "title": "SAAB 37 Viggen decoy",
+  "author": "LuddePudde",
+  "url": "https://sketchfab.com/3d-models/saab-37-viggen-decoy-277a4caaeb0e4b3eba95eeae05d545d6",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "fighter_yak130": {
+  "title": "Yak-130 (War Thunder) Heavy Cavalry",
+  "author": "KojfDiscord",
+  "url": "https://sketchfab.com/3d-models/yak-130-war-thunder-heavy-cavalry-8beb3616a1e04779913ac9dfc347fffe",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "frigate_perry": {
+  "title": "USS Oliver Hazard Perry FFG-7",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/uss-oliver-hazard-perry-ffg-7-71b9c67448164fdeb5740ad6b3e1fa69",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "ifv_bmp2": {
+  "title": "BMP-2",
+  "author": "42manako",
+  "url": "https://sketchfab.com/3d-models/bmp-2-a843e922897c499ca53e718235b3875a",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "ifv_bradley": {
+  "title": "M2 Bradley IFV",
+  "author": "42manako",
+  "url": "https://sketchfab.com/3d-models/m2-bradley-ifv-ab022158ab5f4fbfa55d4142db7595ab",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "ifv_puma": {
+  "title": "SPz Puma",
+  "author": "42manako",
+  "url": "https://sketchfab.com/3d-models/spz-puma-8e7d946d4b3d4fdeaf458a3fc4226e1b",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "mbt_challenger2": {
+  "title": "Challenger II",
+  "author": "buh",
+  "url": "https://sketchfab.com/3d-models/challenger-ii-f7869d0d85ff4a65b2e1333ab00b25cf",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "mbt_leclerc": {
+  "title": "Char Leclerc",
+  "author": "andertan",
+  "url": "https://sketchfab.com/3d-models/char-leclerc-84a0918d2f534c2eb003ab3cb3029c03",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "mbt_leopard2": {
+  "title": "Leopard 2 MBT Revolution",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/leopard-2-mbt-revolution-45311f1c3626462784cd84ec40a82f4b",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "mbt_m1abrams": {
+  "title": "M1A1 Abrams Main Battle Tank",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/m1a1-abrams-main-battle-tank-1529f5d842cb4f578aa8cb672524f044",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "mbt_merkava": {
+  "title": "Merkava Mk4",
+  "author": "Arlassar",
+  "url": "https://sketchfab.com/3d-models/merkava-mk4-5720c5369ea24c71af475aff769ffa8b",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "mbt_strv103": {
+  "title": "Strv 103-0",
+  "author": "BFJFFK",
+  "url": "https://sketchfab.com/3d-models/strv-103-0-a8997f6a5f054b6fa5e6a869a92eaa9f",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "mbt_t72": {
+  "title": "T-72B3 Main Battle Tank",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/t-72b3-main-battle-tank-dfe130dfce724c30958cec51f2bd86b7",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "mbt_t90": {
+  "title": "Uralvagonzavod T-90AM Main Battle Tank",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/uralvagonzavod-t-90am-main-battle-tank-619de9f0908e4c8395fe036ffe6e3884",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "mbt_type99": {
+  "title": "ZTZ96",
+  "author": "jzmhhhhh",
+  "url": "https://sketchfab.com/3d-models/ztz96-b0da178e50dc423983445841615d9e80",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "missile": {
+  "title": "Storm Shadow Ukraine",
+  "author": "Viktor_",
+  "url": "https://sketchfab.com/3d-models/storm-shadow-ukraine-d1ad04ce964f46dd9cbac6a64cd19b1b",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "mlrs_iskander": {
+  "title": "Chinese 9K720 Iskander TELAR",
+  "author": "42manako",
+  "url": "https://sketchfab.com/3d-models/chinese-9k720-iskander-telar-1fff10b191114e638a1a261e70480fb1",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "mlrs_m270": {
+  "title": "US M270 MLRS (War Thunder April AF!)",
+  "author": "KojfDiscord",
+  "url": "https://sketchfab.com/3d-models/us-m270-mlrs-war-thunder-april-af-65d0f764f3084a6eb17b054d91043f46",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "mlrs_tos1": {
+  "title": "TOS-1A Buratino",
+  "author": "Hita",
+  "url": "https://sketchfab.com/3d-models/tos-1a-buratino-dd62d981117a4d20a8355deb5b0a19f0",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "radar": {
+  "title": "Renault TRM Radar Truck",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/renault-trm-radar-truck-1ad95e5724624a3bba7d36a686817efc",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "sam_pantsir": {
+  "title": "96K6 Pantsir-S2",
+  "author": "42manako",
+  "url": "https://sketchfab.com/3d-models/96k6-pantsir-s2-758055e673b543bd9ec3f504c8d60e8b",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "sam_s300": {
+  "title": "S-300 5P85 Launcher with 9M83 Missiles",
+  "author": "xFORTUNAx",
+  "url": "https://sketchfab.com/3d-models/s-300-5p85-launcher-with-9m83-missiles-da2204450fda471a949e4100e62e14a4",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "sam_tor": {
+  "title": "9K331 Tor-M1",
+  "author": "42manako",
+  "url": "https://sketchfab.com/3d-models/9k331-tor-m1-3098265903054ae8b8bdc1536835c3db",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "sam_tunguska": {
+  "title": "Pantsir-S1",
+  "author": "SanderWolf",
+  "url": "https://sketchfab.com/3d-models/pantsir-s1-3cb67b0bae10418190e7ce32142231e4",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "spg_2s1": {
+  "title": "2S1 Gvozdika (Armored Warfare)",
+  "author": "KojfDiscord",
+  "url": "https://sketchfab.com/3d-models/2s1-gvozdika-armored-warfare-dd887247f50c47a3b4d612131e9ef70a",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "spg_2s3": {
+  "title": "2S3M Akatsia SPH",
+  "author": "Jeyhun1985",
+  "url": "https://sketchfab.com/3d-models/2s3m-akatsia-sph-54bf9d2c9db142d181bfb7f359203ac0",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "spg_m109": {
+  "title": "M109 PALADIN ARTILLERY",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/m109-paladin-artillery-3de0572475d54f7b9da18d6ed26b4a10",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "spg_pzh2000": {
+  "title": "PANZERHAUBITZE 2000 ARTILLERY (PzH-2000)",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/panzerhaubitze-2000-artillery-pzh-2000-da078be6bc66461e87034f29600a4982",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "submarine_virginia": {
+  "title": "VIRGINIA CLASS USS SAN FRANCISCO SSN-810 SUBMARI",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/virginia-class-uss-san-francisco-ssn-810-submari-6b0b602041d145698ad44a6d00f35cb6",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "transport_a400m": {
+  "title": "Airbus+A400M",
+  "author": "CloudHubOmniTeam",
+  "url": "https://sketchfab.com/3d-models/airbusa400m-17792743f04d415a8a22edd2a0fcab0e",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "transport_an225": {
+  "title": "An225",
+  "author": "manilov.ap",
+  "url": "https://sketchfab.com/3d-models/an225-9d2af38b75bb4dd1a4aa58d026a5dc3c",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "transport_c130": {
+  "title": "Lockheed AC-130 \"Hercules\"",
+  "author": "helijah",
+  "url": "https://sketchfab.com/3d-models/lockheed-ac-130-hercules-361991c9874d4680931b3e0d23500e43",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "transport_c160": {
+  "title": "C160-Transall",
+  "author": "helijah",
+  "url": "https://sketchfab.com/3d-models/c160-transall-5d8d2c72bf5542a4a6e00684887da15d",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "transport_c17": {
+  "title": "C-18A Skylord Military Transport Aircraft",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/c-18a-skylord-military-transport-aircraft-392a9149a8af42df95ac7f7e96eb0acf",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "transport_c212": {
+  "title": "IAe N219 (Prototype 1 Nurtanio)",
+  "author": "haykal12321",
+  "url": "https://sketchfab.com/3d-models/iae-n219-prototype-1-nurtanio-0bb9a34638a0424b983bee156ca55877",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "transport_heli_ch47": {
+  "title": "Boeing CH-47 Chinook Military Transport Aircraft",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/boeing-ch-47-chinook-military-transport-aircraft-cdac73e931f6482e86960a326fef73bf",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "transport_heli_ka27": {
+  "title": "Kamov Ka-27 Soviet Military Helicopter",
+  "author": "MaX3Dd",
+  "url": "https://sketchfab.com/3d-models/kamov-ka-27-soviet-military-helicopter-054f00ec16eb4f1d94cd1b65324107d6",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "transport_heli_uh60": {
+  "title": "US Army UH-60M Black Hawk low poly model",
+  "author": "Yi Tsung Lee",
+  "url": "https://sketchfab.com/3d-models/us-army-uh-60m-black-hawk-low-poly-model-854bf0feee5b42dc92ac5329976f7942",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "transport_heli_v22": {
+  "title": "Bell Boeing V-22 Osprey Military Helicopter",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/bell-boeing-v-22-osprey-military-helicopter-cf00a682505f479a903e9600cce051f7",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "transport_il76": {
+  "title": "Ilyushin Il-76",
+  "author": "helijah",
+  "url": "https://sketchfab.com/3d-models/ilyushin-il-76-ab71a5f790f940798cc755246a7a8a7f",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "transport_kc135": {
+  "title": "Boeing KC-135R Stratotanker",
+  "author": "Muhamad Mirza Arrafi",
+  "url": "https://sketchfab.com/3d-models/boeing-kc-135r-stratotanker-86f1e11310e546db9bf323fa1a62f069",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "tree_acacia": {
+  "title": "Acacia tree",
+  "author": "evolveduk",
+  "url": "https://sketchfab.com/3d-models/acacia-tree-bb14c2bb679b4d0bb1c578a27e2ddabf",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "tree_bamboo": {
+  "title": "bamboo",
+  "author": "evolveduk",
+  "url": "https://sketchfab.com/3d-models/bamboo-a02bf0e3ffe44617ad49daf3cd94fe59",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "tree_canary_palm": {
+  "title": "Realistic HD Canary Island date palm (31/40)",
+  "author": "PlantCatalog",
+  "url": "https://sketchfab.com/3d-models/realistic-hd-canary-island-date-palm-3140-622ffb9dc2904166a1b6f58de6cee854",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "tree_coconut_palm": {
+  "title": "Coconut Palm",
+  "author": "evolveduk",
+  "url": "https://sketchfab.com/3d-models/coconut-palm-26e787f2ff2e4c0fb004c3b0210805a3",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "tree_cypress": {
+  "title": "Cypress tree",
+  "author": "ElectroNick",
+  "url": "https://sketchfab.com/3d-models/cypress-tree-249d8cb553a8469e9d645713f8e96ed1",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "tree_date_palm_a": {
+  "title": "Realistic HD Date palm (13/78)",
+  "author": "PlantCatalog",
+  "url": "https://sketchfab.com/3d-models/realistic-hd-date-palm-1378-f59f6acc24bd42e5a5d59fc0a5ec686b",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "tree_date_palm_cluster": {
+  "title": "Realistic HD Date palm (35/78)",
+  "author": "PlantCatalog",
+  "url": "https://sketchfab.com/3d-models/realistic-hd-date-palm-3578-517a167a3a1e4be099017a0561197be9",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "tree_date_palm_young": {
+  "title": "Realistic HD Date palm (55/78)",
+  "author": "PlantCatalog",
+  "url": "https://sketchfab.com/3d-models/realistic-hd-date-palm-5578-7b16be71b86d45f29bddf8be5913161f",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "tree_palm_pack": {
+  "title": "Palm Tree Pack LOWPOLY",
+  "author": "sixonetwo",
+  "url": "https://sketchfab.com/3d-models/palm-tree-pack-lowpoly-fd439b0f82c34497aabb21c68ad2fb34",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "tree_saguaro_a": {
+  "title": "Realistic HD Saguaro cactus (15/30)",
+  "author": "PlantCatalog",
+  "url": "https://sketchfab.com/3d-models/realistic-hd-saguaro-cactus-1530-fb499e4ae4c749f58a9f10f60e38cf1a",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "tree_saguaro_b": {
+  "title": "Realistic HD Saguaro cactus (28/30)",
+  "author": "PlantCatalog",
+  "url": "https://sketchfab.com/3d-models/realistic-hd-saguaro-cactus-2830-386db8a965c443c390b91e2cc2528c7c",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "tree_saguaro_c": {
+  "title": "Realistic HD Saguaro cactus (20/30)",
+  "author": "PlantCatalog",
+  "url": "https://sketchfab.com/3d-models/realistic-hd-saguaro-cactus-2030-532f007acf504ef49e231efbe357f79f",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ },
+ "truck": {
+  "title": "Military Truck",
+  "author": "Raphael Escamilla",
+  "url": "https://sketchfab.com/3d-models/military-truck-d3a85af5faef4fddb217b3fce073614c",
+  "license": "CC Attribution",
+  "license_url": "http://creativecommons.org/licenses/by/4.0/"
+ }
+}
