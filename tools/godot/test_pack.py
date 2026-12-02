@@ -70,8 +70,24 @@ def color(dst, lat0, lon0, span, m_lat, m_lon, n=4096, z=15):
     Image.fromarray(img.clip(0, 255).astype(np.uint8)).save(dst, quality=88)
 
 
-# Ground materials, same order as godot/scripts/world/ground_materials.gd
-GRASS, GRASS_DIRT, FOREST, DIRT, ROCK, GRAVEL, SAND, ASPHALT = range(8)
+# Ground materials, same order as godot/scripts/world/ground_materials.gd (pictures: ground_textures.py)
+GROUND = ['grass', 'grass_dirt', 'forest_floor', 'dirt', 'rock', 'gravel', 'sand', 'asphalt',
+          'snow', 'ice', 'dune_sand', 'cracked_earth', 'dry_grass', 'red_soil', 'tundra', 'leaf_litter', 'mud', 'scree',
+          'rock_layered', 'rock_dark', 'riverbed',
+          'snow_wind', 'snow_smooth', 'sand_pale', 'sand_ripple', 'grass_bright', 'grass_dark', 'rock_red', 'rock_moss',
+          'dirt_ochre']
+(GRASS, GRASS_DIRT, FOREST, DIRT, ROCK, GRAVEL, SAND, ASPHALT, SNOW_M, ICE, DUNE, CRACKED, DRY_GRASS, RED_SOIL, TUNDRA,
+ LEAVES, MUD, SCREE, ROCK_LAYERED, ROCK_DARK, RIVERBED, SNOW_WIND, SNOW_SMOOTH, SAND_PALE, SAND_RIPPLE, GRASS_BRIGHT,
+ GRASS_DARK, ROCK_RED, ROCK_MOSS, DIRT_OCHRE) = range(len(GROUND))
+# families: where the table below says the first material, the satellite colour of the area picks one of these
+FAMILY = {
+    SNOW_M: [SNOW_M, SNOW_WIND, SNOW_SMOOTH, ICE],
+    SAND: [SAND, DUNE, SAND_PALE, SAND_RIPPLE],
+    GRASS: [GRASS, GRASS_BRIGHT, GRASS_DARK],
+    ROCK: [ROCK, ROCK_LAYERED, ROCK_DARK, ROCK_RED, ROCK_MOSS],
+    DIRT: [DIRT, DIRT_OCHRE, RED_SOIL],
+    DRY_GRASS: [DRY_GRASS, CRACKED],
+}
 
 
 def blur(a, r):
@@ -86,14 +102,14 @@ def blur(a, r):
 
 # Land cover read from the satellite colour (vegetation type, paved, water...). landcover.png: R class, G confidence,
 # B raw ESA WorldCover class (10 tree, 40 crop, 60 bare...; biome / vegetation choice in the game).
-LC_NAMES = ['unknown', 'meadow', 'crop_green', 'crop_dry', 'bare_soil', 'broadleaf', 'conifer', 'built_up', 'roof', 'water', 'rock', 'road']
-UNKNOWN, MEADOW, CROP_GREEN, CROP_DRY, BARE, BROADLEAF, CONIFER, BUILTUP, ROOF, WATER, ROCKY, ROAD = range(len(LC_NAMES))
+LC_NAMES = ['unknown', 'meadow', 'crop_green', 'crop_dry', 'bare_soil', 'broadleaf', 'conifer', 'built_up', 'roof', 'water', 'rock', 'road', 'snow']
+UNKNOWN, MEADOW, CROP_GREEN, CROP_DRY, BARE, BROADLEAF, CONIFER, BUILTUP, ROOF, WATER, ROCKY, ROAD, SNOW = range(len(LC_NAMES))
 # class -> (base material, overlay material, mean blend, blend noise amplitude)
 MATERIAL_OF = {
     UNKNOWN: (GRASS_DIRT, DIRT, 0.3, 0.6), MEADOW: (GRASS, GRASS_DIRT, 0.2, 0.8), CROP_GREEN: (GRASS, DIRT, 0.25, 0.3),
-    CROP_DRY: (SAND, DIRT, 0.2, 0.4), BARE: (DIRT, FOREST, 0.2, 0.4), BROADLEAF: (FOREST, DIRT, 0.2, 0.5),
+    CROP_DRY: (DRY_GRASS, DIRT, 0.2, 0.4), BARE: (DIRT, FOREST, 0.2, 0.4), BROADLEAF: (FOREST, DIRT, 0.2, 0.5),
     CONIFER: (FOREST, DIRT, 0.1, 0.3), BUILTUP: (GRASS_DIRT, GRAVEL, 0.2, 0.5), ROOF: (GRAVEL, ASPHALT, 0.4, 0.4), ROAD: (ASPHALT, GRAVEL, 0.25, 0.5),
-    WATER: (SAND, GRAVEL, 0.3, 0.4), ROCKY: (ROCK, DIRT, 0.25, 0.5),
+    WATER: (RIVERBED, MUD, 0.3, 0.4), ROCKY: (ROCK, SCREE, 0.3, 0.6), SNOW: (SNOW_M, ROCK, 0.12, 0.35),
 }
 
 
@@ -103,11 +119,11 @@ MATERIAL_OF = {
 ESA_ALLOWS = {
     10: (BROADLEAF, CONIFER, MEADOW), 20: (MEADOW, BARE, CROP_DRY), 30: (MEADOW, CROP_DRY, BARE),
     40: (CROP_GREEN, CROP_DRY, BARE, MEADOW), 50: (BUILTUP, ROOF, MEADOW, BROADLEAF, CONIFER, BARE),
-    60: (BARE, ROCKY, CROP_DRY), 70: (ROCKY, BARE), 80: (WATER, BARE, MEADOW), 90: (MEADOW, WATER),
-    95: (BROADLEAF, WATER), 100: (MEADOW, ROCKY, BARE),
+    60: (BARE, ROCKY, CROP_DRY, SNOW), 70: (SNOW, ROCKY, BARE), 80: (WATER, BARE, MEADOW), 90: (MEADOW, WATER),
+    95: (BROADLEAF, WATER), 100: (MEADOW, ROCKY, BARE, SNOW),
 }
 # class used where the colour cannot decide
-ESA_FALLBACK = {10: BROADLEAF, 20: MEADOW, 30: MEADOW, 40: CROP_GREEN, 50: BUILTUP, 60: BARE, 70: ROCKY, 80: WATER,
+ESA_FALLBACK = {10: BROADLEAF, 20: MEADOW, 30: MEADOW, 40: CROP_GREEN, 50: BUILTUP, 60: BARE, 70: SNOW, 80: WATER,
                 90: MEADOW, 95: BROADLEAF, 100: MEADOW}
 # climate group -> tree classes that grow there (BROADLEAF stands for palms/acacias in arid and tropical biomes;
 # the game picks the models by biome)
@@ -115,7 +131,7 @@ TREES_OF = {'tropical': (BROADLEAF,), 'arid': (BROADLEAF,), 'mediterranean': (BR
             'temperate': (BROADLEAF, CONIFER), 'boreal': (CONIFER, BROADLEAF), 'polar': ()}
 
 
-def landcover(sat, slope, tex, esa=None, biome='temperate'):
+def landcover(sat, slope, tex, esa=None, biome='temperate', frost=False):
     """Per-pixel class with a confidence 0..1. Each rule scores how far inside its colour range the pixel is;
     the best score wins only if it is clear (>= 0.35) and ahead of the runner-up, otherwise UNKNOWN.
     Thresholds measured on hand-checked boxes of the Esri z15 photo (Ardennes, summer): meadow v 0.26-0.35,
@@ -156,6 +172,8 @@ def landcover(sat, slope, tex, esa=None, biome='temperate'):
     sc[ROOF] = ramp(r - g, 0.04, 0.08) * ramp(s, 0.25, 0.35) * ramp(tex, 0.03, 0.05)
     sc[WATER] = ramp(b - g, 0.0, 0.03) * ramp(b - r, 0.03, 0.06) * (1 - ramp(v, 0.3, 0.36)) * ramp(s, 0.28, 0.38)  # dark grey roofs are not water
     sc[ROCKY] = ramp(slope, 30, 38)
+    # snow does not hold on faces steeper than ~50 degrees: bare rock there, as on real high mountains
+    sc[SNOW] = ramp(v, 0.6, 0.72) * (1 - ramp(s, 0.12, 0.22)) * 1.2 * (1 - ramp(slope, 40, 55))
     # allowed classes per pixel: WorldCover class narrowed by the climate (no data -> everything but foreign trees)
     trees = TREES_OF.get(biome, (BROADLEAF, CONIFER))
     allowed = np.ones((len(LC_NAMES),) + v.shape, bool)
@@ -170,6 +188,12 @@ def landcover(sat, slope, tex, esa=None, biome='temperate'):
                 if c not in (BROADLEAF, CONIFER) or c in trees:
                     allowed[c, sel] = True
     allowed[ROCKY] |= slope > 30           # steep faces are rock whatever the map says
+    sc[ROCKY] = np.maximum(sc[ROCKY], ramp(slope, 42, 55) * 1.5)
+    # snow only on permanent ice (WorldCover) or where winters freeze; never on white roofs or salt flats of hot places
+    if not frost:
+        allowed[SNOW] &= (esa == 70) if esa is not None else False
+    if esa is not None:
+        allowed[SNOW] &= esa != 50
     # soft majority over ~16 m so isolated pixels follow their neighbours, then the mask again (no leaking)
     sc = np.stack([blur(x, 1) for x in sc * allowed]) * allowed
     order = np.sort(sc, axis=0)
@@ -190,14 +214,58 @@ def landcover(sat, slope, tex, esa=None, biome='temperate'):
 
 # ground under the vegetation where the climate differs from the temperate default
 MATERIAL_BIOME = {
-    'arid': {BROADLEAF: (GRASS_DIRT, DIRT, 0.45, 0.5), MEADOW: (GRASS_DIRT, SAND, 0.3, 0.6), UNKNOWN: (SAND, DIRT, 0.3, 0.5),
-             BUILTUP: (DIRT, SAND, 0.3, 0.5), BARE: (SAND, ROCK, 0.15, 0.4), CROP_DRY: (SAND, DIRT, 0.3, 0.4)},
-    'mediterranean': {BROADLEAF: (GRASS_DIRT, DIRT, 0.35, 0.5), UNKNOWN: (DIRT, GRASS_DIRT, 0.3, 0.5)},
-    'polar': {MEADOW: (GRASS_DIRT, ROCK, 0.3, 0.6), UNKNOWN: (ROCK, GRAVEL, 0.3, 0.5)},
+    'arid': {BROADLEAF: (GRASS_DIRT, DIRT, 0.45, 0.5), MEADOW: (GRASS_DIRT, SAND, 0.3, 0.6), UNKNOWN: (SAND, DRY_GRASS, 0.3, 0.5),
+             BUILTUP: (DIRT, SAND, 0.3, 0.5), BARE: (SAND, ROCK, 0.15, 0.4), CROP_DRY: (DRY_GRASS, SAND, 0.3, 0.4),
+             ROCKY: (ROCK, SCREE, 0.35, 0.6)},
+    'mediterranean': {BROADLEAF: (GRASS_DIRT, LEAVES, 0.35, 0.5), UNKNOWN: (DIRT, DRY_GRASS, 0.3, 0.5),
+                      CROP_DRY: (DRY_GRASS, DIRT, 0.25, 0.4), BARE: (DIRT, ROCK, 0.25, 0.5)},
+    'tropical': {BROADLEAF: (LEAVES, DIRT, 0.35, 0.5), BARE: (DIRT, MUD, 0.25, 0.5), UNKNOWN: (DIRT, GRASS, 0.35, 0.6),
+                 CROP_DRY: (DRY_GRASS, DIRT, 0.3, 0.4), WATER: (MUD, RIVERBED, 0.3, 0.4)},
+    'boreal': {MEADOW: (GRASS, TUNDRA, 0.3, 0.6), UNKNOWN: (TUNDRA, SCREE, 0.3, 0.5), BARE: (SCREE, ROCK, 0.3, 0.6),
+               CROP_DRY: (DRY_GRASS, SCREE, 0.3, 0.5)},
+    'polar': {MEADOW: (TUNDRA, GRASS_DIRT, 0.3, 0.6), UNKNOWN: (SCREE, TUNDRA, 0.3, 0.5), BARE: (SCREE, ROCK, 0.35, 0.6),
+              CROP_DRY: (TUNDRA, SCREE, 0.3, 0.5)},
 }
 
 
-def materials(out, lc, road, bld, m=4096, biome='temperate'):
+
+def family_variants(sat, base, m):
+    """Inside each family (snow, sand, grass, rock, dirt...) pick per ~100 m area the picture whose colour is
+    closest to the satellite colour there: pale or red sand, fresh or wind-blown snow, dark or bright grass."""
+    gdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'godot', 'assets', 'ground')
+    mean = {}
+    for k in {x for f in FAMILY.values() for x in f}:
+        a = np.asarray(Image.open(os.path.join(gdir, GROUND[k] + '_alb_ht.png')).convert('RGB').resize((32, 32)), np.float32) / 255
+        mean[k] = a.reshape(-1, 3).mean(0)
+    q = 256                                  # decide on a 43 m grid, smoothed, then upsample
+    c = np.asarray(Image.fromarray((sat * 255).astype(np.uint8)).resize((q, q), Image.BOX), np.float32) / 255
+    c = np.stack([blur(c[..., i], 1) for i in range(3)], -1)
+    lum = c.mean(-1, keepdims=True) + 1e-3
+    out = base.copy()
+    for root, vs in FAMILY.items():
+        sel = base == root
+        if not sel.any():
+            continue
+        cost = []
+        for k in vs:
+            t = mean[k]
+            tl = t.mean() + 1e-3
+            # colour hue (chromaticity) matters most, brightness second
+            cost.append(np.abs(c / lum - t / tl).sum(-1) * 2.0 + np.abs(np.log(lum[..., 0] / tl)) * 0.6)
+        # smooth costs at 1024 plus organic noise, so variant borders are irregular patches, never grid squares
+        r = 1024
+        up = np.stack([np.asarray(Image.fromarray(c_.astype(np.float32)).resize((r, r), Image.BICUBIC)) for c_ in cost])
+        rng = np.random.default_rng(len(vs))
+        for i in range(len(vs)):
+            nz = blur(rng.random((r, r), np.float32), 6)
+            up[i] += (nz - nz.mean()) / (nz.std() + 1e-6) * 0.08
+        pick = np.argmin(up, 0).astype(np.uint8)
+        big = np.asarray(Image.fromarray(pick).resize((m, m), Image.NEAREST))
+        out[sel] = np.array(vs, np.uint8)[big[sel]]
+    return out
+
+
+def materials(out, lc, road, bld, m=4096, biome='temperate', sat=None):
     """cover.png at the terrain resolution (m x m): base material, overlay material, blend.
     Inside a class: its own two materials with noise. At class borders the neighbour's material is blended in
     over ~6 m with a noisy edge, so borders are soft and irregular instead of 5 m pixel steps."""
@@ -212,6 +280,9 @@ def materials(out, lc, road, bld, m=4096, biome='temperate'):
     for c, (b0, _o, _k, _b) in mat_table.items():
         mat_of[c] = b0
     base_mat = mat_of[big]
+    if sat is not None:
+        # family variant per area before the edge weights: borders between variants blend like class borders
+        base_mat = family_variants(sat, base_mat, m)
     ids = np.unique(base_mat)
     w = np.zeros((len(ids), m, m), np.float16)
     for i, k in enumerate(ids):
@@ -234,6 +305,8 @@ def materials(out, lc, road, bld, m=4096, biome='temperate'):
     over[at_edge] = edge_over[at_edge]
     blend[at_edge] = edge[at_edge] * 2 * 0.5 + 0.0
     base = base.astype(np.uint8)
+    if sat is not None:
+        over = family_variants(sat, over, m)
     # OSM roads by surface, building footprints (3D houses arrive in F3)
     surf_mat = np.array([0, ASPHALT, GRAVEL, DIRT, GRASS_DIRT], np.uint8)
     on = road > 0
@@ -245,7 +318,7 @@ def materials(out, lc, road, bld, m=4096, biome='temperate'):
     Image.fromarray(rgb, 'RGB').save(os.path.join(out, 'cover.png'), optimize=True)
 
 
-def cover(out, sat_file, H, span, road, bld, geo=None, biome='temperate', n=2048):
+def cover(out, sat_file, H, span, road, bld, geo=None, biome='temperate', frost=False, n=2048):
     """F1 only: ground class from the satellite colour + slope (F2 takes the classes from OSM land use).
     cover.png: R base material, G overlay material, B overlay blend 0..255. tint.png: colour map (<= 1, alpha = roughness)."""
     full = Image.open(sat_file).convert('RGB')
@@ -266,7 +339,7 @@ def cover(out, sat_file, H, span, road, bld, geo=None, biome='temperate', n=2048
             esa = worldcover.read(lat0 - Zs / m_lat, lon0 + X / m_lon)
         except Exception as ex:
             print('WorldCover unavailable, colour only:', ex)
-    lc, conf = landcover(sat, slope, tex, esa, biome)
+    lc, conf = landcover(sat, slope, tex, esa, biome, frost)
     k = road.shape[0] // n
     road_n = road.reshape(n, k, n, k).max(axis=(1, 3))
     bld_n = bld.reshape(n, k, n, k).max(axis=(1, 3))
@@ -274,7 +347,7 @@ def cover(out, sat_file, H, span, road, bld, geo=None, biome='temperate', n=2048
     lc[bld_n > 0], conf[bld_n > 0] = ROOF, 1.0
     Image.fromarray(np.dstack([lc, (conf * 255).astype(np.uint8), esa if esa is not None else np.zeros_like(lc)]), 'RGB').save(
         os.path.join(out, 'landcover.png'), optimize=True)
-    materials(out, lc, road, bld, biome=biome)
+    materials(out, lc, road, bld, biome=biome, sat=sat)
     # colour map: satellite relative to its local mean, mild, never brighter than 1
     lum = sat.mean(-1, keepdims=True)
     rel = sat / np.maximum(blur(lum[..., 0], 40)[..., None], 0.02)
@@ -289,42 +362,35 @@ def cover(out, sat_file, H, span, road, bld, geo=None, biome='temperate', n=2048
 
 def water(out, H, lc, span, n=512, depth=3.0):
     """Rivers and lakes: the relief there is the water surface (DEMs see the water, not the bed).
-    Keeps a smooth water level (masked mean over ~150 m, follows the river's fall), digs the bed `depth` m below
-    it with soft banks, and writes water.bin: level per cell of an n x n grid (float32, NaN = dry).
+    Water level per ~21 m cell (lowest ground of its water pixels, so it follows the river's fall and never
+    floats above a sloping bank), the bed dug `depth` m below it with soft banks; water.bin holds the level per
+    cell of an n x n grid (float32, NaN = dry).
     Returns the carved relief."""
     m = H.shape[0]
     wm = np.asarray(Image.fromarray((lc == WATER).astype(np.uint8) * 255).resize((m, m), Image.BILINEAR), np.float32) / 255
     if wm.mean() < 0.0005:
         return H, None
-    px = span / (m - 1)
-    r = max(2, int(150 / px))
-    den = blur(wm, r)
-    level = blur(H * wm, r) / np.maximum(den, 1e-4)
-    # the surface never sits above the bank it touches
-    level = np.minimum(level, blur(H, 2) + 0.3)
-    soft = np.clip(blur(blur(wm, 2), 2) * 1.6 - 0.3, 0, 1)
-    bed = np.where(soft > 0, np.minimum(H, level - depth * soft), H)
-    Hc = (H * (1 - soft) + bed * soft).astype(np.float32)
-    # level grid: cells touched by water (slightly dilated so the surface reaches into the banks)
+    # level per 21 m cell = lowest ground among its water pixels (the DEM sees the surface; a mean over the
+    # surroundings would float the water above sloping banks in the mountains)
     k = (m - 1) // n
-    wet = blur(wm, 3)[:n * k, :n * k].reshape(n, k, n, k).max(axis=(1, 3)) > 0.02
-    lv = level[:n * k, :n * k].reshape(n, k, n, k).mean(axis=(1, 3))
+    hw = np.where(wm > 0.5, H, np.inf)[:n * k, :n * k].reshape(n, k, n, k)
+    frac = (wm > 0.5)[:n * k, :n * k].reshape(n, k, n, k).mean(axis=(1, 3))
+    lv = hw.min(axis=(1, 3))
+    wet = (frac > 0.2) & np.isfinite(lv)
     grid = np.where(wet, lv, np.nan).astype('<f4')
+    # dig the bed under the water, soft banks
+    level = np.asarray(Image.fromarray(np.where(wet, lv, 0).astype(np.float32)).resize((m, m), Image.NEAREST))
+    wet_big = np.asarray(Image.fromarray(wet.astype(np.uint8) * 255).resize((m, m), Image.NEAREST)) > 0
+    soft = np.clip(blur(blur(wm, 2), 2) * 1.6 - 0.3, 0, 1)
+    target = np.where(wet_big, np.minimum(level, H), H) - depth * soft
+    Hc = np.where(soft > 0, np.minimum(H, target), H).astype(np.float32)
     grid.tofile(os.path.join(out, 'water.bin'))
     print('WATER', round(float(wm.mean()), 4), 'of the field, level', round(float(np.nanmin(grid)), 1), '..', round(float(np.nanmax(grid)), 1), 'm')
     return Hc, {'file': 'water.bin', 'n': n, 'depth': depth}
 
 
-def main(out, lat0, lon0, name):
-    span = SIZE_M + 2 * BORDER_M
-    half = span / 2
-    m_lat = 111132.954 - 559.822 * math.cos(2 * math.radians(lat0))
-    m_lon = 111412.84 * math.cos(math.radians(lat0))
-    # local grid -> lat/lon -> fractional tile pixel
-    t = np.linspace(-half, half, N)
-    X, Zs = np.meshgrid(t, t)
-    lat = lat0 - Zs / m_lat
-    lon = lon0 + X / m_lon
+def terrarium(lat, lon):
+    """Fallback relief: Terrarium z14 (SRTM 90 m in most of the world), bicubic."""
     tx, ty = tile_xy(lat, lon)
     px, py = tx * 256 - 0.5, ty * 256 - 0.5
     x0, y0 = int(np.floor(px.min())) - 2, int(np.floor(py.min())) - 2
@@ -365,6 +431,37 @@ def main(out, lat0, lon0, name):
         for i in range(4):
             row += wu[i] * mosaic[iv + j - 1, iu + i - 1]
         H += wv[j] * row
+    return H
+
+
+def main(out, lat0, lon0, name):
+    span = SIZE_M + 2 * BORDER_M
+    half = span / 2
+    m_lat = 111132.954 - 559.822 * math.cos(2 * math.radians(lat0))
+    m_lon = 111412.84 * math.cos(math.radians(lat0))
+    # local grid -> lat/lon -> fractional tile pixel
+    t = np.linspace(-half, half, N)
+    X, Zs = np.meshgrid(t, t)
+    lat = lat0 - Zs / m_lat
+    lon = lon0 + X / m_lon
+    try:
+        H = worldcover.dem(lat, lon)
+        src_dem = 'Copernicus GLO-30 DEM (30 m), (c) DLR/Airbus, provided under COPERNICUS by the European Union and ESA'
+        print('DEM Copernicus GLO-30')
+    except Exception as ex:
+        print('DEM Copernicus unavailable, Terrarium instead:', ex)
+        H = terrarium(lat, lon)
+        src_dem = 'Terrarium / Mapzen elevation on AWS Open Data (z14)'
+    # rock detail below the 30 m posts, only on slopes (flat ground, towns and fields stay as measured)
+    gy, gx = np.gradient(H, span / (N - 1))
+    slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+    rng = np.random.default_rng(int(abs(lat0 * 1000 + lon0 * 7)))
+    def octave(r):
+        x = blur(rng.random(H.shape, np.float32) - 0.5, r)
+        return x / (x.std() + 1e-6)
+    # ~6, 15 and 30 m bumps of 0.6, 1.5 and 3 m on steep ground
+    detail = octave(2) * 0.6 + octave(5) * 1.5 + octave(11) * 3.0
+    H = (H + detail * np.clip((slope - 15) / 30, 0, 1)).astype(np.float32)
     os.makedirs(out, exist_ok=True)
     H.astype('<f4').tofile(os.path.join(out, 'height.bin'))
     # the raw satellite mosaic is only an intermediate: cached outside the pack
@@ -382,7 +479,8 @@ def main(out, lat0, lon0, name):
                                            store_dir=os.path.join(cache_root(), 'sites'),
                                            arid=clim['group'] == 'arid')
     road, bld = osm_roads.rasterize(roads, buildings, span)
-    lc, _conf, esa = cover(out, sat, H, span, road, bld, geo=(lat0, lon0, m_lat, m_lon), biome=clim['group'])
+    lc, _conf, esa = cover(out, sat, H, span, road, bld, geo=(lat0, lon0, m_lat, m_lon), biome=clim['group'],
+                           frost=clim.get('t_cold', 0) < 0 or clim['group'] in ('polar', 'boreal'))
     H, water_meta = water(out, H, lc, span)
     H.astype('<f4').tofile(os.path.join(out, 'height.bin'))
     # region description by Claude (vision), cached in the pack: skipped without the anthropic package or credentials
@@ -404,7 +502,7 @@ def main(out, lat0, lon0, name):
         'height': {'file': 'height.bin', 'n': N, 'spanM': span, 'min': float(H.min()), 'max': float(H.max())},
         'climate': clim, 'water': water_meta, 'time': {'hour': 15.5, 'dayOfYear': 250}, 'weather': {'cloud': 0.35, 'fog': 0.15},
         'cover': {'file': 'cover.png', 'n': 4096}, 'landcover': {'file': 'landcover.png', 'n': 2048}, 'tint': {'file': 'tint.png', 'n': 2048},
-        'sources': ['Terrarium / Mapzen elevation on AWS Open Data (z14)', 'Esri World Imagery (z15)', 'ESA WorldCover 2021 v200 (CC-BY 4.0)', 'Open-Meteo / ERA5 climate (CC-BY 4.0)'],
+        'sources': [src_dem, 'Esri World Imagery (z15)', 'ESA WorldCover 2021 v200 (CC-BY 4.0)', 'Open-Meteo / ERA5 climate (CC-BY 4.0)'],
     }
     with open(os.path.join(out, 'battle.json'), 'w', encoding='utf-8') as f:
         json.dump(meta, f, indent=1)

@@ -242,6 +242,20 @@ func _take_shots() -> void:
 	if not _bridge_spot.is_empty():
 		views.append(["08_ponte", _bridge_spot[0], 70.0, 45.0, 0.0])
 		views.append(["09_ponte_baixo", _bridge_spot[0], 160.0, 14.0, -0.08])
+	# the relief: the highest point of the field, seen from the start and from far above
+	var small := pack.height.duplicate() as Image
+	small.resize(256, 256, Image.INTERPOLATE_BILINEAR)
+	var best := Vector2i.ZERO
+	for y in 256:
+		for x in 256:
+			if small.get_pixel(x, y).r > small.get_pixel(best.x, best.y).r:
+				best = Vector2i(x, y)
+	var peak := Vector3((best.x + 0.5) / 256.0 * pack.span_m - pack.span_m * 0.5, 0, (best.y + 0.5) / 256.0 * pack.span_m - pack.span_m * 0.5)
+	peak.y = terrain.data.get_height(peak)
+	var to_peak := rad_to_deg(atan2(-(peak - _start).x, -(peak - _start).z))
+	views.append(["15_montanha_chao", _start, to_peak, 25.0, -0.12])
+	views.append(["16_montanha", peak, to_peak, 3500.0, 0.0])
+	views.append(["17_montanha_lado", peak, to_peak + 90.0, 2500.0, 0.0])
 	# a street corner with paint, a crossing and signs
 	for n in pack.load_world().get("nodes", []):
 		if n.k == "zebra":

@@ -27,6 +27,16 @@ PH = {
     'quiver_tree_02': ('s_quiver_b', 'succulent', 4.0, 6000, 1),
     'pachira_aquatica_01': ('u_tropic', 'under_tropical', 2.5, 4000, 2),
     'shrub_02': ('u_green', 'under', 1.6, 3000, 2),
+    'jacaranda_tree': ('t_jacaranda', 'tropical', 12.0, 18000, 1),
+    'tree_small_02': ('b_small', 'broadleaf', 8.0, 14000, 1),
+    'fir_tree_01': ('c_fir', 'conifer', 26.0, 20000, 1),
+    'pine_tree_01': ('c_pine', 'conifer', 22.0, 20000, 1),
+    'fir_sapling_medium': ('u_fir', 'under_conifer', 3.0, 3000, 1),
+    'pine_sapling_medium': ('u_pine', 'under_conifer', 2.5, 3000, 1),
+    'fir_sapling': ('u_fir_small', 'under_conifer', 1.2, 2000, 1),
+    'othonna_cerarioides': ('d_othonna', 'dry_shrub', 1.2, 3000, 1),
+    'didelta_spinosa': ('d_didelta', 'dry_shrub', 0.9, 3000, 1),
+    'fern_02': ('u_fern', 'under_tropical', 1.0, 2000, 1),
 }
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -181,6 +191,7 @@ palm('p_date_b', 'date', 11.0, 5)
 palm('p_date_young', 'date', 6.5, 8)
 palm('p_coco', 'coco', 17.0, 13)
 palm('p_coco_b', 'coco', 13.0, 21)
+
 
 
 # ---------------------------------------------------------------------------------------------- Poly Haven

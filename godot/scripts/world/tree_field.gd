@@ -13,20 +13,20 @@ const LC := BattlePack.LandCover
 # climate -> land cover class -> [[species group, spacing m, probability x confidence], ...]
 const PLANTING_BY_BIOME := {
 	"temperate": {
-		LC.CONIFER: [["conifer", 6.0, 0.95], ["under", 14.0, 0.25]],
+		LC.CONIFER: [["conifer", 6.0, 0.95], ["under", 14.0, 0.25], ["under_conifer", 16.0, 0.25]],
 		LC.BROADLEAF: [["broadleaf", 8.0, 0.9], ["conifer", 16.0, 0.25], ["under", 9.0, 0.5]],
 		LC.UNKNOWN: [["broadleaf", 30.0, 0.18], ["under", 25.0, 0.2]],
 		LC.MEADOW: [["broadleaf", 90.0, 0.08]],
 	},
 	"boreal": {
-		LC.CONIFER: [["conifer", 5.5, 0.95], ["under", 14.0, 0.2]],
+		LC.CONIFER: [["conifer", 5.5, 0.95], ["under", 14.0, 0.2], ["under_conifer", 10.0, 0.35]],
 		LC.BROADLEAF: [["conifer", 9.0, 0.6], ["broadleaf", 10.0, 0.6], ["under", 10.0, 0.4]],
 		LC.UNKNOWN: [["conifer", 30.0, 0.15], ["under", 25.0, 0.2]],
 		LC.MEADOW: [["conifer", 90.0, 0.06]],
 	},
 	"mediterranean": {
 		LC.CONIFER: [["conifer", 8.0, 0.8], ["dry_shrub", 10.0, 0.4]],
-		LC.BROADLEAF: [["tropical", 9.0, 0.8], ["broadleaf", 14.0, 0.3], ["dry_shrub", 9.0, 0.4]],
+		LC.BROADLEAF: [["tropical", 9.0, 0.8], ["broadleaf", 14.0, 0.3], ["cypress", 30.0, 0.2], ["dry_shrub", 9.0, 0.4]],
 		LC.UNKNOWN: [["tropical", 35.0, 0.15], ["dry_shrub", 18.0, 0.3]],
 		LC.MEADOW: [["tropical", 90.0, 0.06], ["dry_shrub", 40.0, 0.15]],
 		LC.CROP_DRY: [["tropical", 120.0, 0.04]],
@@ -41,9 +41,9 @@ const PLANTING_BY_BIOME := {
 		LC.CROP_DRY: [["dry_shrub", 60.0, 0.05]],
 	},
 	"tropical": {
-		LC.BROADLEAF: [["tropical", 7.0, 0.95], ["palm_coco", 22.0, 0.2], ["under_tropical", 6.0, 0.6]],
+		LC.BROADLEAF: [["tropical", 7.0, 0.95], ["palm_coco", 22.0, 0.2], ["bamboo", 45.0, 0.08], ["under_tropical", 6.0, 0.6]],
 		LC.UNKNOWN: [["tropical", 30.0, 0.2], ["under_tropical", 18.0, 0.3]],
-		LC.MEADOW: [["tropical", 60.0, 0.1], ["palm_coco", 70.0, 0.08]],
+		LC.MEADOW: [["tropical", 60.0, 0.1], ["dry_tree", 45.0, 0.15], ["palm_coco", 70.0, 0.08]],
 		LC.CROP_GREEN: [["palm_coco", 80.0, 0.04]],
 	},
 	"polar": {
@@ -76,12 +76,39 @@ func setup(p: BattlePack, t: Terrain3D, f: Node3D) -> void:
 	pack = p
 	terrain = t
 	focus = f
-	planting = PLANTING_BY_BIOME.get(pack.biome, PLANTING_BY_BIOME["temperate"])
+	planting = PLANTING_BY_BIOME.get(pack.biome, PLANTING_BY_BIOME["temperate"]).duplicate(true)
+	_add_regional_trees()
 	for b in BUNDLES:
 		var file: String = b.path_join(b.get_file() + ".json")
 		if FileAccess.file_exists(file):
 			_load_bundle(b, file)
 	_build_impostor_material()
+
+
+# tree kinds named in region.json (Claude's region description) -> species group of the model bundles
+const REGION_KIND := {"date_palm": "palm", "coconut_palm": "palm_coco", "fan_palm": "palm", "acacia": "dry_tree",
+	"eucalyptus": "eucalyptus", "cypress": "cypress", "cactus": "cactus", "bamboo": "bamboo",
+	"conifer_spruce_fir": "conifer", "conifer_pine": "conifer", "olive": "tropical", "sycamore_fig": "tropical",
+	"tropical_broadleaf": "tropical", "broadleaf_deciduous": "broadleaf", "dry_shrub": "dry_shrub"}
+
+
+## Species the region description names but the climate table lacks (cactus in the Sonoran desert, eucalyptus in
+## Australia...) are planted in the woods and open land in proportion to their share.
+func _add_regional_trees() -> void:
+	var region = JSON.parse_string(FileAccess.get_file_as_string(pack.dir.path_join("region.json")))
+	if not (region is Dictionary):
+		return
+	for t in region.get("vegetation", {}).get("trees", []):
+		var g: String = REGION_KIND.get(t.get("kind", ""), "")
+		var share: float = t.get("share", 0.0)
+		if g == "" or share < 0.05:
+			continue
+		for cls in [LC.BROADLEAF, LC.MEADOW, LC.UNKNOWN]:
+			var rules: Array = planting.get(cls, [])
+			if rules.any(func(r): return r[0] == g):
+				continue
+			rules.append([g, (9.0 if cls == LC.BROADLEAF else 50.0) / sqrt(share), clampf(share, 0.1, 0.9)])
+			planting[cls] = rules
 
 
 func _load_bundle(b: String, file: String) -> void:

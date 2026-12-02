@@ -11,7 +11,11 @@ from PIL import Image
 
 BUILDING = ['Bricks075A', 'Bricks084', 'Bricks101', 'Plaster001', 'Concrete024', 'CorrugatedSteel009',   # walls 0-5
             'RoofingTiles013A', 'RoofingTiles011A', 'CorrugatedSteel009', 'Concrete034',              # roofs 6-9
-            'Concrete034', 'Grass004']                                                                 # 10 white membrane, 11 green roof
+            'Concrete034', 'Grass004',                                                                 # 10 white membrane, 11 green roof
+            # styles of other regions (walls 12-18, roof 19): mud plaster / adobe, raw concrete, white plaster,
+            # worn plaster over brick, dressed stone, wood siding, dark planks, thatch
+            'Clay005', 'Concrete047A', 'PaintedPlaster017', 'PaintedPlaster010', 'Bricks113A', 'WoodSiding008',
+            'Planks037A', 'ThatchedRoof001A']
 ROAD = ['Asphalt026C', 'Gravel022', 'Ground054', 'Ground037',                                         # paved, gravel, dirt, grass
         'PavingStones136', 'Concrete024']                                                             # 4 sidewalk, 5 curb / runway concrete
 N = 1024

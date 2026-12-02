@@ -48,5 +48,6 @@ void fragment() {
 	ROUGHNESS = mix(0.035, 0.45, foam);
 	METALLIC = 0.0;
 	SPECULAR = 0.6;
-	ALPHA = clamp(mix(0.82, 1.0, t) + foam, 0.0, 1.0);
+	// no water under the surface (the mesh cells are 21 m squares): fade out instead of a glassy square
+	ALPHA = clamp(mix(0.82, 1.0, t) + foam, 0.0, 1.0) * smoothstep(0.02, 0.25, thick);
 }

@@ -13,6 +13,30 @@ const LIST := [
 	["gravel", "gravel", 2.5, 0.3],
 	["sand", "sand", 4.0, 0.3],
 	["asphalt", "asphalt", 5.0, 0.15],
+	# other climates (tools/godot/ground_textures.py)
+	["snow", "snow", 6.0, 0.3],
+	["ice", "ice", 8.0, 0.3],
+	["dune_sand", "dune_sand", 6.0, 0.3],
+	["cracked_earth", "cracked_earth", 5.0, 0.3],
+	["dry_grass", "dry_grass", 4.0, 0.35],
+	["red_soil", "red_soil", 4.0, 0.3],
+	["tundra", "tundra", 4.0, 0.35],
+	["leaf_litter", "leaf_litter", 3.0, 0.4],
+	["mud", "mud", 4.0, 0.3],
+	["scree", "scree", 4.0, 0.3],
+	["rock_layered", "rock_layered", 8.0, 0.25],
+	["rock_dark", "rock_dark", 7.0, 0.25],
+	["riverbed", "riverbed", 3.0, 0.3],
+	# variants of a family, chosen per area by the satellite colour
+	["snow_wind", "snow_wind", 6.0, 0.3],
+	["snow_smooth", "snow_smooth", 8.0, 0.3],
+	["sand_pale", "sand_pale", 5.0, 0.3],
+	["sand_ripple", "sand_ripple", 5.0, 0.3],
+	["grass_bright", "grass_bright", 3.0, 0.35],
+	["grass_dark", "grass_dark", 3.0, 0.35],
+	["rock_red", "rock_red", 7.0, 0.25],
+	["rock_moss", "rock_moss", 6.0, 0.25],
+	["dirt_ochre", "dirt_ochre", 4.0, 0.3],
 ]
 
 

@@ -44,12 +44,12 @@ func _control_map(cover: Image) -> Image:
 	var n := cover.get_width()
 	var src := cover.get_data()
 	var lut := PackedFloat32Array()
-	lut.resize(8 * 8 * 256)
-	for b in 8:
-		for o in 8:
+	lut.resize(32 * 32 * 256)
+	for b in 32:
+		for o in 32:
 			for bl in 256:
 				var bits: int = Terrain3DUtil.enc_base(b) | Terrain3DUtil.enc_overlay(o) | Terrain3DUtil.enc_blend(bl)
-				lut[(b * 8 + o) * 256 + bl] = Terrain3DUtil.as_float(bits)
+				lut[(b * 32 + o) * 256 + bl] = Terrain3DUtil.as_float(bits)
 	var out := PackedFloat32Array()
 	out.resize(GRID * GRID)
 	var step := float(n) / GRID
@@ -58,5 +58,5 @@ func _control_map(cover: Image) -> Image:
 		var o_row := y * GRID
 		for x in GRID:
 			var i := (row + int(x * step)) * 3
-			out[o_row + x] = lut[((src[i] & 7) * 8 + (src[i + 1] & 7)) * 256 + src[i + 2]]
+			out[o_row + x] = lut[((src[i] & 31) * 32 + (src[i + 1] & 31)) * 256 + src[i + 2]]
 	return Image.create_from_data(GRID, GRID, false, Image.FORMAT_RF, out.to_byte_array())

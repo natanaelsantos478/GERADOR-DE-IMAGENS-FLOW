@@ -14,7 +14,7 @@ var landcover: Image     # RGB8: class (see LandCover), confidence, ESA WorldCov
 var biome := "temperate" # climate group: tropical, arid, mediterranean, temperate, boreal, polar (Köppen)
 var tint: Image          # RGBA8: colour map (rgb <= 1, a = roughness 0.5 neutral)
 
-enum LandCover { UNKNOWN, MEADOW, CROP_GREEN, CROP_DRY, BARE, BROADLEAF, CONIFER, BUILT_UP, ROOF, WATER, ROCK, ROAD }
+enum LandCover { UNKNOWN, MEADOW, CROP_GREEN, CROP_DRY, BARE, BROADLEAF, CONIFER, BUILT_UP, ROOF, WATER, ROCK, ROAD, SNOW }
 
 
 static func open(path: String) -> BattlePack:

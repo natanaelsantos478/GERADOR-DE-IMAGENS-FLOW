@@ -1,4 +1,5 @@
-"""ESA WorldCover 2021 (10 m, global, CC-BY 4.0) read straight from the public COGs on AWS Open Data.
+"""Global rasters read straight from public COGs on AWS Open Data, fetching only the tiles that cover the field:
+ESA WorldCover 2021 (10 m land cover, CC-BY 4.0) and Copernicus GLO-30 (30 m relief, free licence, (c) ESA/Airbus).
 
 Only the 1024 px tiles that cover the field are fetched (HTTP range requests, ~10-30 tiles, a few MB).
 Classes: 10 tree, 20 shrub, 30 grass, 40 crop, 50 built-up, 60 bare/sparse, 70 snow, 80 water,
@@ -30,7 +31,7 @@ def _get(url, a=None, b=None):
 
 
 class _Cog:
-    """Minimal reader for the WorldCover GeoTIFFs: classic TIFF, uint8, deflate, no predictor, 1024 px tiles."""
+    """Minimal tiled GeoTIFF reader: classic TIFF, deflate, uint8 or float32, predictor none or floating point."""
 
     def __init__(self, url):
         self.url = url
@@ -42,8 +43,21 @@ class _Cog:
             tag, typ, cnt = struct.unpack('<HHI', head[off + 2 + 12 * i:off + 10 + 12 * i])
             tags[tag] = (typ, cnt, head[off + 10 + 12 * i:off + 14 + 12 * i])
         val = lambda t: struct.unpack('<H' if tags[t][0] == 3 else '<I', tags[t][2][:2 if tags[t][0] == 3 else 4])[0]
-        self.w, self.tw = val(256), val(322)
-        assert val(259) == 8 and val(317) == 1, 'expected deflate without predictor'
+        self.w, self.h, self.tw = val(256), val(257), val(322)
+        self.float = 339 in tags and val(339) == 3
+        self.pred = val(317) if 317 in tags else 1
+        assert val(259) == 8 and self.pred in (1, 3), 'expected deflate, no or floating-point predictor'
+        dbl = lambda t: struct.unpack(f'<{tags[t][1]}d', head[struct.unpack('<I', tags[t][2])[0]:][:8 * tags[t][1]])
+        if 33922 in tags and 33550 in tags:
+            tp, sc = dbl(33922), dbl(33550)
+            self.x0, self.y0, self.sx, self.sy = tp[3] - tp[0] * sc[0], tp[4] + tp[1] * sc[1], sc[0], sc[1]
+            # GeoKey 1025 RasterPixelIsPoint (2): the tie point is a pixel centre, not a corner
+            if 34735 in tags:
+                k = np.frombuffer(head[struct.unpack('<I', tags[34735][2])[0]:][:2 * tags[34735][1]], '<u2')
+                for i in range(4, len(k), 4):
+                    if k[i] == 1025 and k[i + 3] == 2:
+                        self.x0 -= sc[0] / 2
+                        self.y0 += sc[1] / 2
         n = tags[324][1]
         p = struct.unpack('<I', tags[324][2])[0]
         q = struct.unpack('<I', tags[325][2])[0]
@@ -55,8 +69,16 @@ class _Cog:
         k = ty * self.across + tx
         o, c = int(self.offs[k]), int(self.cnts[k])
         if c == 0:
-            return np.zeros((self.tw, self.tw), np.uint8)
-        return np.frombuffer(zlib.decompress(_get(self.url, o, o + c - 1)), np.uint8).reshape(self.tw, self.tw)
+            return np.zeros((self.tw, self.tw), np.float32 if self.float else np.uint8)
+        raw = np.frombuffer(zlib.decompress(_get(self.url, o, o + c - 1)), np.uint8)
+        if not self.float:
+            return raw.reshape(self.tw, self.tw)
+        b = raw.reshape(self.tw, 4 * self.tw)
+        if self.pred == 3:     # byte planes (most significant first), each row differenced byte by byte
+            b = np.cumsum(b, axis=1, dtype=np.uint8)
+            b = b.reshape(self.tw, 4, self.tw).transpose(0, 2, 1).copy()
+            return b.view('>f4')[..., 0].astype(np.float32)
+        return b.view('<f4').astype(np.float32)
 
 
 def read(lat, lon):
@@ -86,6 +108,52 @@ def read(lat, lon):
         sel = (f_lat == la) & (f_lon == lo) & (rows // tw == ty) & (cols // tw == tx)
         res[sel] = t[rows[sel] - ty * tw, cols[sel] - tx * tw]
     return res.reshape(lat.shape)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Relief: Copernicus GLO-30 (30 m, 1 x 1 degree files). Three times finer than the 90 m SRTM behind Terrarium in most
+# of the world outside the USA, and without its radar smoothing of ridges and faces.
+DEM_URL = ('https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM/'
+           'Copernicus_DSM_COG_10_{ns}{lat:02d}_00_{ew}{lon:03d}_00_DEM.tif')
+
+
+def _catmull(f):
+    return [((-f + 2) * f - 1) * f / 2, ((3 * f - 5) * f * f + 2) / 2, ((-3 * f + 4) * f + 1) * f / 2, (f - 1) * f * f / 2]
+
+
+def dem(lat, lon):
+    """Height (m) at each (lat, lon), bicubic between the 30 m posts. Raises when a file is missing (sea, or one of
+    the few countries left out of the public GLO-30): the caller falls back to Terrarium."""
+    out = np.zeros(lat.shape, np.float32)
+    f_lat, f_lon = np.floor(lat).astype(int), np.floor(lon).astype(int)
+    for la, lo in set(zip(f_lat.ravel().tolist(), f_lon.ravel().tolist())):
+        cog = _Cog(DEM_URL.format(ns='N' if la >= 0 else 'S', lat=abs(la), ew='E' if lo >= 0 else 'W', lon=abs(lo)))
+        sel = (f_lat == la) & (f_lon == lo)
+        x = (lon[sel] - cog.x0) / cog.sx - 0.5            # pixel-centre coordinates
+        y = (cog.y0 - lat[sel]) / cog.sy - 0.5
+        x0, x1 = max(int(x.min()) - 2, 0), min(int(x.max()) + 3, cog.w - 1)
+        y0, y1 = max(int(y.min()) - 2, 0), min(int(y.max()) + 3, cog.h - 1)
+        tx0, tx1, ty0, ty1 = x0 // cog.tw, x1 // cog.tw, y0 // cog.tw, y1 // cog.tw
+        keys = [(tx, ty) for ty in range(ty0, ty1 + 1) for tx in range(tx0, tx1 + 1)]
+        with ThreadPoolExecutor(8) as ex:
+            got = dict(zip(keys, ex.map(lambda k: cog.tile(*k), keys)))
+        mos = np.zeros(((ty1 - ty0 + 1) * cog.tw, (tx1 - tx0 + 1) * cog.tw), np.float32)
+        for (tx, ty), t in got.items():
+            mos[(ty - ty0) * cog.tw:(ty - ty0 + 1) * cog.tw, (tx - tx0) * cog.tw:(tx - tx0 + 1) * cog.tw] = t
+        u, v = x - tx0 * cog.tw, y - ty0 * cog.tw
+        iu, iv = np.floor(u).astype(int), np.floor(v).astype(int)
+        wu, wv = _catmull(u - iu), _catmull(v - iv)
+        # last tile row/column of a file is only partly filled: never read past the real data
+        hmax = min(mos.shape[0], cog.h - ty0 * cog.tw) - 1
+        wmax = min(mos.shape[1], cog.w - tx0 * cog.tw) - 1
+        acc = np.zeros(u.shape, np.float32)
+        for j in range(4):
+            row = np.zeros(u.shape, np.float32)
+            for i in range(4):
+                row += wu[i] * mos[np.clip(iv + j - 1, 0, hmax), np.clip(iu + i - 1, 0, wmax)]
+            acc += wv[j] * row
+        out[sel] = acc
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------

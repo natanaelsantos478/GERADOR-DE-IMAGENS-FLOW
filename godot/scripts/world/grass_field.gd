@@ -34,8 +34,27 @@ const TONE := {
 }
 
 
+# climate -> [tone the grass is pulled toward, how far, density factor]: sparse olive-brown tufts on the tundra,
+# dry straw in steppe and desert, the temperate green elsewhere (irrigated crops keep their green)
+const BIOME_GRASS := {
+	"polar": [Color(0.44, 0.40, 0.24), 0.75, 0.2],
+	"boreal": [Color(0.46, 0.44, 0.26), 0.35, 0.7],
+	"arid": [Color(0.62, 0.55, 0.33), 0.5, 0.45],
+	"mediterranean": [Color(0.55, 0.52, 0.30), 0.3, 0.8],
+}
+var _tone := {}
+
+
 func setup(p: BattlePack, t: Terrain3D, f: Node3D) -> void:
 	pack = p
+	_tone = TONE.duplicate()
+	var bg: Array = BIOME_GRASS.get(p.biome, [])
+	if not bg.is_empty():
+		for k in _tone.keys():
+			var c: Color = _tone[k]
+			var keep_green: bool = k == 2 and p.biome != "polar"
+			var tone := c if keep_green else c.lerp(bg[0], bg[1])
+			_tone[k] = Color(tone.r, tone.g, tone.b, c.a * (1.0 if keep_green else bg[2]))
 	terrain = t
 	focus = f
 	_lc = p.landcover.get_data()
@@ -106,7 +125,7 @@ func _build(c: Vector2i, dense: bool) -> void:
 			var x := (c.x * CELL) + (i + rng.randf()) * spacing
 			var z := (c.y * CELL) + (j + rng.randf()) * spacing
 			var lc := _lc_at(x, z)
-			var tone: Color = TONE.get(int(lc.x), Color(0, 0, 0, 0))
+			var tone: Color = _tone.get(int(lc.x), Color(0, 0, 0, 0))
 			if tone.a <= 0.0 or rng.randf() > tone.a * (0.35 + 0.65 * lc.y):
 				continue
 			var y := terrain.data.get_height(Vector3(x, 0, z))
