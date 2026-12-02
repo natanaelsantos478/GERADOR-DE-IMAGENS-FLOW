@@ -184,11 +184,6 @@
   "kind": "house",
   "name": "Low-poly Old American brick building with shop."
  },
- "46a06fe6dbbe4be6999c5c51dde9ec4b": {
-  "region": "north_america",
-  "kind": "house",
-  "name": "Old wooden house"
- },
  "3e536217e25545448762004ec55f1786": {
   "region": "north_america",
   "kind": "house",
@@ -203,11 +198,6 @@
   "region": "north_america",
   "kind": "house",
   "name": "Suburban House"
- },
- "5154198a81084b22bc27b7c919797c13": {
-  "region": "north_america",
-  "kind": "house",
-  "name": "Double Storey Gabled House with Timber Deck"
  },
  "c90674a377864ac1b8fd141ad1917ee3": {
   "region": "north_america",
@@ -273,11 +263,6 @@
   "region": "western_europe",
   "kind": "townhouse",
   "name": "Bordeaux Flat 1 corner [France]"
- },
- "a144f10a621740a286c29a4d9287b6f9": {
-  "region": "north_america",
-  "kind": "townhouse",
-  "name": "GOTHAM Brownstone Building"
  },
  "9a6bbcb6da704592b368e29b87cac11d": {
   "region": "western_europe",
@@ -394,11 +379,6 @@
   "kind": "apartment",
   "name": "New York Apartment"
  },
- "f8c0a550cd1e441f85b46caeba6632f3": {
-  "region": "north_america",
-  "kind": "apartment",
-  "name": "Hi rise apartment building"
- },
  "0774fde532ee4b479f5dcca139b31abb": {
   "region": "north_america",
   "kind": "apartment",
@@ -418,11 +398,6 @@
   "region": "north_america",
   "kind": "apartment",
   "name": "Classic Apartment Building 2"
- },
- "fa7c256f511946fea3cd819e0f492741": {
-  "region": "north_america",
-  "kind": "apartment",
-  "name": "Apartment Complex Building"
  },
  "031443d7901a40698528fed8f85c2233": {
   "region": "north_america",
@@ -513,11 +488,6 @@
   "region": "north_america",
   "kind": "office",
   "name": "[FREE]  Atlanta, Corperate Office Building"
- },
- "52b73f6ea18a440cb42734840d5edc72": {
-  "region": "western_europe",
-  "kind": "office",
-  "name": "[FREE] London Skyscraper"
  },
  "1f341f8261af4fb6a0dc910c2aae37a6": {
   "region": "north_america",
@@ -629,11 +599,6 @@
   "kind": "apartment",
   "name": "5 storey residential building"
  },
- "78396a70304b412d9bc8e3955891f6cd": {
-  "region": "east_asia",
-  "kind": "shop",
-  "name": "Japanese Store"
- },
  "9156c959180c4429a7f4bd16c8578ca3": {
   "region": "north_america",
   "kind": "civic",
@@ -643,11 +608,6 @@
   "region": "north_america",
   "kind": "apartment",
   "name": "Realistic building"
- },
- "57a9862778bd4a5c95f4d2cd2819763d": {
-  "region": "north_america",
-  "kind": "shop",
-  "name": "Gas station"
  },
  "cfe8d62f6094444687a6d75e24817972": {
   "region": "north_america",
@@ -678,11 +638,6 @@
   "region": "north_america",
   "kind": "warehouse",
   "name": "Warehouses"
- },
- "08a4f422bc634033b8023d53beaf8242": {
-  "region": "north_america",
-  "kind": "warehouse",
-  "name": "Warehouse Building"
  },
  "087912062d654bfdae1a4757ad94eeb7": {
   "region": "north_america",
@@ -904,11 +859,6 @@
   "kind": "shop",
   "name": "Bordeaux Flat 2 corner [France]"
  },
- "87cb93f1b80c481d8f36c1c611a11488": {
-  "region": "east_asia",
-  "kind": "shop",
-  "name": "Japanese Bakery shop"
- },
  "6ae7775d2b21417f8bb6aa3d821d294b": {
   "region": "western_europe",
   "kind": "shop",
@@ -923,11 +873,6 @@
   "region": "east_asia",
   "kind": "shop",
   "name": "Asian Shop 3"
- },
- "3d36faed6c7e4a158d15be73fc850ed8": {
-  "region": "eastern_europe",
-  "kind": "civic",
-  "name": "Slavic Orthodox Wooden Church with Cross"
  },
  "be5c284793b149d1bc3e359bd8c44cdc": {
   "region": "eastern_europe",
@@ -1099,11 +1044,6 @@
   "kind": "apartment",
   "name": "T-22 panel skyscraper"
  },
- "b9cabda9166f40f0820667126b9d55a7": {
-  "region": "eastern_europe",
-  "kind": "civic",
-  "name": "Music School"
- },
  "5f3cc5f3eeb04d10b6455f4f6d030ea4": {
   "region": "eastern_europe",
   "kind": "civic",
@@ -1194,11 +1134,6 @@
   "kind": "apartment",
   "name": "Old Building"
  },
- "7649a03206864931a3c118ec14d8ac3c": {
-  "region": "middle_east",
-  "kind": "house",
-  "name": "Desert House 01"
- },
  "29c8806ec8794150802a58e582ad44a2": {
   "region": "middle_east",
   "kind": "house",
@@ -1213,11 +1148,6 @@
   "region": "middle_east",
   "kind": "house",
   "name": "Apartment House Building 3D Model"
- },
- "afff4fd9e05549f6b1d5668b9eb36af7": {
-  "region": "latin_america",
-  "kind": "apartment",
-  "name": "Edificio multifamiliar"
  },
  "ce85c3d2ca0e4fb7afb3fb14e65ae850": {
   "region": "middle_east",
@@ -1309,16 +1239,6 @@
   "kind": "shop",
   "name": "Paan Ki Dukan  indian shop"
  },
- "293f4811451d45e0b0bdd568c5553abd": {
-  "region": "east_asia",
-  "kind": "house",
-  "name": "China HOUSE beta"
- },
- "df61d501380d46aa8037b5d9ac92924a": {
-  "region": "east_asia",
-  "kind": "house",
-  "name": "Diplom_Draft_Japanese houses"
- },
  "55afb2fde05c460b8a60ac7f48bee098": {
   "region": "east_asia",
   "kind": "apartment",
@@ -1333,11 +1253,6 @@
   "region": "east_asia",
   "kind": "shop",
   "name": "Japanese Shop 3"
- },
- "0ffd9067916642779ae1c270d083d77f": {
-  "region": "east_asia",
-  "kind": "civic",
-  "name": "CHINESE TEMPLE"
  },
  "97423ef101ac40d38604e94f72863d00": {
   "region": "east_asia",
@@ -1369,11 +1284,6 @@
   "kind": "shop",
   "name": "Small modern concrete storefront building.  ZZ"
  },
- "b09a851e94a14356a032940ca3ba5629": {
-  "region": "latin_america",
-  "kind": "apartment",
-  "name": "3D model of urban apartment buildings."
- },
  "15f48e41f86444a2853201b8d9a45c72": {
   "region": "latin_america",
   "kind": "house",
@@ -1383,11 +1293,6 @@
   "region": "latin_america",
   "kind": "apartment",
   "name": "Building  37. Padre Aguirre 9 - 66"
- },
- "429ca4be8ef84aff81ccef0b13c3a1c9": {
-  "region": "latin_america",
-  "kind": "apartment",
-  "name": "19004 Patriani Edificio Kiruna- AP"
  },
  "70e3dc921fb24dd0a6ff464186d36578": {
   "region": "latin_america",
@@ -1404,11 +1309,6 @@
   "kind": "shop",
   "name": "Tienda Oxxo"
  },
- "f2bf8a8648ec42a6a99567a59ce7c487": {
-  "region": "africa",
-  "kind": "house",
-  "name": "Modern Minimalist House"
- },
  "f1bfdb0889564acd837bc95e8472c70b": {
   "region": "africa",
   "kind": "house",
@@ -1418,11 +1318,6 @@
   "region": "africa",
   "kind": "house",
   "name": "traditional round thatched hut"
- },
- "564456fbb53945b4a256436e49f12c2e": {
-  "region": "western_europe",
-  "kind": "house",
-  "name": "Thatched Cottage"
  },
  "20284052d4314975b406f41b1072f5a6": {
   "region": "latin_america",
@@ -1434,11 +1329,6 @@
   "kind": "house",
   "name": "Casa SIMPLES gratis"
  },
- "9cc4caea6ab445d3a016263bbd1484a1": {
-  "region": "eastern_europe",
-  "kind": "civic",
-  "name": "Casa Sfatului - Brasov - Townhouse"
- },
  "99a66c33154a4cc1b0da94d6b594d623": {
   "region": "latin_america",
   "kind": "apartment",
@@ -1448,21 +1338,6 @@
   "region": "mediterranean",
   "kind": "civic",
   "name": "Villa Ottelio Savorgnan - Ariis (UD)"
- },
- "00c0654b35014c1481649f517910c835": {
-  "region": "mediterranean",
-  "kind": "house",
-  "name": "Family House"
- },
- "9248363273da4cab89b27dfea0adbe5a": {
-  "region": "mediterranean",
-  "kind": "house",
-  "name": "House by Sandi"
- },
- "083eda8fe2ef4a40958f5986772b56c5": {
-  "region": "mediterranean",
-  "kind": "house",
-  "name": "GIF KRK HOUSE 3"
  },
  "a0c5d44c234646d4bd8de098cc334233": {
   "region": "mediterranean",
@@ -1508,16 +1383,6 @@
   "region": "western_europe",
   "kind": "house",
   "name": "Villa Savoye - Le Corbusier"
- },
- "2ccc76cf752e456b94b5b2cfbe6dbb49": {
-  "region": "middle_east",
-  "kind": "apartment",
-  "name": "Building 1"
- },
- "183bd00a586940d18788a35b95ed2904": {
-  "region": "middle_east",
-  "kind": "apartment",
-  "name": "Building 2"
  },
  "caf1e053b3da4b58939e2dbf4610e2af": {
   "region": "middle_east",
@@ -1574,16 +1439,6 @@
   "kind": "house",
   "name": "Isan_twin_house"
  },
- "0f5ef7462700484283743101d3691c09": {
-  "region": "east_asia",
-  "kind": "house",
-  "name": "Isan_house"
- },
- "2ac3b553627b4a1781b23cfb82d8e309": {
-  "region": "east_asia",
-  "kind": "house",
-  "name": "Pariaman House"
- },
  "fd1f6f79eb5e492b900068139aae1a88": {
   "region": "western_europe",
   "kind": "townhouse",
@@ -1593,11 +1448,6 @@
   "region": "north_america",
   "kind": "house",
   "name": "Wooden Home"
- },
- "4eb8fd7d285c48dc84e03ba1c1916c8a": {
-  "region": "north_america",
-  "kind": "house",
-  "name": "Spearin House at Simcoe County Museum"
  },
  "16886edefad04f168262aca9b8df3755": {
   "region": "east_asia",
@@ -1754,11 +1604,6 @@
   "kind": "house",
   "name": "Modern cottage, finnish style"
  },
- "c9d13217f4cc4f098d8c221a9dbbbc27": {
-  "region": "north_america",
-  "kind": "house",
-  "name": "Macchiato Mansion"
- },
  "59ff337bdf934ed0b63cf42e521bacb8": {
   "region": "north_america",
   "kind": "house",
@@ -1769,20 +1614,10 @@
   "kind": "office",
   "name": "Montgomery Ward Tower Building"
  },
- "2d00e31f17f84f068357a139b80ebaff": {
-  "region": "north_america",
-  "kind": "apartment",
-  "name": "A-BIM-Solution Residential Building Model"
- },
  "8d8a31fcca314f9cb334b04468f3d926": {
   "region": "western_europe",
   "kind": "house",
   "name": "Hawk Lane Scandinavian Style House"
- },
- "22d735989ae34a07a0893a8d63b2c70f": {
-  "region": "western_europe",
-  "kind": "house",
-  "name": "Modern Scandinavian house antrtazit."
  },
  "7ec5cbc8dac6490cac17c0d7b5acb630": {
   "region": "western_europe",
@@ -1834,11 +1669,6 @@
   "kind": "apartment",
   "name": "Soviet residential building mid-20th century"
  },
- "5e61df1335174104a835a56a2cedd3b6": {
-  "region": "africa",
-  "kind": "office",
-  "name": "Office - Mamprobi Accra"
- },
  "3cc6793004fd4bb2a7e602b50e19bfd5": {
   "region": "africa",
   "kind": "house",
@@ -1849,11 +1679,6 @@
   "kind": "shop",
   "name": "Old Shack"
  },
- "5cb23b1924654124ae021618dd6f4ba7": {
-  "region": "africa",
-  "kind": "house",
-  "name": "Grenier à grains - Obiré, Burkina Faso"
- },
  "033e9356487346dabbf2ac61134bf236": {
   "region": "africa",
   "kind": "house",
@@ -1863,11 +1688,6 @@
   "region": "africa",
   "kind": "warehouse",
   "name": "workshop - Kashitu - Zambia"
- },
- "1ea155224e334adcb6860982536d0cdb": {
-  "region": "africa",
-  "kind": "civic",
-  "name": "J200408Q - School Block in Maun"
  },
  "1dd21bff666544668cf1e8cd817532d0": {
   "region": "africa",
