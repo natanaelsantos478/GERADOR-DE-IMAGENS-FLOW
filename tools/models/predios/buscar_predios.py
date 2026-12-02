@@ -17,54 +17,64 @@ UA = {'User-Agent': 'meridiano-models'}
 # map's region (building_models.gd), so each region gets its own houses, blocks, shops and churches.
 STYLES = {
     'north_america': {
-        'house': (25, ['american house', 'suburban house', 'farmhouse', 'wooden house']),
-        'townhouse': (10, ['brownstone', 'townhouse', 'row house']),
-        'apartment': (15, ['new york apartment building', 'apartment building', 'tenement building']),
-        'office': (12, ['office building', 'bank building', 'commercial building']),
-        'skyscraper': (15, ['skyscraper', 'new york building', 'high rise building']),
-        'shop': (8, ['gas station', 'store building', 'diner']),
-        'warehouse': (10, ['warehouse', 'factory building', 'barn']),
-        'civic': (5, ['church', 'school building'])},
+        'house': (30, ['american house', 'suburban house', 'farmhouse', 'wooden house', 'ranch house', 'victorian house', 'craftsman house']),
+        'townhouse': (15, ['brownstone', 'townhouse', 'row house', 'new york townhouse']),
+        'apartment': (20, ['new york apartment building', 'apartment building', 'tenement building', 'brick apartment building']),
+        'office': (15, ['office building', 'bank building', 'commercial building', 'glass office building']),
+        'skyscraper': (20, ['skyscraper', 'new york building', 'high rise building', 'manhattan building']),
+        'shop': (12, ['gas station', 'store building', 'diner', 'convenience store', 'strip mall']),
+        'warehouse': (12, ['warehouse', 'factory building', 'barn', 'industrial building']),
+        'civic': (8, ['church', 'school building', 'fire station', 'police station'])},
     'western_europe': {
-        'house': (18, ['european house', 'english cottage', 'german house', 'french house']),
-        'townhouse': (10, ['terraced house', 'european townhouse', 'dutch house']),
-        'apartment': (12, ['european apartment building', 'paris building', 'haussmann']),
-        'office': (5, ['london office building', 'european office building']),
-        'shop': (6, ['european shop', 'corner shop']),
-        'civic': (4, ['european church', 'town hall'])},
+        'house': (22, ['european house', 'english cottage', 'german house', 'french house', 'dutch house', 'half timbered house']),
+        'townhouse': (14, ['terraced house', 'european townhouse', 'london townhouse', 'belgian house']),
+        'apartment': (16, ['european apartment building', 'paris building', 'haussmann', 'berlin building', 'london building']),
+        'office': (6, ['london office building', 'european office building']),
+        'shop': (8, ['european shop', 'corner shop', 'bakery building', 'pub building']),
+        'civic': (6, ['european church', 'town hall', 'european school building'])},
     'eastern_europe': {
-        'house': (12, ['russian house', 'wooden russian house', 'dacha', 'izba']),
-        'apartment': (14, ['soviet apartment', 'khrushchevka', 'panel building', 'soviet building']),
-        'civic': (4, ['orthodox church']),
-        'warehouse': (3, ['soviet factory']),
-        'shop': (2, ['soviet shop', 'kiosk'])},
+        'house': (14, ['russian house', 'wooden russian house', 'dacha', 'izba', 'ukrainian house']),
+        'apartment': (18, ['soviet apartment', 'khrushchevka', 'panel building', 'soviet building', 'russian apartment building']),
+        'civic': (5, ['orthodox church', 'soviet school']),
+        'warehouse': (4, ['soviet factory', 'soviet garage']),
+        'shop': (4, ['soviet shop', 'kiosk', 'russian store'])},
     'mediterranean': {
-        'house': (12, ['mediterranean house', 'greek house', 'spanish house', 'italian house']),
-        'apartment': (5, ['italian building', 'spanish building']),
-        'civic': (3, ['mediterranean church'])},
+        'house': (14, ['mediterranean house', 'greek house', 'spanish house', 'italian house', 'portuguese house']),
+        'apartment': (8, ['italian building', 'spanish building', 'lisbon building']),
+        'civic': (4, ['mediterranean church', 'italian church'])},
     'middle_east': {
-        'house': (14, ['arabic house', 'middle east house', 'iraq house', 'syria house', 'mud brick house']),
-        'apartment': (10, ['middle east building', 'arabic building', 'syria building']),
-        'civic': (5, ['mosque']),
+        'house': (18, ['arabic house', 'middle east house', 'iraq house', 'syria house', 'mud brick house', 'desert house', 'afghan house']),
+        'apartment': (14, ['middle east building', 'arabic building', 'syria building', 'concrete apartment building', 'residential building middle east']),
+        'civic': (6, ['mosque', 'minaret']),
         'shop': (6, ['arabic shop', 'middle east shop', 'market building'])},
     'africa': {
-        'house': (10, ['african house', 'african hut', 'mud house', 'rondavel']),
-        'shop': (2, ['african shop']),
-        'civic': (3, ['african mosque', 'african church'])},
+        'house': (12, ['african house', 'african hut', 'mud house', 'rondavel', 'kenya house']),
+        'apartment': (4, ['african building', 'lagos building']),
+        'shop': (4, ['african shop', 'kiosk africa']),
+        'civic': (4, ['african mosque', 'african church'])},
     'south_asia': {
-        'house': (6, ['indian house', 'pakistan house', 'afghan house']),
-        'apartment': (4, ['indian building']),
-        'civic': (2, ['hindu temple'])},
+        'house': (8, ['indian house', 'pakistan house', 'nepal house']),
+        'apartment': (6, ['indian building', 'mumbai building']),
+        'shop': (3, ['indian shop']),
+        'civic': (3, ['hindu temple'])},
     'east_asia': {
-        'house': (10, ['japanese house', 'chinese house', 'korean house']),
-        'apartment': (8, ['hong kong building', 'chinese apartment', 'japanese apartment']),
-        'shop': (5, ['japanese shop', 'chinese shop']),
-        'civic': (4, ['japanese temple', 'chinese temple', 'pagoda']),
-        'skyscraper': (3, ['asian skyscraper'])},
+        'house': (12, ['japanese house', 'chinese house', 'korean house']),
+        'apartment': (12, ['hong kong building', 'chinese apartment', 'japanese apartment', 'korean apartment']),
+        'office': (4, ['tokyo office building', 'chinese office building']),
+        'shop': (6, ['japanese shop', 'chinese shop', 'korean shop']),
+        'civic': (5, ['japanese temple', 'chinese temple', 'pagoda']),
+        'skyscraper': (6, ['asian skyscraper', 'tokyo skyscraper', 'shanghai tower'])},
     'latin_america': {
-        'house': (12, ['latin american house', 'mexican house', 'favela house', 'brazilian house', 'colonial house']),
-        'apartment': (5, ['latin american building', 'brazil building']),
-        'civic': (3, ['colonial church'])},
+        'house': (30, ['brazilian house', 'favela house', 'casa brasileira', 'colombian house', 'mexican house',
+                       'latin american house', 'colonial house', 'argentine house', 'peruvian house', 'chilean house',
+                       'cuban house', 'casa colonial']),
+        'townhouse': (8, ['sobrado', 'colonial townhouse', 'casa de vila']),
+        'apartment': (16, ['brazil building', 'sao paulo building', 'rio de janeiro building', 'predio', 'edificio',
+                           'latin american building', 'bogota building', 'mexico city building', 'buenos aires building']),
+        'office': (6, ['sao paulo office building', 'latin american office building']),
+        'shop': (8, ['brazilian shop', 'mercado', 'latin american shop', 'bodega', 'padaria']),
+        'civic': (6, ['colonial church', 'igreja', 'brazilian church', 'mexican church', 'iglesia']),
+        'warehouse': (3, ['galpao', 'brazilian warehouse'])},
 }
 MAX_FACES = {'house': 150000, 'townhouse': 150000, 'apartment': 250000, 'office': 250000, 'skyscraper': 300000,
              'shop': 150000, 'warehouse': 150000, 'civic': 250000}
@@ -77,7 +87,9 @@ NAME_REGION = [
     (r'arab|middle.?east|iraq|syria|iran|persian|saudi|dubai|qatar|yemen|morocc|egypt|jordan|leban|mosque|adobe', 'middle_east'),
     (r'japan|china|chinese|korea|hong.?kong|taiwan|pagoda|asian|tokyo|shanghai|singapore', 'east_asia'),
     (r'india|pakistan|afghan|nepal|bangla|hindu', 'south_asia'),
-    (r'mexic|brazil|favela|latin|argentin|peru|colomb|cuba|colonial', 'latin_america'),
+    (r'mexic|brazil|brasil|favela|latin|argentin|peru|colomb|bogot|medell|cuba|havana|chile|venezuel|'
+     r'bolivia|ecuador|urugua|paragua|guatemala|s[aã]o paulo|\brio\b|pr[eé]dio|edif[ií]cio|sobrado|'
+     r'igreja|iglesia|colonial', 'latin_america'),
     (r'africa|kenya|nigeria|ethiop|congo|rondavel|\bhut\b', 'africa'),
     (r'new.?york|america|usa\b|atlanta|chicago|brownstone|suburban|diner|flatiron|chrysler', 'north_america'),
 ]
@@ -123,7 +135,8 @@ KEEP = re.compile(r'house|home|cottage|villa|bungalow|cabin|\bhut\b|farm|barn|bu
                   r'gas station|petrol|warehouse|factory|industrial|hangar|depot|\bmill\b|church|chapel|cathedral|'
                   r'mosque|temple|school|\bhall\b|station|library|museum|hospital|dacha|izba|adobe|riad|minka|'
                   r'machiya|favela|\bcasa\b|maison|\bhaus\b|\bdom\b|diner|kiosk|haussmann|pagoda|hanok|rondavel|'
-                  r'\bmud\b|dutch', re.I)
+                  r'\bmud\b|dutch|pr[eé]dio|edif[ií]cio|sobrado|igreja|iglesia|mercado|padaria|bodega|galp[aã]o|'
+                  r'\btienda|\bloja\b|vivienda|residen', re.I)
 OK_LICENCES = ('CC Attribution', 'CC0 Public Domain', 'Public Domain')
 
 
@@ -184,8 +197,42 @@ def download(uid, dst):
     return False
 
 
+APPROVED = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'aprovados.json')
+
+
+def fetch(uid, region, kind, picked):
+    """Licence check and download of one model; True when it was added to picked."""
+    info = json.loads(get(f'https://api.sketchfab.com/v3/models/{uid}'))
+    lic = (info.get('license') or {})
+    if not any(lic.get('label', '').startswith(x) for x in OK_LICENCES) or 'NonCommercial' in lic.get('label', ''):
+        return False
+    n = sum(1 for e in picked.values() if e['region'] == region and e['kind'] == kind) + 1
+    mid = f'{region}_{kind}_{n:03d}'
+    try:
+        if not download(uid, os.path.join(OUT, mid + '.glb')):
+            return False
+    except Exception as ex:
+        print('FAIL', mid, uid, ex, flush=True)
+        return False
+    picked[mid] = {'uid': uid, 'kind': kind, 'region': region, 'title': info.get('name'),
+                   'author': (info.get('user') or {}).get('displayName') or (info.get('user') or {}).get('username'),
+                   'url': info.get('viewerUrl'), 'license': lic.get('label'), 'license_url': lic.get('url'),
+                   'faces': info.get('faceCount')}
+    print('GOT', mid, (info.get('name') or '')[:60], flush=True)
+    time.sleep(3)
+    return True
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    if os.path.exists(APPROVED):
+        # the reviewed list: every model was looked at on its picture before it was approved
+        picked = {}
+        for uid, e in json.load(open(APPROVED, encoding='utf-8')).items():
+            fetch(uid, e['region'], e['kind'], picked)
+        json.dump(picked, open(os.path.join(OUT, 'list.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print('TOTAL', len(picked), flush=True)
+        return
     total = sum(q for kinds in STYLES.values() for q, _ in kinds.values())
     scale = COUNT / total
     picked, seen = {}, set()

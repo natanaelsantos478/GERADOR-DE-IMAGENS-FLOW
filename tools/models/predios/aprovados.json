@@ -1,0 +1,1792 @@
+{
+ "b9797c38e4e645b39f0cda8c05bebd5f": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "Favela brasileira"
+ },
+ "f91637b01dde4749aafd56ea37fa3b21": {
+  "region": "latin_america",
+  "kind": "civic",
+  "name": "Hospital"
+ },
+ "5e8402981e9b40d6b6bd315e77118271": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "Small brick residential house."
+ },
+ "fe6bedc597b348a18e20321a6c3dbdd2": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "Medival House A"
+ },
+ "fbbb4888e360433fbae93ca90821ec60": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "Casa del Condominio Viejo Roble"
+ },
+ "948325fbf7af48fa9891bd48f6d00922": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "Casa Comum Brasileira - Bairro - Grátis -"
+ },
+ "c87942d7d3ba43648920c7f7cd451afc": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "Favela brasileira 2"
+ },
+ "e91310add6f24dabb0918496d047bbba": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "SIU grass and wooden house Chise"
+ },
+ "ef3be840b3b9407bac6df067add60a66": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "Colombian House"
+ },
+ "229782f008a749cbaed9fba5835c170f": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "Casa Condominio El Viejo Roble"
+ },
+ "a675eab5c9514b758213fea4de1f11a7": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "Brick Colonial House"
+ },
+ "634313e81a78452d90d0c85850a6d896": {
+  "region": "latin_america",
+  "kind": "office",
+  "name": "Amelinco Office Building"
+ },
+ "3aa4895820e648e9b05d7630e3b787ae": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Edificio 5"
+ },
+ "0c60bb2de7d4429fa00097b4a769eb0c": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Sanzio - Predio"
+ },
+ "089d8e3e06fc4d27b9871abe3afc96fa": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Edificio 3"
+ },
+ "18c05644fb1f4c6d8939b106f8e73f5d": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Edificio 2"
+ },
+ "4880f38876e44256a19d8e1bc794ed18": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Edificio 4"
+ },
+ "df951b34189b405996108bea499fee86": {
+  "region": "latin_america",
+  "kind": "skyscraper",
+  "name": "Edificio Corficolombiana Colombian skyscraper"
+ },
+ "3e51037958b64727a4679ac806e56d86": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Edificio6"
+ },
+ "2c7b8597da8343b692831a25033c9940": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Roman Residencial Building"
+ },
+ "b4bad95a3ac3459ca61632dfb19a49dd": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Casa Dúplex"
+ },
+ "40e8864fb9be4af6bc1e31d7caf4668d": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Predio AR gemelo"
+ },
+ "1b6d1a8d593a434a80d360886c24abba": {
+  "region": "latin_america",
+  "kind": "office",
+  "name": "Paraguay office building - Edifico El Productor"
+ },
+ "a2eef01a25fe43f49d401f571e604498": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Edificio doble"
+ },
+ "f2630459fc5c4ef68ca3642f0dac770f": {
+  "region": "latin_america",
+  "kind": "civic",
+  "name": "Church"
+ },
+ "920d1bce156449639d8b0d9af4bd6bb5": {
+  "region": "western_europe",
+  "kind": "civic",
+  "name": "Dutch Colonial Church"
+ },
+ "b1230ac7e2a140bab954bffd3c96d22f": {
+  "region": "latin_america",
+  "kind": "civic",
+  "name": "Igreja"
+ },
+ "e29816b35bc44b98b7a4e218648c4c5b": {
+  "region": "mediterranean",
+  "kind": "civic",
+  "name": "Iglesia de San Juan de Baños - Palencia | SPAIN"
+ },
+ "798ffaeadacf4e08a2665785422fb45d": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "American House"
+ },
+ "6b456f3c136a462ba1b4147dde93df2a": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Countryside Home in USA"
+ },
+ "2b90d4b8ffa64ace97c293b770d00e48": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Wooden house (House in the woods project)"
+ },
+ "bd4f4d5b7fca476cb7d260a605192bc2": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "House: \"Fleetwood\" (Design 50)"
+ },
+ "f6d5c67192ae4bc5960ec32bcdfe1c75": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Americ an Football House"
+ },
+ "53dc69b04a95499bb19c5f09ad938142": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Tiny Home by Petite Homes"
+ },
+ "efcc220c62f641d29a1480e8b221c7b3": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Suburban House"
+ },
+ "8f1046c40c9d41b38e18094079a46f72": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Romerée House 1 [Belgium]"
+ },
+ "305408efddf24852bea24d8587de49bc": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "17th Century Norwegian Timber House"
+ },
+ "87edf04deb28434993274d9f05070865": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Fire Station No. 1"
+ },
+ "89bfe6db3ff240d6b69a5f895b4ab200": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Farmhouse"
+ },
+ "c80626c8f11641efaf117249b92d64cf": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "House Farm Wooden - 28MB"
+ },
+ "020c8c23a4f845c1852a89b089d0bcaa": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Ranch-Style House"
+ },
+ "a16b4c40cceb4676b10c30bafb890563": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Victorian Home"
+ },
+ "b1e04fd34a6d4f21a5928b9a6ecfe899": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Wooden house"
+ },
+ "b571a6ca64744add8ae09111e33ebfa2": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Ranch House 1"
+ },
+ "3170993b67ee4e58b27d69d5877f71bd": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Low-poly Old American brick building with shop."
+ },
+ "46a06fe6dbbe4be6999c5c51dde9ec4b": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Old wooden house"
+ },
+ "d00aafeba1c043b581e504967ec21ae5": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Ranch house 8"
+ },
+ "3e536217e25545448762004ec55f1786": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "American Colonial house"
+ },
+ "9784bb9cec634ccb911b889ef5cb1c57": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "House: \"May-Flower\" (Design 371)"
+ },
+ "b8375c5e5e6b40639fc06492fbd95fcb": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Suburban House"
+ },
+ "5154198a81084b22bc27b7c919797c13": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Double Storey Gabled House with Timber Deck"
+ },
+ "c90674a377864ac1b8fd141ad1917ee3": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Wooden Cabin"
+ },
+ "27bb8f35c62345a8ac9864e529a376da": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Ranch House 6"
+ },
+ "92b305cf37ad4b0daec1630028e4499c": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Suburban House V2"
+ },
+ "5dcfdaa520814efa931275563ffb7391": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Old Wooden House"
+ },
+ "6b6e182e973b44179e8ae579c8ef8371": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "TP-1 Quebec Farm House"
+ },
+ "21bf3df011b147598cdb43fea839cef7": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Wooden Log Cabin"
+ },
+ "1ff9aaa72bc24037ac3e3e08c9a35e33": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "House: \"May-Flower\" (Design 39)"
+ },
+ "6329c26cbec84242aa4ea105ff935a63": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Ranch House 4"
+ },
+ "fb722ab0446d45a8829d55f436e3c2ba": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "American style house"
+ },
+ "175c36e402a244a88eafa7ae8579208a": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "Ranch House 3"
+ },
+ "686f14daaeef42fe82420890813002fd": {
+  "region": "north_america",
+  "kind": "house",
+  "name": "House: \"Glenwood\" (Design 45)"
+ },
+ "cfcb6487165a4cd6ae24a787dae73acc": {
+  "region": "north_america",
+  "kind": "townhouse",
+  "name": "Lenox Brownstones"
+ },
+ "cde0ef76b4ab482bad79d29fe5fb7a88": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Bordeaux Flat 1 corner [France]"
+ },
+ "03a7af7a44c7448ba1601a89ea9a87c2": {
+  "region": "north_america",
+  "kind": "townhouse",
+  "name": "Le Mans House 1 row"
+ },
+ "a144f10a621740a286c29a4d9287b6f9": {
+  "region": "north_america",
+  "kind": "townhouse",
+  "name": "GOTHAM Brownstone Building"
+ },
+ "9a6bbcb6da704592b368e29b87cac11d": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Nivelles House 9 [Belgium]"
+ },
+ "bbed1d3fdae3493b8f1872c9a9e7e8d4": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Angers Shop 2 [France]"
+ },
+ "8fb84880b9234a8a8cbc8b92b46e38a6": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Troyes Shop 7 [France]"
+ },
+ "21818eaa4c1c402a82baf9031ebaa93a": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Cork Corner Shop 1 [Ireland]"
+ },
+ "7397096856d3452fa15ae074f460ad36": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Mons Shop 2 [Belgium]"
+ },
+ "592cc5891ef34ab98abdeaa8b9b1fba8": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Nivelles House 1 [Belgium]"
+ },
+ "ec891e10fe26403aa072173bb89861bb": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Angers Shop 1 [France]"
+ },
+ "65523e6f1e3c46d9930aa727a457cf0f": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Nivelles House 2 [Belgium]"
+ },
+ "8bf9f75a6aeb4b77b195cbc55f21edb8": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Guingamp Shop 1 [France]"
+ },
+ "a63e3929c55a43e3a584a77325f7bec4": {
+  "region": "north_america",
+  "kind": "townhouse",
+  "name": "Community Museum"
+ },
+ "63b23c3e5cd2461f8e3426b35fec72d9": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Bourges Corner Shop 1 [France]"
+ },
+ "e4243d45b981443f9042a2a48e2f7040": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Le Mans House 2 [France]"
+ },
+ "0bbe8284b4db4c60970dd4ebb01ea6f2": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Troyes House 3 [France]"
+ },
+ "c833292dba6e4d41a750d03471ac52c3": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Nivelles House 8 [Belgium]"
+ },
+ "0589263b712f4d7d86161213bc38ac62": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Moncontour House 1 [France]"
+ },
+ "af2cdfc8987f437c859ca84d587bfd33": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Troyes Corner Shop 1 [France]"
+ },
+ "356a9ae406084ea1b6ef6c5a75cd4b2c": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Le Mans Corner House 1 b [France]"
+ },
+ "4b83e5dfcef540a8b5595f925a5d66d4": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Dijon House 1 [France]"
+ },
+ "bc509592ce6442eb95239dc8fb40c0e7": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Nivelles Corner House 1 [Belgium]"
+ },
+ "ab4bdb1830e142148121d3a6e876cdb7": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Laval Shop 1 [France]"
+ },
+ "14e3d5743f7546d5bb7f3befc72c9057": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "New York styled hi rise apartment building"
+ },
+ "33a2b2901adc4b38ab83021b0837cd10": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "nine-story building of the post soviet"
+ },
+ "c579c4f421f94574b98e7eba7cd5f2a8": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Low-poly Modular Building Tenement House"
+ },
+ "a6ea9f1bba3d47febecba02e7c01ec0d": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "New York Apartment"
+ },
+ "f8c0a550cd1e441f85b46caeba6632f3": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Hi rise apartment building"
+ },
+ "0774fde532ee4b479f5dcca139b31abb": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Midwestern Apartment 1"
+ },
+ "20840e85847e4423b1b9eaeb88461991": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Classic Apartment Building 1"
+ },
+ "9bce4b9490ce43b18900e2e99e8ebe66": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Duplex House"
+ },
+ "5d5febea9b9d4bf78503c562ffb33015": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Classic Apartment Building 2"
+ },
+ "fa7c256f511946fea3cd819e0f492741": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Apartment Complex Building"
+ },
+ "031443d7901a40698528fed8f85c2233": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Classic Office Building 1"
+ },
+ "c6ccc9af5b5c4a10b7b34964d9261c16": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Building Apartment 13"
+ },
+ "1c5ff0638a9a4c63bccce4510b76c66e": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Double Brick Apartment Block"
+ },
+ "885d323ad9c7450791e1158a91ae226c": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Richmond Apartments 02"
+ },
+ "234942f51b8d4405a7370b56aa182e2f": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Apartment building 07"
+ },
+ "ff25dd59f13040b59ef5034489ac66ca": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Brick Apartment Block"
+ },
+ "bee3203152fd40178ce55ff8a7868958": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Textured 3 Story Plaster Building"
+ },
+ "a9388ca0c52745139759c95c0539975f": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Blackstone Apartments"
+ },
+ "82e33f5433274194b1633ff2f632047c": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Building Scheibenstrasse"
+ },
+ "696194a185724bd0890ffc802e23d48d": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "predio de tijolo/ brick building"
+ },
+ "a546c0af8c184b1da4de1b547097f7a3": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Old Soviet Apartment Building"
+ },
+ "e6a035d1f6d844dfbeab4f0ea76a1eed": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Apartment Building - Modern Brick Architecture"
+ },
+ "f2272483b4144269b52d45c60e518a78": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Urban Commercial Building1"
+ },
+ "8a8131e426ad40c4a9a12d5ab87a262b": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Ready-made apartment building model"
+ },
+ "0e1e6c6b1f1d4c5f9922aba7548d9e58": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Game-Ready Modern residential building"
+ },
+ "f1e2390239c347a4b0128ce6b5c06810": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Soviet brick apartment building"
+ },
+ "20388fe144224d7496d5f4498f6dac61": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Multi-story brick apartment building."
+ },
+ "d96380fb001345cca9a9be121f3e43d5": {
+  "region": "north_america",
+  "kind": "office",
+  "name": "[FREE]  Atlanta, Corperate Office Building"
+ },
+ "82227908aa5c446395c4b9847284da4a": {
+  "region": "north_america",
+  "kind": "office",
+  "name": "US Bank Tower"
+ },
+ "52b73f6ea18a440cb42734840d5edc72": {
+  "region": "western_europe",
+  "kind": "office",
+  "name": "[FREE] London Skyscraper"
+ },
+ "287e999f673846b38ab67ad366ef2aee": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Newmarket, Suffolk, UK - Jubilee Clock Tower"
+ },
+ "659d9c8cb53f48e5a779d75ba039e8fb": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "SKYSCRAPER"
+ },
+ "1f341f8261af4fb6a0dc910c2aae37a6": {
+  "region": "north_america",
+  "kind": "office",
+  "name": "Low rise wall to wall office building"
+ },
+ "b3acf50ffdfc45658e1910a1d3197506": {
+  "region": "north_america",
+  "kind": "office",
+  "name": "Commercial Building"
+ },
+ "b9771e5fed0e4b08abd96fd9aae7d379": {
+  "region": "north_america",
+  "kind": "office",
+  "name": "office building"
+ },
+ "dcf171dca9174000a0fa8d44660253d0": {
+  "region": "north_america",
+  "kind": "office",
+  "name": "Low rise wall to wall office building"
+ },
+ "2305f0fe03ba44229a1f768dcb48bd8f": {
+  "region": "east_asia",
+  "kind": "office",
+  "name": "Singapore Office Skyscraper [FREE]"
+ },
+ "9f4938b0477d4facbeea44a311f37a4f": {
+  "region": "north_america",
+  "kind": "office",
+  "name": "Loring Medical Building"
+ },
+ "1f79bf7c0d2c4d55b9958596543411a8": {
+  "region": "north_america",
+  "kind": "office",
+  "name": "Building Modern Glass"
+ },
+ "4d2c3f3450ef4e849056b88b49873ce2": {
+  "region": "north_america",
+  "kind": "office",
+  "name": "Mid rise wall to wall office building"
+ },
+ "b99aa9bd3f574287bfb3e208705752de": {
+  "region": "east_asia",
+  "kind": "office",
+  "name": "Bank of China Tower"
+ },
+ "c98f7de66b754cdea6e15224ba27eeb4": {
+  "region": "north_america",
+  "kind": "office",
+  "name": "Modern Building Design"
+ },
+ "258cac58409b400ba4379222ebddf4f5": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Detailed Old NYC Building"
+ },
+ "0915a9de42a040b39a570ad091021527": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Building - stretched octagonal - tier"
+ },
+ "2174e71baa1d43e896461ed149dad54a": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Empire State Building"
+ },
+ "ae6ce5444bc3478a89a72416a5ebc03b": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "High Rise Building"
+ },
+ "26be9287b12d4234af009e4162135897": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Chrysler Building"
+ },
+ "d0db0e12b3484594a1c9eb35186b7c0f": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Whitehall Building"
+ },
+ "53c2458a58104c708390149fc942b03a": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Central Park Tower"
+ },
+ "73c77981dbe94dea95d9ba8de42b900e": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "New York Annex Building"
+ },
+ "ca4d7aa385eb4c45b516fb4df9c9255e": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Woolworth Building"
+ },
+ "3bcff2746b5a41058b858c65ed82de66": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Tower Fifth"
+ },
+ "8c141fda071f4f6a927f4d7047f48ec7": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Skyscraper Tower"
+ },
+ "21c9b57e950a490ca84ddfe605402241": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "CSD Building"
+ },
+ "f9e15f4249ca4adc977bcfaf944144f3": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Multi-Section High-Rise 3D Model"
+ },
+ "ed3d230ced714dd788dd239a063307a4": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Condo Nast Building New York"
+ },
+ "0ff23934346343838d56f76637a76cc7": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "New York building"
+ },
+ "9cc8d76225f4409d96e6fe175004b4da": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Highrise Apartment Building"
+ },
+ "c6e6d0aba9c74bf9bbf989b3392fbd79": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "111W57 - Steinway Tower"
+ },
+ "1861035217f44bd4aab593aa73d85106": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Empire State Building"
+ },
+ "e24fd5a66bbb4faaa7a8e26d3e7478fa": {
+  "region": "east_asia",
+  "kind": "skyscraper",
+  "name": "Shanghai Tower"
+ },
+ "3d8703e445af4e82874ddea90fa73b5f": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "Building"
+ },
+ "f8aab947ecee49f98f813399d2ad06fd": {
+  "region": "eastern_europe",
+  "kind": "skyscraper",
+  "name": "Soviet Skyscraper – 3D Model"
+ },
+ "81b60c7a9f9b492982fd092c855478b7": {
+  "region": "north_america",
+  "kind": "skyscraper",
+  "name": "WTC Twin Towers"
+ },
+ "3468ccfd9e35495fb377f7c6d67518ae": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "5 storey residential building"
+ },
+ "15789955fbe642b19994da3cd9e725a8": {
+  "region": "north_america",
+  "kind": "shop",
+  "name": "DINER"
+ },
+ "78396a70304b412d9bc8e3955891f6cd": {
+  "region": "east_asia",
+  "kind": "shop",
+  "name": "Japanese Store"
+ },
+ "9156c959180c4429a7f4bd16c8578ca3": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Milwaukee Road Depot"
+ },
+ "0a2e305f66154fe2bb7e075e82ed3cf0": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Jejungwon Hospital"
+ },
+ "b159791188e04a6d83e4379f12ba10f5": {
+  "region": "north_america",
+  "kind": "apartment",
+  "name": "Realistic building"
+ },
+ "57a9862778bd4a5c95f4d2cd2819763d": {
+  "region": "north_america",
+  "kind": "shop",
+  "name": "Gas station"
+ },
+ "cfe8d62f6094444687a6d75e24817972": {
+  "region": "north_america",
+  "kind": "shop",
+  "name": "Convenience Store"
+ },
+ "dfe97de8eed04b55a11fdb09cc648d80": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Geungnakgang Station"
+ },
+ "770acf6b0da74af397f748d95141f8be": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "industrial building"
+ },
+ "1d0b768a8e2449de990b3f69f94c5db6": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "American Old Barn"
+ },
+ "0c37b0f92cb54e07a1e1c6c3df9f8439": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "Warehouse Building"
+ },
+ "ba6cf3f1d81d4103bceb770863264bd1": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "Barn"
+ },
+ "e6e105d35b3f486292c42ffa52f363c0": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "Warehouses"
+ },
+ "08a4f422bc634033b8023d53beaf8242": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "Warehouse Building"
+ },
+ "087912062d654bfdae1a4757ad94eeb7": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "Vaccume Tube Factory"
+ },
+ "17f9bd6278014857947798ea47db40e3": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "old warehouse"
+ },
+ "ff12e33d1dc844c8ae03c37259b12e94": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "background factory"
+ },
+ "f9236067b4d444218d8551172436848b": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "Industrial Building 1"
+ },
+ "9a9eedff0d694219a6b22eb3317d1a66": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "Soda Factory"
+ },
+ "d275d09f17084897be1415dba3315781": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "Barn, sort of..."
+ },
+ "59ac972061a345e6afeab8f7eb71502c": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "Industrial Building Visualization Practice"
+ },
+ "3e5914d846d84d1995e8d73575fbf615": {
+  "region": "north_america",
+  "kind": "warehouse",
+  "name": "Barn Day1 #3December2022Challenge"
+ },
+ "0dbc0ad6c0e5447cb817711f2167f76f": {
+  "region": "eastern_europe",
+  "kind": "civic",
+  "name": "Karelian Orthodox Chapel"
+ },
+ "6314692176a44290b1ba432f9ea4840f": {
+  "region": "western_europe",
+  "kind": "civic",
+  "name": "Paris Police Station"
+ },
+ "64f89f8e3e0348d493925a257a9baf0d": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Western church - Mobile GameReady"
+ },
+ "d34ac09a3ca544df999485c4b311abcc": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "school building"
+ },
+ "e2c47838ebde464bbcea521c0ff5ce9e": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Rauma Town Hall"
+ },
+ "38dc09c022a744acaf30306fa1eb8c24": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Police station"
+ },
+ "226f47e33bb2406086ad0e3c56a1269f": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Musik School"
+ },
+ "d0683e75b4fc400ebf2483efff5b2a53": {
+  "region": "east_asia",
+  "kind": "civic",
+  "name": "Asian Temple"
+ },
+ "c16bae93344a485fb04f6ec206faaef7": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "St Paul Former 1883 Fire Station 8"
+ },
+ "ade447109b3743eab39a92bb08a55cd0": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Western church"
+ },
+ "ba987b3d4a1e4b96822048f5cc32c4ec": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Tramain House 1 [France]"
+ },
+ "54501c691e25441ca2894f3c15227a1b": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Soviet Panel Building"
+ },
+ "b79fc74625354c2c8b693ae3b5645cf0": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "French House WW2"
+ },
+ "e81a1b1f7fa54214983fa884fde76b46": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Dutch Canals House Amsterdam #1"
+ },
+ "cf3825e1799e4b22af58f4938879d588": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Troyes Shop 8 [France]"
+ },
+ "b75d4fbbee614c4898ee5214b9fd04aa": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Fumay House 1 [France]"
+ },
+ "5936bd76d7024f9fa4fa08a7def953ba": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Tudor Residence"
+ },
+ "6ae88d504b2d464ab48e4b417d9c0d83": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Troyes Filler House 1 [France]"
+ },
+ "ebdc29841f4d4b1fbc3d63c841a0a48a": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "European House #3"
+ },
+ "153c5531d1e34f5f822b3447b661079d": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Amsterdam Canal House by Jungle Jim"
+ },
+ "b146e8f4b97d4e12aad9d53c04cd0e6b": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Half-Timbered House"
+ },
+ "a81c9bcf068f47ccb737bead5fac3e0d": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "European House #1"
+ },
+ "bb4098bdeec84cfbaf0476540662dd37": {
+  "region": "western_europe",
+  "kind": "civic",
+  "name": "St. Guevroc Chapel"
+ },
+ "d396331122c64588804e1405c89e9840": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Dutch Canals House Amsterdam #4"
+ },
+ "c44f6b63ce494780856947d6c337aa0d": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "European House #2"
+ },
+ "ac29a6cd1acf460db1724ea761408416": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Residential house #3"
+ },
+ "772b15c392ed48b480562b72a660fadd": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Troyes House 1 [France]"
+ },
+ "1ee24f4b5efa46dfbb1ec6240f51b168": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Rouen House 1 [France]"
+ },
+ "9d5c5684a41f4b4e95d12fbf33d6bcb0": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Maison diamantée / Diamond house"
+ },
+ "78be7bf672ad4ccc8ec28637307d4ac2": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "UK Terraced Shop"
+ },
+ "bfc66126b51a448faa3db605d9b6b4a9": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Nivelles House 10 [Belgium]"
+ },
+ "e837c48da1a24890a2b43123857e1fe6": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Nivelles House 10b [Belgium]"
+ },
+ "6a503347e6bc4e7a8cf67d9ce62678e1": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "8x9 One Storey House Design"
+ },
+ "08d02b6f7ca34af7ac06130d29546c7b": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Terraced House"
+ },
+ "698d9d81119c458d9785c60c9eb20bc2": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Square Home 1"
+ },
+ "dd73f8fc128f4c749b2a094e2cf7d23a": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Mons House 1 [Belgium]"
+ },
+ "f4d633ef44ce42f7b3703d4b464f85a5": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Romedenne House 1 [Belgium]"
+ },
+ "d6daec922cc246bb84e023a15ac6d6e4": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Nivelles House 3 [Belgium]"
+ },
+ "b78146b6d8c54ef39ee4f70c27d92b4f": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Mons House 2 [Belgium]"
+ },
+ "359a6fbba4264b46a584f4bcfbf059b1": {
+  "region": "western_europe",
+  "kind": "townhouse",
+  "name": "Nivelles House 7 [Belgium]"
+ },
+ "ff13d8c9407f4796886a689a758dc862": {
+  "region": "western_europe",
+  "kind": "apartment",
+  "name": "[FREE] London, Kinnaird House"
+ },
+ "0864d492795141ae98277ac564e3a657": {
+  "region": "western_europe",
+  "kind": "apartment",
+  "name": "9-floor pannel building"
+ },
+ "f744e16dba414c1ea0451cd7cea383b4": {
+  "region": "western_europe",
+  "kind": "apartment",
+  "name": "Peel Center - Building Block T"
+ },
+ "75c8d8d582dc40069933455e2c6e55b6": {
+  "region": "western_europe",
+  "kind": "apartment",
+  "name": "Roebuck Building"
+ },
+ "4281b23f49c44c93a4c3e4b22800bc1c": {
+  "region": "western_europe",
+  "kind": "civic",
+  "name": "St Stephen's Chapel"
+ },
+ "d933855b42a3404fa071a80b61ac8586": {
+  "region": "western_europe",
+  "kind": "apartment",
+  "name": "Soho Park Building"
+ },
+ "d2ee486f9b254823b0140e3539dcfdd2": {
+  "region": "western_europe",
+  "kind": "civic",
+  "name": "Church"
+ },
+ "d390f8d7c3064060b03a753ec02c1da1": {
+  "region": "western_europe",
+  "kind": "shop",
+  "name": "Bordeaux Flat 2 corner [France]"
+ },
+ "87cb93f1b80c481d8f36c1c611a11488": {
+  "region": "east_asia",
+  "kind": "shop",
+  "name": "Japanese Bakery shop"
+ },
+ "6ae7775d2b21417f8bb6aa3d821d294b": {
+  "region": "western_europe",
+  "kind": "shop",
+  "name": "York Corner Shop 1"
+ },
+ "c5b283ad1c29470c99cc8443e3907d82": {
+  "region": "western_europe",
+  "kind": "shop",
+  "name": "British Pub"
+ },
+ "394c12734ffd449db984f2ac6a72aa62": {
+  "region": "east_asia",
+  "kind": "shop",
+  "name": "Asian Shop 3"
+ },
+ "346b3f149fac45a29b864fe2128aadf8": {
+  "region": "western_europe",
+  "kind": "shop",
+  "name": "Corner commercial gelato shop building."
+ },
+ "3d36faed6c7e4a158d15be73fc850ed8": {
+  "region": "eastern_europe",
+  "kind": "civic",
+  "name": "Slavic Orthodox Wooden Church with Cross"
+ },
+ "df0cfed2b6b547029ca1c72c6ed3c399": {
+  "region": "western_europe",
+  "kind": "civic",
+  "name": "Town hall"
+ },
+ "be5c284793b149d1bc3e359bd8c44cdc": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "Old Russian house"
+ },
+ "b8d2194e53ea400493d3d91eaaa156de": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "Soviet summer cottage (Dacha)"
+ },
+ "d2426d49006b42bd889cdbb14bc9d7d5": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "Wooden house with platband Plaskinino"
+ },
+ "fe85536dad8e4a27b711a369a29921cf": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "Old Russian house"
+ },
+ "ebdeb3e7576348e18f425c4869aad450": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "Angoy, wooden-house"
+ },
+ "2b9e34768d104f76a45b99ad09e3874f": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "Haus 01"
+ },
+ "b9b78aa1cf1c495b8f223feecebd661c": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "Russian Izba - Low-Poly 3D Game Asset"
+ },
+ "94996e8cf4a8452d91ec1e206b5b4137": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Soviet panel house built in the 1970s"
+ },
+ "94af1270d0be4faabf61e3d0dbd875b4": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "Old house"
+ },
+ "c5e0584535514be0b96fad71f86bcc53": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "Brick house"
+ },
+ "1dc8180799a940b3a07422a845255f8c": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "Wooden summerhouse"
+ },
+ "8310706a996044e7bc3d8dc29594e841": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "House of Kruglov"
+ },
+ "76fe967f2b73454298eafe4ccc62e19b": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "House Project"
+ },
+ "658999e93f934257bd987b178c1d272b": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Gostinka building"
+ },
+ "857186ff54fd45ae85618c02ddd762c0": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "Old russian house"
+ },
+ "2e9c3ec585734d489d3782022f645359": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "House"
+ },
+ "22a08dc43c1c4888ad8d33b7d2e69e81": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Enterable Panel House"
+ },
+ "728e3581ff724666bc7b5b3304e441e1": {
+  "region": "eastern_europe",
+  "kind": "house",
+  "name": "Postsoviet Ukrainian house"
+ },
+ "4c759da8b8914ec4924f68ee9cc3cbd5": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Khrushchevka"
+ },
+ "de270c2526874b9d847fbcb4db3e7c44": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Ussr House 211 2 seria"
+ },
+ "73344cf4255644bb90d939ef7f62021f": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Building Soviet Post-Soviet | Здание Хрущевка"
+ },
+ "f33d988dbfd84bbf9b610f3848203058": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Soviet Block Apartment"
+ },
+ "476d3e0ab446459992e876ed66cd535f": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Soviet Residential Building"
+ },
+ "feb9bd78483a4b71a13f3a6327aa0e2b": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Small Soviet Apartment Building - Khrushchevka"
+ },
+ "ff12c3fb24c94d908bb9f48227e4b50f": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "121-60-25 panel building"
+ },
+ "629cefa2f3894264a6661a0bb9b5faa1": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "House"
+ },
+ "d78b8a2d8b2e4e3fbc54590f4885724f": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "SOVIET BRUTALIST BUILDING 001"
+ },
+ "ff3c89c5eeb3410bb4ac65bd1d9dac02": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Khrushchyovka"
+ },
+ "8c6ec7b0ea6047229c2419fd3780f146": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Building"
+ },
+ "113a8596c74e4ea98955887a6f2d8c1f": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Brutalist Building"
+ },
+ "2dcb233ae2fb44b089871c2169a09648": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Soviet building from the Stalin era"
+ },
+ "8cfc982b763a4f0abc8c2f4adac88f87": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Residential house (my imagination)"
+ },
+ "0b5896a218e64b27b9808faa91f91627": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Soviet Residential Building"
+ },
+ "d86a98d20bf8449cbfb2ea535bea17ac": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Russian panel house"
+ },
+ "f34db2588d8f45e0a37937d5bdfbd9a6": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "T modular building"
+ },
+ "e1cfa687285c4db5a4ab93bfeb75dbc4": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "APPS-Lux building"
+ },
+ "af448821659745f6bc98c0d6f6f7f58b": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "T-serie building"
+ },
+ "b3a69034400d42108ccb1942f81de885": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "T-22 panel skyscraper"
+ },
+ "b9cabda9166f40f0820667126b9d55a7": {
+  "region": "eastern_europe",
+  "kind": "civic",
+  "name": "Music School"
+ },
+ "5f3cc5f3eeb04d10b6455f4f6d030ea4": {
+  "region": "eastern_europe",
+  "kind": "civic",
+  "name": "Soviet school №382, Leningrad"
+ },
+ "71132529db784cf198b946832ad59d2e": {
+  "region": "eastern_europe",
+  "kind": "civic",
+  "name": "Pertsovskaya Church"
+ },
+ "86162c86810240a7ab53f325129a2092": {
+  "region": "eastern_europe",
+  "kind": "civic",
+  "name": "Sergius of Radonezh chapel"
+ },
+ "827d4a94d9494a1e822bd362d71de7fc": {
+  "region": "eastern_europe",
+  "kind": "civic",
+  "name": "Soviet School – 3D Model"
+ },
+ "fb52c0ba7ab24c43a9c89530be24a695": {
+  "region": "eastern_europe",
+  "kind": "civic",
+  "name": "Saint Basil's Cathedral 3D Model"
+ },
+ "16a421af043c438ca4cca51eb6ebe220": {
+  "region": "eastern_europe",
+  "kind": "civic",
+  "name": "Greek Orthodox Church"
+ },
+ "aedecd4a29a542f3a9b1d75da1b1ca0d": {
+  "region": "eastern_europe",
+  "kind": "civic",
+  "name": "Boyana Church"
+ },
+ "70c2b4db2969459aa4c8693adb1f1436": {
+  "region": "eastern_europe",
+  "kind": "shop",
+  "name": "Russian Store"
+ },
+ "a04e69a838054f7cb39a635943ab9b0d": {
+  "region": "eastern_europe",
+  "kind": "shop",
+  "name": "Simple 90's Kiosk"
+ },
+ "3b85ae768ecd43f394991a1f0027c72c": {
+  "region": "eastern_europe",
+  "kind": "shop",
+  "name": "Soviet Kiosk – 3D Model"
+ },
+ "6251691583354f7baa0ef8e8a91c4ea2": {
+  "region": "eastern_europe",
+  "kind": "shop",
+  "name": "\"Monetka\" shop"
+ },
+ "2097d96f301a415aa502cd662202cdde": {
+  "region": "eastern_europe",
+  "kind": "warehouse",
+  "name": "Soviet War Factory"
+ },
+ "a8664f1eba49491b8a67e892b0c0da1f": {
+  "region": "mediterranean",
+  "kind": "house",
+  "name": "Mediterranean Home"
+ },
+ "1500c19832e748759459fa9e1e9ab2fe": {
+  "region": "latin_america",
+  "kind": "skyscraper",
+  "name": "Edificio Colón - Modelo 3D"
+ },
+ "f7da316396e84665851835a9b0e5232b": {
+  "region": "mediterranean",
+  "kind": "house",
+  "name": "Mediterranean House 8b"
+ },
+ "df5b23ca63b34684afbefac4f4cd4ae1": {
+  "region": "mediterranean",
+  "kind": "house",
+  "name": "House with broken roof"
+ },
+ "17608a7d486241ac9f32ef6977c4a240": {
+  "region": "mediterranean",
+  "kind": "house",
+  "name": "Modern Spanish Home"
+ },
+ "8be2f41c32f04d208698e0214c6470e6": {
+  "region": "mediterranean",
+  "kind": "house",
+  "name": "Mediterranean house 9"
+ },
+ "232eb43e33234613a47a7de4a6634d43": {
+  "region": "mediterranean",
+  "kind": "house",
+  "name": "Mediterranean Home 2"
+ },
+ "c3a5c44895634968b685865bce533c98": {
+  "region": "mediterranean",
+  "kind": "house",
+  "name": "Modern Spanish Home"
+ },
+ "d78781a0c5fc4e399dc25d5fa7d953a2": {
+  "region": "mediterranean",
+  "kind": "house",
+  "name": "Greek_House"
+ },
+ "29d1b352b27043edae2870441dbf2a97": {
+  "region": "mediterranean",
+  "kind": "apartment",
+  "name": "Lisbon Building- 3D Environment Asset"
+ },
+ "664a4be4b3cd497aa97466eccedfa979": {
+  "region": "mediterranean",
+  "kind": "apartment",
+  "name": "Old Building"
+ },
+ "7649a03206864931a3c118ec14d8ac3c": {
+  "region": "middle_east",
+  "kind": "house",
+  "name": "Desert House 01"
+ },
+ "29c8806ec8794150802a58e582ad44a2": {
+  "region": "middle_east",
+  "kind": "house",
+  "name": "House"
+ },
+ "dfd9dd93d3ed4e8eae1b1b4c2659857e": {
+  "region": "middle_east",
+  "kind": "house",
+  "name": "Desert House"
+ },
+ "fc9d79197255425d92b1efce35652abe": {
+  "region": "middle_east",
+  "kind": "house",
+  "name": "Apartment House Building 3D Model"
+ },
+ "4e4095ec16114c74b6d477f8d5c8b429": {
+  "region": "middle_east",
+  "kind": "house",
+  "name": "House 1 Omani"
+ },
+ "afff4fd9e05549f6b1d5668b9eb36af7": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Edificio multifamiliar"
+ },
+ "ce85c3d2ca0e4fb7afb3fb14e65ae850": {
+  "region": "middle_east",
+  "kind": "shop",
+  "name": "meed grocery store"
+ },
+ "31aedfea3a434d0185b01119c259ec67": {
+  "region": "eastern_europe",
+  "kind": "apartment",
+  "name": "Panel building KT-serie"
+ },
+ "3d4909bebcab408ab10c2f697589f2ac": {
+  "region": "middle_east",
+  "kind": "skyscraper",
+  "name": "Al Faisaliyah Center Tower"
+ },
+ "5398622183414938a40ecada4ab00949": {
+  "region": "middle_east",
+  "kind": "apartment",
+  "name": "Building2"
+ },
+ "719bee453289446c809c5ceaaea02fb5": {
+  "region": "middle_east",
+  "kind": "apartment",
+  "name": "Modern concrete apartment building"
+ },
+ "988ba97db984483aacbe62b010ac417f": {
+  "region": "middle_east",
+  "kind": "civic",
+  "name": "Muhamed Bek Abu Al Dahab Mosque"
+ },
+ "83e038c6a8664eb695a2de3ed0310bf6": {
+  "region": "middle_east",
+  "kind": "civic",
+  "name": "Hassan II Mosque: Casablanca Architectural"
+ },
+ "e80b5d4440254608bcc33cefb43c38c0": {
+  "region": "middle_east",
+  "kind": "civic",
+  "name": "Small Mosque"
+ },
+ "27e86aa37da14e318eb4097a6359aa66": {
+  "region": "middle_east",
+  "kind": "civic",
+  "name": "Building - At Tin Mosque East Jakarta"
+ },
+ "7390d3f23f6844b59f80735601ce4958": {
+  "region": "middle_east",
+  "kind": "civic",
+  "name": "Mosque"
+ },
+ "d4509c0c922f498f82aeb46cf32d310d": {
+  "region": "middle_east",
+  "kind": "civic",
+  "name": "Mosque Al Mohamadi"
+ },
+ "20ea8edb2b7043b1a98a0b6ae18684bb": {
+  "region": "western_europe",
+  "kind": "house",
+  "name": "Final House"
+ },
+ "722028884dce45ce83cc3d387e07cf27": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "West Side Market"
+ },
+ "a8163e0d0c7f4174a87484d1b655bf62": {
+  "region": "africa",
+  "kind": "house",
+  "name": "Hut African"
+ },
+ "6bee974be37e4c4f9b8609671043047f": {
+  "region": "east_asia",
+  "kind": "house",
+  "name": "Chinese Mud House"
+ },
+ "ebd57de8d6cc4c22865cb00e56346660": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Converse Louisiana Rosenwald School"
+ },
+ "bdaed101e0e74cd49d55be4462dc5880": {
+  "region": "africa",
+  "kind": "shop",
+  "name": "Mabati Roadside Duka Kiosk"
+ },
+ "0f6cd33e65474c688f5a2ef9daf02a05": {
+  "region": "africa",
+  "kind": "shop",
+  "name": "Community Maji Safi Water Kiosk"
+ },
+ "cd6ca82d2692475dbe9696f5dd187886": {
+  "region": "south_asia",
+  "kind": "house",
+  "name": "Old Style Nepali House || RPSMABT"
+ },
+ "3f2b22855bd14cbf877b1ab5f6689582": {
+  "region": "south_asia",
+  "kind": "house",
+  "name": "indian house - gameasset"
+ },
+ "578d3864a3a84cc5a23d5066dcc4e4c8": {
+  "region": "south_asia",
+  "kind": "house",
+  "name": "Small house"
+ },
+ "293123c9f923450d9e015a43bbe4d75e": {
+  "region": "south_asia",
+  "kind": "house",
+  "name": "indian house model"
+ },
+ "452f46639b6948729287232eb4cab050": {
+  "region": "south_asia",
+  "kind": "house",
+  "name": "INDIAN 3D HOUSE"
+ },
+ "da3bf7214f1347e991339bef0772d3f5": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Gary Post Office"
+ },
+ "4066feb6fe1240e2b6f3710f243d5031": {
+  "region": "south_asia",
+  "kind": "apartment",
+  "name": "Indian Style Building"
+ },
+ "db49a73ca18c4a59b375647fa098d1cd": {
+  "region": "south_asia",
+  "kind": "office",
+  "name": "OFFICE BUILDING"
+ },
+ "ca3abf657ca34a839dd7b00d24220627": {
+  "region": "south_asia",
+  "kind": "apartment",
+  "name": "Indian House"
+ },
+ "fe1577807ebd47908d5688d0401ddcb9": {
+  "region": "south_asia",
+  "kind": "shop",
+  "name": "Paan Ki Dukan  indian shop"
+ },
+ "771899f2af8a4b57aa98b1ca1ae83034": {
+  "region": "east_asia",
+  "kind": "house",
+  "name": "Japanese House"
+ },
+ "293f4811451d45e0b0bdd568c5553abd": {
+  "region": "east_asia",
+  "kind": "house",
+  "name": "China HOUSE beta"
+ },
+ "504176f9f91b4effa83d6fc0a1d7dea3": {
+  "region": "east_asia",
+  "kind": "house",
+  "name": "Traditional East Asian-Inspired House Model"
+ },
+ "7b39304b64a84f3f9fcc021e34c30213": {
+  "region": "east_asia",
+  "kind": "house",
+  "name": "Traditional East Asian-Inspired House Model"
+ },
+ "31adb068aef0461bb8d1cbab5301b9cd": {
+  "region": "east_asia",
+  "kind": "house",
+  "name": "Traditional East Asian-Inspired House Model"
+ },
+ "b53e26cbe77046cf8e0eba55f90a0877": {
+  "region": "east_asia",
+  "kind": "house",
+  "name": "Korean House"
+ },
+ "df61d501380d46aa8037b5d9ac92924a": {
+  "region": "east_asia",
+  "kind": "house",
+  "name": "Diplom_Draft_Japanese houses"
+ },
+ "f6e2ca863d6c404ba5597669f7c97593": {
+  "region": "east_asia",
+  "kind": "house",
+  "name": "Chinese house TEM"
+ },
+ "55afb2fde05c460b8a60ac7f48bee098": {
+  "region": "east_asia",
+  "kind": "apartment",
+  "name": "Hong Kong H-type Residential Building"
+ },
+ "f8548acffc8747718037ad5ae5f724f8": {
+  "region": "east_asia",
+  "kind": "shop",
+  "name": "Japanese Shop 2"
+ },
+ "b8c9864f973a491fbfdc6dc0c96ed58e": {
+  "region": "east_asia",
+  "kind": "shop",
+  "name": "Japanese Shop 3"
+ },
+ "05603c5d054e40f4be0ff94c8adac689": {
+  "region": "east_asia",
+  "kind": "shop",
+  "name": "Old Japanese Coffee Shop"
+ },
+ "fbe52ed7c183432dbd5a12cfbf169bb0": {
+  "region": "east_asia",
+  "kind": "civic",
+  "name": "Japan Temple"
+ },
+ "0ffd9067916642779ae1c270d083d77f": {
+  "region": "east_asia",
+  "kind": "civic",
+  "name": "CHINESE TEMPLE"
+ },
+ "c08c18b4665f48eb814198e98da67064": {
+  "region": "east_asia",
+  "kind": "civic",
+  "name": "Nachi Three-story Pagoda Model (Modular)"
+ },
+ "4b1a704d424a490885d39d75e77548dc": {
+  "region": "east_asia",
+  "kind": "civic",
+  "name": "Japan shrine / temple"
+ },
+ "97423ef101ac40d38604e94f72863d00": {
+  "region": "east_asia",
+  "kind": "skyscraper",
+  "name": "PETRONAS TWIN TOWER"
+ },
+ "f411a89dec8743bb89171e2fc4e63d9f": {
+  "region": "east_asia",
+  "kind": "skyscraper",
+  "name": "Affirmation Tower"
+ },
+ "14161ea2528e43caaae8cf4dcb62ceda": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Visconde De Ouro Preto"
+ },
+ "712d07b8b96846c8964dc3f31a8c5fa2": {
+  "region": "latin_america",
+  "kind": "shop",
+  "name": "Tienda Elektra y Banco Azteca"
+ },
+ "96d014ad5fd64828ba14fc4640222f7c": {
+  "region": "north_america",
+  "kind": "civic",
+  "name": "Hook & Ladder Firehouse (Simplified)"
+ },
+ "4431db9690aa4d6ea23f50b8fdfa0cd3": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "Casa Tipo Semi Residencial"
+ },
+ "8358c1ceacd14f189bd2d1a142cccfbb": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Edificio Mare Nostrum Cuba"
+ },
+ "4670c2d2946e48a49ee632ea6b74785b": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "A 3D model of an apartment building."
+ },
+ "817c686218b1452893b8f9b28ed92b7f": {
+  "region": "latin_america",
+  "kind": "civic",
+  "name": "3D model of a police station building."
+ },
+ "866a8b1cc68d4d2a8da0d1ac8bc19ffd": {
+  "region": "latin_america",
+  "kind": "shop",
+  "name": "Small modern concrete storefront building.  ZZ"
+ },
+ "b09a851e94a14356a032940ca3ba5629": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "3D model of urban apartment buildings."
+ },
+ "15f48e41f86444a2853201b8d9a45c72": {
+  "region": "latin_america",
+  "kind": "house",
+  "name": "3d model of a modern family residence"
+ },
+ "02efdf1542b14f5c8cfad5435d83ffe1": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Building  37. Padre Aguirre 9 - 66"
+ },
+ "429ca4be8ef84aff81ccef0b13c3a1c9": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "19004 Patriani Edificio Kiruna- AP"
+ },
+ "70e3dc921fb24dd0a6ff464186d36578": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Edificio Residencial costa"
+ },
+ "fad66f039e214b049329b8184c17b56a": {
+  "region": "latin_america",
+  "kind": "apartment",
+  "name": "Modern curved residential apartment Erossion"
+ },
+ "d98a5671fec34796a6a5d26d3a37b83f": {
+  "region": "latin_america",
+  "kind": "shop",
+  "name": "Farmacia Guadalajara"
+ },
+ "636c02e80d7f4ebea822808c002fe26b": {
+  "region": "latin_america",
+  "kind": "shop",
+  "name": "Tienda Oxxo"
+ }
+}

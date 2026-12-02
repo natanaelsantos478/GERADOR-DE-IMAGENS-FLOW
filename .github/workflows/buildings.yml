@@ -43,7 +43,10 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 > /dev/null
-          curl -sSL "$BLENDER_URL" -o /tmp/blender.tar.xz
+          # official site, then a mirror: a bad download (an error page) is caught by xz -t before unpacking
+          for u in "$BLENDER_URL" "${BLENDER_URL/download.blender.org/mirrors.ocf.berkeley.edu\/blender}" "${BLENDER_URL/download.blender.org/ftp.halifax.rwth-aachen.de\/blender}"; do
+            curl -fsSL --retry 5 --retry-delay 10 "$u" -o /tmp/blender.tar.xz && xz -t /tmp/blender.tar.xz && break
+          done
           mkdir -p /tmp/blender && tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
           /tmp/blender/blender --version | head -1
 
