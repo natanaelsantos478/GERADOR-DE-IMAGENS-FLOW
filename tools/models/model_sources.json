@@ -1,0 +1,503 @@
+{
+ "_doc": "Sources of the 3D models built by .github/workflows/models.yml (downloaded and converted in the cloud, never on a dev machine). Sketchfab: CC-BY/CC0 models (credits written to the asset folders). Poly Haven: CC0.",
+ "sketchfab": {
+  "trees": {
+   "tree_date_palm_a": {
+    "uid": "f59f6acc24bd42e5a5d59fc0a5ec686b",
+    "species": "palm",
+    "height": 14.0,
+    "tris": 15000,
+    "keep": 1
+   },
+   "tree_date_palm_young": {
+    "uid": "7b16be71b86d45f29bddf8be5913161f",
+    "species": "palm",
+    "height": 5.0,
+    "tris": 12000,
+    "keep": 1
+   },
+   "tree_date_palm_cluster": {
+    "uid": "517a167a3a1e4be099017a0561197be9",
+    "species": "palm",
+    "height": 12.0,
+    "tris": 25000,
+    "keep": 1
+   },
+   "tree_canary_palm": {
+    "uid": "622ffb9dc2904166a1b6f58de6cee854",
+    "species": "palm",
+    "height": 10.0,
+    "tris": 12000,
+    "keep": 1
+   },
+   "tree_coconut_palm": {
+    "uid": "26e787f2ff2e4c0fb004c3b0210805a3",
+    "species": "palm_coco",
+    "height": 16.0,
+    "tris": 12000,
+    "keep": 2
+   },
+   "tree_palm_pack": {
+    "uid": "fd439b0f82c34497aabb21c68ad2fb34",
+    "species": "palm_coco",
+    "height": 15.0,
+    "tris": 6000,
+    "keep": 3
+   },
+   "tree_acacia": {
+    "uid": "bb14c2bb679b4d0bb1c578a27e2ddabf",
+    "species": "dry_tree",
+    "height": 8.0,
+    "tris": 12000,
+    "keep": 1
+   },
+   "tree_cypress": {
+    "uid": "249d8cb553a8469e9d645713f8e96ed1",
+    "species": "cypress",
+    "height": 14.0,
+    "tris": 12000,
+    "keep": 1
+   },
+   "tree_saguaro_a": {
+    "uid": "fb499e4ae4c749f58a9f10f60e38cf1a",
+    "species": "cactus",
+    "height": 9.0,
+    "tris": 8000,
+    "keep": 1
+   },
+   "tree_saguaro_b": {
+    "uid": "386db8a965c443c390b91e2cc2528c7c",
+    "species": "cactus",
+    "height": 7.0,
+    "tris": 8000,
+    "keep": 1
+   },
+   "tree_saguaro_c": {
+    "uid": "532f007acf504ef49e231efbe357f79f",
+    "species": "cactus",
+    "height": 8.0,
+    "tris": 8000,
+    "keep": 1
+   },
+   "tree_bamboo": {
+    "uid": "a02bf0e3ffe44617ad49daf3cd94fe59",
+    "species": "bamboo",
+    "height": 10.0,
+    "tris": 10000,
+    "keep": 1
+   }
+  },
+  "vehicles": {
+   "apc_boxer": {
+    "uid": "f1e92e4bb0624250821e1fc6e0e1b37e",
+    "name": "ARX Medic"
+   },
+   "apc_btr80": {
+    "uid": "32145d6303e5487e9d92097b9845ef02",
+    "name": "Abandoned Soviet BTR - 80"
+   },
+   "apc_fennek": {
+    "uid": "d1d35961db334630977a8395c7fa1772",
+    "name": "Fennek Scout Car"
+   },
+   "attack_heli_apache": {
+    "uid": "c3b58008c46b45048fdd7dd283a3c8c8",
+    "name": "Boeing AH-64D Apache Combat Helicopter"
+   },
+   "attack_heli_ka50": {
+    "uid": "9b31733ceed24be49b2f621487b35ea9",
+    "name": "Russian Ka-52 Alligator"
+   },
+   "attack_heli_mi24": {
+    "uid": "004d68143e1a4df88e136dbc0a05f181",
+    "name": "Mi-24 Hind"
+   },
+   "attack_heli_tiger": {
+    "uid": "a8ae9b61995a49a1a2fa2de57e8ce4ef",
+    "name": "Eurocopter Tiger Attack Helicopter"
+   },
+   "bomber_b1b": {
+    "uid": "d32a5cbbd16f4521bdd37e8b4b1c79bc",
+    "name": "Rockwell B-1B Lancer"
+   },
+   "bomber_b2": {
+    "uid": "06464acbeca94381893c037b6dfa3d12",
+    "name": "b-2 spirit"
+   },
+   "bomber_b52": {
+    "uid": "38b0c64bd552431394efa8625d7f5144",
+    "name": "Boeing B-52 Stratofortress"
+   },
+   "bomber_tu160": {
+    "uid": "d3af9e67f8024dcc9b23a3e91d492e40",
+    "name": "Tupolev TU-160"
+   },
+   "bomber_tu22": {
+    "uid": "da59874e999a41f4a73da4c0bc5d1f43",
+    "name": "Tu-22M3"
+   },
+   "bomber_tu95": {
+    "uid": "c0f87ce4c461451a96e9d0a0990831b3",
+    "name": "Tupolev Tu-95 \"Bear\""
+   },
+   "cargo_ship": {
+    "uid": "aaa41cca946b4a08bc08cf692b7757be",
+    "name": "Container Ship"
+   },
+   "carrier_nimitz": {
+    "uid": "f22c344e834f4c3781f676b372a94b2d",
+    "name": "USS DWIGHT D.EISENHOWER CVN-69 AIRCRAFT CARRIER"
+   },
+   "civil_737_800": {
+    "uid": "259de41be0c7410e86b7e79be33d6b3a",
+    "name": "Boeing737"
+   },
+   "civil_747_400": {
+    "uid": "76927e86891c450c956c3809eff4e8bf",
+    "name": "Boeing YAL-1 Military Aircaft"
+   },
+   "civil_787_8": {
+    "uid": "524f485c748146b7968e0dd8eb84e786",
+    "name": "Boeing-787- Dreamliner"
+   },
+   "civil_a320": {
+    "uid": "548d038ab9774d079d8d4e7e560a69bd",
+    "name": "AIRBUS A320 (Indonesian Presidential Livery)"
+   },
+   "civil_a340_600": {
+    "uid": "d3ad0996a8564a94a24ee4b3528b554b",
+    "name": "plane a340"
+   },
+   "civil_atr72": {
+    "uid": "1e1a7186f7444d288675262fcee44744",
+    "name": "ATR 72 - 600"
+   },
+   "civil_c172": {
+    "uid": "cedc8a07370747f7b0d14400cdf2faf9",
+    "name": "Plane"
+   },
+   "civil_citation": {
+    "uid": "1d7bb0b48301482f8145cb121268dd7f",
+    "name": "Cessna Citation X"
+   },
+   "civil_crj200": {
+    "uid": "29606b99371f443ead571802a91f9734",
+    "name": "CRJ 200"
+   },
+   "civil_erj145": {
+    "uid": "d0e93f7b8717493b959d797cad7a7051",
+    "name": "Embraer ERJ 145"
+   },
+   "civil_tu134": {
+    "uid": "725ba7f81f494f4ebf7117056bfb69fc",
+    "name": "Tupolev Tu 134"
+   },
+   "civil_tu154": {
+    "uid": "dca474693e4b4b2da2e415c14ccf8900",
+    "name": "Tu154"
+   },
+   "destroyer_arleigh_burke": {
+    "uid": "17be09c31c6047e4a5969b68c29eba03",
+    "name": "1:1 Low poly US NAVY DDG-51 USS Arleigh Burke."
+   },
+   "destroyer_cg47": {
+    "uid": "397bd2b7bcd946e4b508869f4ca1e1cf",
+    "name": "Ticonderoga Missile Cruiser"
+   },
+   "drone_mq9": {
+    "uid": "eff549610fee4f20904f7b388a3a0830",
+    "name": "MQ-9 Reaper"
+   },
+   "drone_tb2": {
+    "uid": "8e5b6972f7d049f19688096e03949487",
+    "name": "Baykar Bayraktar TB2"
+   },
+   "fighter_a10": {
+    "uid": "246bd96e40724759a449d5648596b862",
+    "name": "YA-10B Warthog"
+   },
+   "fighter_eurofighter": {
+    "uid": "84c33660f1824d14babc9267967af865",
+    "name": "Eurofighter Typhoon EF-2000"
+   },
+   "fighter_f117": {
+    "uid": "757581776f56449c939cb0a72683dce2",
+    "name": "Lockheed Martin F-117 \"Nighthawk\""
+   },
+   "fighter_f14": {
+    "uid": "9d2d0c87539046aa8c2198fcc47cdcf8",
+    "name": "F-14 Tomcat Top Gun (Gear UP) Downloadable"
+   },
+   "fighter_f16": {
+    "uid": "e91124b750b74223bd5cb18d03a254cb",
+    "name": "JASDF F-2A Low Poly model"
+   },
+   "fighter_f18": {
+    "uid": "f71e9fea01e24fea9b1b380161d21d38",
+    "name": "Boeing F/A-18E/F \"Super Hornet\""
+   },
+   "fighter_f22": {
+    "uid": "cb5966c988d9403895be89b364c2252f",
+    "name": "FREE - Fighter Jet Collection - Low Poly"
+   },
+   "fighter_f35": {
+    "uid": "a06d6113cfb44a0aa7b8f17106aca9c4",
+    "name": "F-35A Lightning II"
+   },
+   "fighter_f4": {
+    "uid": "1ea38a66a59048529d27b24a570c5e07",
+    "name": "McDonnell Douglas F-4 Phantom II"
+   },
+   "fighter_gripen": {
+    "uid": "a2b70c2f92af45d18d95f02b60621dbf",
+    "name": "JAS39  Gripen"
+   },
+   "fighter_harrier": {
+    "uid": "8482e199f18b44f3bede5a5806aa1cb1",
+    "name": "AV-8B Harrier II"
+   },
+   "fighter_j20": {
+    "uid": "b9e81062c94545ffb0232d3ac6b7adc5",
+    "name": "Chinese Chengdu J-20"
+   },
+   "fighter_jaguar": {
+    "uid": "c0ac78b8a5de491a96606ec077418c98",
+    "name": "SEPECAT Jaguar"
+   },
+   "fighter_mig21": {
+    "uid": "8a46e5b9d03d41a6b7611c1b5d6aacb6",
+    "name": "MiG-21 Chibi"
+   },
+   "fighter_mirage2000": {
+    "uid": "3efefc5b6230418eb5d39a4afcb95657",
+    "name": "Mirage2000"
+   },
+   "fighter_miragef1": {
+    "uid": "9f7ea1b8ca934986833ab8f265f4b661",
+    "name": "Dassault Mirage F1"
+   },
+   "fighter_rafale": {
+    "uid": "fabb8472bc2e413282c80406b13ff1a7",
+    "name": "Dassault Rafale"
+   },
+   "fighter_su25": {
+    "uid": "88b71eb848cf4418a95dff497c07cefc",
+    "name": "Su-25"
+   },
+   "fighter_su33": {
+    "uid": "92ca062c90fd45ffb6ce8144dc46004a",
+    "name": "Sukhoi Su-30 flanker c"
+   },
+   "fighter_su34": {
+    "uid": "92ca062c90fd45ffb6ce8144dc46004a",
+    "name": "Sukhoi Su-30 flanker c"
+   },
+   "fighter_su35": {
+    "uid": "e278943cc81449ffbffed19e5fb289a3",
+    "name": "Su35"
+   },
+   "fighter_su37": {
+    "uid": "e278943cc81449ffbffed19e5fb289a3",
+    "name": "Su35"
+   },
+   "fighter_su57": {
+    "uid": "09d546b4355c4fa6882ca46e05069bee",
+    "name": "Sukhoi Su-57 \"Felon\""
+   },
+   "fighter_superetendard": {
+    "uid": "c9c28f6eff534320b46054d796e52b99",
+    "name": "Super Etendard (SEM) (War Thunder)"
+   },
+   "fighter_viggen": {
+    "uid": "277a4caaeb0e4b3eba95eeae05d545d6",
+    "name": "SAAB 37 Viggen decoy"
+   },
+   "fighter_yak130": {
+    "uid": "8beb3616a1e04779913ac9dfc347fffe",
+    "name": "Yak-130 (War Thunder) Heavy Cavalry"
+   },
+   "frigate_perry": {
+    "uid": "71b9c67448164fdeb5740ad6b3e1fa69",
+    "name": "USS Oliver Hazard Perry FFG-7"
+   },
+   "ifv_bmp2": {
+    "uid": "a843e922897c499ca53e718235b3875a",
+    "name": "BMP-2"
+   },
+   "ifv_bradley": {
+    "uid": "ab022158ab5f4fbfa55d4142db7595ab",
+    "name": "M2 Bradley IFV"
+   },
+   "ifv_puma": {
+    "uid": "8e7d946d4b3d4fdeaf458a3fc4226e1b",
+    "name": "SPz Puma"
+   },
+   "mbt_challenger2": {
+    "uid": "f7869d0d85ff4a65b2e1333ab00b25cf",
+    "name": "Challenger II"
+   },
+   "mbt_leclerc": {
+    "uid": "84a0918d2f534c2eb003ab3cb3029c03",
+    "name": "Char Leclerc"
+   },
+   "mbt_leopard2": {
+    "uid": "45311f1c3626462784cd84ec40a82f4b",
+    "name": "Leopard 2 MBT Revolution"
+   },
+   "mbt_m1abrams": {
+    "uid": "1529f5d842cb4f578aa8cb672524f044",
+    "name": "M1A1 Abrams Main Battle Tank"
+   },
+   "mbt_merkava": {
+    "uid": "5720c5369ea24c71af475aff769ffa8b",
+    "name": "Merkava Mk4"
+   },
+   "mbt_strv103": {
+    "uid": "a8997f6a5f054b6fa5e6a869a92eaa9f",
+    "name": "Strv 103-0"
+   },
+   "mbt_t72": {
+    "uid": "dfe130dfce724c30958cec51f2bd86b7",
+    "name": "T-72B3 Main Battle Tank"
+   },
+   "mbt_t90": {
+    "uid": "619de9f0908e4c8395fe036ffe6e3884",
+    "name": "Uralvagonzavod T-90AM Main Battle Tank"
+   },
+   "mbt_type99": {
+    "uid": "b0da178e50dc423983445841615d9e80",
+    "name": "ZTZ96"
+   },
+   "missile": {
+    "uid": "d1ad04ce964f46dd9cbac6a64cd19b1b",
+    "name": "Storm Shadow Ukraine"
+   },
+   "mlrs_iskander": {
+    "uid": "1fff10b191114e638a1a261e70480fb1",
+    "name": "Chinese 9K720 Iskander TELAR"
+   },
+   "mlrs_m270": {
+    "uid": "65d0f764f3084a6eb17b054d91043f46",
+    "name": "US M270 MLRS (War Thunder April AF!)"
+   },
+   "mlrs_tos1": {
+    "uid": "dd62d981117a4d20a8355deb5b0a19f0",
+    "name": "TOS-1A Buratino"
+   },
+   "radar": {
+    "uid": "1ad95e5724624a3bba7d36a686817efc",
+    "name": "Renault TRM Radar Truck"
+   },
+   "sam_pantsir": {
+    "uid": "758055e673b543bd9ec3f504c8d60e8b",
+    "name": "96K6 Pantsir-S2"
+   },
+   "sam_s300": {
+    "uid": "da2204450fda471a949e4100e62e14a4",
+    "name": "S-300 5P85 Launcher with 9M83 Missiles"
+   },
+   "sam_tor": {
+    "uid": "3098265903054ae8b8bdc1536835c3db",
+    "name": "9K331 Tor-M1"
+   },
+   "sam_tunguska": {
+    "uid": "3cb67b0bae10418190e7ce32142231e4",
+    "name": "Pantsir-S1"
+   },
+   "spg_2s1": {
+    "uid": "dd887247f50c47a3b4d612131e9ef70a",
+    "name": "2S1 Gvozdika (Armored Warfare)"
+   },
+   "spg_2s3": {
+    "uid": "54bf9d2c9db142d181bfb7f359203ac0",
+    "name": "2S3M Akatsia SPH"
+   },
+   "spg_m109": {
+    "uid": "3de0572475d54f7b9da18d6ed26b4a10",
+    "name": "M109 PALADIN ARTILLERY"
+   },
+   "spg_pzh2000": {
+    "uid": "da078be6bc66461e87034f29600a4982",
+    "name": "PANZERHAUBITZE 2000 ARTILLERY (PzH-2000)"
+   },
+   "submarine_virginia": {
+    "uid": "6b0b602041d145698ad44a6d00f35cb6",
+    "name": "VIRGINIA CLASS USS SAN FRANCISCO SSN-810 SUBMARI"
+   },
+   "transport_a400m": {
+    "uid": "17792743f04d415a8a22edd2a0fcab0e",
+    "name": "Airbus+A400M"
+   },
+   "transport_an225": {
+    "uid": "9d2af38b75bb4dd1a4aa58d026a5dc3c",
+    "name": "An225"
+   },
+   "transport_c130": {
+    "uid": "361991c9874d4680931b3e0d23500e43",
+    "name": "Lockheed AC-130 \"Hercules\""
+   },
+   "transport_c160": {
+    "uid": "5d8d2c72bf5542a4a6e00684887da15d",
+    "name": "C160-Transall"
+   },
+   "transport_c17": {
+    "uid": "392a9149a8af42df95ac7f7e96eb0acf",
+    "name": "C-18A Skylord Military Transport Aircraft"
+   },
+   "transport_c212": {
+    "uid": "0bb9a34638a0424b983bee156ca55877",
+    "name": "IAe N219 (Prototype 1 Nurtanio)"
+   },
+   "transport_heli_ch47": {
+    "uid": "cdac73e931f6482e86960a326fef73bf",
+    "name": "Boeing CH-47 Chinook Military Transport Aircraft"
+   },
+   "transport_heli_ka27": {
+    "uid": "054f00ec16eb4f1d94cd1b65324107d6",
+    "name": "Kamov Ka-27 Soviet Military Helicopter"
+   },
+   "transport_heli_uh60": {
+    "uid": "854bf0feee5b42dc92ac5329976f7942",
+    "name": "US Army UH-60M Black Hawk low poly model"
+   },
+   "transport_heli_v22": {
+    "uid": "cf00a682505f479a903e9600cce051f7",
+    "name": "Bell Boeing V-22 Osprey Military Helicopter"
+   },
+   "transport_il76": {
+    "uid": "ab71a5f790f940798cc755246a7a8a7f",
+    "name": "Ilyushin Il-76"
+   },
+   "transport_kc135": {
+    "uid": "86f1e11310e546db9bf323fa1a62f069",
+    "name": "Boeing KC-135R Stratotanker"
+   },
+   "truck": {
+    "uid": "d3a85af5faef4fddb217b3fce073614c",
+    "name": "Military Truck"
+   }
+  }
+ },
+ "polyhaven": [
+  "island_tree_01",
+  "island_tree_02",
+  "island_tree_03",
+  "searsia_burchellii",
+  "searsia_lucida",
+  "wild_rooibos_bush",
+  "quiver_tree_01",
+  "quiver_tree_02",
+  "pachira_aquatica_01",
+  "shrub_02",
+  "jacaranda_tree",
+  "tree_small_02",
+  "fir_tree_01",
+  "pine_tree_01",
+  "fir_sapling_medium",
+  "pine_sapling_medium",
+  "fir_sapling",
+  "othonna_cerarioides",
+  "didelta_spinosa",
+  "fern_02"
+ ]
+}

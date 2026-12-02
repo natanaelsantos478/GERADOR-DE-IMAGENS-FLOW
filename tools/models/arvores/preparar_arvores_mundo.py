@@ -1,15 +1,14 @@
 """Trees of the other biomes for the Godot battle: godot/assets/trees_world (trees_world.glb, trees_world.json,
 impostors/). Loaded next to godot/assets/trees (European set, preparar_arvores.py).
 
-Palms are generated here (no free palm model of game quality exists): trunk with leaf-base texture, fronds as
-folded strips with a generated leaflet texture. The rest comes from Poly Haven (CC0, no login):
-  python: see `PH` below for the asset names; download the 1k glTF of each into <src>/<name>/.
-Each Poly Haven file may hold several plants side by side: they are split by position and decimated to a game budget.
-Usage: blender -b --factory-startup -P preparar_arvores_mundo.py -- <src dir with the Poly Haven folders> <godot/assets/trees_world>
+Only models made by artists: Poly Haven (CC0) and Sketchfab (CC-BY, credits in godot/assets/trees_world/LICENSE.md),
+listed in tools/models/model_sources.json and downloaded in the cloud by tools/models/fetch_models.py
+(.github/workflows/models.yml). A file may hold several plants side by side: they are split by position and
+decimated to a game budget.
+Usage: blender -b --factory-startup -P preparar_arvores_mundo.py -- <fetch dir> <godot/assets/trees_world>
 """
-import bpy, bmesh, sys, math, json, os, random, glob
+import bpy, sys, math, json, os, glob
 import mathutils
-import numpy as np
 
 A = sys.argv[sys.argv.index('--') + 1:]
 SRC, OUT = os.path.abspath(A[0]), os.path.abspath(A[1])
@@ -62,138 +61,6 @@ def finish(o, name, species, height):
     print('TREE', name, species, tris, 'tris', meta[name]['width'], 'm wide')
 
 
-# ---------------------------------------------------------------------------------------------------- palms
-def image(name, arr):
-    h, w = arr.shape[:2]
-    img = bpy.data.images.new(name, w, h, alpha=True)
-    img.pixels.foreach_set(np.ascontiguousarray(arr[::-1], np.float32).ravel())
-    img.pack()
-    return img
-
-
-def frond_image(name, base, tip, seed):
-    """Pinnate frond, u along the frond (0 = base), v across (rachis at 0.5): leaflets in a V, tapering."""
-    rng = np.random.default_rng(seed)
-    W, H = 512, 256
-    u = np.linspace(0, 1, W)[None, :]
-    v = np.linspace(0, 1, H)[:, None]
-    a = np.abs(v - 0.5) * 2
-    env = 0.98 * np.sin(np.pi * np.clip((u - 0.06) / 0.94, 0, 1)) ** 0.55
-    stripe = np.mod(u * 70 - a * 9 + rng.random() * 0.3, 1.0)
-    leaf = (stripe < 0.42 + 0.1 * a) & (a < env) & (u > 0.07)
-    # a few leaflets missing or torn
-    torn = np.mod(np.floor(u * 70 - a * 9), 7) == rng.integers(0, 7)
-    leaf &= ~(torn & (a > 0.5 * env))
-    rachis = a < (0.035 * (1 - u) + 0.01)
-    col = np.array(base)[None, None] * (1 - u[..., None]) + np.array(tip)[None, None] * u[..., None]
-    shade = 0.82 + 0.25 * stripe[..., None] - 0.1 * a[..., None]
-    rgb = np.where(rachis[..., None], np.array(base) * 0.85 + 0.08, col * shade)
-    alpha = (leaf | rachis).astype(np.float32)
-    return image(name, np.dstack([np.clip(rgb, 0, 1), alpha]))
-
-
-def bark_image(name, kind):
-    W, H = 256, 512
-    u = np.linspace(0, 1, W)[None, :]
-    v = np.linspace(0, 1, H)[:, None]
-    if kind == 'date':      # diamond leaf-base pattern
-        d = np.abs(np.mod(v * 40 + u * 6, 1.0) - 0.5) + np.abs(np.mod(v * 40 - u * 6, 1.0) - 0.5)
-        k = 0.55 + 0.45 * np.clip(d * 1.6, 0, 1)
-        rgb = np.dstack([0.42 * k, 0.34 * k, 0.24 * k])
-    else:                   # coconut: smooth grey with rings
-        ring = 0.85 + 0.15 * np.cos(v * 2 * np.pi * 60) ** 8
-        k = np.broadcast_to(ring, (H, W))
-        rgb = np.dstack([0.52 * k, 0.49 * k, 0.44 * k])
-    return image(name, np.dstack([rgb, np.ones((H, W))]))
-
-
-def material(name, img, alpha):
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    nt = m.node_tree
-    bsdf = nt.nodes['Principled BSDF']
-    tex = nt.nodes.new('ShaderNodeTexImage')
-    tex.image = img
-    nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
-    if alpha:
-        nt.links.new(tex.outputs['Alpha'], bsdf.inputs['Alpha'])
-    bsdf.inputs['Roughness'].default_value = 0.8
-    return m
-
-
-def palm(name, kind, height, seed):
-    rng = random.Random(seed)
-    bm = bmesh.new()
-    uvl = bm.loops.layers.uv.new()
-    # trunk: lean and curve, tapering
-    lean = mathutils.Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), 0)).normalized()
-    bend = (0.04 if kind == 'date' else 0.16) * height
-    r0, r1 = (0.32, 0.26) if kind == 'date' else (0.2, 0.15)
-    rings, sides = 14, 10
-    trunk_h = height - (1.2 if kind == 'date' else 1.5)
-    rows = []
-    for i in range(rings + 1):
-        t = i / rings
-        c = lean * bend * t * t + mathutils.Vector((0, 0, trunk_h * t))
-        r = r0 + (r1 - r0) * t + (0.1 if (kind == 'coco' and i == 0) else 0)
-        rows.append([bm.verts.new(c + mathutils.Vector((math.cos(a) * r, math.sin(a) * r, 0)))
-                     for a in [2 * math.pi * k / sides for k in range(sides)]])
-    for i in range(rings):
-        for k in range(sides):
-            f = bm.faces.new([rows[i][k], rows[i][(k + 1) % sides], rows[i + 1][(k + 1) % sides], rows[i + 1][k]])
-            f.material_index = 0
-            for lp, (uu, vv) in zip(f.loops, [(k / sides, i / rings), ((k + 1) / sides, i / rings),
-                                              ((k + 1) / sides, (i + 1) / rings), (k / sides, (i + 1) / rings)]):
-                lp[uvl].uv = (uu, vv * height / 3)
-    top = lean * bend + mathutils.Vector((0, 0, trunk_h))
-    # crown: fronds from upright (young) to drooping (old); date palms keep a skirt of dead fronds
-    n = 30 if kind == 'date' else 22
-    length = 4.2 if kind == 'date' else 5.2
-    fronds = [(rng.uniform(0, 2 * math.pi), math.radians(rng.uniform(-35, 70)), 1) for _ in range(n)]
-    if kind == 'date':
-        fronds += [(rng.uniform(0, 2 * math.pi), math.radians(rng.uniform(-80, -55)), 2) for _ in range(9)]
-    for az, el, mat in fronds:
-        L = length * rng.uniform(0.8, 1.1) * (0.8 if mat == 2 else 1.0)
-        d = mathutils.Vector((math.cos(az), math.sin(az), 0))
-        side = mathutils.Vector((0, 0, 1)).cross(d).normalized()
-        droop = (0.35 if kind == 'date' else 0.55) * (1 - max(el, 0) / 1.3)
-        W = 1.0 if kind == 'date' else 1.3
-        prev = None
-        seg = 10
-        for s in range(seg + 1):
-            t = s / seg
-            p = top + (d * math.cos(el) * t + mathutils.Vector((0, 0, math.sin(el) * t - droop * t * t))) * L
-            up = mathutils.Vector((0, 0, 1))
-            row = [bm.verts.new(p + side * W / 2 + up * 0.18 * W), bm.verts.new(p), bm.verts.new(p - side * W / 2 + up * 0.18 * W)]
-            if prev:
-                for k, (va, vb) in enumerate([(0, 1), (1, 2)]):
-                    f = bm.faces.new([prev[va], prev[vb], row[vb], row[va]])
-                    f.material_index = mat
-                    vs_ = [va / 2, vb / 2]
-                    for lp, (uu, vv) in zip(f.loops, [((s - 1) / seg, vs_[0]), ((s - 1) / seg, vs_[1]), (t, vs_[1]), (t, vs_[0])]):
-                        lp[uvl].uv = (uu, vv)
-            prev = row
-    me = bpy.data.meshes.new(name)
-    bm.to_mesh(me)
-    bm.free()
-    o = bpy.data.objects.new(name, me)
-    scene.collection.objects.link(o)
-    green = ((0.28, 0.36, 0.22), (0.42, 0.50, 0.30)) if kind == 'date' else ((0.25, 0.40, 0.12), (0.45, 0.58, 0.22))
-    me.materials.append(material(name + '_bark', bark_image(name + '_bark', kind), False))
-    me.materials.append(material(name + '_frond', frond_image(name + '_frond', green[0], green[1], seed), True))
-    if kind == 'date':
-        me.materials.append(material(name + '_dry', frond_image(name + '_dry', (0.45, 0.36, 0.22), (0.58, 0.48, 0.32), seed + 1), True))
-    finish(o, name, 'palm' if kind == 'date' else 'palm_coco', height)
-
-
-palm('p_date', 'date', 14.0, 3)
-palm('p_date_b', 'date', 11.0, 5)
-palm('p_date_young', 'date', 6.5, 8)
-palm('p_coco', 'coco', 17.0, 13)
-palm('p_coco_b', 'coco', 13.0, 21)
-
-
-
 # ---------------------------------------------------------------------------------------------- Poly Haven
 def evaluated_copy(o):
     dg = bpy.context.evaluated_depsgraph_get()
@@ -229,13 +96,9 @@ def decimate(o, budget):
     bpy.data.meshes.remove(old)
 
 
-for asset, (prefix, species, height, budget, keep) in PH.items():
-    files = glob.glob(os.path.join(SRC, asset, '*.gltf'))
-    if not files:
-        print('MISSING', asset)
-        continue
+def process(path, prefix, species, height, budget, keep):
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=files[0])
+    bpy.ops.import_scene.gltf(filepath=path)
     new = [o for o in bpy.data.objects if o not in before]
     meshes = [evaluated_copy(o) for o in new if o.type == 'MESH']
     for o in new:
@@ -244,7 +107,8 @@ for asset, (prefix, species, height, budget, keep) in PH.items():
     boxes = []
     for c in meshes:
         xs = [v.co.x for v in c.data.vertices]
-        boxes.append([min(xs), max(xs), [c]])
+        if xs:
+            boxes.append([min(xs), max(xs), [c]])
     boxes.sort(key=lambda b: b[0])
     groups = []
     for b in boxes:
@@ -265,6 +129,22 @@ for asset, (prefix, species, height, budget, keep) in PH.items():
         name = prefix if keep == 1 else f'{prefix}_{chr(97 + k)}'
         finish(o, name, species, height * (1.0 if k == 0 else 0.85))
 
+
+for asset, (prefix, species, height, budget, keep) in PH.items():
+    files = glob.glob(os.path.join(SRC, 'polyhaven', asset, '*.gltf'))
+    if not files:
+        print('MISSING', asset)
+        continue
+    process(files[0], prefix, species, height, budget, keep)
+
+SOURCES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'model_sources.json'), encoding='utf-8'))
+for k, e in SOURCES['sketchfab']['trees'].items():
+    f = os.path.join(SRC, 'sketchfab', k + '.glb')
+    if not os.path.exists(f):
+        print('MISSING', k)
+        continue
+    process(f, 'sf_' + k[len('tree_'):], e['species'], e['height'], e['tris'], e['keep'])
+
 for img in bpy.data.images:
     if max(img.size) > 1024:
         img.scale(img.size[0] // 2, img.size[1] // 2)
@@ -281,7 +161,11 @@ for t in export_objs:
     t.location = (0, 0, 0)
 
 # impostors: orthographic side view (256 x 512) and crown from above (256 x 256), as preparar_arvores.py
-scene.render.engine = 'BLENDER_EEVEE'
+# Cycles on the CPU: works on cloud machines without a GPU
+scene.render.engine = 'CYCLES'
+scene.cycles.device = 'CPU'
+scene.cycles.samples = 24
+scene.cycles.use_denoising = False
 scene.render.film_transparent = True
 scene.render.image_settings.file_format = 'PNG'
 scene.render.image_settings.color_mode = 'RGBA'

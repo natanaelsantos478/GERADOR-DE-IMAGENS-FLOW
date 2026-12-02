@@ -1,0 +1,89 @@
+# Downloads the artist-made 3D models (Sketchfab CC-BY, Poly Haven CC0) listed in tools/models/model_sources.json,
+# converts them for the Godot battle in Blender and commits only the game-ready files. Runs entirely on GitHub:
+# nothing is downloaded on a developer's machine.
+# Needs the repository secret SKETCHFAB_TOKEN (Sketchfab > Settings > Password & API).
+name: models
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - tools/models/model_sources.json
+      - tools/models/fetch_models.py
+      - tools/models/preparar_veiculos.py
+      - tools/models/write_credits.py
+      - tools/models/arvores/preparar_arvores_mundo.py
+      - .github/workflows/models.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: models-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
+      BLENDER_URL: https://download.blender.org/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz
+    steps:
+      - name: Check the Sketchfab key
+        id: key
+        run: |
+          if [ -z "$SKETCHFAB_TOKEN" ]; then
+            echo "::warning::Repository secret SKETCHFAB_TOKEN is missing: add it (Settings > Secrets and variables > Actions) and run this workflow again."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ok == 'true'
+        with:
+          lfs: false
+
+      - name: Install Blender
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libxkbcommon0 libsm6 libegl1 > /dev/null
+          curl -sSL "$BLENDER_URL" -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender && tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          /tmp/blender/blender --version | head -1
+
+      - name: Download sources
+        if: steps.key.outputs.ok == 'true'
+        run: python3 tools/models/fetch_models.py /tmp/src
+
+      - name: Build trees
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          rm -rf godot/assets/trees_world
+          mkdir -p godot/assets/trees_world
+          /tmp/blender/blender -b --factory-startup -P tools/models/arvores/preparar_arvores_mundo.py -- /tmp/src godot/assets/trees_world 2>&1 | grep -E "TREE|MISSING|DONE|Error|Traceback" || true
+          test -f godot/assets/trees_world/trees_world.glb
+
+      - name: Build vehicles
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          rm -rf godot/assets/vehicles/sf
+          /tmp/blender/blender -b --factory-startup -P tools/models/preparar_veiculos.py -- /tmp/src godot/assets/vehicles/sf 2>&1 | grep -E "VEHICLE|MISSING|FAIL|DONE|Error|Traceback" || true
+          test -f godot/assets/vehicles/sf/vehicles.json
+
+      - name: Credits
+        if: steps.key.outputs.ok == 'true'
+        run: python3 tools/models/write_credits.py /tmp/src .
+
+      - name: Commit the game-ready models
+        if: steps.key.outputs.ok == 'true'
+        run: |
+          git config user.name "models-bot"
+          git config user.email "models-bot@users.noreply.github.com"
+          git lfs install --local
+          git add -A godot/assets/trees_world godot/assets/vehicles/sf
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -q -m "Models built in the cloud from tools/models/model_sources.json"
+          git push origin HEAD:${{ github.ref_name }}
