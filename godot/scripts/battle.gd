@@ -105,6 +105,7 @@ func _ready() -> void:
 		_bridge_spot = bridges.view_spot()
 		var bld := BuildingField.new()
 		add_child(bld)
+		bld.use_models = not _debug_flags.has("models")
 		bld.build_all(world, terrain)
 		bld.focus = rig
 		bld.build_near_now(rig.global_position)

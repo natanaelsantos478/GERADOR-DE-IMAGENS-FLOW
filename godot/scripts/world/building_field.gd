@@ -10,6 +10,7 @@ extends Node3D
 ##    camera focus, a cell per frame, and dropped again when the focus moves away. Where it exists, the block
 ##    version of that cell hides itself beyond the hand-over distance.
 
+const BuildingModels := preload("res://scripts/world/building_models.gd")
 const CELL := 256.0
 const FAR := 6000.0
 const DETAIL_R := 800.0      # detailed cells within this distance of the focus
@@ -31,6 +32,10 @@ var destroyed := 0
 var focus: Node3D            # camera focus (the rig): what is near gets the detailed version
 var _hlod := {}              # cell -> MeshInstance3D (block version)
 var _loaded := {}            # cell -> true while its detailed version is built (even when empty)
+var models: BuildingModels   # artist models fitted to footprints (null or empty: procedural only)
+var use_models := true
+var _mm := {}                # cell -> [MultiMeshInstance3D] (fitted models, one per model)
+var fitted := 0
 
 
 func build_all(world: Dictionary, t: Terrain3D) -> void:
@@ -39,6 +44,9 @@ func build_all(world: Dictionary, t: Terrain3D) -> void:
 	_mat.shader = load("res://shaders/building.gdshader")
 	_mat.set_shader_parameter("alb", load("res://assets/buildings/building_alb.png"))
 	_mat.set_shader_parameter("nrm", load("res://assets/buildings/building_nrm.png"))
+	if use_models:
+		models = BuildingModels.new()
+		print("BUILDING MODELS ", models.cat.size())
 	var list: Array = world.get("buildings", [])
 	for b in list:
 		var c := _cell_of(b.p[0])
@@ -56,6 +64,7 @@ func build_near_now(p: Vector3) -> void:
 	for c in _by_cell.keys():
 		if _cell_centre(c).distance_to(Vector2(p.x, p.z)) < DETAIL_R:
 			_build_detail(c)
+	print("BUILDINGS near: artist models fitted ", fitted, " of ", count)
 
 
 func _process(_dt: float) -> void:
@@ -98,6 +107,7 @@ func _drop_detail(c: Vector2i) -> void:
 		if d.has(c):
 			d[c].queue_free()
 			d.erase(c)
+	_free_models(c)
 	if _hlod.has(c):
 		_hlod[c].visibility_range_begin = 0.0
 
@@ -110,6 +120,7 @@ func _build_hlod(c: Vector2i) -> void:
 		_hlod.erase(c)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
 	var any := false
 	for b in _by_cell[c]:
 		if b.get("_gone", false):
@@ -214,9 +225,11 @@ func _commit(c: Vector2i) -> void:
 	if _oi.has(c):
 		_oi[c].queue_free()
 		_oi.erase(c)
+	_free_models(c)
 	if not _cells.has(c):
 		return
 	var cell: Dictionary = _cells[c]
+	_commit_models(c, cell)
 	var st: SurfaceTool = cell.st
 	st.generate_tangents()
 	var mi := MeshInstance3D.new()
@@ -234,6 +247,36 @@ func _commit(c: Vector2i) -> void:
 		oi.occluder = occ
 		add_child(oi)
 		_oi[c] = oi
+
+
+func _free_models(c: Vector2i) -> void:
+	for mmi in _mm.get(c, []):
+		mmi.queue_free()
+	_mm.erase(c)
+
+
+## The cell's fitted models: one MultiMesh per model, shown up to the hand-over like the detailed mesh.
+func _commit_models(c: Vector2i, cell: Dictionary) -> void:
+	var placed: Dictionary = cell.get("models", {})
+	if placed.is_empty():
+		return
+	var list := []
+	for id in placed.keys():
+		var xs: Array = placed[id]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = models.mesh(id)
+		mm.instance_count = xs.size()
+		for i in xs.size():
+			mm.set_instance_transform(i, xs[i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.visibility_range_end = HANDOVER
+		mmi.visibility_range_end_margin = 60.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(mmi)
+		list.append(mmi)
+	_mm[c] = list
 
 
 ## Houses whose footprint comes within r of p collapse: their cell is rebuilt without them and a heap of rubble
@@ -319,6 +362,7 @@ func _cell(c: Vector2i) -> Dictionary:
 	if not _cells.has(c):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
 		_cells[c] = {"st": st, "occ_v": PackedVector3Array(), "occ_i": PackedInt32Array()}
 	return _cells[c]
 
@@ -366,10 +410,16 @@ func _building(b: Dictionary) -> void:
 	if float(spec.height) >= 12.0 and spec.roof == "flat":
 		roof = "flat"
 	var mat: String = String(b.get("roof_mat", "")) if b.get("roof_mat") != null else ""
+	var trust_photo := float(spec.height) < 20.0 and not (mat == "green" and dense)
+	if not trust_photo:
+		mat = ""
 	var layer: int = {"slate": Roof.SLATE, "tiles": Roof.TILES, "metal": Roof.SHEET, "flat_grey": Roof.FLAT,
 		"white": Roof.WHITE, "green": Roof.GREEN}.get(mat, spec.roof_layer)
 	var top: float = eave + (0.6 if roof == "flat" else 0.0)
 	var cell := _cell(c)
+	if _fit_model(b, pts, area, spec, lo, hi, cell):
+		count += 1
+		return
 	var st: SurfaceTool = cell.st
 	var col := Color(spec.floor_h / 10.0 if spec.windows else 0.0, found / 10.0, (eave - base) / 40.0, spec.tint)
 	# walls
@@ -386,7 +436,7 @@ func _building(b: Dictionary) -> void:
 		_occluder(cell, [A0, B0, B1, A1], area)
 	# roof colour seen on the photo (tints the texture), alpha 1 marks a known colour
 	var rc = b.get("roof_col")
-	var roof_col := Color(rc[0], rc[1], rc[2], 1.0) if rc != null and mat != "" else Color(0.5, 0.5, 0.5, 0.0)
+	var roof_col := Color(rc[0], rc[1], rc[2], 1.0) if rc != null and mat != "" and trust_photo else Color(0.5, 0.5, 0.5, 0.0)
 	var rb := RoofBuilder.new()
 	rb.bf = self
 	rb.st = st
@@ -440,6 +490,27 @@ func _building(b: Dictionary) -> void:
 					uvs.append(q)
 				_tri(st, vs, uvs, Vector2(layer, -1.0), roof_col, Vector3.UP)
 	count += 1
+
+
+## An artist model in place of the procedural house when one fits the footprint (see BuildingModels).
+func _fit_model(b: Dictionary, pts: PackedVector2Array, area: float, spec: Dictionary, lo: float, hi: float, cell: Dictionary) -> bool:
+	if models == null or models.empty() or not spec.windows or hi - lo > 2.5 or _rectangle(pts) < BuildingModels.MIN_RECT:
+		return false
+	var real: bool = b.get("height") != null or (b.get("levels") != null and float(b.get("levels")) >= 2.0)
+	var h: float = float(spec.height)
+	var fr: Array = BuildingModels.frame(_obb(pts))
+	var kinds: Array = BuildingModels.kinds_for(String(b.get("kind", "yes")), h, area)
+	var seed := hash(Vector2i(int(fr[0].x * 10), int(fr[0].y * 10)))
+	var f: Dictionary = models.fit(kinds, fr[0], fr[1], fr[2], fr[3], h, real, lo - 0.25, seed)
+	if f.is_empty():
+		return false
+	if not cell.has("models"):
+		cell["models"] = {}
+	if not cell.models.has(f.id):
+		cell.models[f.id] = []
+	cell.models[f.id].append(f.xform)
+	fitted += 1
+	return true
 
 
 ## Height, roof and materials from the OSM type, size and how dense the neighbourhood is.
@@ -518,6 +589,8 @@ func _tri(st: SurfaceTool, v: Array, uv: Array, uv2: Vector2, col: Color, n: Vec
 		st.set_uv(uv[k])
 		st.set_uv2(uv2)
 		st.set_color(col)
+		# real foundation / eave / floor height in metres for the facade shader (float, not clamped)
+		st.set_custom(0, Color(col.g * 10.0, col.b * 40.0, col.r * 10.0, 0.0))
 		st.add_vertex(v[k])
 	tris += 1
 
