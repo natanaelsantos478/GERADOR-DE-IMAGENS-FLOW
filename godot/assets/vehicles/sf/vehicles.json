@@ -1,0 +1,477 @@
+{
+ "apc_boxer": {
+  "size_m": 7.9,
+  "tris": 50000,
+  "source_tris": 95910
+ },
+ "apc_btr80": {
+  "size_m": 7.7,
+  "tris": 50000,
+  "source_tris": 107731
+ },
+ "apc_fennek": {
+  "size_m": 5.7,
+  "tris": 3051,
+  "source_tris": 3051
+ },
+ "attack_heli_apache": {
+  "size_m": 17.7,
+  "tris": 21882,
+  "source_tris": 21882
+ },
+ "attack_heli_ka50": {
+  "size_m": 16.0,
+  "tris": 20419,
+  "source_tris": 20419
+ },
+ "attack_heli_mi24": {
+  "size_m": 21.4,
+  "tris": 4111,
+  "source_tris": 4111
+ },
+ "attack_heli_tiger": {
+  "size_m": 15.8,
+  "tris": 5747,
+  "source_tris": 5747
+ },
+ "bomber_b1b": {
+  "size_m": 44.5,
+  "tris": 35000,
+  "source_tris": 114179
+ },
+ "bomber_b2": {
+  "size_m": 52.4,
+  "tris": 14136,
+  "source_tris": 14136
+ },
+ "bomber_b52": {
+  "size_m": 56.4,
+  "tris": 16616,
+  "source_tris": 16616
+ },
+ "bomber_tu160": {
+  "size_m": 54.1,
+  "tris": 35000,
+  "source_tris": 51906
+ },
+ "bomber_tu22": {
+  "size_m": 42.5,
+  "tris": 35000,
+  "source_tris": 126317
+ },
+ "bomber_tu95": {
+  "size_m": 50.1,
+  "tris": 34999,
+  "source_tris": 65353
+ },
+ "cargo_ship": {
+  "size_m": 300.0,
+  "tris": 59999,
+  "source_tris": 188676
+ },
+ "carrier_nimitz": {
+  "size_m": 333.0,
+  "tris": 7989,
+  "source_tris": 7989
+ },
+ "civil_737_800": {
+  "size_m": 39.5,
+  "tris": 28288,
+  "source_tris": 28288
+ },
+ "civil_747_400": {
+  "size_m": 70.7,
+  "tris": 33909,
+  "source_tris": 33909
+ },
+ "civil_787_8": {
+  "size_m": 60.1,
+  "tris": 34999,
+  "source_tris": 288047
+ },
+ "civil_a320": {
+  "size_m": 37.6,
+  "tris": 35000,
+  "source_tris": 113725
+ },
+ "civil_a340_600": {
+  "size_m": 75.4,
+  "tris": 35000,
+  "source_tris": 161962
+ },
+ "civil_atr72": {
+  "size_m": 27.2,
+  "tris": 8946,
+  "source_tris": 8946
+ },
+ "civil_c172": {
+  "size_m": 11.0,
+  "tris": 29700,
+  "source_tris": 29700
+ },
+ "civil_citation": {
+  "size_m": 15.9,
+  "tris": 35000,
+  "source_tris": 43787
+ },
+ "civil_crj200": {
+  "size_m": 26.8,
+  "tris": 4896,
+  "source_tris": 4896
+ },
+ "civil_erj145": {
+  "size_m": 29.9,
+  "tris": 34999,
+  "source_tris": 263310
+ },
+ "civil_tu134": {
+  "size_m": 37.1,
+  "tris": 34999,
+  "source_tris": 90003
+ },
+ "civil_tu154": {
+  "size_m": 48.0,
+  "tris": 35000,
+  "source_tris": 36603
+ },
+ "destroyer_arleigh_burke": {
+  "size_m": 155.0,
+  "tris": 49379,
+  "source_tris": 49379
+ },
+ "destroyer_cg47": {
+  "size_m": 173.0,
+  "tris": 60000,
+  "source_tris": 93425
+ },
+ "drone_mq9": {
+  "size_m": 20.1,
+  "tris": 34999,
+  "source_tris": 41432
+ },
+ "drone_tb2": {
+  "size_m": 12.0,
+  "tris": 9300,
+  "source_tris": 9300
+ },
+ "fighter_a10": {
+  "size_m": 17.5,
+  "tris": 12017,
+  "source_tris": 12017
+ },
+ "fighter_eurofighter": {
+  "size_m": 15.96,
+  "tris": 34999,
+  "source_tris": 54098
+ },
+ "fighter_f117": {
+  "size_m": 20.1,
+  "tris": 8550,
+  "source_tris": 8550
+ },
+ "fighter_f14": {
+  "size_m": 19.1,
+  "tris": 18826,
+  "source_tris": 18826
+ },
+ "fighter_f16": {
+  "size_m": 15.06,
+  "tris": 11182,
+  "source_tris": 11182
+ },
+ "fighter_f18": {
+  "size_m": 18.3,
+  "tris": 35000,
+  "source_tris": 57806
+ },
+ "fighter_f22": {
+  "size_m": 18.9,
+  "tris": 35000,
+  "source_tris": 241026
+ },
+ "fighter_f35": {
+  "size_m": 15.7,
+  "tris": 35000,
+  "source_tris": 190994
+ },
+ "fighter_f4": {
+  "size_m": 19.2,
+  "tris": 34999,
+  "source_tris": 62894
+ },
+ "fighter_gripen": {
+  "size_m": 14.1,
+  "tris": 30066,
+  "source_tris": 30066
+ },
+ "fighter_harrier": {
+  "size_m": 14.1,
+  "tris": 9705,
+  "source_tris": 9705
+ },
+ "fighter_j20": {
+  "size_m": 20.3,
+  "tris": 35000,
+  "source_tris": 220792
+ },
+ "fighter_jaguar": {
+  "size_m": 16.8,
+  "tris": 35000,
+  "source_tris": 85043
+ },
+ "fighter_mig21": {
+  "size_m": 14.5,
+  "tris": 26326,
+  "source_tris": 26326
+ },
+ "fighter_mirage2000": {
+  "size_m": 14.4,
+  "tris": 24437,
+  "source_tris": 24437
+ },
+ "fighter_miragef1": {
+  "size_m": 15.3,
+  "tris": 35000,
+  "source_tris": 74307
+ },
+ "fighter_rafale": {
+  "size_m": 15.3,
+  "tris": 16001,
+  "source_tris": 16001
+ },
+ "fighter_su25": {
+  "size_m": 15.5,
+  "tris": 16077,
+  "source_tris": 16077
+ },
+ "fighter_su33": {
+  "size_m": 21.2,
+  "tris": 21585,
+  "source_tris": 21585
+ },
+ "fighter_su35": {
+  "size_m": 21.9,
+  "tris": 35000,
+  "source_tris": 110898
+ },
+ "fighter_su57": {
+  "size_m": 20.1,
+  "tris": 34999,
+  "source_tris": 94022
+ },
+ "fighter_superetendard": {
+  "size_m": 14.3,
+  "tris": 35000,
+  "source_tris": 139040
+ },
+ "fighter_viggen": {
+  "size_m": 16.4,
+  "tris": 2766,
+  "source_tris": 2766
+ },
+ "fighter_yak130": {
+  "size_m": 11.5,
+  "tris": 34999,
+  "source_tris": 350852
+ },
+ "frigate_perry": {
+  "size_m": 138.0,
+  "tris": 36265,
+  "source_tris": 36265
+ },
+ "ifv_bmp2": {
+  "size_m": 6.7,
+  "tris": 50000,
+  "source_tris": 113614
+ },
+ "ifv_bradley": {
+  "size_m": 6.5,
+  "tris": 20460,
+  "source_tris": 20460
+ },
+ "ifv_puma": {
+  "size_m": 7.6,
+  "tris": 21108,
+  "source_tris": 21108
+ },
+ "mbt_challenger2": {
+  "size_m": 11.5,
+  "tris": 50000,
+  "source_tris": 141698
+ },
+ "mbt_leclerc": {
+  "size_m": 9.9,
+  "tris": 50000,
+  "source_tris": 114205
+ },
+ "mbt_leopard2": {
+  "size_m": 10.9,
+  "tris": 47059,
+  "source_tris": 47059
+ },
+ "mbt_m1abrams": {
+  "size_m": 9.8,
+  "tris": 49999,
+  "source_tris": 68592
+ },
+ "mbt_merkava": {
+  "size_m": 9.0,
+  "tris": 50000,
+  "source_tris": 224443
+ },
+ "mbt_strv103": {
+  "size_m": 9.0,
+  "tris": 37226,
+  "source_tris": 37226
+ },
+ "mbt_t72": {
+  "size_m": 9.5,
+  "tris": 50000,
+  "source_tris": 82500
+ },
+ "mbt_t90": {
+  "size_m": 9.6,
+  "tris": 36488,
+  "source_tris": 36488
+ },
+ "mbt_type99": {
+  "size_m": 11.0,
+  "tris": 50000,
+  "source_tris": 193291
+ },
+ "missile": {
+  "size_m": 5.1,
+  "tris": 12478,
+  "source_tris": 12478
+ },
+ "mlrs_iskander": {
+  "size_m": 13.1,
+  "tris": 50000,
+  "source_tris": 187938
+ },
+ "mlrs_m270": {
+  "size_m": 6.9,
+  "tris": 14574,
+  "source_tris": 14574
+ },
+ "mlrs_tos1": {
+  "size_m": 9.5,
+  "tris": 50000,
+  "source_tris": 168207
+ },
+ "radar": {
+  "size_m": 9.0,
+  "tris": 21317,
+  "source_tris": 21317
+ },
+ "sam_pantsir": {
+  "size_m": 10.0,
+  "tris": 50000,
+  "source_tris": 52400
+ },
+ "sam_s300": {
+  "size_m": 13.0,
+  "tris": 50000,
+  "source_tris": 285136
+ },
+ "sam_tor": {
+  "size_m": 7.5,
+  "tris": 40808,
+  "source_tris": 40808
+ },
+ "sam_tunguska": {
+  "size_m": 7.9,
+  "tris": 50000,
+  "source_tris": 87350
+ },
+ "spg_2s1": {
+  "size_m": 7.3,
+  "tris": 46647,
+  "source_tris": 46647
+ },
+ "spg_2s3": {
+  "size_m": 7.8,
+  "tris": 50000,
+  "source_tris": 165573
+ },
+ "spg_m109": {
+  "size_m": 9.1,
+  "tris": 46811,
+  "source_tris": 46811
+ },
+ "spg_pzh2000": {
+  "size_m": 11.7,
+  "tris": 50000,
+  "source_tris": 53310
+ },
+ "submarine_virginia": {
+  "size_m": 115.0,
+  "tris": 60000,
+  "source_tris": 152610
+ },
+ "transport_a400m": {
+  "size_m": 45.1,
+  "tris": 35000,
+  "source_tris": 57833
+ },
+ "transport_an225": {
+  "size_m": 88.4,
+  "tris": 20829,
+  "source_tris": 20829
+ },
+ "transport_c130": {
+  "size_m": 40.4,
+  "tris": 35000,
+  "source_tris": 176349
+ },
+ "transport_c160": {
+  "size_m": 40.0,
+  "tris": 34999,
+  "source_tris": 81167
+ },
+ "transport_c17": {
+  "size_m": 53.0,
+  "tris": 29715,
+  "source_tris": 29715
+ },
+ "transport_c212": {
+  "size_m": 20.3,
+  "tris": 35000,
+  "source_tris": 66266
+ },
+ "transport_heli_ch47": {
+  "size_m": 30.1,
+  "tris": 15386,
+  "source_tris": 15386
+ },
+ "transport_heli_ka27": {
+  "size_m": 15.9,
+  "tris": 12767,
+  "source_tris": 12767
+ },
+ "transport_heli_uh60": {
+  "size_m": 19.8,
+  "tris": 12605,
+  "source_tris": 12605
+ },
+ "transport_heli_v22": {
+  "size_m": 25.8,
+  "tris": 11339,
+  "source_tris": 11339
+ },
+ "transport_il76": {
+  "size_m": 50.5,
+  "tris": 35000,
+  "source_tris": 97134
+ },
+ "transport_kc135": {
+  "size_m": 41.5,
+  "tris": 34999,
+  "source_tris": 105935
+ },
+ "truck": {
+  "size_m": 7.0,
+  "tris": 34999,
+  "source_tris": 67180
+ }
+}

@@ -1,49 +1,4 @@
 {
- "p_date": {
-  "species": "palm",
-  "height": 14.0,
-  "width": 6.9,
-  "tris": 1840,
-  "imp_w": 7.140000000000001,
-  "imp_h": 14.280000000000001,
-  "top_y": 0.608
- },
- "p_date_b": {
-  "species": "palm",
-  "height": 11.0,
-  "width": 6.5,
-  "tris": 1840,
-  "imp_w": 6.63,
-  "imp_h": 13.26,
-  "top_y": 0.514
- },
- "p_date_young": {
-  "species": "palm",
-  "height": 6.5,
-  "width": 5.21,
-  "tris": 1840,
-  "imp_w": 5.3142000000000005,
-  "imp_h": 10.628400000000001,
-  "top_y": 0.379
- },
- "p_coco": {
-  "species": "palm_coco",
-  "height": 17.0,
-  "width": 9.27,
-  "tris": 1160,
-  "imp_w": 9.4554,
-  "imp_h": 18.9108,
-  "top_y": 0.557
- },
- "p_coco_b": {
-  "species": "palm_coco",
-  "height": 13.0,
-  "width": 8.82,
-  "tris": 1160,
-  "imp_w": 8.996400000000001,
-  "imp_h": 17.992800000000003,
-  "top_y": 0.448
- },
  "t_island_a": {
   "species": "tropical",
   "height": 10.0,
@@ -160,5 +115,185 @@
   "imp_w": 1.3464,
   "imp_h": 2.6928,
   "top_y": 0.134
+ },
+ "t_jacaranda": {
+  "species": "tropical",
+  "height": 12.0,
+  "width": 15.08,
+  "tris": 68691,
+  "imp_w": 15.3816,
+  "imp_h": 30.7632,
+  "top_y": 0.242
+ },
+ "b_small": {
+  "species": "broadleaf",
+  "height": 8.0,
+  "width": 7.58,
+  "tris": 42883,
+  "imp_w": 7.7316,
+  "imp_h": 15.4632,
+  "top_y": 0.321
+ },
+ "u_fir": {
+  "species": "under_conifer",
+  "height": 3.0,
+  "width": 1.79,
+  "tris": 3000,
+  "imp_w": 1.8258,
+  "imp_h": 3.6516,
+  "top_y": 0.509
+ },
+ "u_pine": {
+  "species": "under_conifer",
+  "height": 2.5,
+  "width": 1.13,
+  "tris": 4146,
+  "imp_w": 1.275,
+  "imp_h": 2.55,
+  "top_y": 0.588
+ },
+ "u_fir_small": {
+  "species": "under_conifer",
+  "height": 1.2,
+  "width": 0.79,
+  "tris": 2000,
+  "imp_w": 0.8058000000000001,
+  "imp_h": 1.6116000000000001,
+  "top_y": 0.124
+ },
+ "d_othonna": {
+  "species": "dry_shrub",
+  "height": 1.2,
+  "width": 1.19,
+  "tris": 3000,
+  "imp_w": 1.2138,
+  "imp_h": 2.4276,
+  "top_y": 0.082
+ },
+ "d_didelta": {
+  "species": "dry_shrub",
+  "height": 0.9,
+  "width": 1.96,
+  "tris": 12635,
+  "imp_w": 1.9992,
+  "imp_h": 3.9984,
+  "top_y": -0.025
+ },
+ "u_fern": {
+  "species": "under_tropical",
+  "height": 1.0,
+  "width": 4.03,
+  "tris": 1999,
+  "imp_w": 4.110600000000001,
+  "imp_h": 8.221200000000001,
+  "top_y": 0.0
+ },
+ "sf_date_palm_a": {
+  "species": "palm",
+  "height": 14.0,
+  "width": 7.08,
+  "tris": 14999,
+  "imp_w": 7.2216000000000005,
+  "imp_h": 14.443200000000001,
+  "top_y": 0.601
+ },
+ "sf_date_palm_young": {
+  "species": "palm",
+  "height": 5.0,
+  "width": 7.48,
+  "tris": 12000,
+  "imp_w": 7.629600000000001,
+  "imp_h": 15.259200000000002,
+  "top_y": 0.203
+ },
+ "sf_date_palm_cluster": {
+  "species": "palm",
+  "height": 12.0,
+  "width": 10.83,
+  "tris": 25000,
+  "imp_w": 11.0466,
+  "imp_h": 22.0932,
+  "top_y": 0.337
+ },
+ "sf_canary_palm": {
+  "species": "palm",
+  "height": 10.0,
+  "width": 14.27,
+  "tris": 12000,
+  "imp_w": 14.5554,
+  "imp_h": 29.1108,
+  "top_y": 0.213
+ },
+ "sf_coconut_palm_a": {
+  "species": "palm_coco",
+  "height": 16.0,
+  "width": 16.03,
+  "tris": 6630,
+  "imp_w": 16.3506,
+  "imp_h": 32.7012,
+  "top_y": 0.303
+ },
+ "sf_palm_pack_a": {
+  "species": "palm_coco",
+  "height": 15.0,
+  "width": 18.52,
+  "tris": 5999,
+  "imp_w": 18.8904,
+  "imp_h": 37.7808,
+  "top_y": 0.246
+ },
+ "sf_acacia": {
+  "species": "dry_tree",
+  "height": 8.0,
+  "width": 14.83,
+  "tris": 8123,
+  "imp_w": 15.1266,
+  "imp_h": 30.2532,
+  "top_y": 0.164
+ },
+ "sf_cypress": {
+  "species": "cypress",
+  "height": 14.0,
+  "width": 4.39,
+  "tris": 12000,
+  "imp_w": 7.140000000000001,
+  "imp_h": 14.280000000000001,
+  "top_y": 0.608
+ },
+ "sf_saguaro_a": {
+  "species": "cactus",
+  "height": 9.0,
+  "width": 4.54,
+  "tris": 7999,
+  "imp_w": 4.6308,
+  "imp_h": 9.2616,
+  "top_y": 0.602
+ },
+ "sf_saguaro_b": {
+  "species": "cactus",
+  "height": 7.0,
+  "width": 2.37,
+  "tris": 8000,
+  "imp_w": 3.5700000000000003,
+  "imp_h": 7.140000000000001,
+  "top_y": 0.608
+ },
+ "sf_saguaro_c": {
+  "species": "cactus",
+  "height": 8.0,
+  "width": 3.56,
+  "tris": 8000,
+  "imp_w": 4.08,
+  "imp_h": 8.16,
+  "top_y": 0.608
+ },
+ "sf_bamboo": {
+  "species": "bamboo",
+  "height": 10.0,
+  "width": 5.66,
+  "tris": 2180,
+  "imp_w": 5.7732,
+  "imp_h": 11.5464,
+  "top_y": 0.537
  }
 }
