@@ -98,9 +98,24 @@ SKIP = re.compile(r'interior|\broom|kitchen|bedroom|bathroom|scene|diorama|\bcit
                   r'\bcar\b|truck|robot|sci-?fi|fantasy|medieval|witch|tree ?house|gothic|post-?apoc|apocalyp|'
                   r'war.?damag|damaged|bombed|isometric|pixel|abound|\bentry|wedding|zombie|horror|haunted|\bprops?\b|'
                   r'weapon|'
+                  # fantasy, sci-fi, toy-like and period pieces: the battle maps are today's real places
+                  r'castle|palace|fortress|fairy|fairytale|magic|wizard|elf|elven|dwarf|hobbit|goblin|orcs?|'
+                  r'dragon|cyberpunk|futuristic|steampunk|dieselpunk|alien|planet|space|spaceship|tavern|dungeon|'
+                  r'viking|ancient|roman|romano|egypt|pharaoh|terem|mushroom|candy|gingerbread|cute|kawaii|'
+                  r'anime|cozy|oasis|lucky|techno|neon|mystic|enchant|potion|cursed|spooky|halloween|christmas|'
+                  r'santa|snow ?globe|floating|sky ?island|bunker|base|outpost|colony|mech|hologram|'
+                  # parts and unfinished or retro pieces: a sign, a wall, a counter, a roof alone, a concept
+                  r'signs?|wall|counter|roof|psx|ps1|retro|concept|assignment|construction|'
                   # rips of commercial games: not the uploader's to licence
                   r'silent hill|pubg|\bgta\b|fortnite|call of duty|\bcod\b|\bhalo\b|fallout|skyrim|zelda|pok[eé]mon|'
                   r'resident evil|counter.?strike|cs:?go|dust ?2|half.?life|battlefield|\brust\b|ripped|\brip\b', re.I)
+# the uploader's tags: only what marks a model as not of the real world (common tags such as "city" or "props"
+# appear on good models too)
+FANTASY = re.compile(r'fantasy|sci-?fi|medieval|witch|stylized|stylised|cartoon|toon|voxel|low ?poly|lowpoly|'
+                     r'post-?apoc|apocalyp|zombie|horror|castle|fairy|magic|wizard|elf|elven|dwarf|hobbit|goblin|'
+                     r'dragon|cyberpunk|futuristic|steampunk|alien|spaceship|dungeon|viking|ancient|mushroom|candy|'
+                     r'cute|kawaii|anime|halloween|christmas|chibi|isometric|diorama|lego|minecraft|'
+                     r'silent hill|pubg|gta|fortnite|fallout|skyrim|zelda', re.I)
 # the name must say it is a building of some kind
 KEEP = re.compile(r'house|home|cottage|villa|bungalow|cabin|\bhut\b|farm|barn|building|tower|skyscraper|high.?rise|'
                   r'apartment|\bflats?\b|\bblock\b|tenement|condo|brownstone|townhouse|terrace|row ?house|khrushch|'
@@ -141,7 +156,9 @@ def search(q, max_faces, want):
             for r in d.get('results', []):
                 faces = int(r.get('faceCount') or 0)
                 name = r.get('name', '')
-                if 300 <= faces <= max_faces and KEEP.search(name) and not SKIP.search(name):
+                # the uploader's tags tell what the name does not ("fantasy", "stylized", "scifi")
+                tags = ' '.join(t.get('name', '') for t in r.get('tags', []))
+                if 300 <= faces <= max_faces and KEEP.search(name) and not SKIP.search(name) and not FANTASY.search(tags):
                     out.append((r['uid'], r.get('name', ''), faces))
             u = d.get('next')
             pages += 1
