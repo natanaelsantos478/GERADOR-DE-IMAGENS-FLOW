@@ -3,7 +3,7 @@
   "species": "tropical",
   "height": 10.0,
   "width": 9.57,
-  "tris": 16000,
+  "tris": 7000,
   "imp_w": 9.7614,
   "imp_h": 19.5228,
   "top_y": 0.318
@@ -12,7 +12,7 @@
   "species": "tropical",
   "height": 8.5,
   "width": 10.2,
-  "tris": 16000,
+  "tris": 7000,
   "imp_w": 10.404,
   "imp_h": 20.808,
   "top_y": 0.253
@@ -21,7 +21,7 @@
   "species": "tropical",
   "height": 7.0,
   "width": 7.95,
-  "tris": 16000,
+  "tris": 7000,
   "imp_w": 8.109,
   "imp_h": 16.218,
   "top_y": 0.268
@@ -192,7 +192,7 @@
   "species": "palm",
   "height": 14.0,
   "width": 7.08,
-  "tris": 14999,
+  "tris": 5000,
   "imp_w": 7.2216000000000005,
   "imp_h": 14.443200000000001,
   "top_y": 0.601
@@ -201,7 +201,7 @@
   "species": "palm",
   "height": 5.0,
   "width": 7.48,
-  "tris": 12000,
+  "tris": 6063,
   "imp_w": 7.629600000000001,
   "imp_h": 15.259200000000002,
   "top_y": 0.203
@@ -210,7 +210,7 @@
   "species": "palm",
   "height": 12.0,
   "width": 10.83,
-  "tris": 25000,
+  "tris": 20790,
   "imp_w": 11.0466,
   "imp_h": 22.0932,
   "top_y": 0.337
@@ -218,17 +218,17 @@
  "sf_canary_palm": {
   "species": "palm",
   "height": 10.0,
-  "width": 14.27,
-  "tris": 12000,
-  "imp_w": 14.5554,
-  "imp_h": 29.1108,
-  "top_y": 0.213
+  "width": 14.52,
+  "tris": 5000,
+  "imp_w": 14.8104,
+  "imp_h": 29.6208,
+  "top_y": 0.209
  },
  "sf_coconut_palm_a": {
   "species": "palm_coco",
   "height": 16.0,
   "width": 16.03,
-  "tris": 6630,
+  "tris": 3999,
   "imp_w": 16.3506,
   "imp_h": 32.7012,
   "top_y": 0.303
@@ -236,17 +236,17 @@
  "sf_palm_pack_a": {
   "species": "palm_coco",
   "height": 15.0,
-  "width": 18.52,
-  "tris": 5999,
-  "imp_w": 18.8904,
-  "imp_h": 37.7808,
+  "width": 18.51,
+  "tris": 3000,
+  "imp_w": 18.880200000000002,
+  "imp_h": 37.760400000000004,
   "top_y": 0.246
  },
  "sf_acacia": {
   "species": "dry_tree",
   "height": 8.0,
   "width": 14.83,
-  "tris": 8123,
+  "tris": 5000,
   "imp_w": 15.1266,
   "imp_h": 30.2532,
   "top_y": 0.164
@@ -254,8 +254,8 @@
  "sf_cypress": {
   "species": "cypress",
   "height": 14.0,
-  "width": 4.39,
-  "tris": 12000,
+  "width": 4.42,
+  "tris": 5000,
   "imp_w": 7.140000000000001,
   "imp_h": 14.280000000000001,
   "top_y": 0.608
@@ -263,37 +263,10 @@
  "sf_saguaro_a": {
   "species": "cactus",
   "height": 9.0,
-  "width": 4.54,
-  "tris": 7999,
-  "imp_w": 4.6308,
-  "imp_h": 9.2616,
-  "top_y": 0.602
- },
- "sf_saguaro_b": {
-  "species": "cactus",
-  "height": 7.0,
-  "width": 2.37,
-  "tris": 8000,
-  "imp_w": 3.5700000000000003,
-  "imp_h": 7.140000000000001,
-  "top_y": 0.608
- },
- "sf_saguaro_c": {
-  "species": "cactus",
-  "height": 8.0,
-  "width": 3.56,
-  "tris": 8000,
-  "imp_w": 4.08,
-  "imp_h": 8.16,
-  "top_y": 0.608
- },
- "sf_bamboo": {
-  "species": "bamboo",
-  "height": 10.0,
-  "width": 5.66,
-  "tris": 2180,
-  "imp_w": 5.7732,
-  "imp_h": 11.5464,
-  "top_y": 0.537
+  "width": 4.57,
+  "tris": 3000,
+  "imp_w": 4.6614,
+  "imp_h": 9.3228,
+  "top_y": 0.599
  }
 }
