@@ -31,7 +31,20 @@ KINDS = {
 SKIP = re.compile(r'interior|room|kitchen|bedroom|bathroom|scene|diorama|\bcity\b|\btown\b(?! hall)|village|street|'
                   r'\bkit\b|pack|collection|ruin|destroy|abandon|lego|minecraft|voxel|cartoon|toon|stylized|stylised|'
                   r'chibi|low ?poly|lowpoly|game ?asset ?set|map|level|district|neighbo|miniature|toy|dollhouse|'
-                  r'sketch|wip|test|floor ?plan|blueprint|furniture', re.I)
+                  r'sketch|wip|test|floor ?plan|blueprint|furniture|hallway|corridor|stair|bench|box|shelv|lamp|light|'
+                  r'statue|sofa|chair|table|plant|shield|boat|ship|car|truck|robot|sci-?fi|fantasy|medieval|witch|'
+                  r'tree ?house|gothic|post-?apoc|apocalyp|war.?damag|damaged|bombed|isometric|pixel|abound|entry|wedding|'
+                  r'zombie|horror|haunted|prop|weapon|'
+                  # rips of commercial games: not the uploader's to licence
+                  r'silent hill|pubg|gta|fortnite|call of duty|cod|halo|fallout|skyrim|zelda|pok[eé]mon|minecraft|'
+                  r'resident evil|counter.?strike|cs:?go|dust ?2|half.?life|battlefield|rust|ripped|rip', re.I)
+# the name must say it is a building of some kind
+KEEP = re.compile(r'house|home|cottage|villa|bungalow|cabin|hut|farm|barn|building|tower|skyscraper|high.?rise|'
+                  r'apartment|flat|block|tenement|condo|brownstone|townhouse|terrace|row ?house|khrushchev|panel|'
+                  r'office|bank|hotel|shop|store|market|restaurant|caf[eé]|bar|pub|gas station|petrol|'
+                  r'warehouse|factory|industrial|hangar|depot|plant|mill|church|chapel|cathedral|mosque|temple|'
+                  r'school|hall|station|library|museum|hospital|dacha|izba|adobe|riad|minka|machiya|favela|'
+                  r'casa|maison|haus|dom', re.I)
 OK_LICENCES = ('CC Attribution', 'CC0 Public Domain', 'Public Domain')
 
 
@@ -55,7 +68,7 @@ def search(q, max_faces, want):
     out = []
     url = 'https://api.sketchfab.com/v3/search?' + urllib.parse.urlencode({
         'type': 'models', 'q': q, 'downloadable': 'true', 'sort_by': '-likeCount', 'count': 24,
-        'max_face_count': max_faces, 'license': 'by', 'archives_flavours': 'false'})
+        'max_face_count': max_faces, 'license': 'by', 'archives_flavours': 'false', 'categories': 'architecture'})
     for lic in ('by', 'cc0'):
         u = url.replace('license=by', 'license=' + lic)
         pages = 0
@@ -63,7 +76,8 @@ def search(q, max_faces, want):
             d = json.loads(get(u, {'Authorization': f'Token {TOKEN}'}))
             for r in d.get('results', []):
                 faces = int(r.get('faceCount') or 0)
-                if 300 <= faces <= max_faces and not SKIP.search(r.get('name', '')):
+                name = r.get('name', '')
+                if 300 <= faces <= max_faces and KEEP.search(name) and not SKIP.search(name):
                     out.append((r['uid'], r.get('name', ''), faces))
             u = d.get('next')
             pages += 1

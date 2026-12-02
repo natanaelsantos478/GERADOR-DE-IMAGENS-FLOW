@@ -8,7 +8,7 @@ on:
   # also on a push that changes this file: a workflow only on a feature branch cannot be dispatched by hand
   push:
     branches: [claude/batalha-detalhada-chao]
-    paths: ['.github/workflows/buildings.yml']
+    paths: ['.github/workflows/buildings.yml', 'tools/models/predios/**']
   workflow_dispatch:
     inputs:
       count:
