@@ -27,6 +27,7 @@ func build_all(world: Dictionary, t: Terrain3D) -> void:
 			var b := Vector2(r.p[i + 1][0], r.p[i + 1][1])
 			if a.distance_to(b) > 0.5:
 				_segs.append([a, b, float(r.width), (b - a).normalized()])
+				_grid_add(_segs.size() - 1, a, b)
 	for n in world.get("nodes", []):
 		var p := Vector2(n.p[0], n.p[1])
 		var k: String = n.k
@@ -66,7 +67,8 @@ func build_all(world: Dictionary, t: Terrain3D) -> void:
 func _nearest(p: Vector2) -> Array:
 	var best := INF
 	var out := []
-	for s in _segs:
+	for i in _grid_near(p, 12.0):
+		var s: Array = _segs[i]
 		var q := Geometry2D.get_closest_point_to_segment(p, s[0], s[1])
 		var d := q.distance_to(p)
 		if d < best:
@@ -198,3 +200,30 @@ func _mm(mesh: Mesh, xs: Array, mat: Material, idx: PackedFloat32Array) -> void:
 		mi.material_override = mat
 	mi.visibility_range_end = FAR
 	add_child(mi)
+
+
+const SEG_CELL := 32.0
+var _seg_grid := {}          # Vector2i -> [segment index]: nearest-road lookups stay fast in big cities
+
+
+func _grid_add(i: int, a: Vector2, b: Vector2) -> void:
+	var lo := Vector2i(floori(minf(a.x, b.x) / SEG_CELL), floori(minf(a.y, b.y) / SEG_CELL))
+	var hi := Vector2i(floori(maxf(a.x, b.x) / SEG_CELL), floori(maxf(a.y, b.y) / SEG_CELL))
+	for y in range(lo.y, hi.y + 1):
+		for x in range(lo.x, hi.x + 1):
+			var c := Vector2i(x, y)
+			if not _seg_grid.has(c):
+				_seg_grid[c] = []
+			_seg_grid[c].append(i)
+
+
+## Indices of the segments that may lie within r of p.
+func _grid_near(p: Vector2, r: float) -> Array:
+	var out := {}
+	var lo := Vector2i(floori((p.x - r) / SEG_CELL), floori((p.y - r) / SEG_CELL))
+	var hi := Vector2i(floori((p.x + r) / SEG_CELL), floori((p.y + r) / SEG_CELL))
+	for y in range(lo.y, hi.y + 1):
+		for x in range(lo.x, hi.x + 1):
+			for i in _seg_grid.get(Vector2i(x, y), []):
+				out[i] = true
+	return out.keys()

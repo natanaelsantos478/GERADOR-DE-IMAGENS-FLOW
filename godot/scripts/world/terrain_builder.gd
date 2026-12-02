@@ -13,6 +13,9 @@ func create(parent: Node3D) -> Terrain3D:
 	terrain.name = "Terrain"
 	terrain.region_size = REGION
 	terrain.collision_mode = 1  # dynamic, around the camera
+	# wide enough that men and wrecks far from the camera never fall through the ground
+	if terrain.get("collision_radius") != null:
+		terrain.set("collision_radius", 512)
 	# extra render layer 20 = "ground only": decals (selection ring, craters) use it so they never paint trees or houses
 	terrain.render_layers = 1 | (1 << 19)
 	terrain.material = Terrain3DMaterial.new()

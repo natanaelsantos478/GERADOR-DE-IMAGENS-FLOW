@@ -15,38 +15,138 @@ var count := 0
 var tris := 0
 var _cells := {}
 var _density := {}
+var _by_cell := {}           # cell -> [building dict] (kept so a cell can be rebuilt without a destroyed house)
+var _mi := {}                # cell -> MeshInstance3D
+var _oi := {}                # cell -> OccluderInstance3D
+var _mat: ShaderMaterial
+var destroyed := 0
 
 
 func build_all(world: Dictionary, t: Terrain3D) -> void:
 	terrain = t
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://shaders/building.gdshader")
-	mat.set_shader_parameter("alb", load("res://assets/buildings/building_alb.png"))
-	mat.set_shader_parameter("nrm", load("res://assets/buildings/building_nrm.png"))
+	_mat = ShaderMaterial.new()
+	_mat.shader = load("res://shaders/building.gdshader")
+	_mat.set_shader_parameter("alb", load("res://assets/buildings/building_alb.png"))
+	_mat.set_shader_parameter("nrm", load("res://assets/buildings/building_nrm.png"))
 	var list: Array = world.get("buildings", [])
 	for b in list:
 		var c := _cell_of(b.p[0])
 		_density[c] = _density.get(c, 0) + 1
+		if not _by_cell.has(c):
+			_by_cell[c] = []
+		_by_cell[c].append(b)
 	for b in list:
 		_building(b)
 	for c in _cells.keys():
-		var cell: Dictionary = _cells[c]
-		var st: SurfaceTool = cell.st
-		st.generate_tangents()
-		var mi := MeshInstance3D.new()
-		mi.mesh = st.commit()
-		mi.material_override = mat
-		mi.visibility_range_end = FAR
-		mi.visibility_range_end_margin = 200.0
-		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-		add_child(mi)
-		if cell.occ_i.size() > 0:
-			var occ := ArrayOccluder3D.new()
-			occ.set_arrays(cell.occ_v, cell.occ_i)
-			var oi := OccluderInstance3D.new()
-			oi.occluder = occ
-			add_child(oi)
+		_commit(c)
 	print("BUILDINGS ", count, " tris ", tris, " cells ", _cells.size())
+
+
+## One mesh and one occluder for the cell's houses (replaces what the cell had).
+func _commit(c: Vector2i) -> void:
+	if _mi.has(c):
+		_mi[c].queue_free()
+		_mi.erase(c)
+	if _oi.has(c):
+		_oi[c].queue_free()
+		_oi.erase(c)
+	if not _cells.has(c):
+		return
+	var cell: Dictionary = _cells[c]
+	var st: SurfaceTool = cell.st
+	st.generate_tangents()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = _mat
+	mi.visibility_range_end = FAR
+	mi.visibility_range_end_margin = 200.0
+	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	add_child(mi)
+	_mi[c] = mi
+	if cell.occ_i.size() > 0:
+		var occ := ArrayOccluder3D.new()
+		occ.set_arrays(cell.occ_v, cell.occ_i)
+		var oi := OccluderInstance3D.new()
+		oi.occluder = occ
+		add_child(oi)
+		_oi[c] = oi
+
+
+## Houses whose footprint comes within r of p collapse: their cell is rebuilt without them and a heap of rubble
+## takes their place. Returns the rubble heaps as [centre, radius, height].
+func destroy_near(p: Vector3, r: float) -> Array:
+	var out := []
+	var touched := {}
+	var c0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var c := c0 + Vector2i(dx, dy)
+			for b in _by_cell.get(c, []):
+				if b.get("_gone", false):
+					continue
+				var mn := Vector2(INF, INF)
+				var mx := Vector2(-INF, -INF)
+				for q in b.p:
+					mn = mn.min(Vector2(q[0], q[1]))
+					mx = mx.max(Vector2(q[0], q[1]))
+				var nearest := Vector2(clampf(p.x, mn.x, mx.x), clampf(p.z, mn.y, mx.y))
+				if nearest.distance_to(Vector2(p.x, p.z)) > r:
+					continue
+				b["_gone"] = true
+				destroyed += 1
+				touched[c] = true
+				var centre := (mn + mx) * 0.5
+				var size := (mx - mn).length() * 0.5
+				var lv: float = b.get("levels") if b.get("levels") != null else 2.0
+				var h := clampf(lv * 0.9, 1.5, 6.0)
+				out.append([Vector3(centre.x, 0, centre.y), size, h])
+	for c in touched.keys():
+		_cells.erase(c)
+		for b in _by_cell[c]:
+			if not b.get("_gone", false):
+				_building(b)
+		_commit(c)
+	for heap in out:
+		_rubble(heap[0], heap[1], heap[2])
+	return out
+
+
+## A low irregular heap of broken concrete where a house stood.
+func _rubble(at: Vector3, radius: float, height: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(at)
+	var ring := 10
+	var base_h := terrain.data.get_height(at)
+	var top := Vector3(at.x, base_h + height, at.z)
+	var pts := []
+	for k in ring:
+		var a := TAU * k / ring
+		var rr := radius * rng.randf_range(0.7, 1.05)
+		var q := Vector3(at.x + cos(a) * rr, 0, at.z + sin(a) * rr)
+		q.y = terrain.data.get_height(q) - 0.2
+		var mid := q.lerp(top, 0.5) + Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.6, 0.6) * height * 0.3, rng.randf_range(-1, 1))
+		pts.append([q, mid])
+	for k in ring:
+		var a0: Array = pts[k]
+		var a1: Array = pts[(k + 1) % ring]
+		for tri in [[a0[0], a1[0], a1[1]], [a0[0], a1[1], a0[1]], [a0[1], a1[1], top]]:
+			var n: Vector3 = (tri[1] - tri[0]).cross(tri[2] - tri[0]).normalized()
+			if n.y < 0:
+				n = -n
+				tri = [tri[0], tri[2], tri[1]]
+			for v in tri:
+				st.set_normal(n)
+				st.set_uv(Vector2(v.x, v.z) * 0.25)
+				st.set_uv2(Vector2(13.0, -1.0))          # layer 13: raw concrete, no windows
+				st.set_color(Color(0.62, 0.6, 0.57))
+				st.add_vertex(v)
+	st.generate_tangents()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = _mat
+	add_child(mi)
 
 
 func _cell_of(p: Array) -> Vector2i:

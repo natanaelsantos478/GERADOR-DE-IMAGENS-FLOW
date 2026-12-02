@@ -19,8 +19,11 @@ var mortars := [MORTAR_ROUNDS, MORTAR_ROUNDS]
 var _next_mortar := [8.0, 8.0]
 var _hud_t := 0.0
 var _hud: Label
-var _ring: Decal
 var started := false
+var commander: Commander             # the player's controls (selection, orders, map, direct control, cameras)
+var many := false                    # several squads and tanks per side, armies far apart
+var player_side := 0
+var buildings: BuildingField         # houses that collapse under strong blasts
 var cover := CoverMap.new()
 var tanks: Array[Tank] = []
 var air: Array[Aircraft] = []
@@ -31,8 +34,9 @@ var _next_jet := [50.0, 70.0]
 var yaw_fix := {"attack_heli": 0.0, "fighter_f16": 0.0, "fighter_su35": 0.0}
 
 
-func setup(t: Terrain3D, camera_rig: CameraRig, start: Vector3, toward: Vector3, world := {}, trees: TreeField = null) -> void:
-	cover.build(world, trees, start.lerp(toward, 0.5), 450.0)
+func setup(t: Terrain3D, camera_rig: CameraRig, start: Vector3, toward: Vector3, world := {}, trees: TreeField = null, forces := 1) -> void:
+	many = forces > 1
+	cover.build(world, trees, start.lerp(toward, 0.5), maxf(450.0, start.distance_to(toward) * 0.5 + 350.0) if many else 450.0)
 	print("COVER trees ", cover.trees, " houses ", cover._houses.size())
 	terrain = t
 	rig = camera_rig
@@ -42,33 +46,56 @@ func setup(t: Terrain3D, camera_rig: CameraRig, start: Vector3, toward: Vector3,
 	var dir := (toward - start)
 	dir.y = 0
 	dir = dir.normalized()
-	var enemy_pos := start + dir * 220.0
+	var enemy_pos := toward if many else start + dir * 220.0
 	enemy_pos.y = terrain.data.get_height(enemy_pos)
-	squads.append(_spawn(0, "1º Pelotão OTAN", "res://assets/soldiers/nsoldier.glb", start - dir * 10.0, dir))
-	squads.append(_spawn(1, "Pelotão russo", "res://assets/soldiers/nsoldier_ru.glb", enemy_pos, -dir))
+	var right := dir.cross(Vector3.UP).normalized()
+	if many:
+		for i in forces:
+			var off := (i - (forces - 1) * 0.5) * 45.0
+			squads.append(_spawn(0, "%dº Pelotão EUA" % (i + 1), "res://assets/soldiers/nsoldier.glb", start + right * off, dir))
+		for i in forces:
+			var off := (i - (forces - 1) * 0.5) * 45.0
+			squads.append(_spawn(1, "Pelotão russo %d" % (i + 1), "res://assets/soldiers/nsoldier_ru.glb", enemy_pos - right * off, -dir))
+	else:
+		squads.append(_spawn(0, "1º Pelotão OTAN", "res://assets/soldiers/nsoldier.glb", start - dir * 10.0, dir))
+		squads.append(_spawn(1, "Pelotão russo", "res://assets/soldiers/nsoldier_ru.glb", enemy_pos, -dir))
 	selected = squads[0]
 	for i in 2:
-		var tk := Tank.new()
-		add_child(tk)
-		tk.setup(i, self)
-		var f: Vector3 = dir if i == 0 else -dir
-		var at: Vector3 = (start if i == 0 else enemy_pos) + f.cross(Vector3.UP) * 24.0 - f * 10.0
-		at.y = terrain.data.get_height(at)
-		tk.global_position = at
-		tk.rotation.y = atan2(f.x, f.z)
-		tanks.append(tk)
+		for k in (2 if many else 1):
+			var tk := Tank.new()
+			add_child(tk)
+			tk.setup(i, self)
+			var f: Vector3 = dir if i == 0 else -dir
+			var side_off := (30.0 if k == 0 else -30.0) if many else 24.0
+			var at: Vector3 = (start if i == 0 else enemy_pos) + f.cross(Vector3.UP) * side_off - f * (35.0 if many else 10.0)
+			at.y = terrain.data.get_height(at)
+			tk.global_position = at
+			tk.rotation.y = atan2(f.x, f.z)
+			tk.ai = not (many and i == player_side)     # the player's tanks wait for orders
+			tanks.append(tk)
 	_build_hud()
-	# selection ring projected on the ground (follows the relief, never cuts through trees)
-	_ring = Decal.new()
-	_ring.texture_albedo = _ring_texture()
-	_ring.size = Vector3(26.0, 20.0, 26.0)
-	_ring.modulate = Color(0.35, 1.0, 0.45, 0.85)
-	_ring.cull_mask = 1 << 19   # ground only
-	add_child(_ring)
+	commander = Commander.new()
+	add_child(commander)
+	commander.setup(self)
 
 
 func start() -> void:
 	started = true
+	if many:
+		# the AI army marches on the player's; the player's units wait for orders
+		var target := Vector3.ZERO
+		var n := 0
+		for sq in squads:
+			if sq.side == player_side:
+				target += sq.centre()
+				n += 1
+		target /= maxf(n, 1)
+		for sq in squads:
+			if sq.side != player_side:
+				sq.order_move(target + (sq.centre() - target).normalized() * 120.0, true, false)
+			else:
+				sq.order_move(sq.centre(), true, true)      # holds where it stands until ordered
+		return
 	# both advance towards each other; they stop and fight when they see the enemy
 	squads[0].order_move(squads[1].centre().lerp(squads[0].centre(), 0.45), true, false)
 	squads[1].order_move(squads[0].centre().lerp(squads[1].centre(), 0.55), true, false)
@@ -153,6 +180,38 @@ func blast(p: Vector3, radius: float, power: float) -> void:
 					k *= 0.4
 				var dir := (m.global_position - p + Vector3(0.0, 0.6, 0.0)).normalized()
 				m.hit(power * k, dir * (k * 400.0), true)
+	if power >= 100.0:
+		# shells, mortar rounds and bombs dig a real hole and bring down the houses they land on
+		crater(p, radius * 0.3, pow(power / 110.0, 2.0) * 0.9)
+		if buildings:
+			for heap in buildings.destroy_near(p, radius * 0.25):
+				fx.explosion(heap[0] + Vector3(0, 3.0, 0), 1.6)
+				cover.remove_house_at(heap[0])
+				cover.add(heap[0], heap[1], 1.0)
+				log_event("prédio desabou")
+
+
+## Lowers the relief into a bowl of radius r and the given depth, with a raised rim of thrown earth.
+## Units and vehicles stand on the new ground at once (they read the heights).
+func crater(p: Vector3, r: float, depth: float) -> void:
+	var sp: float = terrain.vertex_spacing
+	r = maxf(r, sp * 1.6)
+	var n := int(ceil(r * 1.5 / sp)) + 1
+	var cx := roundf(p.x / sp) * sp
+	var cz := roundf(p.z / sp) * sp
+	for j in range(-n, n + 1):
+		for i in range(-n, n + 1):
+			var q := Vector3(cx + i * sp, 0.0, cz + j * sp)
+			var d := Vector2(q.x - p.x, q.z - p.z).length()
+			var h := terrain.data.get_height(q)
+			if is_nan(h):
+				continue
+			if d < r:
+				var k := 1.0 - (d / r) * (d / r)
+				terrain.data.set_height(q, h - depth * k)
+			elif d < r * 1.5:
+				terrain.data.set_height(q, h + depth * 0.18 * (1.0 - (d - r) / (r * 0.5)))
+	terrain.data.update_maps(Terrain3DRegion.TYPE_HEIGHT, false)
 
 
 ## Tank cannon: against armour a direct hit or miss, against men a high-explosive burst.
@@ -296,10 +355,6 @@ func _physics_process(dt: float) -> void:
 	if _hud_t <= 0.0:
 		_hud_t = 1.0
 		_update_hud()
-	if selected:
-		_ring.visible = not selected.alive().is_empty()
-		var c := selected.centre()
-		_ring.global_position = c + Vector3(0, 2.0, 0)
 
 
 func _impact(p: Vector3) -> void:
@@ -309,23 +364,6 @@ func _impact(p: Vector3) -> void:
 			t.damage(35.0)
 	blast(p, MORTAR_RADIUS, 140.0)
 	cover.add(p, 2.0, 0.5)                          # the crater
-
-
-func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and e.keycode == KEY_G and selected:
-		selected.release()
-		return
-	if not (e is InputEventMouseButton and e.pressed):
-		return
-	var hitp = _ground_under_mouse(e.position)
-	if hitp == null:
-		return
-	if e.button_index == MOUSE_BUTTON_LEFT:
-		for s in squads:
-			if s.side == 0 and s.centre().distance_to(hitp) < 25.0:
-				selected = s
-	elif e.button_index == MOUSE_BUTTON_RIGHT and selected:
-		selected.order_move(hitp, not Input.is_key_pressed(KEY_SHIFT))
 
 
 ## Ray-march from the camera over the relief.
@@ -358,15 +396,11 @@ func _build_hud() -> void:
 func _update_hud() -> void:
 	if _hud == null:
 		return
-	var t := ""
-	for s in squads:
-		t += "%s: %d/%d · %s · moral %d%%\n" % [s.name, s.alive().size(), s.members.size(), Squad.MODE_NAMES[s.mode], int(s.average("morale") * 100.0)]
-	t += "Clique: selecionar · Botão direito: mover (Shift = andando) · G: devolver à IA · WASD/roda: câmera"
-	_hud.text = t
+	_hud.text = commander.hud_text() if commander else ""
 
 
 ## Thin soft ring for the selection decal.
-static func _ring_texture() -> Texture2D:
+static func ring_texture() -> Texture2D:
 	var n := 256
 	var img := Image.create_empty(n, n, false, Image.FORMAT_RGBA8)
 	for y in n:

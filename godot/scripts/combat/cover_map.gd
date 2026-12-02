@@ -6,8 +6,10 @@ extends RefCounted
 const CELL := 8.0
 
 var _cells := {}
-var _houses: Array = []          # [Rect2, PackedVector2Array]
+var _houses: Array = []          # [Rect2, PackedVector2Array], null once the house came down
+var _house_grid := {}            # Vector2i (32 m) -> [house index]: city-size maps stay fast
 var trees := 0
+const HCELL := 32.0
 
 
 func add(p: Vector3, radius: float, strength: float) -> void:
@@ -38,6 +40,13 @@ func build(world: Dictionary, tree_field: TreeField, centre: Vector3, radius: fl
 		for v in poly:
 			r = r.expand(v)
 		_houses.append([r, poly])
+		var hi := _houses.size() - 1
+		for y in range(floori(r.position.y / HCELL), floori(r.end.y / HCELL) + 1):
+			for x in range(floori(r.position.x / HCELL), floori(r.end.x / HCELL) + 1):
+				var c := Vector2i(x, y)
+				if not _house_grid.has(c):
+					_house_grid[c] = []
+				_house_grid[c].append(hi)
 		for i in poly.size():                       # points along the walls
 			var a := poly[i]
 			var e := poly[(i + 1) % poly.size()]
@@ -83,23 +92,40 @@ func spots(p: Vector3, threat: Vector3, r: float) -> Array:
 	return out
 
 
+## A house came down: it no longer blocks or shelters (its rubble is added as ordinary cover).
+func remove_house_at(p: Vector3) -> void:
+	var q := Vector2(p.x, p.z)
+	for i in _house_grid.get(Vector2i(floori(q.x / HCELL), floori(q.y / HCELL)), []):
+		if _houses[i] != null and (_houses[i][0] as Rect2).grow(2.0).has_point(q):
+			_houses[i] = null
+
+
 func inside_house(p: Vector3) -> bool:
 	var q := Vector2(p.x, p.z)
-	for h in _houses:
-		if (h[0] as Rect2).has_point(q) and Geometry2D.is_point_in_polygon(q, h[1]):
+	for i in _house_grid.get(Vector2i(floori(q.x / HCELL), floori(q.y / HCELL)), []):
+		var h = _houses[i]
+		if h != null and (h[0] as Rect2).has_point(q) and Geometry2D.is_point_in_polygon(q, h[1]):
 			return true
 	return false
 
 
+## Is a house wall across the line a-b? Only the houses in the grid cells along the line are tested.
 func house_between(a: Vector3, b: Vector3) -> bool:
 	var p := Vector2(a.x, a.z)
 	var q := Vector2(b.x, b.z)
-	var box := Rect2(p, Vector2.ZERO).expand(q)
-	for h in _houses:
-		if not box.intersects(h[0]):
-			continue
-		var poly: PackedVector2Array = h[1]
-		for i in poly.size():
-			if Geometry2D.segment_intersects_segment(p, q, poly[i], poly[(i + 1) % poly.size()]) != null:
-				return true
+	var seen := {}
+	var n := maxi(1, int(p.distance_to(q) / 8.0))
+	for k in n + 1:
+		var m := p.lerp(q, float(k) / n)
+		for i in _house_grid.get(Vector2i(floori(m.x / HCELL), floori(m.y / HCELL)), []):
+			if seen.has(i):
+				continue
+			seen[i] = true
+			var h = _houses[i]
+			if h == null:
+				continue
+			var poly: PackedVector2Array = h[1]
+			for j in poly.size():
+				if Geometry2D.segment_intersects_segment(p, q, poly[j], poly[(j + 1) % poly.size()]) != null:
+					return true
 	return false

@@ -14,6 +14,7 @@ var _shots_dir := ""
 var _start := Vector3.ZERO
 var _bridge_spot := []
 var combat: CombatSim
+var _buildings: BuildingField
 var _debug_flags: PackedStringArray = []  # --off grass,msaa,ssao,shadow,fog : profiling only
 
 
@@ -97,6 +98,7 @@ func _ready() -> void:
 		var bld := BuildingField.new()
 		add_child(bld)
 		bld.build_all(world, terrain)
+		_buildings = bld
 		print("CITY %s %d ms" % ["bld.build_all", Time.get_ticks_msec() - t0])
 		var signs := SignField.new()
 		add_child(signs)
@@ -126,8 +128,15 @@ func _ready() -> void:
 	await _step(ls, "Tropas", 0.85)
 	combat = CombatSim.new()
 	add_child(combat)
-	var site := _battle_site(world, trees)
-	combat.setup(terrain, rig, site[0], site[0] + site[1] * 220.0, world, trees)
+	combat.buildings = _buildings
+	var sides := _sides_from_args()
+	if sides.is_empty():
+		var site := _battle_site(world, trees)
+		combat.setup(terrain, rig, site[0], site[0] + site[1] * 220.0, world, trees)
+	else:
+		# two armies at given places (--sides lat,lon;lat,lon), the player commands the first
+		combat.setup(terrain, rig, sides[0], sides[1], world, trees, int(_args().get("forces", "4")))
+		rig.place(sides[0], rad_to_deg(atan2(-(sides[1] - sides[0]).x, -(sides[1] - sides[0]).z)), 120.0, 0.0)
 
 	await _step(ls, "Preparando gráficos", 0.95)
 	for i in 30:
@@ -514,8 +523,7 @@ func _action() -> void:
 		combat.process_mode = Node.PROCESS_MODE_DISABLED
 	# clean picture: no HUD, no selection ring, and the camera is only moved from here
 	combat._hud.visible = false
-	combat.selected = null
-	combat._ring.visible = false
+	combat.commander.visible_ui(false)
 	rig.set_process(false)
 	var air_t := 0.0
 	var clk := 0.0
@@ -624,3 +632,21 @@ func _discard_map() -> void:
 		DirAccess.remove_absolute(d.path_join(f))
 	DirAccess.remove_absolute(d)
 	print("MAP deleted from the cache: ", d.get_file())
+
+
+## --sides "lat,lon;lat,lon": the two armies' places in local metres (on the ground), or [] when not given.
+func _sides_from_args() -> Array:
+	var a: String = _args().get("sides", "")
+	if a == "":
+		return []
+	var lat0: float = pack.meta.get("lat", 0.0)
+	var lon0: float = pack.meta.get("lon", 0.0)
+	var m_lat := 111132.954 - 559.822 * cos(2.0 * deg_to_rad(lat0))
+	var m_lon := 111412.84 * cos(deg_to_rad(lat0))
+	var out := []
+	for part in a.split(";"):
+		var ll := part.split(",")
+		var p := Vector3((float(ll[1]) - lon0) * m_lon, 0.0, (lat0 - float(ll[0])) * m_lat)
+		p.y = terrain.data.get_height(p)
+		out.append(p)
+	return out

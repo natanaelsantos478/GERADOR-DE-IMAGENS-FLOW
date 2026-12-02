@@ -1,9 +1,12 @@
 class_name Tank
 extends Node3D
-## A tank of one side: drives with its infantry, turns the turret, shells enemy armour first and infantry second,
-## machine-guns men who come close, and when destroyed blows up, throws its turret and burns (the wreck is cover).
+## A tank of one side: drives with its infantry (AI) or to the points the player orders, or under the player's
+## direct control (third person). Turns the turret (or the whole hull on one-piece models), shells enemy armour first
+## and infantry second, machine-guns men who come close, and when destroyed blows up, throws its turret and burns.
+## Sits on the relief: height and tilt from the ground under its four corners.
 
-const KEEP := 80.0        # does not drive closer than this to the enemy
+const KEEP := 80.0        # an AI tank does not drive closer than this to the enemy
+const SPEED := 6.0        # m/s, ordered moves and direct driving
 # real tanks per side (assets/vehicles/sf, built in the cloud): [model id, length m, yaw so the gun points to +Z]
 const MODELS := [
 	[["mbt_leopard2", 10.9, PI], ["mbt_m1abrams", 9.8, 0.0]],     # NATO
@@ -13,10 +16,18 @@ const MODELS := [
 var side := 0
 var sim: CombatSim
 var hp := 160.0
+var label := "Tanque"
+var ai := true                      # false: holds until the player gives an order
+var goal_override := Vector3.INF    # point ordered by the player
+var driver := false                 # the player drives it directly
+var drive_input := Vector2.ZERO     # x steer, y throttle (direct control)
+var aim_point := Vector3.INF        # where the player aims (direct control)
+var fire_request := false
 var _model: Node3D
 var _turret: Node3D
 var _cool := 4.0
 var _mg := 2.0
+var _length := 9.5
 
 
 func setup(s: int, world: CombatSim) -> void:
@@ -26,6 +37,8 @@ func setup(s: int, world: CombatSim) -> void:
 	var path := "res://assets/vehicles/sf/%s.glb" % pick[0]
 	if ResourceLoader.exists(path):
 		_model = WarModel.make(path, pick[1], pick[2], Color.WHITE, true)
+		_length = pick[1]
+		label = {"mbt_leopard2": "Leopard 2", "mbt_m1abrams": "Abrams", "mbt_t72": "T-72", "mbt_t90": "T-90"}[pick[0]]
 	else:
 		_model = WarModel.make("res://assets/vehicles/near_mbt.glb", 8.5, 0.0,
 			Color(0.28, 0.33, 0.2) if s == 0 else Color(0.2, 0.22, 0.14))
@@ -38,15 +51,61 @@ func alive() -> bool:
 	return hp > 0.0
 
 
+func order_move(p: Vector3) -> void:
+	goal_override = p
+
+
+## Height and tilt from the ground under the four corners (never sunk into a slope).
+func settle() -> void:
+	var p := global_position
+	var f := Vector3(sin(rotation.y), 0, cos(rotation.y))
+	var r := Vector3(f.z, 0, -f.x)
+	var hl := _length * 0.4
+	var hf := sim.terrain.data.get_height(p + f * hl)
+	var hb := sim.terrain.data.get_height(p - f * hl)
+	var hr := sim.terrain.data.get_height(p + r * 1.7)
+	var hlf := sim.terrain.data.get_height(p - r * 1.7)
+	var hc := sim.terrain.data.get_height(p)
+	if is_nan(hf) or is_nan(hb) or is_nan(hr) or is_nan(hlf) or is_nan(hc):
+		return
+	global_position.y = maxf(hc, (hf + hb + hr + hlf) * 0.25)
+	_model.rotation.x = -atan2(hf - hb, hl * 2.0)
+	_model.rotation.z = atan2(hr - hlf, 3.4)
+
+
+func _drive_to(p: Vector3, dt: float, stop_at: float) -> bool:
+	var to := p - global_position
+	to.y = 0
+	if to.length() <= stop_at:
+		return true
+	var dir := to.normalized()
+	var want := atan2(dir.x, dir.z)
+	rotation.y = rotate_toward(rotation.y, want, dt * 0.9)
+	# drive forward only when roughly facing the way
+	if absf(angle_difference(rotation.y, want)) < 0.6:
+		var fwd := Vector3(sin(rotation.y), 0, cos(rotation.y))
+		var q := global_position + fwd * SPEED * dt
+		if sim.cover.inside_house(q + fwd * 4.0):
+			rotation.y += dt * 1.2
+			return false
+		global_position = Vector3(q.x, global_position.y, q.z)
+	return false
+
+
 func _physics_process(dt: float) -> void:
 	if not alive() or not sim.started:
 		return
 	_cool -= dt
 	_mg -= dt
+	if driver:
+		_direct(dt)
+		settle()
+		return
 	var foe: Tank = null
 	for t in sim.tanks:
 		if t.side != side and t.alive():
-			foe = t
+			if foe == null or t.global_position.distance_to(global_position) < foe.global_position.distance_to(global_position):
+				foe = t
 	var man: Soldier = null
 	var md := 350.0
 	for e in sim.enemies_of(side):
@@ -55,36 +114,39 @@ func _physics_process(dt: float) -> void:
 			md = d
 			man = e
 	var aim := Vector3.INF
-	if foe and sim.line_of_sight(global_position + Vector3(0, 2.6, 0), foe.global_position + Vector3(0, 1.8, 0)):
+	if foe and foe.global_position.distance_to(global_position) < 1500.0 \
+			and sim.line_of_sight(global_position + Vector3(0, 2.6, 0), foe.global_position + Vector3(0, 1.8, 0)):
 		aim = foe.global_position
 	elif man:
 		aim = man.global_position
-	var goal := aim if aim != Vector3.INF else sim.enemy_guess(side)
-	if goal == Vector3.INF:
+	# movement: the player's point first, otherwise (AI only) towards the enemy
+	var moving := false
+	if goal_override != Vector3.INF:
+		moving = true
+		if _drive_to(goal_override, dt, 6.0):
+			goal_override = Vector3.INF
+	elif ai:
+		var goal := aim if aim != Vector3.INF else sim.enemy_guess(side)
+		if goal != Vector3.INF and global_position.distance_to(goal) > KEEP:
+			moving = true
+			_drive_to(goal, dt, KEEP)
+	settle()
+	if aim == Vector3.INF:
 		return
-	var to := goal - global_position
+	var to := aim - global_position
 	to.y = 0
-	if to.length() > KEEP:
-		var dir := to.normalized()
-		var p := global_position + dir * 2.2 * dt
-		if sim.cover.inside_house(p + dir * 4.0):
-			dir = dir.rotated(Vector3.UP, 1.2)
-			p = global_position + dir * 2.2 * dt
-		p.y = sim.terrain.data.get_height(p)
-		global_position = p
-		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), dt * 0.8)
 	var turned := true
 	if _turret:
 		var want := atan2(to.x, to.z) - rotation.y
 		_turret.rotation.y = rotate_toward(_turret.rotation.y, want, dt * 0.8)
 		turned = absf(angle_difference(_turret.rotation.y, want)) < 0.08
-	elif aim != Vector3.INF:
+	elif not moving:
 		# one-piece model (no separate turret): the whole tank turns to lay the gun
 		var want := atan2(to.x, to.z)
 		rotation.y = rotate_toward(rotation.y, want, dt * 0.5)
 		turned = absf(angle_difference(rotation.y, want)) < 0.1
-	if aim == Vector3.INF:
-		return
+	else:
+		turned = absf(angle_difference(rotation.y, atan2(to.x, to.z))) < 0.15
 	var muzzle := global_position + to.normalized() * 5.0 + Vector3(0, 2.4, 0)
 	if _cool <= 0.0 and turned:
 		_cool = randf_range(6.0, 9.0)
@@ -92,15 +154,48 @@ func _physics_process(dt: float) -> void:
 		sim.fx.explosion(muzzle, 0.3)
 		sim.shell(self, muzzle, aim, foe if foe and aim == foe.global_position else null)
 	if _mg <= 0.0 and man and md < 200.0:
-		_mg = randf_range(1.5, 3.0)
+		_machine_gun(muzzle, man, to)
+
+
+func _machine_gun(muzzle: Vector3, man: Soldier, to: Vector3) -> void:
+	_mg = randf_range(1.5, 3.0)
+	sim.fx._flash(muzzle)
+	sim.fx._tracer(muzzle, man.eye())
+	for e in sim.enemies_of(side):
+		if e.global_position.distance_to(man.global_position) < 5.0:
+			if randf() < 0.08 * (0.35 if e.in_cover else 1.0):
+				e.hit(0.0, to.normalized() * 30.0)
+			else:
+				e.near_miss(null, 0.3)
+
+
+## Direct control by the player: W/S throttle, A/D steer, the gun follows the mouse point, click fires.
+func _direct(dt: float) -> void:
+	rotation.y -= drive_input.x * 0.9 * dt
+	if drive_input.y != 0.0:
+		var fwd := Vector3(sin(rotation.y), 0, cos(rotation.y))
+		var q := global_position + fwd * SPEED * drive_input.y * dt
+		if not sim.cover.inside_house(q + fwd * signf(drive_input.y) * 4.0):
+			global_position = Vector3(q.x, global_position.y, q.z)
+	if aim_point == Vector3.INF:
+		return
+	var to := aim_point - global_position
+	to.y = 0
+	if _turret:
+		_turret.rotation.y = rotate_toward(_turret.rotation.y, atan2(to.x, to.z) - rotation.y, dt * 1.2)
+	if fire_request and _cool <= 0.0:
+		fire_request = false
+		_cool = 4.0
+		var dir := to.normalized() if _turret else Vector3(sin(rotation.y), 0, cos(rotation.y))
+		var muzzle := global_position + dir * 5.0 + Vector3(0, 2.4, 0)
+		var foe: Tank = null
+		for t in sim.tanks:
+			if t.side != side and t.alive() and t.global_position.distance_to(aim_point) < 6.0:
+				foe = t
 		sim.fx._flash(muzzle)
-		sim.fx._tracer(muzzle, man.eye())
-		for e in sim.enemies_of(side):
-			if e.global_position.distance_to(man.global_position) < 5.0:
-				if randf() < 0.08 * (0.35 if e.in_cover else 1.0):
-					e.hit(0.0, to.normalized() * 30.0)
-				else:
-					e.near_miss(null, 0.3)
+		sim.fx.explosion(muzzle, 0.3)
+		sim.shell(self, muzzle, aim_point if _turret else global_position + dir * global_position.distance_to(aim_point), foe)
+	fire_request = false
 
 
 func damage(d: float) -> void:
@@ -109,6 +204,7 @@ func damage(d: float) -> void:
 	hp -= d
 	if hp > 0.0:
 		return
+	driver = false
 	var at := global_position
 	sim.fx.explosion(at + Vector3(0, 1.5, 0), 2.2)
 	WarModel.paint(_model, Color(0.035, 0.03, 0.028))
@@ -122,4 +218,4 @@ func damage(d: float) -> void:
 	for k in 5:
 		sim.cover.add(at + Vector3(sin(rotation.y), 0, cos(rotation.y)) * (k - 2) * 1.6, 1.7, 1.0)
 	sim.blast(at, 10.0, 90.0)
-	sim.log_event("tanque destruído (%s)" % ("OTAN" if side == 0 else "Rússia"))
+	sim.log_event("%s destruído (%s)" % [label, "EUA" if side == 0 else "Rússia"])

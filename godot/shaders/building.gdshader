@@ -29,7 +29,7 @@ void fragment() {
 	if (roof) {
 		if (v_layer > 8.5 && v_layer < 9.5) col *= 0.62;            // laje: gravel / bitumen
 		if (v_layer > 9.5 && v_layer < 10.5) col = min(a.rgb * 1.25, vec3(0.92));  // white membrane
-		if (v_layer > 10.5) col = a.rgb * vec3(0.7, 0.85, 0.55);    // green roof (sedum)
+		if (v_layer > 10.5 && v_layer < 11.5) col = a.rgb * vec3(0.7, 0.85, 0.55);    // green roof (sedum)
 		// colour measured on the photo of this very roof: keep the texture detail, take the real hue/brightness
 		if (v_c.a > 0.5) {
 			float lum = max(dot(a.rgb, vec3(0.3, 0.59, 0.11)), 0.04);
