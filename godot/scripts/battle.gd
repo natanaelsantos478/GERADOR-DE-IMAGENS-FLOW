@@ -341,6 +341,9 @@ func _take_shots() -> void:
 		if av != Vector3.INF:
 			views.append_array([["24_avenida_tanque", av, 20.0, 9.0, 0.06], ["25_avenida_lado", av, 110.0, 6.0, 0.1],
 				["26_avenida_alto", av, 20.0, 45.0, 0.0]])
+		if st != Vector3.INF:
+			# the turret turned 70 degrees off the hull
+			views.append(["27_torre_girada", st, 60.0, 11.0, 0.1])
 	for v in views:
 		if String(v[0]).begins_with("2") and not combat.tanks.is_empty():
 			var tk: Tank = combat.tanks[0]
@@ -348,6 +351,12 @@ func _take_shots() -> void:
 			tk.goal_override = Vector3.INF
 			tk.global_position = v[1]
 			tk.settle()
+			var tur := tk.find_child("turret", true, false) as Node3D
+			if tur:
+				tk.set_physics_process(v[0] != "27_torre_girada")
+				tur.rotation.y = deg_to_rad(70.0) if v[0] == "27_torre_girada" else 0.0
+				if tk._gun:
+					tk._gun.rotation.x = deg_to_rad(14.0) * tk._raise if v[0] == "27_torre_girada" else 0.0
 		if v[0] == "11_tiroteio":
 			v[1] = combat.squads[0].centre().lerp(combat.squads[1].centre(), 0.5)
 		elif v[0] == "12_morteiro":

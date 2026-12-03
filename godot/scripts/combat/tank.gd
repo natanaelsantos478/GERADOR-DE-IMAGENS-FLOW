@@ -25,6 +25,9 @@ var aim_point := Vector3.INF        # where the player aims (direct control)
 var fire_request := false
 var _model: Node3D
 var _turret: Node3D
+var _gun: Node3D                    # child of the turret, pitches about the trunnion
+var _muzzle_local := Vector3.ZERO   # gun tip in the gun's own space
+var _raise := 1.0                   # +rotation.x raises the gun (-1 when the barrel runs along +Z)
 var _cool := 4.0
 var _mg := 2.0
 var _length := 9.5
@@ -44,6 +47,17 @@ func setup(s: int, world: CombatSim) -> void:
 			Color(0.28, 0.33, 0.2) if s == 0 else Color(0.2, 0.22, 0.14))
 	add_child(_model)
 	_turret = _model.find_child("turret", true, false) as Node3D
+	if _turret:
+		_gun = _turret.find_child("gun", true, false) as Node3D
+	if _gun:
+		var mi := _gun as MeshInstance3D
+		if mi == null:
+			mi = _gun.find_child("*", true, false) as MeshInstance3D
+		if mi:
+			var bb := mi.get_aabb()
+			var tip := bb.end.z if bb.get_center().z > 0.0 else bb.position.z
+			_muzzle_local = Vector3(0, bb.get_center().y, tip)
+			_raise = -1.0 if tip > 0.0 else 1.0
 	_cool = randf_range(8.0, 14.0)
 
 
@@ -140,6 +154,7 @@ func _physics_process(dt: float) -> void:
 		var want := atan2(to.x, to.z) - rotation.y
 		_turret.rotation.y = rotate_toward(_turret.rotation.y, want, dt * 0.8)
 		turned = absf(angle_difference(_turret.rotation.y, want)) < 0.08
+		_lay_gun(aim + Vector3(0, 1.4, 0), dt * 0.35)
 	elif not moving:
 		# one-piece model (no separate turret): the whole tank turns to lay the gun
 		var want := atan2(to.x, to.z)
@@ -147,7 +162,7 @@ func _physics_process(dt: float) -> void:
 		turned = absf(angle_difference(rotation.y, want)) < 0.1
 	else:
 		turned = absf(angle_difference(rotation.y, atan2(to.x, to.z))) < 0.15
-	var muzzle := global_position + to.normalized() * 5.0 + Vector3(0, 2.4, 0)
+	var muzzle := _muzzle(to)
 	if _cool <= 0.0 and turned:
 		_cool = randf_range(6.0, 9.0)
 		sim.fx._flash(muzzle)
@@ -155,6 +170,24 @@ func _physics_process(dt: float) -> void:
 		sim.shell(self, muzzle, aim, foe if foe and aim == foe.global_position else null)
 	if _mg <= 0.0 and man and md < 200.0:
 		_machine_gun(muzzle, man, to)
+
+
+## Gun elevation towards a point: -8 to +20 degrees about the trunnion, the breech stays in the turret.
+func _lay_gun(target: Vector3, step: float) -> void:
+	if not _gun:
+		return
+	var piv := _gun.global_position
+	var d := target - piv
+	var flat := Vector2(d.x, d.z).length()
+	var want := clampf(atan2(d.y, maxf(flat, 1.0)), deg_to_rad(-8.0), deg_to_rad(20.0))
+	_gun.rotation.x = rotate_toward(_gun.rotation.x, want * _raise, step)
+
+
+## Where the shell leaves: the gun's tip when the model has a gun, otherwise a point ahead of the turret.
+func _muzzle(dir: Vector3) -> Vector3:
+	if _gun:
+		return _gun.global_transform * _muzzle_local
+	return global_position + dir.normalized() * 5.0 + Vector3(0, 2.4, 0)
 
 
 func _machine_gun(muzzle: Vector3, man: Soldier, to: Vector3) -> void:
@@ -183,11 +216,12 @@ func _direct(dt: float) -> void:
 	to.y = 0
 	if _turret:
 		_turret.rotation.y = rotate_toward(_turret.rotation.y, atan2(to.x, to.z) - rotation.y, dt * 1.2)
+		_lay_gun(aim_point, dt * 0.6)
 	if fire_request and _cool <= 0.0:
 		fire_request = false
 		_cool = 4.0
 		var dir := to.normalized() if _turret else Vector3(sin(rotation.y), 0, cos(rotation.y))
-		var muzzle := global_position + dir * 5.0 + Vector3(0, 2.4, 0)
+		var muzzle := _muzzle(dir)
 		var foe: Tank = null
 		for t in sim.tanks:
 			if t.side != side and t.alive() and t.global_position.distance_to(aim_point) < 6.0:
