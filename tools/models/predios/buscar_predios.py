@@ -202,7 +202,9 @@ APPROVED = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'aprovados.j
 
 # Files already fetched are kept between runs (GitHub cache) so a run only downloads what is new: Sketchfab allows an
 # account a limited number of downloads, and the first refusal (429) stops the downloads for the rest of the run.
+# Several accounts may be given (SKETCHFAB_TOKEN, SKETCHFAB_TOKEN2, SKETCHFAB_TOKEN3): a refused one hands over to the next.
 RAW = os.environ.get('RAW') or os.path.join(OUT, 'raw')
+TOKENS = [t for t in (os.environ.get(k, '') for k in ('SKETCHFAB_TOKEN', 'SKETCHFAB_TOKEN2', 'SKETCHFAB_TOKEN3')) if t]
 blocked = False
 
 
@@ -237,8 +239,16 @@ def fetch(uid, region, kind, picked):
             return False
         try:
             # no waiting on a refusal: the download allowance comes back hours later, not minutes
-            d = json.loads(get(f'https://api.sketchfab.com/v3/models/{uid}/download',
-                               {'Authorization': f'Token {TOKEN}'}, tries=1))
+            while True:
+                try:
+                    d = json.loads(get(f'https://api.sketchfab.com/v3/models/{uid}/download',
+                                       {'Authorization': f'Token {TOKENS[0]}'}, tries=1))
+                    break
+                except urllib.error.HTTPError as ex:
+                    if ex.code != 429 or len(TOKENS) < 2:
+                        raise
+                    TOKENS.pop(0)
+                    print('ACCOUNT refused, next account', flush=True)
             if (d.get('glb') or {}).get('url'):
                 open(os.path.join(RAW, uid + '.glb'), 'wb').write(get(d['glb']['url']))
             elif (d.get('gltf') or {}).get('url'):

@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 150
     env:
       SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
+      SKETCHFAB_TOKEN2: ${{ secrets.SKETCHFAB_TOKEN2 }}
+      SKETCHFAB_TOKEN3: ${{ secrets.SKETCHFAB_TOKEN3 }}
       COUNT: ${{ inputs.count }}
       RAW: /tmp/predios_raw
       BLENDER_URL: https://download.blender.org/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz
