@@ -11,6 +11,8 @@ var wall_layer := 3
 var roof_col := Color(1, 1, 1, 1)   # photo colour of this roof (rgb), a = 1
 var wall_col := Color()              # wall vertex colour without windows (gable ends)
 var base := 0.0
+var photo := -1                      # roof picture from the satellite library (layer 100 + photo), -1: material
+var frame_f := []                    # the building's rectangle: the picture is stretched over it, seen from above
 
 
 ## Frame of a near-rectangular footprint: [centre, u, v, a, b] with a along the long side.
@@ -53,10 +55,25 @@ func _plane(v: Array, along: float) -> void:
 	var up: Vector3 = (v[v.size() - 1] - v[0])
 	var L: float = (v[1] - v[0]).length()
 	var S: float = up.length()
-	if v.size() == 4:
+	if photo >= 0:
+		var uvs := []
+		for q in v:
+			uvs.append(photo_uv(frame_f, q))
+		if v.size() == 4:
+			bf._quad(st, v, uvs, Vector2(100 + photo, -1.0), roof_col, n)
+		else:
+			bf._tri(st, v, uvs, Vector2(100 + photo, -1.0), roof_col, n)
+	elif v.size() == 4:
 		bf._quad(st, v, [Vector2(0, 0), Vector2(L, 0), Vector2(L, S), Vector2(0, S)], Vector2(roof_layer, -1.0), roof_col, n)
 	else:
 		bf._tri(st, v, [Vector2(0, 0), Vector2(L, 0), Vector2(along, S)], Vector2(roof_layer, -1.0), roof_col, n)
+
+
+## Where a roof point falls in the picture: its place inside the rectangle seen from above, 0..1 on both sides
+## (eaves that overhang go a little past the edge and repeat the border).
+static func photo_uv(f: Array, q: Vector3) -> Vector2:
+	var d: Vector2 = Vector2(q.x, q.z) - (f[0] as Vector2)
+	return Vector2(clampf(d.dot(f[1]) / (2.0 * f[3]) + 0.5, 0.0, 1.0), clampf(d.dot(f[2]) / (2.0 * f[4]) + 0.5, 0.0, 1.0))
 
 
 func _end_wall(pts: Array, outward: Vector3) -> void:

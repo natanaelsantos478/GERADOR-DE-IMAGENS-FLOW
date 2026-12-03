@@ -10,6 +10,8 @@ shader_type spatial;
 uniform sampler2DArray alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray nrm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tex_m = 2.5;  // metres per texture repeat
+// real roofs cut out of the satellite photo (layer = UV2.x - 100), stretched over the roof's rectangle: UV 0..1
+uniform sampler2DArray roof_photo : source_color, filter_linear_mipmap_anisotropic;
 
 varying flat float v_layer;
 varying flat float v_len;
@@ -102,6 +104,10 @@ void fragment() {
 			float lum = max(dot(a.rgb, vec3(0.3, 0.59, 0.11)), 0.04);
 			vec3 photo = v_c.rgb * 1.15;
 			col = mix(col, photo * (lum / 0.38), 0.55);
+		}
+		if (v_layer > 99.5) {
+			col = texture(roof_photo, vec3(UV, v_layer - 100.0)).rgb * 1.04;
+			n = vec4(0.5, 0.5, 1.0, 0.85);
 		}
 		tint = 0.5;
 	}

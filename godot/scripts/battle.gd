@@ -108,6 +108,8 @@ func _ready() -> void:
 		bld.use_models = not _debug_flags.has("models")
 		bld.lat = pack.meta.get("lat", 0.0)
 		bld.lon = pack.meta.get("lon", 0.0)
+		# how well-off the region is (the web game writes it from the country's income; --wealth for tests)
+		bld.wealth = float(_args().get("wealth", pack.meta.get("wealth", 0.5)))
 		bld.build_all(world, terrain)
 		bld.focus = rig
 		bld.build_near_now(rig.global_position)
@@ -354,6 +356,20 @@ func _take_shots() -> void:
 	views = [] if (only_rag or only_ai or only_film) else (combat_views if only_combat else combat_views + views)
 	if _args().get("views", "") == "buildings":
 		views = mod_views
+	# the satellite roof pictures (views=roofs): low blocks seen from high above and from closer
+	if _args().get("views", "") == "roofs":
+		views = []
+		var low := []
+		for b in pack.load_world().get("buildings", []):
+			var lv = b.get("levels")
+			if (2 if lv == null else int(lv)) <= 5 and b["p"].size() >= 4:
+				low.append(b["p"][0])
+		for i in mini(4, low.size()):
+			var p0: Array = low[(i * low.size()) / 4 + low.size() / 8]
+			var q := Vector3(p0[0], 0.0, p0[1])
+			q.y = terrain.data.get_height(q)
+			views.append(["30_telhados_cima_%d" % i, q, 30.0 + i * 70.0, 160.0, 0.35])
+			views.append(["31_telhados_perto_%d" % i, q, 30.0 + i * 70.0, 60.0, 0.2])
 	# the ground (views=ground): a tank parked on a graded street, from low and close, from the side and from above
 	if _args().get("views", "") == "ground":
 		views = []

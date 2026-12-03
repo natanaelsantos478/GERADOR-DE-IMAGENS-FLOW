@@ -41,6 +41,14 @@ var fitted := 0
 var modded := 0              # buildings dressed with facade modules
 var mod_spots := []          # a corner of the first such buildings (test pictures)
 const MOD_INSET := 0.5       # the core wall steps this far back behind facade modules
+const PHOTO_DIR := "res://assets/buildings/telhados_foto"
+var photos: Array = []       # roof pictures cut from the satellite photo: [{L, W, flat, col}], index = layer
+var use_photos := true
+var _photo_bins := {}        # [flat, proportion step, rich] -> photo indices (a building looks only at its own and next steps)
+var wealth := 0.5            # how well-off the region is, 0..1 (battle.json "wealth"): the share of clean, well-kept roofs
+const RICH_KINDS := {"house": 0.15, "detached": 0.2, "villa": 0.3, "hotel": 0.2, "office": 0.15, "commercial": 0.1,
+	"retail": 0.05, "university": 0.1, "industrial": -0.25, "warehouse": -0.25, "garage": -0.2, "garages": -0.2,
+	"shed": -0.3, "service": -0.15, "construction": -0.3}
 
 
 func build_all(world: Dictionary, t: Terrain3D) -> void:
@@ -49,6 +57,18 @@ func build_all(world: Dictionary, t: Terrain3D) -> void:
 	_mat.shader = load("res://shaders/building.gdshader")
 	_mat.set_shader_parameter("alb", load("res://assets/buildings/building_alb.png"))
 	_mat.set_shader_parameter("nrm", load("res://assets/buildings/building_nrm.png"))
+	if use_photos and ResourceLoader.exists(PHOTO_DIR + ".png") and FileAccess.file_exists(PHOTO_DIR + ".json"):
+		var idx = JSON.parse_string(FileAccess.get_file_as_string(PHOTO_DIR + ".json"))
+		if typeof(idx) == TYPE_ARRAY:
+			photos = idx
+			for i in photos.size():
+				var e: Dictionary = photos[i]
+				var key := Vector3i(1 if e.flat else 0, int(round(log(float(e.L) / float(e.W)) / 0.25)), 1 if e.get("rich", false) else 0)
+				if not _photo_bins.has(key):
+					_photo_bins[key] = []
+				_photo_bins[key].append(i)
+			_mat.set_shader_parameter("roof_photo", load(PHOTO_DIR + ".png"))
+		print("ROOF PHOTOS ", photos.size())
 	if use_models:
 		models = BuildingModels.new()
 		models.region = BuildingModels.region_at(lat, lon)
@@ -468,6 +488,8 @@ func _building(b: Dictionary) -> void:
 	rb.wall_col = Color(0, col.g, col.b, col.a)
 	rb.base = base
 	var f := RoofBuilder.frame(pts)
+	rb.frame_f = f
+	rb.photo = _roof_photo(b, roof, f, roof_col)
 	var pitch: float = spec.pitch
 	match roof:
 		"gable":
@@ -498,7 +520,10 @@ func _building(b: Dictionary) -> void:
 					if nrm.y < 0.0:
 						nrm = -nrm
 					var L := a.distance_to(bb)
-					_tri(st, [A, B, apex], [Vector2(0, 0), Vector2(L, 0), Vector2(L * 0.5, A.distance_to(apex))], Vector2(layer, -1.0), roof_col, nrm)
+					if rb.photo >= 0:
+						_tri(st, [A, B, apex], [RoofBuilder.photo_uv(f, A), RoofBuilder.photo_uv(f, B), RoofBuilder.photo_uv(f, apex)], Vector2(100 + rb.photo, -1.0), roof_col, nrm)
+					else:
+						_tri(st, [A, B, apex], [Vector2(0, 0), Vector2(L, 0), Vector2(L * 0.5, A.distance_to(apex))], Vector2(layer, -1.0), roof_col, nrm)
 		_:
 			# flat (laje): white membrane / green / gravel-bitumen inside a 60 cm parapet
 			if layer in [Roof.SLATE, Roof.TILES]:
@@ -509,9 +534,46 @@ func _building(b: Dictionary) -> void:
 				var uvs := []
 				for q in [pts[poly[k]], pts[poly[k + 1]], pts[poly[k + 2]]]:
 					vs.append(Vector3(q.x, eave + 0.05, q.y))
-					uvs.append(q)
-				_tri(st, vs, uvs, Vector2(layer, -1.0), roof_col, Vector3.UP)
+					uvs.append(RoofBuilder.photo_uv(f, vs[-1]) if rb.photo >= 0 else q)
+				_tri(st, vs, uvs, Vector2(100 + rb.photo if rb.photo >= 0 else layer, -1.0), roof_col, Vector3.UP)
 	count += 1
+
+
+## The roof picture for a building, by rule: a flat roof gets a flat one, a pitched roof a pitched one; then the closest
+## proportions (long / short side), size and, when the photo of this roof gave its colour, the closest colour. One of
+## the five best by the building's id, so a row of equal houses does not repeat one picture. -1: none fits.
+## Clean or worn: the richer the region (wealth), the more buildings get a clean roof from well-off places; houses,
+## hotels and offices more often, sheds, garages and industry less. Which ones, is fixed by the building's id.
+func _roof_photo(b: Dictionary, roof: String, f: Array, roof_col: Color) -> int:
+	if photos.is_empty() or f.is_empty():
+		return -1
+	var flat := roof == "flat"
+	var L: float = f[3] * 2.0
+	var W: float = maxf(f[4] * 2.0, 1.0)
+	var best := []
+	var step := int(round(log(L / W) / 0.25))
+	var w := clampf(wealth + float(RICH_KINDS.get(String(b.get("kind", "yes")), 0.0)), 0.0, 1.0)
+	var rich := float(absi(hash(str(b.get("id", 0)) + "r")) % 1000) / 1000.0 < w
+	var near := []
+	for sv in ([1, 0] if rich else [0, 1]):
+		for d in [0, -1, 1, -2, 2]:
+			near.append_array(_photo_bins.get(Vector3i(1 if flat else 0, step + d, sv), []))
+			if near.size() >= 12:
+				break
+		if not near.is_empty():
+			break
+	for i in near:
+		var e: Dictionary = photos[i]
+		var sc := absf(log((L / W) / (float(e.L) / float(e.W)))) * 2.0 + absf(log(L / float(e.L))) * 0.6
+		if roof_col.a > 0.5:
+			var c: Array = e.col
+			sc += Vector3(roof_col.r - c[0], roof_col.g - c[1], roof_col.b - c[2]).length() * 3.0
+		best.append([sc, i])
+	if best.is_empty():
+		return -1
+	best.sort_custom(func(x, y): return x[0] < y[0])
+	var k := absi(hash(b.get("id", 0))) % mini(5, best.size())
+	return best[k][1]
 
 
 ## An artist model in place of the procedural house when one fits the footprint (see BuildingModels).
