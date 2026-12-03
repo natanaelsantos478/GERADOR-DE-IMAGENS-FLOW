@@ -26,14 +26,20 @@ func create(parent: Node3D) -> Terrain3D:
 	return terrain
 
 
-func import_pack(pack: BattlePack) -> void:
+func import_pack(pack: BattlePack, world := {}) -> void:
 	terrain.vertex_spacing = pack.span_m / GRID
 	var h := pack.height.duplicate() as Image
 	h.resize(GRID, GRID, Image.INTERPOLATE_CUBIC)
+	var half := pack.span_m * 0.5
+	RoadField.paved_n = 0
+	if not world.is_empty():
+		# streets cut into the relief: one ground under roads, sidewalks, grass and tanks
+		var hd := h.get_data().to_float32_array()
+		RoadField.grade(hd, GRID, terrain.vertex_spacing, -half, world)
+		h = Image.create_from_data(GRID, GRID, false, Image.FORMAT_RF, hd.to_byte_array())
 	var ctrl := _control_map(pack.cover)
 	var col := pack.tint.duplicate() as Image
 	col.resize(GRID, GRID, Image.INTERPOLATE_BILINEAR)
-	var half := pack.span_m * 0.5
 	terrain.data.import_images([h, ctrl, col], Vector3(-half, 0.0, -half), 0.0, 1.0)
 
 

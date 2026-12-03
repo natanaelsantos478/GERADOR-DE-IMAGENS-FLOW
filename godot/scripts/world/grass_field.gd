@@ -128,6 +128,8 @@ func _build(c: Vector2i, dense: bool) -> void:
 			var tone: Color = _tone.get(int(lc.x), Color(0, 0, 0, 0))
 			if tone.a <= 0.0 or rng.randf() > tone.a * (0.35 + 0.65 * lc.y):
 				continue
+			if RoadField.is_paved(x, z):
+				continue
 			var y := terrain.data.get_height(Vector3(x, 0, z))
 			if is_nan(y):
 				continue

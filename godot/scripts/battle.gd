@@ -59,7 +59,8 @@ func _ready() -> void:
 	await _step(ls, "Construindo o terreno", 0.25)
 	var tb := TerrainBuilder.new()
 	terrain = tb.create(self)
-	tb.import_pack(pack)
+	var world := pack.load_world()
+	tb.import_pack(pack, {} if _debug_flags.has("city") or _debug_flags.has("grade") else world)
 	await _step(ls, "Materiais do solo", 0.55)
 	tb.set_textures()
 	var water := WaterField.new()
@@ -78,7 +79,6 @@ func _ready() -> void:
 	rig.place(_start, 35.0, 28.0)
 
 	await _step(ls, "Estradas e construções", 0.62)
-	var world := pack.load_world()
 	if not _debug_flags.has("city"):
 		# bridges first: their embankments change the terrain that roads and houses sit on
 		var bridges := BridgeField.new()
@@ -211,6 +211,23 @@ func _open_direction(p: Vector3) -> Vector3:
 	return best
 
 
+## The centre of a graded street near p (paved a few metres around), INF when none within 600 m.
+func _street_near(p: Vector3) -> Vector3:
+	for r in range(0, 600, 6):
+		for k in maxi(1, r / 3):
+			var a := TAU * k / maxi(1, r / 3)
+			var q := Vector3(p.x + cos(a) * r, 0, p.z + sin(a) * r)
+			var ok := true
+			for o in [Vector2(8, 0), Vector2(-8, 0), Vector2(0, 8), Vector2(0, -8)]:
+				if not RoadField.is_paved(q.x + o.x, q.z + o.y):
+					ok = false
+					break
+			if ok:
+				q.y = terrain.data.get_height(q)
+				return q
+	return Vector3.INF
+
+
 func _step(ls: LoadingScreen, text: String, p: float) -> void:
 	ls.show_step(text, p)
 	await get_tree().process_frame
@@ -312,7 +329,25 @@ func _take_shots() -> void:
 	views = [] if (only_rag or only_ai or only_film) else (combat_views if only_combat else combat_views + views)
 	if _args().get("views", "") == "buildings":
 		views = mod_views
+	# the ground (views=ground): a tank parked on a graded street, from low and close, from the side and from above
+	if _args().get("views", "") == "ground":
+		views = []
+		var st := _street_near(combat.squads[0].centre())
+		if st != Vector3.INF:
+			views = [["20_rua_tanque", st, 20.0, 9.0, 0.06], ["21_rua_tanque_lado", st, 110.0, 6.0, 0.1],
+				["22_rua_perto", st, 200.0, 4.0, 0.25], ["23_rua_alto", st, 20.0, 45.0, 0.0]]
+		# and a city street east of the park
+		var av := _street_near(combat.squads[0].centre() + Vector3(900, 0, 300))
+		if av != Vector3.INF:
+			views.append_array([["24_avenida_tanque", av, 20.0, 9.0, 0.06], ["25_avenida_lado", av, 110.0, 6.0, 0.1],
+				["26_avenida_alto", av, 20.0, 45.0, 0.0]])
 	for v in views:
+		if String(v[0]).begins_with("2") and not combat.tanks.is_empty():
+			var tk: Tank = combat.tanks[0]
+			tk.ai = false
+			tk.goal_override = Vector3.INF
+			tk.global_position = v[1]
+			tk.settle()
 		if v[0] == "11_tiroteio":
 			v[1] = combat.squads[0].centre().lerp(combat.squads[1].centre(), 0.5)
 		elif v[0] == "12_morteiro":
