@@ -25,10 +25,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 150
     env:
       SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
       COUNT: ${{ inputs.count }}
+      RAW: /tmp/predios_raw
       BLENDER_URL: https://download.blender.org/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz
     steps:
       - name: Check the Sketchfab key
@@ -50,8 +51,21 @@ jobs:
           mkdir -p /tmp/blender && tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
           /tmp/blender/blender --version | head -1
 
+      # models fetched by earlier runs: Sketchfab allows only so many downloads, a run fetches only what is new
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/predios_raw
+          key: predios-raw-${{ github.run_id }}
+          restore-keys: predios-raw-
+
       - name: Find and download
         run: python3 tools/models/predios/buscar_predios.py /tmp/predios
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: /tmp/predios_raw
+          key: predios-raw-${{ github.run_id }}
 
       - name: Prepare in Blender (one session per model, 3 at a time)
         run: |
@@ -71,6 +85,8 @@ jobs:
 
       - name: Commit the game-ready models
         run: |
+          # nothing fetched at all (download allowance used up and an empty cache): keep the committed models
+          if [ "$(python3 -c "import json;print(len(json.load(open('/tmp/predios/list.json'))))")" = 0 ]; then echo "no models"; exit 0; fi
           git config user.name "models-bot"
           git config user.email "models-bot@users.noreply.github.com"
           git lfs install --local

@@ -200,26 +200,69 @@ def download(uid, dst):
 APPROVED = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'aprovados.json')
 
 
+# Files already fetched are kept between runs (GitHub cache) so a run only downloads what is new: Sketchfab allows an
+# account a limited number of downloads, and the first refusal (429) stops the downloads for the rest of the run.
+RAW = os.environ.get('RAW') or os.path.join(OUT, 'raw')
+blocked = False
+
+
+def cached(uid):
+    """Path of the cached model file of uid (glb, or the .gltf inside its folder), or None."""
+    if os.path.exists(os.path.join(RAW, uid + '.glb')):
+        return os.path.join(RAW, uid + '.glb')
+    for root, _, files in os.walk(os.path.join(RAW, uid + '_gltf')):
+        for f in files:
+            if f.endswith('.gltf'):
+                return os.path.join(root, f)
+    return None
+
+
 def fetch(uid, region, kind, picked):
     """Licence check and download of one model; True when it was added to picked."""
-    info = json.loads(get(f'https://api.sketchfab.com/v3/models/{uid}'))
+    global blocked
+    os.makedirs(RAW, exist_ok=True)
+    meta = os.path.join(RAW, uid + '.json')
+    if os.path.exists(meta):
+        info = json.load(open(meta, encoding='utf-8'))
+    else:
+        if blocked:
+            return False
+        info = json.loads(get(f'https://api.sketchfab.com/v3/models/{uid}'))
     lic = (info.get('license') or {})
     if not any(lic.get('label', '').startswith(x) for x in OK_LICENCES) or 'NonCommercial' in lic.get('label', ''):
         return False
+    src = cached(uid)
+    if not src:
+        if blocked:
+            return False
+        try:
+            # no waiting on a refusal: the download allowance comes back hours later, not minutes
+            d = json.loads(get(f'https://api.sketchfab.com/v3/models/{uid}/download',
+                               {'Authorization': f'Token {TOKEN}'}, tries=1))
+            if (d.get('glb') or {}).get('url'):
+                open(os.path.join(RAW, uid + '.glb'), 'wb').write(get(d['glb']['url']))
+            elif (d.get('gltf') or {}).get('url'):
+                zipfile.ZipFile(io.BytesIO(get(d['gltf']['url']))).extractall(os.path.join(RAW, uid + '_gltf'))
+        except Exception as ex:
+            if getattr(ex, 'code', 0) == 429:
+                blocked = True
+                print('BLOCKED: download allowance used up, going on with the models already fetched', flush=True)
+            else:
+                print('FAIL', uid, ex, flush=True)
+            return False
+        src = cached(uid)
+        if not src:
+            return False
+        json.dump(info, open(meta, 'w', encoding='utf-8'))
+        print('GOT', uid, (info.get('name') or '')[:60], flush=True)
+        time.sleep(3)
     n = sum(1 for e in picked.values() if e['region'] == region and e['kind'] == kind) + 1
     mid = f'{region}_{kind}_{n:03d}'
-    try:
-        if not download(uid, os.path.join(OUT, mid + '.glb')):
-            return False
-    except Exception as ex:
-        print('FAIL', mid, uid, ex, flush=True)
-        return False
+    open(os.path.join(OUT, mid + '.path'), 'w').write(src)
     picked[mid] = {'uid': uid, 'kind': kind, 'region': region, 'title': info.get('name'),
                    'author': (info.get('user') or {}).get('displayName') or (info.get('user') or {}).get('username'),
                    'url': info.get('viewerUrl'), 'license': lic.get('label'), 'license_url': lic.get('url'),
                    'faces': info.get('faceCount')}
-    print('GOT', mid, (info.get('name') or '')[:60], flush=True)
-    time.sleep(3)
     return True
 
 
@@ -231,7 +274,8 @@ def main():
         for uid, e in json.load(open(APPROVED, encoding='utf-8')).items():
             fetch(uid, e['region'], e['kind'], picked)
         json.dump(picked, open(os.path.join(OUT, 'list.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        print('TOTAL', len(picked), flush=True)
+        print('TOTAL', len(picked), 'of', len(json.load(open(APPROVED, encoding='utf-8'))),
+              '(the rest on a later run)' if blocked else '', flush=True)
         return
     total = sum(q for kinds in STYLES.values() for q, _ in kinds.values())
     scale = COUNT / total
