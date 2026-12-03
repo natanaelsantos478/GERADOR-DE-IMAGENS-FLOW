@@ -229,7 +229,24 @@ def fetch(uid, region, kind, picked):
     else:
         if blocked:
             return False
-        info = json.loads(get(f'https://api.sketchfab.com/v3/models/{uid}'))
+        try:
+            info = None
+            while info is None:
+                try:
+                    info = json.loads(get(f'https://api.sketchfab.com/v3/models/{uid}',
+                                          {'Authorization': f'Token {TOKENS[0]}'}, tries=2))
+                except urllib.error.HTTPError as ex:
+                    if ex.code != 429 or len(TOKENS) < 2:
+                        raise
+                    TOKENS.pop(0)
+                    print('ACCOUNT refused, next account', flush=True)
+        except Exception as ex:
+            if getattr(ex, 'code', 0) == 429:
+                blocked = True
+                print('BLOCKED: request allowance used up, going on with the models already fetched', flush=True)
+            else:
+                print('FAIL', uid, ex, flush=True)
+            return False
     lic = (info.get('license') or {})
     if not any(lic.get('label', '').startswith(x) for x in OK_LICENCES) or 'NonCommercial' in lic.get('label', ''):
         return False
