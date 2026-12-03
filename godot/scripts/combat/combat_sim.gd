@@ -31,6 +31,8 @@ var events: Array[String] = []
 var _next_heli := [25.0, 40.0]
 var _next_jet := [50.0, 70.0]
 # turn that puts each model's nose on +Z
+# tank models per side, one entry per vehicle, as the squads on the strategy map have them (battle.gd fills it)
+var armour: Array = []
 var yaw_fix := {"attack_heli": 0.0, "fighter_f16": 0.0, "fighter_su35": 0.0}
 
 
@@ -61,12 +63,15 @@ func setup(t: Terrain3D, camera_rig: CameraRig, start: Vector3, toward: Vector3,
 		squads.append(_spawn(1, "Pelotão russo", "res://assets/soldiers/nsoldier_ru.glb", enemy_pos, -dir))
 	selected = squads[0]
 	for i in 2:
-		for k in (2 if many else 1):
+		var models: Array = armour[i] if armour.size() == 2 and not armour[i].is_empty() else ["", ""].slice(0, 2 if many else 1)
+		for k in models.size():
 			var tk := Tank.new()
 			add_child(tk)
-			tk.setup(i, self)
+			tk.setup(i, self, models[k])
 			var f: Vector3 = dir if i == 0 else -dir
 			var side_off := (30.0 if k == 0 else -30.0) if many else 24.0
+			if models.size() > 2:
+				side_off = (k - (models.size() - 1) * 0.5) * 22.0
 			var at: Vector3 = (start if i == 0 else enemy_pos) + f.cross(Vector3.UP) * side_off - f * (35.0 if many else 10.0)
 			at.y = terrain.data.get_height(at)
 			tk.global_position = at

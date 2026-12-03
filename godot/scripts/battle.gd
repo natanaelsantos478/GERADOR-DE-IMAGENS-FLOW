@@ -144,6 +144,7 @@ func _ready() -> void:
 	combat = CombatSim.new()
 	add_child(combat)
 	combat.buildings = _buildings
+	combat.armour = _armour()
 	var sides := _sides_from_args()
 	if sides.is_empty():
 		var site := _battle_site(world, trees)
@@ -232,6 +233,30 @@ func _step(ls: LoadingScreen, text: String, p: float) -> void:
 	ls.show_step(text, p)
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+
+## Tank models of each side, one per vehicle, from the squads the strategy game wrote into battle.json
+## (TacticalBattleInput, docs/BATALHA_GODOT.md §3): a squad of kind "mbt" brings "models" (one id per vehicle,
+## resolved by the strategy map exactly as it shows them) or a single "modelId" for all its vehicles.
+## --tanks "mbt_a,mbt_b;mbt_c" sets them by hand for tests.
+func _armour() -> Array:
+	var out := [[], []]
+	var arg: String = _args().get("tanks", "")
+	if arg != "":
+		var halves := arg.split(";")
+		for i in mini(2, halves.size()):
+			out[i] = Array(halves[i].split(",", false))
+		return out
+	var sides: Array = pack.meta.get("battle", {}).get("sides", [])
+	for i in mini(2, sides.size()):
+		for sq in sides[i].get("squads", []):
+			if sq.get("kind", "") != "mbt":
+				continue
+			var n := int(sq.get("count", 1))
+			var models: Array = sq.get("models", [])
+			for k in n:
+				out[i].append(String(models[k]) if k < models.size() else String(sq.get("modelId", "")))
+	return out
 
 
 func _args() -> Dictionary:

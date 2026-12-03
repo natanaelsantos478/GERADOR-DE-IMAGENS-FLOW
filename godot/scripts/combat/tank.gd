@@ -7,11 +7,15 @@ extends Node3D
 
 const KEEP := 80.0        # an AI tank does not drive closer than this to the enemy
 const SPEED := 6.0        # m/s, ordered moves and direct driving
-# real tanks per side (assets/vehicles/sf, built in the cloud): [model id, length m, yaw so the gun points to +Z]
-const MODELS := [
-	[["mbt_leopard2", 10.9, PI], ["mbt_m1abrams", 9.8, 0.0]],     # NATO
-	[["mbt_t72", 9.5, PI], ["mbt_t90", 9.6, PI]],                 # Russia
-]
+# real tanks (assets/vehicles/sf): model id -> [length m, yaw so the gun points to +Z, name]. The model of each tank is
+# the one its squad has on the strategy map (battle.json); DEFAULT only when the pack names none.
+const SPECS := {
+	"mbt_leopard2": [10.97, PI, "Leopard 2"], "mbt_m1abrams": [9.83, 0.0, "Abrams"],
+	"mbt_challenger2": [11.55, 0.0, "Challenger 2"], "mbt_leclerc": [9.87, PI, "Leclerc"],
+	"mbt_merkava": [9.04, 0.0, "Merkava"], "mbt_strv103": [9.0, 0.0, "Strv 103"],
+	"mbt_t72": [9.53, PI, "T-72"], "mbt_t90": [9.63, PI, "T-90"], "mbt_type99": [11.0, 0.0, "Type 99"],
+}
+const DEFAULT := ["mbt_leopard2", "mbt_t72"]
 
 var side := 0
 var sim: CombatSim
@@ -27,21 +31,24 @@ var _model: Node3D
 var _turret: Node3D
 var _gun: Node3D                    # child of the turret, pitches about the trunnion
 var _muzzle_local := Vector3.ZERO   # gun tip in the gun's own space
+var _hull_pitch := 0.0             # gun elevation of a turretless tank: the whole vehicle tilts (rad, + up)
 var _raise := 1.0                   # +rotation.x raises the gun (-1 when the barrel runs along +Z)
 var _cool := 4.0
 var _mg := 2.0
 var _length := 9.5
 
 
-func setup(s: int, world: CombatSim) -> void:
+func setup(s: int, world: CombatSim, model_id := "") -> void:
 	side = s
 	sim = world
-	var pick: Array = MODELS[s][randi() % MODELS[s].size()]
-	var path := "res://assets/vehicles/sf/%s.glb" % pick[0]
+	if not SPECS.has(model_id):
+		model_id = DEFAULT[s]
+	var spec: Array = SPECS[model_id]
+	var path := "res://assets/vehicles/sf/%s.glb" % model_id
 	if ResourceLoader.exists(path):
-		_model = WarModel.make(path, pick[1], pick[2], Color.WHITE, true)
-		_length = pick[1]
-		label = {"mbt_leopard2": "Leopard 2", "mbt_m1abrams": "Abrams", "mbt_t72": "T-72", "mbt_t90": "T-90"}[pick[0]]
+		_model = WarModel.make(path, spec[0], spec[1], Color.WHITE, true)
+		_length = spec[0]
+		label = spec[2]
 	else:
 		_model = WarModel.make("res://assets/vehicles/near_mbt.glb", 8.5, 0.0,
 			Color(0.28, 0.33, 0.2) if s == 0 else Color(0.2, 0.22, 0.14))
@@ -83,7 +90,7 @@ func settle() -> void:
 	if is_nan(hf) or is_nan(hb) or is_nan(hr) or is_nan(hlf) or is_nan(hc):
 		return
 	global_position.y = maxf(hc, (hf + hb + hr + hlf) * 0.25)
-	_model.rotation.x = -atan2(hf - hb, hl * 2.0)
+	_model.rotation.x = -atan2(hf - hb, hl * 2.0) - _hull_pitch
 	_model.rotation.z = atan2(hr - hlf, 3.4)
 
 
@@ -160,6 +167,7 @@ func _physics_process(dt: float) -> void:
 		var want := atan2(to.x, to.z)
 		rotation.y = rotate_toward(rotation.y, want, dt * 0.5)
 		turned = absf(angle_difference(rotation.y, want)) < 0.1
+		_lay_hull(aim + Vector3(0, 1.4, 0), dt * 0.25)
 	else:
 		turned = absf(angle_difference(rotation.y, atan2(to.x, to.z))) < 0.15
 	var muzzle := _muzzle(to)
@@ -183,11 +191,21 @@ func _lay_gun(target: Vector3, step: float) -> void:
 	_gun.rotation.x = rotate_toward(_gun.rotation.x, want * _raise, step)
 
 
+## A tank without a turret (Strv 103) lays its gun by tilting the whole vehicle on its suspension: -10 to +12 degrees.
+func _lay_hull(target: Vector3, step: float) -> void:
+	if _turret or not _model:
+		return
+	var d := target - (global_position + Vector3(0, 2.0, 0))
+	var want := clampf(atan2(d.y, maxf(Vector2(d.x, d.z).length(), 1.0)), deg_to_rad(-10.0), deg_to_rad(12.0))
+	_hull_pitch = rotate_toward(_hull_pitch, want, step)
+
+
 ## Where the shell leaves: the gun's tip when the model has a gun, otherwise a point ahead of the turret.
 func _muzzle(dir: Vector3) -> Vector3:
 	if _gun:
 		return _gun.global_transform * _muzzle_local
-	return global_position + dir.normalized() * 5.0 + Vector3(0, 2.4, 0)
+	var lift := tan(_hull_pitch) * 5.0
+	return global_position + dir.normalized() * 5.0 + Vector3(0, 2.4 + lift, 0)
 
 
 func _machine_gun(muzzle: Vector3, man: Soldier, to: Vector3) -> void:
@@ -217,6 +235,8 @@ func _direct(dt: float) -> void:
 	if _turret:
 		_turret.rotation.y = rotate_toward(_turret.rotation.y, atan2(to.x, to.z) - rotation.y, dt * 1.2)
 		_lay_gun(aim_point, dt * 0.6)
+	else:
+		_lay_hull(aim_point, dt * 0.4)
 	if fire_request and _cool <= 0.0:
 		fire_request = false
 		_cool = 4.0
