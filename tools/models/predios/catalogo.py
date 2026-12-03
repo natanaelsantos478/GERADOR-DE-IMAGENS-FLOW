@@ -14,7 +14,14 @@ for mid in sorted(lst):
     meta = os.path.join(BUILT, mid + '.json')
     if not (os.path.exists(meta) and os.path.exists(os.path.join(BUILT, mid + '.glb'))):
         continue
-    m = json.load(open(meta))
+    try:
+        m = json.load(open(meta))
+    except ValueError:
+        # Blender cut off by its time limit while writing: the model is left out, the others go on
+        print('BROKEN', mid, flush=True)
+        os.remove(meta)
+        os.remove(os.path.join(BUILT, mid + '.glb'))
+        continue
     os.remove(meta)
     m['region'] = lst[mid].get('region', 'north_america')
     cat[mid] = m
