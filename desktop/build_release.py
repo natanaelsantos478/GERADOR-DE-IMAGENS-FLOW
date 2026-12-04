@@ -72,6 +72,8 @@ def main():
     copy(ROOT/"desktop"/"server.mjs",PAYLOAD/"desktop"/"server.mjs")
     for pattern in ("*.py", "*.mjs"):
         for p in (ROOT/"tools"/"godot").glob(pattern):copy(p,PAYLOAD/"tools"/"godot"/p.name)
+    # O gerador de mapas lê as cores do chão direto destes PNG (fora do PCK).
+    for p in (ROOT/"godot"/"assets"/"ground").glob("*_alb_ht.png"):copy(p,PAYLOAD/"godot"/"assets"/"ground"/p.name)
     for name in ("@mapbox/vector-tile", "@mapbox/point-geometry", "pbf"):
         copytree(ROOT/"node_modules"/name,PAYLOAD/"node_modules"/name)
     package_python()
