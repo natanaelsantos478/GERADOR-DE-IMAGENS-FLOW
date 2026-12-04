@@ -1,0 +1,285 @@
+Building and house models: Sketchfab, licences CC Attribution 4.0 / CC0. Each model, its author and
+licence are listed in tools/models/model_credits.json under "building:<id>".
+
+africa_apartment_001: "Three-Storey Block of Flats — Furnished Compound" by Iam_thearchitect (CC Attribution) https://sketchfab.com/3d-models/three-storey-block-of-flats-furnished-compound-03a2e9a8f7c442e6a01bd8501c7ba1b6
+africa_civic_001: "Al-Aqsa Mosque" by zainab.abbas297 (CC Attribution) https://sketchfab.com/3d-models/al-aqsa-mosque-c36d0b8e97e3400e86b42c916f58b46c
+africa_house_001: "Hut African" by Aziz.Sisi.Akafomo (CC Attribution) https://sketchfab.com/3d-models/hut-african-a8163e0d0c7f4174a87484d1b655bf62
+africa_house_002: "Hut with Thatched Pointed Roof" by rhcreations (CC Attribution) https://sketchfab.com/3d-models/hut-with-thatched-pointed-roof-f1bfdb0889564acd837bc95e8472c70b
+africa_house_003: "traditional round thatched hut" by Tarun.Teja (CC Attribution) https://sketchfab.com/3d-models/traditional-round-thatched-hut-7541d7149731479f815b6da88d192e82
+africa_house_004: "Hut_Itezhi_tezhi_Zambia" by bshinabery (CC Attribution) https://sketchfab.com/3d-models/hut-itezhi-tezhi-zambia-3cc6793004fd4bb2a7e602b50e19bfd5
+africa_house_005: "Mud Hut" by rhcreations (CC Attribution) https://sketchfab.com/3d-models/mud-hut-033e9356487346dabbf2ac61134bf236
+africa_house_006: "Two-Storey Duplex — Furnished Compound" by Iam_thearchitect (CC Attribution) https://sketchfab.com/3d-models/two-storey-duplex-furnished-compound-1dd21bff666544668cf1e8cd817532d0
+africa_house_007: "FaceMeIFaceYouCompound-HouseOnly" by Iam_thearchitect (CC Attribution) https://sketchfab.com/3d-models/facemeifaceyoucompound-houseonly-a5f32a4588ae4ba08c6b37d3c0dbe6f0
+africa_house_008: "Maison dakaroise" by gamehubgamehubsenegal (CC Attribution) https://sketchfab.com/3d-models/maison-dakaroise-663840e953c04ed99cda2cd372edbc34
+africa_shop_001: "Old Shack" by Myjato (CC Attribution) https://sketchfab.com/3d-models/old-shack-4698d6d9b2c444dca5cc78637e0dfd90
+africa_warehouse_001: "workshop - Kashitu - Zambia" by Lokos.o (CC Attribution) https://sketchfab.com/3d-models/workshop-kashitu-zambia-e6fd2187d3774c76873880c8df604e5f
+east_asia_apartment_001: "Hong Kong H-type Residential Building" by businessyuen (CC Attribution) https://sketchfab.com/3d-models/hong-kong-h-type-residential-building-55afb2fde05c460b8a60ac7f48bee098
+east_asia_apartment_002: "Chung cư Bàu Cát 2 (Bau Cat 2 Apartment)" by Dave Love SketchFab (CC Attribution) https://sketchfab.com/3d-models/chung-cu-bau-cat-2-bau-cat-2-apartment-56fed4ab37084fbfaaff6beaddf71a15
+east_asia_apartment_003: "Golden Phoenix Hotel - Context Model" by Michael Neil Gow (CC Attribution) https://sketchfab.com/3d-models/golden-phoenix-hotel-context-model-16886edefad04f168262aca9b8df3755
+east_asia_civic_001: "China & Russia school building 1" by benjamintang2012 (CC Attribution) https://sketchfab.com/3d-models/china-russia-school-building-1-04e08de325814230824b2c34460c198e
+east_asia_house_001: "ISAN THAI HOUSE HERNKEAY" by suchartstudio (CC Attribution) https://sketchfab.com/3d-models/isan-thai-house-hernkeay-fc28f1e1b5ac45e4803cd0f7642da0ab
+east_asia_house_002: "Asian House Style | Part 1" by elvrbyx (CC Attribution) https://sketchfab.com/3d-models/asian-house-style-part-1-903e7b4e587041d380140546d1a73fa9
+east_asia_house_003: "Isan-house" by NontUdon (CC Attribution) https://sketchfab.com/3d-models/isan-house-e020a9260ab94d8d9ee63c9e1ef2fa6e
+east_asia_office_001: "Singapore Office Skyscraper [FREE]" by 99.Miles (CC Attribution) https://sketchfab.com/3d-models/singapore-office-skyscraper-free-2305f0fe03ba44229a1f768dcb48bd8f
+east_asia_office_002: "Bank of China Tower" by Raise3D (CC Attribution) https://sketchfab.com/3d-models/bank-of-china-tower-b99aa9bd3f574287bfb3e208705752de
+east_asia_office_003: "Y Tower - Context Model" by Michael Neil Gow (CC Attribution) https://sketchfab.com/3d-models/y-tower-context-model-79db29f456da4a38b11534de440623b5
+east_asia_office_004: "Ramon Magsaysay Building" by rolandobacon (CC Attribution) https://sketchfab.com/3d-models/ramon-magsaysay-building-e244e17eea144fc585b40a873c2a1bbd
+east_asia_shop_001: "Asian Shop 3" by abhayexe (CC Attribution) https://sketchfab.com/3d-models/asian-shop-3-394c12734ffd449db984f2ac6a72aa62
+east_asia_shop_002: "Japanese Shop 2" by Christian Camelo (CC Attribution) https://sketchfab.com/3d-models/japanese-shop-2-f8548acffc8747718037ad5ae5f724f8
+east_asia_shop_003: "Japanese Shop 3" by Christian Camelo (CC Attribution) https://sketchfab.com/3d-models/japanese-shop-3-b8c9864f973a491fbfdc6dc0c96ed58e
+east_asia_skyscraper_001: "Shanghai Tower" by NanoRay (CC Attribution) https://sketchfab.com/3d-models/shanghai-tower-e24fd5a66bbb4faaa7a8e26d3e7478fa
+east_asia_skyscraper_003: "Lotte World Tower" by NanoRay (CC Attribution) https://sketchfab.com/3d-models/lotte-world-tower-a1fffe81ef5b419a92e423f59cd32f10
+eastern_europe_apartment_002: "Old Soviet Apartment Building" by dimmeyster (CC Attribution) https://sketchfab.com/3d-models/old-soviet-apartment-building-a546c0af8c184b1da4de1b547097f7a3
+eastern_europe_apartment_004: "Soviet Panel Building" by input_render.png (CC Attribution) https://sketchfab.com/3d-models/soviet-panel-building-54501c691e25441ca2894f3c15227a1b
+eastern_europe_apartment_006: "Gostinka building" by Randonavt (CC Attribution) https://sketchfab.com/3d-models/gostinka-building-658999e93f934257bd987b178c1d272b
+eastern_europe_apartment_007: "Enterable Panel House" by C01L3D (CC Attribution) https://sketchfab.com/3d-models/enterable-panel-house-22a08dc43c1c4888ad8d33b7d2e69e81
+eastern_europe_apartment_009: "Ussr House 211 2 seria" by VovaRice (CC Attribution) https://sketchfab.com/3d-models/ussr-house-211-2-seria-de270c2526874b9d847fbcb4db3e7c44
+eastern_europe_apartment_010: "Building Soviet Post-Soviet | Здание Хрущевка" by SeffUwU (CC Attribution) https://sketchfab.com/3d-models/building-soviet-post-soviet-73344cf4255644bb90d939ef7f62021f
+eastern_europe_apartment_012: "Soviet Residential Building" by Ivan-Kanaev (CC Attribution) https://sketchfab.com/3d-models/soviet-residential-building-476d3e0ab446459992e876ed66cd535f
+eastern_europe_apartment_013: "Small Soviet Apartment Building - Khrushchevka" by AnatolApsik (CC Attribution) https://sketchfab.com/3d-models/small-soviet-apartment-building-khrushchevka-feb9bd78483a4b71a13f3a6327aa0e2b
+eastern_europe_apartment_014: "121-60-25 panel building" by Randonavt (CC Attribution) https://sketchfab.com/3d-models/121-60-25-panel-building-ff12c3fb24c94d908bb9f48227e4b50f
+eastern_europe_apartment_015: "House" by asperwada (CC Attribution) https://sketchfab.com/3d-models/house-629cefa2f3894264a6661a0bb9b5faa1
+eastern_europe_apartment_016: "SOVIET BRUTALIST BUILDING 001" by THOTH NEITH (CC Attribution) https://sketchfab.com/3d-models/soviet-brutalist-building-001-d78b8a2d8b2e4e3fbc54590f4885724f
+eastern_europe_apartment_017: "Khrushchyovka" by I1Frost (CC Attribution) https://sketchfab.com/3d-models/khrushchyovka-ff3c89c5eeb3410bb4ac65bd1d9dac02
+eastern_europe_apartment_018: "Building" by trudellance (CC Attribution) https://sketchfab.com/3d-models/building-8c6ec7b0ea6047229c2419fd3780f146
+eastern_europe_apartment_019: "Soviet building from the Stalin era" by VovaRice (CC Attribution) https://sketchfab.com/3d-models/soviet-building-from-the-stalin-era-2dcb233ae2fb44b089871c2169a09648
+eastern_europe_apartment_022: "T modular building" by Randonavt (CC Attribution) https://sketchfab.com/3d-models/t-modular-building-f34db2588d8f45e0a37937d5bdfbd9a6
+eastern_europe_apartment_023: "APPS-Lux building" by Randonavt (CC Attribution) https://sketchfab.com/3d-models/apps-lux-building-e1cfa687285c4db5a4ab93bfeb75dbc4
+eastern_europe_apartment_024: "T-serie building" by Randonavt (CC Attribution) https://sketchfab.com/3d-models/t-serie-building-af448821659745f6bc98c0d6f6f7f58b
+eastern_europe_apartment_025: "T-22 panel skyscraper" by Randonavt (CC Attribution) https://sketchfab.com/3d-models/t-22-panel-skyscraper-b3a69034400d42108ccb1942f81de885
+eastern_europe_apartment_028: "Romanian / Russian Soviet Block [ NO ROOF ]" by Darky Vip 3D (CC Attribution) https://sketchfab.com/3d-models/romanian-russian-soviet-block-no-roof-551c7699fbf34e5ab0cee83a895168a1
+eastern_europe_apartment_030: "Soviet residential building mid-20th century" by prilukskiy (CC Attribution) https://sketchfab.com/3d-models/soviet-residential-building-mid-20th-century-931caca5dc3f4183b65925237948b6f2
+eastern_europe_civic_001: "Karelian Orthodox Chapel" by andrea.notarstefano (CC Attribution) https://sketchfab.com/3d-models/karelian-orthodox-chapel-0dbc0ad6c0e5447cb817711f2167f76f
+eastern_europe_civic_002: "Soviet school №382, Leningrad" by misnik_evgeniy (CC Attribution) https://sketchfab.com/3d-models/soviet-school-no382-leningrad-5f3cc5f3eeb04d10b6455f4f6d030ea4
+eastern_europe_civic_003: "Sergius of Radonezh chapel" by Igor Kulikov (CC Attribution) https://sketchfab.com/3d-models/sergius-of-radonezh-chapel-86162c86810240a7ab53f325129a2092
+eastern_europe_civic_004: "Soviet School – 3D Model" by dimmeyster (CC Attribution) https://sketchfab.com/3d-models/soviet-school-3d-model-827d4a94d9494a1e822bd362d71de7fc
+eastern_europe_civic_005: "Greek Orthodox Church" by dotaggwp (CC Attribution) https://sketchfab.com/3d-models/greek-orthodox-church-16a421af043c438ca4cca51eb6ebe220
+eastern_europe_house_002: "Soviet summer cottage (Dacha)" by SlagPerch 3D (CC Attribution) https://sketchfab.com/3d-models/soviet-summer-cottage-dacha-b8d2194e53ea400493d3d91eaaa156de
+eastern_europe_house_003: "Wooden house with platband Plaskinino" by trolleway (CC Attribution) https://sketchfab.com/3d-models/wooden-house-with-platband-plaskinino-d2426d49006b42bd889cdbb14bc9d7d5
+eastern_europe_house_004: "Old Russian house" by Yury Misiyuk (CC Attribution) https://sketchfab.com/3d-models/old-russian-house-fe85536dad8e4a27b711a369a29921cf
+eastern_europe_house_005: "Russian Izba - Low-Poly 3D Game Asset" by SergeyLubivui (CC Attribution) https://sketchfab.com/3d-models/russian-izba-low-poly-3d-game-asset-b9b78aa1cf1c495b8f223feecebd661c
+eastern_europe_house_006: "Old house" by Ashkod (CC Attribution) https://sketchfab.com/3d-models/old-house-94af1270d0be4faabf61e3d0dbd875b4
+eastern_europe_house_007: "Brick house" by densul2010 (CC Attribution) https://sketchfab.com/3d-models/brick-house-c5e0584535514be0b96fad71f86bcc53
+eastern_europe_house_008: "Wooden summerhouse" by andrii.iarovyi (CC Attribution) https://sketchfab.com/3d-models/wooden-summerhouse-1dc8180799a940b3a07422a845255f8c
+eastern_europe_house_010: "House Project" by VskulaUA (CC Attribution) https://sketchfab.com/3d-models/house-project-76fe967f2b73454298eafe4ccc62e19b
+eastern_europe_house_011: "Old russian house" by akiprensky (CC Attribution) https://sketchfab.com/3d-models/old-russian-house-857186ff54fd45ae85618c02ddd762c0
+eastern_europe_house_012: "House" by VskulaUA (CC Attribution) https://sketchfab.com/3d-models/house-2e9c3ec585734d489d3782022f645359
+eastern_europe_house_013: "Postsoviet Ukrainian house" by taras.yaremenco (CC Attribution) https://sketchfab.com/3d-models/postsoviet-ukrainian-house-728e3581ff724666bc7b5b3304e441e1
+eastern_europe_house_014: "Modern cottage, finnish style" by SlagPerch 3D (CC Attribution) https://sketchfab.com/3d-models/modern-cottage-finnish-style-f8d052ed3e634e46b6e83c3b2c006a0f
+eastern_europe_house_015: "Old Romanian House" by solid3DDD (CC Attribution) https://sketchfab.com/3d-models/old-romanian-house-8156e332d5a245cab9cf033351000c7f
+eastern_europe_house_016: "Gori, Georgia,  House  Plan B.O." by Lasha Gagnidze (CC Attribution) https://sketchfab.com/3d-models/gori-georgia-house-plan-bo-37f61120fc1d49888a373a43c4e4cc7b
+eastern_europe_shop_001: "Russian Store" by 4telekanal (CC Attribution) https://sketchfab.com/3d-models/russian-store-70c2b4db2969459aa4c8693adb1f1436
+eastern_europe_shop_002: "Simple 90's Kiosk" by Vagabondare (CC Attribution) https://sketchfab.com/3d-models/simple-90s-kiosk-a04e69a838054f7cb39a635943ab9b0d
+eastern_europe_shop_003: "Soviet Kiosk – 3D Model" by dimmeyster (CC Attribution) https://sketchfab.com/3d-models/soviet-kiosk-3d-model-3b85ae768ecd43f394991a1f0027c72c
+eastern_europe_shop_004: ""Monetka" shop" by Den0l_l (CC Attribution) https://sketchfab.com/3d-models/monetka-shop-6251691583354f7baa0ef8e8a91c4ea2
+eastern_europe_skyscraper_001: "Soviet Skyscraper – 3D Model" by dimmeyster (CC Attribution) https://sketchfab.com/3d-models/soviet-skyscraper-3d-model-f8aab947ecee49f98f813399d2ad06fd
+eastern_europe_skyscraper_002: "Hotel Ostriv" by Randonavt (CC Attribution) https://sketchfab.com/3d-models/hotel-ostriv-cdace64eb8fa46a4ac70acbb5c44bc98
+eastern_europe_warehouse_001: "Soviet War Factory" by Allen508 (CC Attribution) https://sketchfab.com/3d-models/soviet-war-factory-2097d96f301a415aa502cd662202cdde
+latin_america_apartment_001: "Edificio 5" by Elbolillo (CC Attribution) https://sketchfab.com/3d-models/edificio-5-3aa4895820e648e9b05d7630e3b787ae
+latin_america_apartment_002: "Sanzio - Predio" by SrMonteiro (CC Attribution) https://sketchfab.com/3d-models/sanzio-predio-0c60bb2de7d4429fa00097b4a769eb0c
+latin_america_apartment_003: "Edificio 3" by Elbolillo (CC Attribution) https://sketchfab.com/3d-models/edificio-3-089d8e3e06fc4d27b9871abe3afc96fa
+latin_america_apartment_004: "Edificio 2" by Elbolillo (CC Attribution) https://sketchfab.com/3d-models/edificio-2-18c05644fb1f4c6d8939b106f8e73f5d
+latin_america_apartment_005: "Edificio 4" by Elbolillo (CC Attribution) https://sketchfab.com/3d-models/edificio-4-4880f38876e44256a19d8e1bc794ed18
+latin_america_apartment_006: "Edificio6" by Elbolillo (CC Attribution) https://sketchfab.com/3d-models/edificio6-3e51037958b64727a4679ac806e56d86
+latin_america_apartment_008: "Edificio doble" by xavi.ar (CC Attribution) https://sketchfab.com/3d-models/edificio-doble-a2eef01a25fe43f49d401f571e604498
+latin_america_apartment_009: "predio de tijolo/ brick building" by jenny_494 (CC Attribution) https://sketchfab.com/3d-models/predio-de-tijolo-brick-building-696194a185724bd0890ffc802e23d48d
+latin_america_apartment_010: "Visconde De Ouro Preto" by SrMonteiro (CC Attribution) https://sketchfab.com/3d-models/visconde-de-ouro-preto-14161ea2528e43caaae8cf4dcb62ceda
+latin_america_apartment_011: "Edificio Mare Nostrum Cuba" by AhmadWalker (CC Attribution) https://sketchfab.com/3d-models/edificio-mare-nostrum-cuba-8358c1ceacd14f189bd2d1a142cccfbb
+latin_america_apartment_012: "A 3D model of an apartment building." by soysascha (CC Attribution) https://sketchfab.com/3d-models/a-3d-model-of-an-apartment-building-4670c2d2946e48a49ee632ea6b74785b
+latin_america_apartment_014: "Edificio Residencial costa" by soysascha (CC Attribution) https://sketchfab.com/3d-models/edificio-residencial-costa-70e3dc921fb24dd0a6ff464186d36578
+latin_america_apartment_015: "Modern multi-story apartment building." by soysascha (CC Attribution) https://sketchfab.com/3d-models/modern-multi-story-apartment-building-99a66c33154a4cc1b0da94d6b594d623
+latin_america_civic_001: "Hospital" by iagoArt3D (CC Attribution) https://sketchfab.com/3d-models/hospital-f91637b01dde4749aafd56ea37fa3b21
+latin_america_civic_002: "Church" by henriqueart_lfv (CC Attribution) https://sketchfab.com/3d-models/church-f2630459fc5c4ef68ca3642f0dac770f
+latin_america_civic_003: "Igreja" by iagoArt3D (CC Attribution) https://sketchfab.com/3d-models/igreja-b1230ac7e2a140bab954bffd3c96d22f
+latin_america_house_001: "Favela brasileira" by iagoArt3D (CC Attribution) https://sketchfab.com/3d-models/favela-brasileira-b9797c38e4e645b39f0cda8c05bebd5f
+latin_america_house_003: "Medival House A" by Allay Design (CC Attribution) https://sketchfab.com/3d-models/medival-house-a-fe6bedc597b348a18e20321a6c3dbdd2
+latin_america_house_004: "Casa del Condominio Viejo Roble" by stefanheitmann (CC Attribution) https://sketchfab.com/3d-models/casa-del-condominio-viejo-roble-fbbb4888e360433fbae93ca90821ec60
+latin_america_house_006: "Favela brasileira 2" by iagoArt3D (CC Attribution) https://sketchfab.com/3d-models/favela-brasileira-2-c87942d7d3ba43648920c7f7cd451afc
+latin_america_house_007: "3d model of a modern family residence" by soysascha (CC Attribution) https://sketchfab.com/3d-models/3d-model-of-a-modern-family-residence-15f48e41f86444a2853201b8d9a45c72
+latin_america_house_008: "Casa de Campo - TN" by wnd.arquitetura (CC Attribution) https://sketchfab.com/3d-models/casa-de-campo-tn-20284052d4314975b406f41b1072f5a6
+latin_america_house_009: "Casa SIMPLES gratis" by hugohuginho45 (CC Attribution) https://sketchfab.com/3d-models/casa-simples-gratis-1eaf6b2ff08a4a0e9fdbc50098c7c3a0
+latin_america_office_001: "Amelinco Office Building" by adonis-dio (CC Attribution) https://sketchfab.com/3d-models/amelinco-office-building-634313e81a78452d90d0c85850a6d896
+latin_america_office_002: "Paraguay office building - Edifico El Productor" by Robal (CC Attribution) https://sketchfab.com/3d-models/paraguay-office-building-edifico-el-productor-1b6d1a8d593a434a80d360886c24abba
+latin_america_shop_001: "Tienda Elektra y Banco Azteca" by alecsvaldez (CC Attribution) https://sketchfab.com/3d-models/tienda-elektra-y-banco-azteca-712d07b8b96846c8964dc3f31a8c5fa2
+latin_america_shop_002: "Small modern concrete storefront building.  ZZ" by soysascha (CC Attribution) https://sketchfab.com/3d-models/small-modern-concrete-storefront-building-zz-866a8b1cc68d4d2a8da0d1ac8bc19ffd
+latin_america_shop_003: "Farmacia Guadalajara" by alecsvaldez (CC Attribution) https://sketchfab.com/3d-models/farmacia-guadalajara-d98a5671fec34796a6a5d26d3a37b83f
+latin_america_shop_004: "Tienda Oxxo" by alecsvaldez (CC Attribution) https://sketchfab.com/3d-models/tienda-oxxo-636c02e80d7f4ebea822808c002fe26b
+latin_america_skyscraper_001: "Edificio Corficolombiana Colombian skyscraper" by Robal (CC Attribution) https://sketchfab.com/3d-models/edificio-corficolombiana-colombian-skyscraper-df951b34189b405996108bea499fee86
+mediterranean_apartment_001: "Lisbon Building- 3D Environment Asset" by Neslihan Çakmak (CC Attribution) https://sketchfab.com/3d-models/lisbon-building-3d-environment-asset-29d1b352b27043edae2870441dbf2a97
+mediterranean_apartment_002: "Old Building" by Christian Camelo (CC Attribution) https://sketchfab.com/3d-models/old-building-664a4be4b3cd497aa97466eccedfa979
+mediterranean_civic_001: "Villa Ottelio Savorgnan - Ariis (UD)" by stefanotoneatto (CC Attribution) https://sketchfab.com/3d-models/villa-ottelio-savorgnan-ariis-ud-4dd4817f102e4f4588f3efdd11a715b4
+mediterranean_civic_002: "Chapel" by Starmise (CC Attribution) https://sketchfab.com/3d-models/chapel-a0c5d44c234646d4bd8de098cc334233
+mediterranean_house_001: "Mediterranean Home" by shirlanne (CC Attribution) https://sketchfab.com/3d-models/mediterranean-home-a8664f1eba49491b8a67e892b0c0da1f
+mediterranean_house_002: "Mediterranean House 8b" by shirlanne (CC Attribution) https://sketchfab.com/3d-models/mediterranean-house-8b-f7da316396e84665851835a9b0e5232b
+mediterranean_house_003: "Modern Spanish Home" by shirlanne (CC Attribution) https://sketchfab.com/3d-models/modern-spanish-home-17608a7d486241ac9f32ef6977c4a240
+mediterranean_house_004: "Mediterranean house 9" by shirlanne (CC Attribution) https://sketchfab.com/3d-models/mediterranean-house-9-8be2f41c32f04d208698e0214c6470e6
+mediterranean_house_005: "Mediterranean Home 2" by shirlanne (CC Attribution) https://sketchfab.com/3d-models/mediterranean-home-2-232eb43e33234613a47a7de4a6634d43
+mediterranean_house_006: "Modern Spanish Home" by shirlanne (CC Attribution) https://sketchfab.com/3d-models/modern-spanish-home-c3a5c44895634968b685865bce533c98
+mediterranean_house_007: "Greek_House" by SaltyMurloc (CC Attribution) https://sketchfab.com/3d-models/greek-house-d78781a0c5fc4e399dc25d5fa7d953a2
+mediterranean_townhouse_001: "old low-rise Turkish house" by openart (CC Attribution) https://sketchfab.com/3d-models/old-low-rise-turkish-house-7dcc8ffd5c6d4f8eaf8d6a1cd21e1722
+middle_east_apartment_001: "Building2" by avis10046 (CC Attribution) https://sketchfab.com/3d-models/building2-5398622183414938a40ecada4ab00949
+middle_east_apartment_002: "Modern concrete apartment building" by Chenzoss (CC Attribution) https://sketchfab.com/3d-models/modern-concrete-apartment-building-719bee453289446c809c5ceaaea02fb5
+middle_east_civic_001: "Small Mosque" by Mokokow (CC Attribution) https://sketchfab.com/3d-models/small-mosque-e80b5d4440254608bcc33cefb43c38c0
+middle_east_civic_002: "Mosque" by anawai (CC Attribution) https://sketchfab.com/3d-models/mosque-7390d3f23f6844b59f80735601ce4958
+middle_east_civic_003: "Mosque Al Mohamadi" by Karpulya (CC Attribution) https://sketchfab.com/3d-models/mosque-al-mohamadi-d4509c0c922f498f82aeb46cf32d310d
+middle_east_house_001: "House" by 123a9el (CC Attribution) https://sketchfab.com/3d-models/house-29c8806ec8794150802a58e582ad44a2
+middle_east_house_002: "Desert House" by Avgust9 (CC Attribution) https://sketchfab.com/3d-models/desert-house-dfd9dd93d3ed4e8eae1b1b4c2659857e
+middle_east_house_003: "Apartment House Building 3D Model" by 1LoST_ (CC Attribution) https://sketchfab.com/3d-models/apartment-house-building-3d-model-fc9d79197255425d92b1efce35652abe
+middle_east_house_004: "Moroccan Popular House - Casablanca Style" by abdlilah ben (CC Attribution) https://sketchfab.com/3d-models/moroccan-popular-house-casablanca-style-cf1685b4715e46c9a2ce431d8c1a9a8a
+middle_east_house_005: "Casablanca Derby House: Wydad & Raja Culture" by abdlilah ben (CC Attribution) https://sketchfab.com/3d-models/casablanca-derby-house-wydad-raja-culture-33aca91ee93c4b2eb4bdcbe473dcf53b
+middle_east_house_006: "Simple Rural Cabin Design" by DoggFathera (CC Attribution) https://sketchfab.com/3d-models/simple-rural-cabin-design-5f820c4e03c9452ba10e33dcd33f2003
+middle_east_shop_001: "meed grocery store" by RAGHAD (CC Attribution) https://sketchfab.com/3d-models/meed-grocery-store-ce85c3d2ca0e4fb7afb3fb14e65ae850
+north_america_apartment_001: "New York styled hi rise apartment building" by aitortilla01 (CC Attribution) https://sketchfab.com/3d-models/new-york-styled-hi-rise-apartment-building-14e3d5743f7546d5bb7f3befc72c9057
+north_america_apartment_002: "Low-poly Modular Building Tenement House" by Orzechu (CC Attribution) https://sketchfab.com/3d-models/low-poly-modular-building-tenement-house-c579c4f421f94574b98e7eba7cd5f2a8
+north_america_apartment_004: "Midwestern Apartment 1" by hamma085 (CC Attribution) https://sketchfab.com/3d-models/midwestern-apartment-1-0774fde532ee4b479f5dcca139b31abb
+north_america_apartment_005: "Classic Apartment Building 1" by cabriocat (CC Attribution) https://sketchfab.com/3d-models/classic-apartment-building-1-20840e85847e4423b1b9eaeb88461991
+north_america_apartment_006: "Duplex House" by jimbogies (CC Attribution) https://sketchfab.com/3d-models/duplex-house-9bce4b9490ce43b18900e2e99e8ebe66
+north_america_apartment_007: "Classic Apartment Building 2" by cabriocat (CC Attribution) https://sketchfab.com/3d-models/classic-apartment-building-2-5d5febea9b9d4bf78503c562ffb33015
+north_america_apartment_009: "Building Apartment 13" by LowlyPoly (CC Attribution) https://sketchfab.com/3d-models/building-apartment-13-c6ccc9af5b5c4a10b7b34964d9261c16
+north_america_apartment_010: "Double Brick Apartment Block" by novusod (CC Attribution) https://sketchfab.com/3d-models/double-brick-apartment-block-1c5ff0638a9a4c63bccce4510b76c66e
+north_america_apartment_011: "Richmond Apartments 02" by hamma085 (CC Attribution) https://sketchfab.com/3d-models/richmond-apartments-02-885d323ad9c7450791e1158a91ae226c
+north_america_apartment_013: "Brick Apartment Block" by Ikarian (CC Attribution) https://sketchfab.com/3d-models/brick-apartment-block-ff25dd59f13040b59ef5034489ac66ca
+north_america_apartment_014: "Textured 3 Story Plaster Building" by Lodgelus (CC Attribution) https://sketchfab.com/3d-models/textured-3-story-plaster-building-bee3203152fd40178ce55ff8a7868958
+north_america_apartment_016: "Building Scheibenstrasse" by grs (CC Attribution) https://sketchfab.com/3d-models/building-scheibenstrasse-82e33f5433274194b1633ff2f632047c
+north_america_apartment_017: "Apartment Building - Modern Brick Architecture" by soysascha (CC Attribution) https://sketchfab.com/3d-models/apartment-building-modern-brick-architecture-e6a035d1f6d844dfbeab4f0ea76a1eed
+north_america_apartment_018: "Urban Commercial Building1" by avis10046 (CC Attribution) https://sketchfab.com/3d-models/urban-commercial-building1-f2272483b4144269b52d45c60e518a78
+north_america_apartment_021: "Multi-story brick apartment building." by soysascha (CC Attribution) https://sketchfab.com/3d-models/multi-story-brick-apartment-building-20388fe144224d7496d5f4498f6dac61
+north_america_apartment_022: "5 storey residential building" by bean(alwayshasbean) (CC Attribution) https://sketchfab.com/3d-models/5-storey-residential-building-3468ccfd9e35495fb377f7c6d67518ae
+north_america_apartment_023: "Realistic building" by Katydid (CC Attribution) https://sketchfab.com/3d-models/realistic-building-b159791188e04a6d83e4379f12ba10f5
+north_america_civic_001: "Fire Station No. 1" by CommonSpence (CC Attribution) https://sketchfab.com/3d-models/fire-station-no-1-87edf04deb28434993274d9f05070865
+north_america_civic_002: "Milwaukee Road Depot" by hamma085 (CC Attribution) https://sketchfab.com/3d-models/milwaukee-road-depot-9156c959180c4429a7f4bd16c8578ca3
+north_america_civic_003: "Western church - Mobile GameReady" by Ali haghshenas (CC Attribution) https://sketchfab.com/3d-models/western-church-mobile-gameready-64f89f8e3e0348d493925a257a9baf0d
+north_america_civic_006: "Musik School" by swjeta (CC Attribution) https://sketchfab.com/3d-models/musik-school-226f47e33bb2406086ad0e3c56a1269f
+north_america_civic_008: "Western church" by adam127 (CC Attribution) https://sketchfab.com/3d-models/western-church-ade447109b3743eab39a92bb08a55cd0
+north_america_civic_010: "Internet Archive Building" by jin (CC Attribution) https://sketchfab.com/3d-models/internet-archive-building-2d76cc9e714f42bb9d090af73074296a
+north_america_house_004: "Wooden house (House in the woods project)" by Helindu (CC Attribution) https://sketchfab.com/3d-models/wooden-house-house-in-the-woods-project-2b90d4b8ffa64ace97c293b770d00e48
+north_america_house_005: "House: "Fleetwood" (Design 50)" by AleixoAlonso (CC Attribution) https://sketchfab.com/3d-models/house-fleetwood-design-50-bd4f4d5b7fca476cb7d260a605192bc2
+north_america_house_006: "Americ an Football House" by DenWarden (CC Attribution) https://sketchfab.com/3d-models/americ-an-football-house-f6d5c67192ae4bc5960ec32bcdfe1c75
+north_america_house_007: "Tiny Home by Petite Homes" by Geopogo (CC Attribution) https://sketchfab.com/3d-models/tiny-home-by-petite-homes-53dc69b04a95499bb19c5f09ad938142
+north_america_house_008: "Suburban House" by Bogdan Strielecki (CC Attribution) https://sketchfab.com/3d-models/suburban-house-efcc220c62f641d29a1480e8b221c7b3
+north_america_house_010: "Ranch-Style House" by rcfranklin (CC Attribution) https://sketchfab.com/3d-models/ranch-style-house-020c8c23a4f845c1852a89b089d0bcaa
+north_america_house_011: "Victorian Home" by 3DDomino (CC Attribution) https://sketchfab.com/3d-models/victorian-home-a16b4c40cceb4676b10c30bafb890563
+north_america_house_012: "Ranch House 1" by DLM (CC Attribution) https://sketchfab.com/3d-models/ranch-house-1-b571a6ca64744add8ae09111e33ebfa2
+north_america_house_013: "Low-poly Old American brick building with shop." by Orzechu (CC Attribution) https://sketchfab.com/3d-models/low-poly-old-american-brick-building-with-shop-3170993b67ee4e58b27d69d5877f71bd
+north_america_house_014: "American Colonial house" by Blue3D (CC Attribution) https://sketchfab.com/3d-models/american-colonial-house-3e536217e25545448762004ec55f1786
+north_america_house_016: "Suburban House" by mbuannoart (CC Attribution) https://sketchfab.com/3d-models/suburban-house-b8375c5e5e6b40639fc06492fbd95fcb
+north_america_house_017: "Wooden Cabin" by donnichols (CC Attribution) https://sketchfab.com/3d-models/wooden-cabin-c90674a377864ac1b8fd141ad1917ee3
+north_america_house_020: "Old Wooden House" by Rescue3D Assets (CC Attribution) https://sketchfab.com/3d-models/old-wooden-house-5dcfdaa520814efa931275563ffb7391
+north_america_house_021: "TP-1 Quebec Farm House" by Viktor Amarok Langevin (CC Attribution) https://sketchfab.com/3d-models/tp-1-quebec-farm-house-6b6e182e973b44179e8ae579c8ef8371
+north_america_house_022: "Wooden Log Cabin" by donnichols (CC Attribution) https://sketchfab.com/3d-models/wooden-log-cabin-21bf3df011b147598cdb43fea839cef7
+north_america_house_023: "House: "May-Flower" (Design 39)" by AleixoAlonso (CC Attribution) https://sketchfab.com/3d-models/house-may-flower-design-39-1ff9aaa72bc24037ac3e3e08c9a35e33
+north_america_house_024: "Ranch House 4" by DLM (CC Attribution) https://sketchfab.com/3d-models/ranch-house-4-6329c26cbec84242aa4ea105ff935a63
+north_america_house_025: "American style house" by Kishikov (CC Attribution) https://sketchfab.com/3d-models/american-style-house-fb722ab0446d45a8829d55f436e3c2ba
+north_america_house_026: "Ranch House 3" by DLM (CC Attribution) https://sketchfab.com/3d-models/ranch-house-3-175c36e402a244a88eafa7ae8579208a
+north_america_house_027: "House: "Glenwood" (Design 45)" by AleixoAlonso (CC Attribution) https://sketchfab.com/3d-models/house-glenwood-design-45-686f14daaeef42fe82420890813002fd
+north_america_house_028: "Charles A Jordan House" by sirfizx (CC Attribution) https://sketchfab.com/3d-models/charles-a-jordan-house-d7e7176a09ad4b1fb65818a1ad5b3a88
+north_america_house_030: "Large Midwestern House 1" by hamma085 (CC Attribution) https://sketchfab.com/3d-models/large-midwestern-house-1-5e21e31a9f174dc2b167c5f1784558f3
+north_america_house_031: "California bungalow, exterior" by kelp.strewn (CC Attribution) https://sketchfab.com/3d-models/california-bungalow-exterior-9253163a82664090972e58f2a52425d2
+north_america_house_032: "Hopper's Mobile Home" by Sea Land Air (CC Attribution) https://sketchfab.com/3d-models/hoppers-mobile-home-f7423e66e638457fb2d2ad54b8ee89a4
+north_america_house_034: "RVA Duplex 02a" by GildedAge (CC Attribution) https://sketchfab.com/3d-models/rva-duplex-02a-564e912772eb45bab4abb2c176aace8c
+north_america_house_035: "House" by SpatialNeglect (CC Attribution) https://sketchfab.com/3d-models/house-e70c4aebc911429ba9a894b38146892c
+north_america_house_036: "Free Small Old House" by jimbogies (CC Attribution) https://sketchfab.com/3d-models/free-small-old-house-c86ac5cb889e4b62af6ddea43d773882
+north_america_house_037: "RVA Duplex 02b" by GildedAge (CC Attribution) https://sketchfab.com/3d-models/rva-duplex-02b-9cc8cfa308da400bb3e6c8a304ffb4ae
+north_america_house_038: "RVA Duplex 01b" by GildedAge (CC Attribution) https://sketchfab.com/3d-models/rva-duplex-01b-c15aa7e064a24323b10271c05c8dc35d
+north_america_house_039: "Small House" by jimbogies (CC Attribution) https://sketchfab.com/3d-models/small-house-1ac9bb385eda47678ab47d491a63af31
+north_america_house_040: "Wooden House Building" by Rescue3D Assets (CC Attribution) https://sketchfab.com/3d-models/wooden-house-building-6e46d5e6787243518eb14d5c9db4fa82
+north_america_house_041: "Bungalow-the Weeks" by headerstock (CC Attribution) https://sketchfab.com/3d-models/bungalow-the-weeks-388ea89b91524e4eb79068c24d170619
+north_america_house_042: "Victorian Style House" by tsangkingki (CC Attribution) https://sketchfab.com/3d-models/victorian-style-house-5fb7644ab7c546188edd42d1d356531c
+north_america_house_043: "Mansion 2" by aitortilla01 (CC Attribution) https://sketchfab.com/3d-models/mansion-2-30b40452eb384e59953ef9e772caa18f
+north_america_house_044: "Mansion 1" by aitortilla01 (CC Attribution) https://sketchfab.com/3d-models/mansion-1-c68044a625e9429f9ca6c11fc1756037
+north_america_house_045: "Bungalow The Chase" by headerstock (CC Attribution) https://sketchfab.com/3d-models/bungalow-the-chase-6644de89c2f0449db3de934744162b63
+north_america_house_046: "Medium Midwestern House 1" by hamma085 (CC Attribution) https://sketchfab.com/3d-models/medium-midwestern-house-1-0799389772d94ff5a2bafbf5e5c9176d
+north_america_house_047: "Residential house | Download = Like please" by VRA (CC Attribution) https://sketchfab.com/3d-models/residential-house-download-like-please-3bff00fb32584fcbbdeb1e5fdeb691de
+north_america_house_048: "Bungalow The Ryder" by headerstock (CC Attribution) https://sketchfab.com/3d-models/bungalow-the-ryder-1c6d17070d9e4b6595e5de2fa3e20d81
+north_america_office_003: "Commercial Building" by Coiffer (CC Attribution) https://sketchfab.com/3d-models/commercial-building-b3acf50ffdfc45658e1910a1d3197506
+north_america_office_004: "office building" by iagoArt3D (CC Attribution) https://sketchfab.com/3d-models/office-building-b9771e5fed0e4b08abd96fd9aae7d379
+north_america_office_005: "Low rise wall to wall office building" by aitortilla01 (CC Attribution) https://sketchfab.com/3d-models/low-rise-wall-to-wall-office-building-dcf171dca9174000a0fa8d44660253d0
+north_america_office_007: "Mid rise wall to wall office building" by aitortilla01 (CC Attribution) https://sketchfab.com/3d-models/mid-rise-wall-to-wall-office-building-4d2c3f3450ef4e849056b88b49873ce2
+north_america_office_008: "Modern Building Design" by stha8848.ramit (CC Attribution) https://sketchfab.com/3d-models/modern-building-design-c98f7de66b754cdea6e15224ba27eeb4
+north_america_office_009: "Montgomery Ward Tower Building" by hamma085 (CC Attribution) https://sketchfab.com/3d-models/montgomery-ward-tower-building-8c753bdec75e41aeb1af609148735305
+north_america_shop_001: "Convenience Store" by rhcreations (CC Attribution) https://sketchfab.com/3d-models/convenience-store-cfe8d62f6094444687a6d75e24817972
+north_america_shop_002: "Building Optimize Game-Ready" by Ali haghshenas (CC Attribution) https://sketchfab.com/3d-models/building-optimize-game-ready-ba3769744767463f89d9fc2737c35944
+north_america_skyscraper_001: "Detailed Old NYC Building" by 99.Miles (CC Attribution) https://sketchfab.com/3d-models/detailed-old-nyc-building-258cac58409b400ba4379222ebddf4f5
+north_america_skyscraper_002: "Building - stretched octagonal - tier" by MozillaHubs (CC Attribution) https://sketchfab.com/3d-models/building-stretched-octagonal-tier-0915a9de42a040b39a570ad091021527
+north_america_skyscraper_003: "High Rise Building" by Ghani (CC Attribution) https://sketchfab.com/3d-models/high-rise-building-ae6ce5444bc3478a89a72416a5ebc03b
+north_america_skyscraper_008: "New York building" by Harry van Alst (CC Attribution) https://sketchfab.com/3d-models/new-york-building-0ff23934346343838d56f76637a76cc7
+north_america_skyscraper_009: "Highrise Apartment Building" by trystyrobot (CC Attribution) https://sketchfab.com/3d-models/highrise-apartment-building-9cc8d76225f4409d96e6fe175004b4da
+north_america_skyscraper_010: "Building" by Phoenix_Connor (CC Attribution) https://sketchfab.com/3d-models/building-3d8703e445af4e82874ddea90fa73b5f
+north_america_townhouse_001: "Lenox Brownstones" by hamma085 (CC Attribution) https://sketchfab.com/3d-models/lenox-brownstones-cfcb6487165a4cd6ae24a787dae73acc
+north_america_townhouse_002: "Community Museum" by FenixST (CC Attribution) https://sketchfab.com/3d-models/community-museum-a63e3929c55a43e3a584a77325f7bec4
+north_america_townhouse_003: "simple house 3" by Sawanmithapara878 (CC Attribution) https://sketchfab.com/3d-models/simple-house-3-10dae15e7afd4dbabf1d9b31076bb1ed
+north_america_townhouse_004: "apartment building" by Sawanmithapara878 (CC Attribution) https://sketchfab.com/3d-models/apartment-building-33fd7f2699c7422c86befb17ae07454b
+north_america_warehouse_001: "industrial building" by spicybamer (CC Attribution) https://sketchfab.com/3d-models/industrial-building-770acf6b0da74af397f748d95141f8be
+north_america_warehouse_002: "American Old Barn" by andrewriddle (CC Attribution) https://sketchfab.com/3d-models/american-old-barn-1d0b768a8e2449de990b3f69f94c5db6
+north_america_warehouse_003: "Warehouse Building" by OmegaRedZA (CC Attribution) https://sketchfab.com/3d-models/warehouse-building-0c37b0f92cb54e07a1e1c6c3df9f8439
+north_america_warehouse_004: "Barn" by patrakeevasveta (CC Attribution) https://sketchfab.com/3d-models/barn-ba6cf3f1d81d4103bceb770863264bd1
+north_america_warehouse_005: "Warehouses" by 99.Miles (CC Attribution) https://sketchfab.com/3d-models/warehouses-e6e105d35b3f486292c42ffa52f363c0
+north_america_warehouse_006: "Vaccume Tube Factory" by novusod (CC Attribution) https://sketchfab.com/3d-models/vaccume-tube-factory-087912062d654bfdae1a4757ad94eeb7
+north_america_warehouse_007: "background factory" by spicybamer (CC Attribution) https://sketchfab.com/3d-models/background-factory-ff12e33d1dc844c8ae03c37259b12e94
+north_america_warehouse_008: "Industrial Building 1" by Levi Giovani (CC Attribution) https://sketchfab.com/3d-models/industrial-building-1-f9236067b4d444218d8551172436848b
+north_america_warehouse_009: "Soda Factory" by novusod (CC Attribution) https://sketchfab.com/3d-models/soda-factory-9a9eedff0d694219a6b22eb3317d1a66
+north_america_warehouse_010: "Barn, sort of..." by pinokio21 (CC Attribution) https://sketchfab.com/3d-models/barn-sort-of-d275d09f17084897be1415dba3315781
+north_america_warehouse_011: "Barn Day1 #3December2022Challenge" by Eduard (CC Attribution) https://sketchfab.com/3d-models/barn-day1-3december2022challenge-3e5914d846d84d1995e8d73575fbf615
+south_asia_apartment_001: "Indian Style Building" by Shahalam (CC Attribution) https://sketchfab.com/3d-models/indian-style-building-4066feb6fe1240e2b6f3710f243d5031
+south_asia_apartment_002: "Indian House" by Ishnt (CC Attribution) https://sketchfab.com/3d-models/indian-house-ca3abf657ca34a839dd7b00d24220627
+south_asia_house_001: "Old Style Nepali House || RPSMABT" by RPSMABT (CC Attribution) https://sketchfab.com/3d-models/old-style-nepali-house-rpsmabt-cd6ca82d2692475dbe9696f5dd187886
+south_asia_house_002: "indian house - gameasset" by nayan pachori (CC Attribution) https://sketchfab.com/3d-models/indian-house-gameasset-3f2b22855bd14cbf877b1ab5f6689582
+south_asia_house_004: "indian house model" by Er.B.Nijithkumar (CC Attribution) https://sketchfab.com/3d-models/indian-house-model-293123c9f923450d9e015a43bbe4d75e
+south_asia_house_005: "INDIAN 3D HOUSE" by saksham12x (CC Attribution) https://sketchfab.com/3d-models/indian-3d-house-452f46639b6948729287232eb4cab050
+south_asia_house_006: "House" by Md Atiqur Rahman (CC Attribution) https://sketchfab.com/3d-models/house-a21261a45cd449b4aa6c900d0f7e6e78
+south_asia_shop_001: "Paan Ki Dukan  indian shop" by Anand Singh (CC Attribution) https://sketchfab.com/3d-models/paan-ki-dukan-indian-shop-fe1577807ebd47908d5688d0401ddcb9
+south_asia_shop_002: "Indian Dhaba 3d model" by NG Creations (CC Attribution) https://sketchfab.com/3d-models/indian-dhaba-3d-model-a4554940ba4349468e810f7f03cbe16f
+western_europe_apartment_002: "Peel Center - Building Block T" by ATD-London (CC Attribution) https://sketchfab.com/3d-models/peel-center-building-block-t-f744e16dba414c1ea0451cd7cea383b4
+western_europe_apartment_003: "Roebuck Building" by abhayexe (CC Attribution) https://sketchfab.com/3d-models/roebuck-building-75c8d8d582dc40069933455e2c6e55b6
+western_europe_apartment_004: "Soho Park Building" by ScanTasticWorld (CC Attribution) https://sketchfab.com/3d-models/soho-park-building-d933855b42a3404fa071a80b61ac8586
+western_europe_civic_001: "Dutch Colonial Church" by syahrulrmdn (CC Attribution) https://sketchfab.com/3d-models/dutch-colonial-church-920d1bce156449639d8b0d9af4bd6bb5
+western_europe_civic_002: "Paris Police Station" by aitortilla01 (CC Attribution) https://sketchfab.com/3d-models/paris-police-station-6314692176a44290b1ba432f9ea4840f
+western_europe_civic_003: "St. Guevroc Chapel" by Loïc Norgeot (CC Attribution) https://sketchfab.com/3d-models/st-guevroc-chapel-bb4098bdeec84cfbaf0476540662dd37
+western_europe_house_001: "Romerée House 1 [Belgium]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/romeree-house-1-belgium-8f1046c40c9d41b38e18094079a46f72
+western_europe_house_002: "17th Century Norwegian Timber House" by Time Machine (CC Attribution) https://sketchfab.com/3d-models/17th-century-norwegian-timber-house-305408efddf24852bea24d8587de49bc
+western_europe_house_003: "Tramain House 1 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/tramain-house-1-france-ba987b3d4a1e4b96822048f5cc32c4ec
+western_europe_house_004: "Dutch Canals House Amsterdam #1" by ustoopia (CC Attribution) https://sketchfab.com/3d-models/dutch-canals-house-amsterdam-1-e81a1b1f7fa54214983fa884fde76b46
+western_europe_house_005: "Troyes Shop 8 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/troyes-shop-8-france-cf3825e1799e4b22af58f4938879d588
+western_europe_house_006: "Fumay House 1 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/fumay-house-1-france-b75d4fbbee614c4898ee5214b9fd04aa
+western_europe_house_007: "Tudor Residence" by novusod (CC Attribution) https://sketchfab.com/3d-models/tudor-residence-5936bd76d7024f9fa4fa08a7def953ba
+western_europe_house_008: "Troyes Filler House 1 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/troyes-filler-house-1-france-6ae88d504b2d464ab48e4b417d9c0d83
+western_europe_house_009: "European House #3" by Satik64 (CC Attribution) https://sketchfab.com/3d-models/european-house-3-ebdc29841f4d4b1fbc3d63c841a0a48a
+western_europe_house_011: "Half-Timbered House" by Laetitia Irata (CC Attribution) https://sketchfab.com/3d-models/half-timbered-house-b146e8f4b97d4e12aad9d53c04cd0e6b
+western_europe_house_012: "European House #1" by Satik64 (CC Attribution) https://sketchfab.com/3d-models/european-house-1-a81c9bcf068f47ccb737bead5fac3e0d
+western_europe_house_013: "European House #2" by Satik64 (CC Attribution) https://sketchfab.com/3d-models/european-house-2-c44f6b63ce494780856947d6c337aa0d
+western_europe_house_014: "Residential house #3" by Gruny (CC Attribution) https://sketchfab.com/3d-models/residential-house-3-ac29a6cd1acf460db1724ea761408416
+western_europe_house_015: "Troyes House 1 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/troyes-house-1-france-772b15c392ed48b480562b72a660fadd
+western_europe_house_016: "Rouen House 1 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/rouen-house-1-france-1ee24f4b5efa46dfbb1ec6240f51b168
+western_europe_house_018: "Final House" by Anton Revutsky (CC Attribution) https://sketchfab.com/3d-models/final-house-20ea8edb2b7043b1a98a0b6ae18684bb
+western_europe_house_020: "Old Cottage" by LukaszKkkk (CC Attribution) https://sketchfab.com/3d-models/old-cottage-ceff67ca56cd47a6b5890f74325ddd7f
+western_europe_house_021: "Cottage" by kaya1 (CC Attribution) https://sketchfab.com/3d-models/cottage-af460ab494c64f2a89b5d1af0b6b1865
+western_europe_house_022: "Hawk Lane Scandinavian Style House" by Azimuth Design (CC Attribution) https://sketchfab.com/3d-models/hawk-lane-scandinavian-style-house-8d8a31fcca314f9cb334b04468f3d926
+western_europe_house_024: "Norwegian house gable one floor" by Time Machine (CC Attribution) https://sketchfab.com/3d-models/norwegian-house-gable-one-floor-61799efa147c4e6188f9c3bfafb89b4c
+western_europe_shop_001: "Bordeaux Flat 2 corner [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/bordeaux-flat-2-corner-france-d390f8d7c3064060b03a753ec02c1da1
+western_europe_shop_002: "York Corner Shop 1" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/york-corner-shop-1-6ae7775d2b21417f8bb6aa3d821d294b
+western_europe_shop_003: "British Pub" by ThomasRedfern12 (CC Attribution) https://sketchfab.com/3d-models/british-pub-c5b283ad1c29470c99cc8443e3907d82
+western_europe_townhouse_001: "Bordeaux Flat 1 corner [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/bordeaux-flat-1-corner-france-cde0ef76b4ab482bad79d29fe5fb7a88
+western_europe_townhouse_002: "Nivelles House 9 [Belgium]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/nivelles-house-9-belgium-9a6bbcb6da704592b368e29b87cac11d
+western_europe_townhouse_003: "Angers Shop 2 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/angers-shop-2-france-bbed1d3fdae3493b8f1872c9a9e7e8d4
+western_europe_townhouse_004: "Troyes Shop 7 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/troyes-shop-7-france-8fb84880b9234a8a8cbc8b92b46e38a6
+western_europe_townhouse_005: "Cork Corner Shop 1 [Ireland]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/cork-corner-shop-1-ireland-21818eaa4c1c402a82baf9031ebaa93a
+western_europe_townhouse_006: "Mons Shop 2 [Belgium]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/mons-shop-2-belgium-7397096856d3452fa15ae074f460ad36
+western_europe_townhouse_008: "Angers Shop 1 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/angers-shop-1-france-ec891e10fe26403aa072173bb89861bb
+western_europe_townhouse_009: "Nivelles House 2 [Belgium]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/nivelles-house-2-belgium-65523e6f1e3c46d9930aa727a457cf0f
+western_europe_townhouse_011: "Bourges Corner Shop 1 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/bourges-corner-shop-1-france-63b23c3e5cd2461f8e3426b35fec72d9
+western_europe_townhouse_012: "Le Mans House 2 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/le-mans-house-2-france-e4243d45b981443f9042a2a48e2f7040
+western_europe_townhouse_013: "Troyes House 3 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/troyes-house-3-france-0bbe8284b4db4c60970dd4ebb01ea6f2
+western_europe_townhouse_014: "Nivelles House 8 [Belgium]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/nivelles-house-8-belgium-c833292dba6e4d41a750d03471ac52c3
+western_europe_townhouse_015: "Moncontour House 1 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/moncontour-house-1-france-0589263b712f4d7d86161213bc38ac62
+western_europe_townhouse_016: "Troyes Corner Shop 1 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/troyes-corner-shop-1-france-af2cdfc8987f437c859ca84d587bfd33
+western_europe_townhouse_018: "Dijon House 1 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/dijon-house-1-france-4b83e5dfcef540a8b5595f925a5d66d4
+western_europe_townhouse_019: "Laval Shop 1 [France]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/laval-shop-1-france-ab4bdb1830e142148121d3a6e876cdb7
+western_europe_townhouse_020: "UK Terraced Shop" by Fishboe (CC Attribution) https://sketchfab.com/3d-models/uk-terraced-shop-78be7bf672ad4ccc8ec28637307d4ac2
+western_europe_townhouse_021: "Nivelles House 10 [Belgium]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/nivelles-house-10-belgium-bfc66126b51a448faa3db605d9b6b4a9
+western_europe_townhouse_022: "Nivelles House 10b [Belgium]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/nivelles-house-10b-belgium-e837c48da1a24890a2b43123857e1fe6
+western_europe_townhouse_023: "Mons House 1 [Belgium]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/mons-house-1-belgium-dd73f8fc128f4c749b2a094e2cf7d23a
+western_europe_townhouse_024: "Romedenne House 1 [Belgium]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/romedenne-house-1-belgium-f4d633ef44ce42f7b3703d4b464f85a5
+western_europe_townhouse_025: "Nivelles House 3 [Belgium]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/nivelles-house-3-belgium-d6daec922cc246bb84e023a15ac6d6e4
+western_europe_townhouse_026: "Mons House 2 [Belgium]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/mons-house-2-belgium-b78146b6d8c54ef39ee4f70c27d92b4f
+western_europe_townhouse_027: "Nivelles House 7 [Belgium]" by Lost Gecko (CC Attribution) https://sketchfab.com/3d-models/nivelles-house-7-belgium-359a6fbba4264b46a584f4bcfbf059b1
+western_europe_townhouse_028: "Harling'sches Haus" by QuintusHortensiusHortalus (CC Attribution) https://sketchfab.com/3d-models/harlingsches-haus-fd1f6f79eb5e492b900068139aae1a88

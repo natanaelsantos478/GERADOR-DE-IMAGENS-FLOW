@@ -1,0 +1,13080 @@
+{
+ "africa_apartment_001": {
+  "kind": "apartment",
+  "w": 23.6,
+  "d": 22.88,
+  "h": 12.87,
+  "fill": 0.523,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      23.6,
+      2.4
+     ]
+    },
+    "floor": 2.4,
+    "panel": true,
+    "eave": 2.4
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.84,
+      2.4
+     ]
+    },
+    "floor": 2.4,
+    "panel": false,
+    "eave": 2.4
+   }
+  },
+  "region": "africa"
+ },
+ "africa_civic_001": {
+  "kind": "civic",
+  "w": 21.3,
+  "d": 18.66,
+  "h": 18.0,
+  "fill": 0.763,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 4200,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      2.827
+     ],
+     "m": [
+      1.72,
+      2.827
+     ]
+    },
+    "floor": 2.827,
+    "panel": false,
+    "eave": 8.48
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.8,
+      2.827
+     ],
+     "m": [
+      1.8,
+      2.827
+     ]
+    },
+    "floor": 2.827,
+    "panel": false,
+    "eave": 8.48
+   }
+  },
+  "region": "africa"
+ },
+ "africa_house_001": {
+  "kind": "house",
+  "w": 16.42,
+  "d": 16.17,
+  "h": 7.5,
+  "fill": 0.772,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 1070,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      3.92
+     ],
+     "d": [
+      1.72,
+      3.92
+     ]
+    },
+    "floor": 3.92,
+    "panel": false,
+    "eave": 3.92
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      3.92
+     ],
+     "d": [
+      1.72,
+      3.92
+     ]
+    },
+    "floor": 3.92,
+    "panel": false,
+    "eave": 3.92
+   }
+  },
+  "region": "africa"
+ },
+ "africa_house_002": {
+  "kind": "house",
+  "w": 27.79,
+  "d": 27.69,
+  "h": 21.89,
+  "fill": 0.787,
+  "floors": 7,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.806,
+      3.057
+     ],
+     "t": [
+      1.806,
+      3.057
+     ]
+    },
+    "floor": 3.057,
+    "panel": false,
+    "eave": 6.113
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.714,
+      3.01
+     ],
+     "t": [
+      1.714,
+      3.01
+     ]
+    },
+    "floor": 3.01,
+    "panel": false,
+    "eave": 6.021
+   }
+  },
+  "region": "africa"
+ },
+ "africa_house_003": {
+  "kind": "house",
+  "w": 11.79,
+  "d": 11.69,
+  "h": 7.5,
+  "fill": 0.784,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 5999,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      11.794,
+      3.2
+     ]
+    },
+    "floor": 3.2,
+    "panel": true,
+    "eave": 3.2
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.8,
+      3.44
+     ],
+     "d": [
+      1.8,
+      3.44
+     ]
+    },
+    "floor": 3.44,
+    "panel": false,
+    "eave": 3.44
+   }
+  },
+  "region": "africa"
+ },
+ "africa_house_004": {
+  "kind": "house",
+  "w": 16.2,
+  "d": 14.68,
+  "h": 7.5,
+  "fill": 0.373,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {},
+  "region": "africa"
+ },
+ "africa_house_005": {
+  "kind": "house",
+  "w": 4.87,
+  "d": 4.87,
+  "h": 7.5,
+  "fill": 0.793,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 3102,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      4.87,
+      2.76
+     ],
+     "t": [
+      4.87,
+      2.76
+     ]
+    },
+    "floor": 2.76,
+    "panel": true,
+    "eave": 5.52
+   },
+   "B": {
+    "parts": {
+     "g": [
+      4.87,
+      2.56
+     ],
+     "t": [
+      4.87,
+      3.04
+     ]
+    },
+    "floor": 4.68,
+    "panel": true,
+    "eave": 5.6
+   }
+  },
+  "region": "africa"
+ },
+ "africa_house_006": {
+  "kind": "house",
+  "w": 26.1,
+  "d": 19.48,
+  "h": 9.22,
+  "fill": 0.499,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.697,
+      3.263
+     ],
+     "t": [
+      1.697,
+      3.263
+     ]
+    },
+    "floor": 3.263,
+    "panel": false,
+    "eave": 6.525
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.697,
+      3.263
+     ],
+     "t": [
+      1.697,
+      3.263
+     ]
+    },
+    "floor": 3.263,
+    "panel": false,
+    "eave": 6.525
+   }
+  },
+  "region": "africa"
+ },
+ "africa_house_007": {
+  "kind": "house",
+  "w": 31.48,
+  "d": 24.0,
+  "h": 5.35,
+  "fill": 0.436,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      31.48,
+      2.204
+     ]
+    },
+    "floor": 2.204,
+    "panel": true,
+    "eave": 2.204
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.836,
+      2.204
+     ],
+     "d": [
+      1.836,
+      2.204
+     ]
+    },
+    "floor": 2.204,
+    "panel": false,
+    "eave": 2.204
+   }
+  },
+  "region": "africa"
+ },
+ "africa_house_008": {
+  "kind": "house",
+  "w": 15.4,
+  "d": 15.4,
+  "h": 7.5,
+  "fill": 0.324,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 5474,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      15.403,
+      0.16
+     ]
+    },
+    "floor": 0.16,
+    "panel": true,
+    "eave": 0.16
+   },
+   "B": {
+    "parts": {
+     "g": [
+      15.403,
+      0.16
+     ]
+    },
+    "floor": 0.16,
+    "panel": true,
+    "eave": 0.16
+   }
+  },
+  "region": "africa"
+ },
+ "africa_shop_001": {
+  "kind": "shop",
+  "w": 10.2,
+  "d": 8.95,
+  "h": 6.0,
+  "fill": 0.952,
+  "floors": 2,
+  "roof": "flat",
+  "tris": 1456,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      2.68
+     ],
+     "t": [
+      1.8,
+      3.32
+     ]
+    },
+    "floor": 2.68,
+    "panel": false,
+    "eave": 5.36
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.8,
+      2.68
+     ],
+     "t": [
+      1.8,
+      3.32
+     ]
+    },
+    "floor": 2.68,
+    "panel": false,
+    "eave": 5.36
+   }
+  },
+  "region": "africa"
+ },
+ "africa_warehouse_001": {
+  "kind": "warehouse",
+  "w": 36.39,
+  "d": 22.73,
+  "h": 9.0,
+  "fill": 0.887,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 5999,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.759,
+      2.729
+     ],
+     "t": [
+      1.759,
+      2.729
+     ],
+     "d": [
+      1.759,
+      2.729
+     ]
+    },
+    "floor": 2.729,
+    "panel": false,
+    "eave": 5.458
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.486,
+      2.426
+     ],
+     "t": [
+      2.486,
+      2.426
+     ],
+     "d": [
+      2.486,
+      2.426
+     ]
+    },
+    "floor": 2.426,
+    "panel": false,
+    "eave": 4.852
+   }
+  },
+  "region": "africa"
+ },
+ "east_asia_apartment_001": {
+  "kind": "apartment",
+  "w": 10.79,
+  "d": 9.71,
+  "h": 24.0,
+  "fill": 0.613,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 6516,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      10.794,
+      3.12
+     ],
+     "m": [
+      10.794,
+      3.12
+     ],
+     "t": [
+      10.794,
+      3.12
+     ]
+    },
+    "floor": 3.12,
+    "panel": true,
+    "eave": 21.84
+   },
+   "B": {
+    "parts": {
+     "g": [
+      10.794,
+      3.12
+     ],
+     "m": [
+      10.794,
+      3.12
+     ],
+     "t": [
+      10.794,
+      3.12
+     ]
+    },
+    "floor": 3.12,
+    "panel": true,
+    "eave": 21.84
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_apartment_002": {
+  "kind": "apartment",
+  "w": 34.72,
+  "d": 18.27,
+  "h": 24.0,
+  "fill": 0.5,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "B": {
+    "parts": {
+     "g": [
+      1.678,
+      2.546
+     ],
+     "m": [
+      1.678,
+      2.72
+     ],
+     "t": [
+      1.678,
+      3.472
+     ]
+    },
+    "floor": 2.72,
+    "panel": false,
+    "eave": 22.339
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_apartment_003": {
+  "kind": "apartment",
+  "w": 103.88,
+  "d": 79.4,
+  "h": 59.5,
+  "fill": 0.918,
+  "floors": 19,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.558,
+      4.328
+     ]
+    },
+    "floor": 2.251,
+    "panel": false,
+    "eave": 57.826
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_civic_001": {
+  "kind": "civic",
+  "w": 61.15,
+  "d": 41.92,
+  "h": 18.0,
+  "fill": 0.711,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 10286,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.733,
+      3.261
+     ]
+    },
+    "floor": 3.261,
+    "panel": false,
+    "eave": 13.045
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.733,
+      3.261
+     ]
+    },
+    "floor": 3.261,
+    "panel": false,
+    "eave": 13.045
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_house_001": {
+  "kind": "house",
+  "w": 9.04,
+  "d": 8.46,
+  "h": 4.97,
+  "fill": 0.73,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      3.2
+     ]
+    },
+    "floor": 3.2,
+    "panel": false,
+    "eave": 3.2
+   },
+   "B": {
+    "parts": {
+     "g": [
+      9.042,
+      2.8
+     ]
+    },
+    "floor": 2.8,
+    "panel": true,
+    "eave": 2.8
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_house_002": {
+  "kind": "house",
+  "w": 11.57,
+  "d": 10.0,
+  "h": 6.59,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 1864,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      11.568,
+      4.48
+     ]
+    },
+    "floor": 4.48,
+    "panel": true,
+    "eave": 4.48
+   },
+   "B": {
+    "parts": {
+     "g": [
+      11.568,
+      4.48
+     ]
+    },
+    "floor": 4.48,
+    "panel": true,
+    "eave": 4.48
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_house_003": {
+  "kind": "house",
+  "w": 13.16,
+  "d": 10.32,
+  "h": 7.1,
+  "fill": 0.766,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      13.16,
+      2.72
+     ],
+     "t": [
+      13.16,
+      2.72
+     ]
+    },
+    "floor": 2.72,
+    "panel": true,
+    "eave": 5.44
+   },
+   "B": {
+    "parts": {
+     "g": [
+      13.16,
+      2.68
+     ],
+     "t": [
+      13.16,
+      2.68
+     ]
+    },
+    "floor": 2.68,
+    "panel": true,
+    "eave": 5.36
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_office_001": {
+  "kind": "office",
+  "w": 19.6,
+  "d": 18.68,
+  "h": 35.0,
+  "fill": 0.832,
+  "floors": 11,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      19.597,
+      3.182
+     ],
+     "m": [
+      19.597,
+      3.182
+     ],
+     "t": [
+      19.597,
+      3.182
+     ]
+    },
+    "floor": 3.182,
+    "panel": true,
+    "eave": 35.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      19.597,
+      4.958
+     ],
+     "m": [
+      19.597,
+      2.625
+     ],
+     "t": [
+      19.597,
+      1.167
+     ]
+    },
+    "floor": 2.625,
+    "panel": true,
+    "eave": 35.0
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_office_002": {
+  "kind": "office",
+  "w": 7.56,
+  "d": 6.72,
+  "h": 35.0,
+  "fill": 0.502,
+  "floors": 11,
+  "roof": "pitched",
+  "tris": 5795,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.559,
+      2.94
+     ],
+     "m": [
+      7.559,
+      2.94
+     ],
+     "t": [
+      7.559,
+      2.94
+     ]
+    },
+    "floor": 2.94,
+    "panel": true,
+    "eave": 14.7
+   },
+   "B": {
+    "parts": {
+     "g": [
+      7.559,
+      3.15
+     ],
+     "m": [
+      7.559,
+      3.15
+     ],
+     "t": [
+      7.559,
+      3.15
+     ]
+    },
+    "floor": 3.15,
+    "panel": true,
+    "eave": 28.35
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_office_003": {
+  "kind": "office",
+  "w": 51.68,
+  "d": 47.81,
+  "h": 47.96,
+  "fill": 0.971,
+  "floors": 15,
+  "roof": "pitched",
+  "tris": 10297,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      51.683,
+      3.704
+     ],
+     "m": [
+      51.683,
+      2.498
+     ],
+     "t": [
+      51.683,
+      1.723
+     ]
+    },
+    "floor": 2.498,
+    "panel": true,
+    "eave": 47.893
+   },
+   "B": {
+    "parts": {
+     "g": [
+      51.683,
+      4.738
+     ],
+     "m": [
+      51.683,
+      2.498
+     ],
+     "t": [
+      51.683,
+      3.187
+     ]
+    },
+    "floor": 2.498,
+    "panel": true,
+    "eave": 47.893
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_office_004": {
+  "kind": "office",
+  "w": 119.97,
+  "d": 76.22,
+  "h": 69.44,
+  "fill": 0.717,
+  "floors": 22,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.4,
+      3.332
+     ],
+     "m": [
+      1.4,
+      3.332
+     ],
+     "t": [
+      1.4,
+      3.332
+     ],
+     "d": [
+      1.4,
+      3.332
+     ]
+    },
+    "floor": 3.332,
+    "panel": false,
+    "eave": 9.997
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.4,
+      1.6
+     ],
+     "d": [
+      1.4,
+      1.6
+     ]
+    },
+    "floor": 1.6,
+    "panel": false,
+    "eave": 1.6
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_shop_001": {
+  "kind": "shop",
+  "w": 3.0,
+  "d": 1.13,
+  "h": 3.0,
+  "fill": 1.0,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 2006,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.0,
+      2.96
+     ]
+    },
+    "floor": 2.96,
+    "panel": true,
+    "eave": 2.96
+   },
+   "B": {
+    "parts": {
+     "g": [
+      3.0,
+      2.96
+     ]
+    },
+    "floor": 2.96,
+    "panel": true,
+    "eave": 2.96
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_shop_002": {
+  "kind": "shop",
+  "w": 4.77,
+  "d": 3.96,
+  "h": 6.0,
+  "fill": 0.908,
+  "floors": 2,
+  "roof": "flat",
+  "tris": 540,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      4.768,
+      2.8
+     ],
+     "t": [
+      4.768,
+      3.2
+     ]
+    },
+    "floor": 2.8,
+    "panel": true,
+    "eave": 5.6
+   },
+   "B": {
+    "parts": {
+     "g": [
+      4.768,
+      2.8
+     ],
+     "t": [
+      4.768,
+      3.2
+     ]
+    },
+    "floor": 2.8,
+    "panel": true,
+    "eave": 5.6
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_shop_003": {
+  "kind": "shop",
+  "w": 5.81,
+  "d": 3.35,
+  "h": 6.0,
+  "fill": 0.688,
+  "floors": 2,
+  "roof": "flat",
+  "tris": 882,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      5.813,
+      2.68
+     ],
+     "t": [
+      5.813,
+      3.32
+     ]
+    },
+    "floor": 2.68,
+    "panel": true,
+    "eave": 5.36
+   },
+   "B": {
+    "parts": {
+     "g": [
+      5.813,
+      2.68
+     ],
+     "t": [
+      5.813,
+      3.32
+     ]
+    },
+    "floor": 2.68,
+    "panel": true,
+    "eave": 5.36
+   }
+  },
+  "region": "east_asia"
+ },
+ "east_asia_skyscraper_001": {
+  "kind": "skyscraper",
+  "w": 46.52,
+  "d": 44.23,
+  "h": 294.0,
+  "fill": 0.769,
+  "floors": 92,
+  "roof": "pitched",
+  "tris": 15000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {},
+  "region": "east_asia"
+ },
+ "east_asia_skyscraper_003": {
+  "kind": "skyscraper",
+  "w": 21.15,
+  "d": 21.15,
+  "h": 192.0,
+  "fill": 0.924,
+  "floors": 60,
+  "roof": "pitched",
+  "tris": 9700,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      0.96,
+      4.16
+     ],
+     "m": [
+      0.96,
+      2.88
+     ],
+     "t": [
+      0.96,
+      2.88
+     ],
+     "d": [
+      0.96,
+      4.16
+     ]
+    },
+    "floor": 2.88,
+    "panel": false,
+    "eave": 122.24
+   },
+   "B": {
+    "parts": {
+     "g": [
+      0.96,
+      4.16
+     ],
+     "m": [
+      0.96,
+      2.88
+     ],
+     "t": [
+      0.96,
+      2.88
+     ],
+     "d": [
+      0.96,
+      4.16
+     ]
+    },
+    "floor": 2.88,
+    "panel": false,
+    "eave": 122.24
+   }
+  },
+  "region": "east_asia"
+ },
+ "eastern_europe_apartment_002": {
+  "kind": "apartment",
+  "w": 35.7,
+  "d": 21.17,
+  "h": 24.0,
+  "fill": 0.92,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 11999,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      35.7,
+      4.224
+     ],
+     "m": [
+      35.7,
+      3.748
+     ]
+    },
+    "floor": 3.748,
+    "panel": true,
+    "eave": 20.349
+   },
+   "B": {
+    "parts": {
+     "g": [
+      35.7,
+      5.057
+     ],
+     "m": [
+      35.7,
+      3.629
+     ],
+     "t": [
+      35.7,
+      4.425
+     ]
+    },
+    "floor": 3.629,
+    "panel": true,
+    "eave": 20.825
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_004": {
+  "kind": "apartment",
+  "w": 50.0,
+  "d": 13.27,
+  "h": 15.0,
+  "fill": 0.935,
+  "floors": 5,
+  "roof": "flat",
+  "tris": 2756,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      50.0,
+      3.0
+     ],
+     "m": [
+      50.0,
+      3.0
+     ],
+     "t": [
+      50.0,
+      3.0
+     ]
+    },
+    "floor": 3.0,
+    "panel": true,
+    "eave": 15.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.583,
+      3.0
+     ],
+     "m": [
+      1.583,
+      3.0
+     ],
+     "t": [
+      1.583,
+      3.0
+     ],
+     "d": [
+      1.583,
+      3.0
+     ]
+    },
+    "floor": 3.0,
+    "panel": false,
+    "eave": 15.0
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_006": {
+  "kind": "apartment",
+  "w": 47.81,
+  "d": 15.38,
+  "h": 31.86,
+  "fill": 0.873,
+  "floors": 10,
+  "roof": "pitched",
+  "tris": 7411,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.673,
+      3.84
+     ],
+     "d": [
+      1.673,
+      3.84
+     ]
+    },
+    "floor": 2.884,
+    "panel": false,
+    "eave": 29.799
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.673,
+      3.834
+     ],
+     "m": [
+      1.673,
+      2.878
+     ],
+     "t": [
+      1.673,
+      2.948
+     ]
+    },
+    "floor": 2.878,
+    "panel": false,
+    "eave": 26.93
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_007": {
+  "kind": "apartment",
+  "w": 21.2,
+  "d": 10.2,
+  "h": 13.0,
+  "fill": 0.918,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.88,
+      4.44
+     ],
+     "m": [
+      3.88,
+      4.36
+     ],
+     "t": [
+      3.88,
+      3.04
+     ]
+    },
+    "floor": 4.36,
+    "panel": false,
+    "eave": 11.84
+   },
+   "B": {
+    "parts": {
+     "g": [
+      3.88,
+      4.6
+     ],
+     "m": [
+      3.88,
+      4.36
+     ],
+     "t": [
+      3.88,
+      2.88
+     ]
+    },
+    "floor": 4.36,
+    "panel": false,
+    "eave": 11.84
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_009": {
+  "kind": "apartment",
+  "w": 33.12,
+  "d": 11.36,
+  "h": 14.28,
+  "fill": 0.896,
+  "floors": 4,
+  "roof": "flat",
+  "tris": 3802,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.711,
+      2.898
+     ],
+     "m": [
+      1.711,
+      2.898
+     ],
+     "t": [
+      1.711,
+      5.583
+     ],
+     "d": [
+      1.711,
+      2.898
+     ]
+    },
+    "floor": 2.898,
+    "panel": false,
+    "eave": 11.594
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.711,
+      2.898
+     ],
+     "m": [
+      1.711,
+      2.898
+     ],
+     "t": [
+      1.711,
+      5.583
+     ],
+     "d": [
+      1.711,
+      2.898
+     ]
+    },
+    "floor": 2.898,
+    "panel": false,
+    "eave": 11.594
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_010": {
+  "kind": "apartment",
+  "w": 35.66,
+  "d": 20.06,
+  "h": 24.0,
+  "fill": 1.0,
+  "floors": 7,
+  "roof": "pitched",
+  "tris": 1312,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      35.662,
+      2.904
+     ],
+     "m": [
+      35.662,
+      2.904
+     ],
+     "t": [
+      35.662,
+      2.904
+     ]
+    },
+    "floor": 2.904,
+    "panel": true,
+    "eave": 20.327
+   },
+   "B": {
+    "parts": {
+     "g": [
+      3.388,
+      2.904
+     ],
+     "m": [
+      3.388,
+      2.904
+     ],
+     "t": [
+      3.388,
+      2.904
+     ]
+    },
+    "floor": 2.904,
+    "panel": false,
+    "eave": 20.327
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_012": {
+  "kind": "apartment",
+  "w": 55.5,
+  "d": 13.0,
+  "h": 19.68,
+  "fill": 1.0,
+  "floors": 6,
+  "roof": "flat",
+  "tris": 4554,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.607,
+      3.563
+     ],
+     "m": [
+      3.607,
+      3.008
+     ]
+    },
+    "floor": 3.008,
+    "panel": false,
+    "eave": 16.65
+   },
+   "B": {
+    "parts": {
+     "g": [
+      3.607,
+      3.563
+     ],
+     "m": [
+      3.607,
+      3.008
+     ]
+    },
+    "floor": 3.008,
+    "panel": false,
+    "eave": 16.65
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_013": {
+  "kind": "apartment",
+  "w": 53.64,
+  "d": 32.69,
+  "h": 24.0,
+  "fill": 0.797,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 3897,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.699,
+      3.321
+     ],
+     "m": [
+      1.699,
+      3.321
+     ],
+     "t": [
+      1.699,
+      4.077
+     ],
+     "d": [
+      1.699,
+      3.321
+     ]
+    },
+    "floor": 3.321,
+    "panel": false,
+    "eave": 23.244
+   },
+   "B": {
+    "parts": {
+     "g": [
+      53.639,
+      3.321
+     ],
+     "m": [
+      53.639,
+      3.321
+     ],
+     "t": [
+      53.639,
+      4.077
+     ]
+    },
+    "floor": 3.321,
+    "panel": true,
+    "eave": 23.244
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_014": {
+  "kind": "apartment",
+  "w": 21.93,
+  "d": 20.76,
+  "h": 36.01,
+  "fill": 0.847,
+  "floors": 11,
+  "roof": "flat",
+  "tris": 4506,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.62,
+      4.501
+     ],
+     "m": [
+      1.62,
+      3.061
+     ],
+     "t": [
+      1.62,
+      3.961
+     ]
+    },
+    "floor": 3.061,
+    "panel": false,
+    "eave": 32.889
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.62,
+      4.501
+     ],
+     "m": [
+      1.62,
+      3.061
+     ],
+     "t": [
+      1.62,
+      3.961
+     ]
+    },
+    "floor": 3.061,
+    "panel": false,
+    "eave": 32.889
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_015": {
+  "kind": "apartment",
+  "w": 40.4,
+  "d": 6.8,
+  "h": 15.56,
+  "fill": 1.0,
+  "floors": 5,
+  "roof": "flat",
+  "tris": 982,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      40.4,
+      3.097
+     ],
+     "m": [
+      40.4,
+      3.097
+     ],
+     "t": [
+      40.4,
+      3.167
+     ]
+    },
+    "floor": 3.097,
+    "panel": true,
+    "eave": 15.487
+   },
+   "B": {
+    "parts": {
+     "g": [
+      8.686,
+      3.525
+     ],
+     "m": [
+      8.686,
+      2.987
+     ],
+     "t": [
+      8.686,
+      3.071
+     ],
+     "d": [
+      8.686,
+      3.525
+     ]
+    },
+    "floor": 2.987,
+    "panel": false,
+    "eave": 15.487
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_016": {
+  "kind": "apartment",
+  "w": 34.8,
+  "d": 8.0,
+  "h": 24.0,
+  "fill": 0.65,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 11999,
+  "rescaled": true,
+  "size": "large",
+  "mod": {},
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_017": {
+  "kind": "apartment",
+  "w": 175.46,
+  "d": 40.52,
+  "h": 38.09,
+  "fill": 0.727,
+  "floors": 12,
+  "roof": "pitched",
+  "tris": 34727,
+  "rescaled": false,
+  "size": "large",
+  "mod": {},
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_018": {
+  "kind": "apartment",
+  "w": 15.38,
+  "d": 6.9,
+  "h": 14.12,
+  "fill": 0.926,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 2233,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      2.96
+     ],
+     "m": [
+      1.72,
+      3.796
+     ],
+     "t": [
+      1.72,
+      4.764
+     ],
+     "d": [
+      1.72,
+      2.96
+     ]
+    },
+    "floor": 3.796,
+    "panel": false,
+    "eave": 11.52
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      4.036
+     ],
+     "m": [
+      1.72,
+      3.796
+     ],
+     "t": [
+      1.72,
+      3.688
+     ]
+    },
+    "floor": 3.796,
+    "panel": false,
+    "eave": 11.52
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_019": {
+  "kind": "apartment",
+  "w": 34.02,
+  "d": 14.19,
+  "h": 17.27,
+  "fill": 0.91,
+  "floors": 5,
+  "roof": "pitched",
+  "tris": 9085,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.86,
+      4.252
+     ],
+     "m": [
+      6.86,
+      3.232
+     ],
+     "t": [
+      6.86,
+      2.211
+     ]
+    },
+    "floor": 3.232,
+    "panel": false,
+    "eave": 12.927
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.892,
+      3.232
+     ],
+     "m": [
+      2.892,
+      3.232
+     ],
+     "t": [
+      2.892,
+      3.232
+     ],
+     "d": [
+      2.892,
+      3.232
+     ]
+    },
+    "floor": 3.232,
+    "panel": false,
+    "eave": 12.927
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_022": {
+  "kind": "apartment",
+  "w": 44.26,
+  "d": 27.31,
+  "h": 65.69,
+  "fill": 0.67,
+  "floors": 21,
+  "roof": "pitched",
+  "tris": 10286,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      2.737,
+      4.38
+     ]
+    },
+    "floor": 3.505,
+    "panel": false,
+    "eave": 59.775
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.861,
+      4.381
+     ],
+     "m": [
+      1.861,
+      3.505
+     ],
+     "t": [
+      1.861,
+      2.815
+     ],
+     "d": [
+      1.861,
+      4.381
+     ]
+    },
+    "floor": 3.505,
+    "panel": false,
+    "eave": 59.775
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_023": {
+  "kind": "apartment",
+  "w": 29.81,
+  "d": 18.57,
+  "h": 56.42,
+  "fill": 0.882,
+  "floors": 18,
+  "roof": "pitched",
+  "tris": 7265,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      29.807,
+      4.357
+     ],
+     "m": [
+      29.807,
+      3.041
+     ],
+     "t": [
+      29.807,
+      2.499
+     ]
+    },
+    "floor": 3.041,
+    "panel": true,
+    "eave": 52.467
+   },
+   "B": {
+    "parts": {
+     "g": [
+      29.807,
+      4.157
+     ],
+     "m": [
+      29.807,
+      3.029
+     ],
+     "t": [
+      29.807,
+      2.873
+     ]
+    },
+    "floor": 3.029,
+    "panel": true,
+    "eave": 52.467
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_024": {
+  "kind": "apartment",
+  "w": 32.3,
+  "d": 25.36,
+  "h": 61.86,
+  "fill": 0.74,
+  "floors": 19,
+  "roof": "pitched",
+  "tris": 9180,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.753,
+      3.196
+     ]
+    },
+    "floor": 3.196,
+    "panel": false,
+    "eave": 56.289
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.546,
+      3.196
+     ]
+    },
+    "floor": 3.196,
+    "panel": false,
+    "eave": 56.289
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_025": {
+  "kind": "apartment",
+  "w": 11.26,
+  "d": 8.32,
+  "h": 24.0,
+  "fill": 0.732,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      11.261,
+      4.145
+     ],
+     "m": [
+      11.261,
+      3.905
+     ],
+     "t": [
+      11.261,
+      4.234
+     ]
+    },
+    "floor": 3.905,
+    "panel": true,
+    "eave": 22.8
+   },
+   "B": {
+    "parts": {
+     "g": [
+      11.261,
+      4.146
+     ],
+     "m": [
+      11.261,
+      3.906
+     ],
+     "t": [
+      11.261,
+      4.228
+     ]
+    },
+    "floor": 3.906,
+    "panel": true,
+    "eave": 20.88
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_028": {
+  "kind": "apartment",
+  "w": 28.13,
+  "d": 13.09,
+  "h": 18.48,
+  "fill": 0.037,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 1190,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      28.128,
+      4.829
+     ],
+     "m": [
+      28.128,
+      4.266
+     ],
+     "t": [
+      28.128,
+      5.11
+     ]
+    },
+    "floor": 4.266,
+    "panel": true,
+    "eave": 18.471
+   },
+   "B": {
+    "parts": {
+     "g": [
+      28.128,
+      4.829
+     ],
+     "m": [
+      28.128,
+      4.266
+     ],
+     "t": [
+      28.128,
+      5.11
+     ]
+    },
+    "floor": 4.266,
+    "panel": true,
+    "eave": 18.471
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_apartment_030": {
+  "kind": "apartment",
+  "w": 36.46,
+  "d": 14.7,
+  "h": 19.34,
+  "fill": 0.949,
+  "floors": 6,
+  "roof": "flat",
+  "tris": 2474,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      36.463,
+      3.233
+     ],
+     "m": [
+      36.463,
+      3.233
+     ],
+     "t": [
+      36.463,
+      6.408
+     ]
+    },
+    "floor": 3.233,
+    "panel": true,
+    "eave": 16.165
+   },
+   "B": {
+    "parts": {
+     "g": [
+      36.463,
+      3.233
+     ],
+     "m": [
+      36.463,
+      3.233
+     ],
+     "t": [
+      36.463,
+      6.408
+     ]
+    },
+    "floor": 3.233,
+    "panel": true,
+    "eave": 16.165
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_civic_001": {
+  "kind": "civic",
+  "w": 12.32,
+  "d": 10.48,
+  "h": 13.69,
+  "fill": 0.569,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      4.496
+     ],
+     "t": [
+      1.72,
+      1.024
+     ],
+     "d": [
+      1.72,
+      4.496
+     ]
+    },
+    "floor": 4.496,
+    "panel": false,
+    "eave": 5.52
+   },
+   "B": {
+    "parts": {
+     "g": [
+      12.317,
+      3.76
+     ],
+     "t": [
+      12.317,
+      1.76
+     ]
+    },
+    "floor": 4.503,
+    "panel": true,
+    "eave": 5.52
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_civic_002": {
+  "kind": "civic",
+  "w": 81.03,
+  "d": 38.7,
+  "h": 15.22,
+  "fill": 0.425,
+  "floors": 5,
+  "roof": "flat",
+  "tris": 5991,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.756,
+      4.944
+     ]
+    },
+    "floor": 4.133,
+    "panel": false,
+    "eave": 10.263
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.756,
+      5.263
+     ],
+     "m": [
+      1.756,
+      3.912
+     ],
+     "t": [
+      1.756,
+      2.129
+     ]
+    },
+    "floor": 3.912,
+    "panel": false,
+    "eave": 10.263
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_civic_003": {
+  "kind": "civic",
+  "w": 12.52,
+  "d": 11.68,
+  "h": 18.0,
+  "fill": 0.675,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      5.72,
+      3.48
+     ],
+     "t": [
+      5.72,
+      3.48
+     ]
+    },
+    "floor": 3.48,
+    "panel": false,
+    "eave": 6.96
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      3.48
+     ],
+     "t": [
+      1.72,
+      3.48
+     ]
+    },
+    "floor": 3.48,
+    "panel": false,
+    "eave": 6.96
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_civic_004": {
+  "kind": "civic",
+  "w": 36.35,
+  "d": 20.15,
+  "h": 18.0,
+  "fill": 0.749,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 11998,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.09,
+      6.361
+     ],
+     "m": [
+      3.09,
+      4.665
+     ],
+     "t": [
+      3.09,
+      2.242
+     ],
+     "d": [
+      3.09,
+      6.361
+     ]
+    },
+    "floor": 4.665,
+    "panel": false,
+    "eave": 17.932
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.968,
+      2.989
+     ],
+     "m": [
+      2.968,
+      2.989
+     ],
+     "t": [
+      2.968,
+      2.989
+     ],
+     "d": [
+      2.968,
+      2.989
+     ]
+    },
+    "floor": 2.989,
+    "panel": false,
+    "eave": 17.932
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_civic_005": {
+  "kind": "civic",
+  "w": 32.0,
+  "d": 31.81,
+  "h": 19.78,
+  "fill": 0.499,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "B": {
+    "parts": {
+     "g": [
+      2.187,
+      2.88
+     ],
+     "m": [
+      2.187,
+      2.88
+     ],
+     "t": [
+      2.187,
+      2.88
+     ]
+    },
+    "floor": 2.88,
+    "panel": false,
+    "eave": 8.64
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_002": {
+  "kind": "house",
+  "w": 4.53,
+  "d": 4.5,
+  "h": 3.48,
+  "fill": 0.819,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      4.533,
+      1.84
+     ]
+    },
+    "floor": 1.84,
+    "panel": true,
+    "eave": 1.84
+   },
+   "B": {
+    "parts": {
+     "g": [
+      4.533,
+      1.84
+     ]
+    },
+    "floor": 1.84,
+    "panel": true,
+    "eave": 1.84
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_003": {
+  "kind": "house",
+  "w": 7.0,
+  "d": 4.8,
+  "h": 4.45,
+  "fill": 0.529,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 5999,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.0,
+      2.16
+     ]
+    },
+    "floor": 2.16,
+    "panel": true,
+    "eave": 2.16
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.52,
+      2.16
+     ]
+    },
+    "floor": 2.16,
+    "panel": false,
+    "eave": 2.16
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_004": {
+  "kind": "house",
+  "w": 14.85,
+  "d": 10.28,
+  "h": 7.5,
+  "fill": 0.846,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      2.36,
+      4.48
+     ],
+     "d": [
+      2.36,
+      4.48
+     ]
+    },
+    "floor": 4.48,
+    "panel": false,
+    "eave": 4.48
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.44,
+      4.48
+     ]
+    },
+    "floor": 4.48,
+    "panel": false,
+    "eave": 4.48
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_005": {
+  "kind": "house",
+  "w": 12.17,
+  "d": 8.43,
+  "h": 6.67,
+  "fill": 0.938,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 4490,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      4.4
+     ],
+     "d": [
+      1.8,
+      4.4
+     ]
+    },
+    "floor": 4.4,
+    "panel": false,
+    "eave": 4.4
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      4.4
+     ],
+     "d": [
+      1.72,
+      4.4
+     ]
+    },
+    "floor": 4.4,
+    "panel": false,
+    "eave": 4.4
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_006": {
+  "kind": "house",
+  "w": 8.77,
+  "d": 8.67,
+  "h": 5.04,
+  "fill": 0.8,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      8.775,
+      2.72
+     ]
+    },
+    "floor": 2.72,
+    "panel": true,
+    "eave": 2.72
+   },
+   "B": {
+    "parts": {
+     "g": [
+      8.775,
+      2.72
+     ]
+    },
+    "floor": 2.72,
+    "panel": true,
+    "eave": 2.72
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_007": {
+  "kind": "house",
+  "w": 16.73,
+  "d": 15.45,
+  "h": 10.23,
+  "fill": 0.796,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 5999,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      16.725,
+      3.08
+     ],
+     "t": [
+      16.725,
+      3.08
+     ]
+    },
+    "floor": 3.08,
+    "panel": true,
+    "eave": 6.16
+   },
+   "B": {
+    "parts": {
+     "g": [
+      16.725,
+      3.2
+     ],
+     "t": [
+      16.725,
+      3.2
+     ]
+    },
+    "floor": 3.2,
+    "panel": true,
+    "eave": 6.4
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_008": {
+  "kind": "house",
+  "w": 18.47,
+  "d": 14.87,
+  "h": 7.74,
+  "fill": 0.622,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      18.469,
+      1.28
+     ]
+    },
+    "floor": 1.28,
+    "panel": true,
+    "eave": 1.28
+   },
+   "B": {
+    "parts": {
+     "g": [
+      18.469,
+      0.96
+     ]
+    },
+    "floor": 0.96,
+    "panel": true,
+    "eave": 0.96
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_010": {
+  "kind": "house",
+  "w": 4.96,
+  "d": 4.68,
+  "h": 4.61,
+  "fill": 0.969,
+  "floors": 1,
+  "roof": "flat",
+  "tris": 649,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      4.958,
+      4.608
+     ]
+    },
+    "floor": 3.84,
+    "panel": true,
+    "eave": 3.84
+   },
+   "B": {
+    "parts": {
+     "g": [
+      4.958,
+      4.608
+     ]
+    },
+    "floor": 3.76,
+    "panel": true,
+    "eave": 3.76
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_011": {
+  "kind": "house",
+  "w": 5.57,
+  "d": 5.14,
+  "h": 3.4,
+  "fill": 0.85,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 5577,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      5.566,
+      1.68
+     ]
+    },
+    "floor": 1.68,
+    "panel": true,
+    "eave": 1.68
+   },
+   "B": {
+    "parts": {
+     "g": [
+      5.566,
+      1.68
+     ]
+    },
+    "floor": 1.68,
+    "panel": true,
+    "eave": 1.68
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_012": {
+  "kind": "house",
+  "w": 11.19,
+  "d": 8.47,
+  "h": 8.31,
+  "fill": 1.0,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 592,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      11.185,
+      3.6
+     ]
+    },
+    "floor": 3.6,
+    "panel": true,
+    "eave": 3.6
+   },
+   "B": {
+    "parts": {
+     "g": [
+      11.185,
+      3.6
+     ]
+    },
+    "floor": 3.6,
+    "panel": true,
+    "eave": 3.6
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_013": {
+  "kind": "house",
+  "w": 12.25,
+  "d": 10.0,
+  "h": 7.5,
+  "fill": 0.899,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      12.251,
+      3.6
+     ]
+    },
+    "floor": 3.6,
+    "panel": true,
+    "eave": 3.6
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.8,
+      3.52
+     ],
+     "d": [
+      1.8,
+      3.52
+     ]
+    },
+    "floor": 3.52,
+    "panel": false,
+    "eave": 3.52
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_014": {
+  "kind": "house",
+  "w": 14.82,
+  "d": 12.93,
+  "h": 7.5,
+  "fill": 0.79,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      2.4
+     ],
+     "t": [
+      1.8,
+      2.4
+     ]
+    },
+    "floor": 2.4,
+    "panel": false,
+    "eave": 4.8
+   },
+   "B": {
+    "parts": {
+     "g": [
+      14.815,
+      2.4
+     ],
+     "t": [
+      14.815,
+      2.4
+     ]
+    },
+    "floor": 2.4,
+    "panel": true,
+    "eave": 4.8
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_015": {
+  "kind": "house",
+  "w": 5.98,
+  "d": 4.19,
+  "h": 3.89,
+  "fill": 0.938,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 5999,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      5.981,
+      2.08
+     ]
+    },
+    "floor": 2.08,
+    "panel": true,
+    "eave": 2.08
+   },
+   "B": {
+    "parts": {
+     "g": [
+      5.981,
+      2.08
+     ]
+    },
+    "floor": 2.08,
+    "panel": true,
+    "eave": 2.08
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_house_016": {
+  "kind": "house",
+  "w": 50.28,
+  "d": 33.89,
+  "h": 12.2,
+  "fill": 0.912,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      50.283,
+      1.006
+     ]
+    },
+    "floor": 1.006,
+    "panel": true,
+    "eave": 1.006
+   },
+   "B": {
+    "parts": {
+     "g": [
+      50.283,
+      1.006
+     ]
+    },
+    "floor": 1.006,
+    "panel": true,
+    "eave": 1.006
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_shop_001": {
+  "kind": "shop",
+  "w": 30.11,
+  "d": 20.26,
+  "h": 5.53,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.362,
+      2.559
+     ],
+     "t": [
+      3.362,
+      2.559
+     ],
+     "d": [
+      3.362,
+      2.559
+     ]
+    },
+    "floor": 2.559,
+    "panel": false,
+    "eave": 5.118
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.258,
+      3.713
+     ],
+     "d": [
+      2.258,
+      3.713
+     ]
+    },
+    "floor": 3.713,
+    "panel": false,
+    "eave": 3.713
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_shop_002": {
+  "kind": "shop",
+  "w": 5.98,
+  "d": 5.59,
+  "h": 4.28,
+  "fill": 0.953,
+  "floors": 1,
+  "roof": "flat",
+  "tris": 1650,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      5.977,
+      4.282
+     ]
+    },
+    "floor": 4.24,
+    "panel": true,
+    "eave": 4.24
+   },
+   "B": {
+    "parts": {
+     "g": [
+      5.977,
+      4.282
+     ]
+    },
+    "floor": 4.24,
+    "panel": true,
+    "eave": 4.24
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_shop_003": {
+  "kind": "shop",
+  "w": 7.46,
+  "d": 5.0,
+  "h": 6.0,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "flat",
+  "tris": 5999,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.462,
+      6.0
+     ]
+    },
+    "floor": 4.804,
+    "panel": true,
+    "eave": 6.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      7.462,
+      6.0
+     ]
+    },
+    "floor": 4.84,
+    "panel": true,
+    "eave": 6.0
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_shop_004": {
+  "kind": "shop",
+  "w": 56.0,
+  "d": 35.85,
+  "h": 14.22,
+  "fill": 0.987,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 326,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      55.999,
+      2.837
+     ],
+     "m": [
+      55.999,
+      2.837
+     ],
+     "t": [
+      55.999,
+      2.837
+     ]
+    },
+    "floor": 2.837,
+    "panel": true,
+    "eave": 14.187
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.587,
+      2.837
+     ],
+     "m": [
+      1.587,
+      2.837
+     ],
+     "t": [
+      1.587,
+      2.837
+     ]
+    },
+    "floor": 2.837,
+    "panel": false,
+    "eave": 14.187
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_skyscraper_001": {
+  "kind": "skyscraper",
+  "w": 62.17,
+  "d": 61.67,
+  "h": 150.0,
+  "fill": 0.696,
+  "floors": 47,
+  "roof": "pitched",
+  "tris": 14999,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.75,
+      3.066
+     ],
+     "m": [
+      1.75,
+      3.066
+     ],
+     "t": [
+      1.75,
+      3.066
+     ]
+    },
+    "floor": 3.066,
+    "panel": false,
+    "eave": 116.5
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.75,
+      3.066
+     ],
+     "m": [
+      1.75,
+      3.066
+     ],
+     "t": [
+      1.75,
+      3.066
+     ]
+    },
+    "floor": 3.066,
+    "panel": false,
+    "eave": 116.5
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_skyscraper_002": {
+  "kind": "skyscraper",
+  "w": 57.09,
+  "d": 43.66,
+  "h": 60.84,
+  "fill": 0.742,
+  "floors": 19,
+  "roof": "pitched",
+  "tris": 5645,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.724,
+      2.907
+     ],
+     "m": [
+      1.724,
+      2.907
+     ],
+     "t": [
+      1.724,
+      2.907
+     ]
+    },
+    "floor": 2.907,
+    "panel": false,
+    "eave": 17.442
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.521,
+      2.907
+     ],
+     "m": [
+      1.521,
+      2.907
+     ],
+     "t": [
+      1.521,
+      2.907
+     ]
+    },
+    "floor": 2.907,
+    "panel": false,
+    "eave": 17.442
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "eastern_europe_warehouse_001": {
+  "kind": "warehouse",
+  "w": 21.24,
+  "d": 16.59,
+  "h": 8.0,
+  "fill": 0.777,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 3801,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      3.2
+     ],
+     "t": [
+      1.8,
+      3.2
+     ],
+     "d": [
+      1.8,
+      3.2
+     ]
+    },
+    "floor": 3.2,
+    "panel": false,
+    "eave": 6.4
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      3.36
+     ],
+     "t": [
+      1.72,
+      3.36
+     ],
+     "d": [
+      1.72,
+      3.36
+     ]
+    },
+    "floor": 3.36,
+    "panel": false,
+    "eave": 6.72
+   }
+  },
+  "region": "eastern_europe"
+ },
+ "latin_america_apartment_001": {
+  "kind": "apartment",
+  "w": 9.25,
+  "d": 9.25,
+  "h": 20.79,
+  "fill": 1.0,
+  "floors": 6,
+  "roof": "flat",
+  "tris": 1994,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      2.6,
+      3.72
+     ],
+     "m": [
+      2.6,
+      3.16
+     ],
+     "t": [
+      2.6,
+      1.272
+     ],
+     "d": [
+      2.6,
+      3.72
+     ]
+    },
+    "floor": 3.16,
+    "panel": false,
+    "eave": 20.72
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.84,
+      3.72
+     ],
+     "m": [
+      2.84,
+      3.24
+     ],
+     "t": [
+      2.84,
+      4.112
+     ],
+     "d": [
+      2.84,
+      3.72
+     ]
+    },
+    "floor": 3.24,
+    "panel": false,
+    "eave": 20.72
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_apartment_002": {
+  "kind": "apartment",
+  "w": 32.13,
+  "d": 20.79,
+  "h": 24.0,
+  "fill": 0.537,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.66,
+      1.714
+     ]
+    },
+    "floor": 1.714,
+    "panel": false,
+    "eave": 1.714
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_apartment_003": {
+  "kind": "apartment",
+  "w": 6.67,
+  "d": 6.58,
+  "h": 10.9,
+  "fill": 0.938,
+  "floors": 3,
+  "roof": "flat",
+  "tris": 4139,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.67,
+      4.64
+     ],
+     "m": [
+      6.67,
+      4.64
+     ],
+     "t": [
+      6.67,
+      1.621
+     ]
+    },
+    "floor": 4.64,
+    "panel": true,
+    "eave": 10.88
+   },
+   "B": {
+    "parts": {
+     "g": [
+      6.67,
+      2.724
+     ],
+     "m": [
+      6.67,
+      2.724
+     ],
+     "t": [
+      6.67,
+      2.728
+     ]
+    },
+    "floor": 2.724,
+    "panel": true,
+    "eave": 10.8
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_apartment_004": {
+  "kind": "apartment",
+  "w": 14.18,
+  "d": 6.99,
+  "h": 9.32,
+  "fill": 0.969,
+  "floors": 3,
+  "roof": "flat",
+  "tris": 3723,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      14.178,
+      3.05
+     ],
+     "m": [
+      14.178,
+      2.65
+     ],
+     "t": [
+      14.178,
+      3.624
+     ]
+    },
+    "floor": 2.65,
+    "panel": true,
+    "eave": 9.28
+   },
+   "B": {
+    "parts": {
+     "g": [
+      14.178,
+      3.131
+     ],
+     "m": [
+      14.178,
+      2.891
+     ],
+     "t": [
+      14.178,
+      3.303
+     ]
+    },
+    "floor": 2.891,
+    "panel": true,
+    "eave": 9.28
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_apartment_005": {
+  "kind": "apartment",
+  "w": 34.28,
+  "d": 19.83,
+  "h": 24.0,
+  "fill": 1.0,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 892,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      34.28,
+      2.928
+     ],
+     "m": [
+      34.28,
+      2.928
+     ],
+     "t": [
+      34.28,
+      3.503
+     ]
+    },
+    "floor": 2.928,
+    "panel": true,
+    "eave": 23.425
+   },
+   "B": {
+    "parts": {
+     "g": [
+      34.28,
+      2.928
+     ],
+     "m": [
+      34.28,
+      2.928
+     ],
+     "t": [
+      34.28,
+      3.503
+     ]
+    },
+    "floor": 2.928,
+    "panel": true,
+    "eave": 23.425
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_apartment_006": {
+  "kind": "apartment",
+  "w": 20.16,
+  "d": 16.86,
+  "h": 24.0,
+  "fill": 1.0,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 740,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      20.165,
+      4.6
+     ],
+     "m": [
+      20.165,
+      2.52
+     ],
+     "t": [
+      20.165,
+      1.76
+     ]
+    },
+    "floor": 2.52,
+    "panel": true,
+    "eave": 24.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      20.165,
+      3.0
+     ],
+     "m": [
+      20.165,
+      3.0
+     ],
+     "t": [
+      20.165,
+      3.0
+     ]
+    },
+    "floor": 3.0,
+    "panel": true,
+    "eave": 24.0
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_apartment_008": {
+  "kind": "apartment",
+  "w": 105.79,
+  "d": 105.6,
+  "h": 24.0,
+  "fill": 0.647,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.587,
+      2.892
+     ],
+     "m": [
+      1.587,
+      2.892
+     ],
+     "t": [
+      1.587,
+      2.892
+     ],
+     "d": [
+      1.587,
+      2.892
+     ]
+    },
+    "floor": 2.892,
+    "panel": false,
+    "eave": 14.458
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.587,
+      2.892
+     ],
+     "m": [
+      1.587,
+      2.892
+     ],
+     "t": [
+      1.587,
+      2.892
+     ],
+     "d": [
+      1.587,
+      2.892
+     ]
+    },
+    "floor": 2.892,
+    "panel": false,
+    "eave": 14.458
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_apartment_009": {
+  "kind": "apartment",
+  "w": 16.48,
+  "d": 14.83,
+  "h": 24.0,
+  "fill": 0.86,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      16.478,
+      3.0
+     ],
+     "m": [
+      16.478,
+      3.0
+     ],
+     "t": [
+      16.478,
+      3.0
+     ]
+    },
+    "floor": 3.0,
+    "panel": true,
+    "eave": 24.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      16.478,
+      3.0
+     ],
+     "m": [
+      16.478,
+      3.0
+     ],
+     "t": [
+      16.478,
+      3.0
+     ]
+    },
+    "floor": 3.0,
+    "panel": true,
+    "eave": 24.0
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_apartment_010": {
+  "kind": "apartment",
+  "w": 59.83,
+  "d": 31.51,
+  "h": 40.3,
+  "fill": 0.95,
+  "floors": 13,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.695,
+      2.858
+     ],
+     "m": [
+      1.695,
+      2.858
+     ],
+     "t": [
+      1.695,
+      2.858
+     ]
+    },
+    "floor": 2.858,
+    "panel": false,
+    "eave": 8.575
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.695,
+      2.858
+     ],
+     "m": [
+      1.695,
+      2.858
+     ],
+     "t": [
+      1.695,
+      2.858
+     ]
+    },
+    "floor": 2.858,
+    "panel": false,
+    "eave": 8.575
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_apartment_011": {
+  "kind": "apartment",
+  "w": 24.58,
+  "d": 17.35,
+  "h": 50.01,
+  "fill": 0.764,
+  "floors": 16,
+  "roof": "pitched",
+  "tris": 6702,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.584,
+      4.178
+     ],
+     "m": [
+      1.584,
+      3.345
+     ],
+     "t": [
+      1.584,
+      1.356
+     ],
+     "d": [
+      1.584,
+      4.178
+     ]
+    },
+    "floor": 3.345,
+    "panel": false,
+    "eave": 45.672
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.584,
+      4.863
+     ],
+     "m": [
+      2.584,
+      3.363
+     ],
+     "t": [
+      2.584,
+      3.817
+     ],
+     "d": [
+      2.584,
+      4.863
+     ]
+    },
+    "floor": 3.363,
+    "panel": false,
+    "eave": 45.672
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_apartment_012": {
+  "kind": "apartment",
+  "w": 14.22,
+  "d": 12.14,
+  "h": 24.0,
+  "fill": 0.763,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 11999,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      14.22,
+      3.166
+     ],
+     "m": [
+      14.22,
+      3.166
+     ],
+     "t": [
+      14.22,
+      3.166
+     ]
+    },
+    "floor": 3.166,
+    "panel": true,
+    "eave": 22.16
+   },
+   "B": {
+    "parts": {
+     "g": [
+      14.22,
+      5.72
+     ],
+     "m": [
+      14.22,
+      4.44
+     ],
+     "t": [
+      14.22,
+      3.12
+     ]
+    },
+    "floor": 4.44,
+    "panel": true,
+    "eave": 22.16
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_apartment_014": {
+  "kind": "apartment",
+  "w": 13.18,
+  "d": 13.11,
+  "h": 24.0,
+  "fill": 0.956,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      13.179,
+      3.0
+     ],
+     "m": [
+      13.179,
+      3.0
+     ],
+     "t": [
+      13.179,
+      3.0
+     ]
+    },
+    "floor": 3.0,
+    "panel": true,
+    "eave": 24.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      24.0
+     ],
+     "d": [
+      1.72,
+      24.0
+     ]
+    },
+    "floor": 4.56,
+    "panel": false,
+    "eave": 4.56
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_apartment_015": {
+  "kind": "apartment",
+  "w": 23.83,
+  "d": 14.62,
+  "h": 24.0,
+  "fill": 0.622,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      2.91
+     ],
+     "m": [
+      1.8,
+      2.91
+     ],
+     "t": [
+      1.8,
+      2.91
+     ],
+     "d": [
+      1.8,
+      2.91
+     ]
+    },
+    "floor": 2.91,
+    "panel": false,
+    "eave": 23.28
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      2.91
+     ],
+     "m": [
+      1.72,
+      2.91
+     ],
+     "t": [
+      1.72,
+      2.91
+     ],
+     "d": [
+      1.72,
+      2.91
+     ]
+    },
+    "floor": 2.91,
+    "panel": false,
+    "eave": 23.28
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_civic_001": {
+  "kind": "civic",
+  "w": 69.65,
+  "d": 61.41,
+  "h": 30.35,
+  "fill": 0.747,
+  "floors": 9,
+  "roof": "pitched",
+  "tris": 8296,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.509,
+      3.018
+     ],
+     "m": [
+      1.509,
+      3.018
+     ],
+     "t": [
+      1.509,
+      3.018
+     ]
+    },
+    "floor": 3.018,
+    "panel": false,
+    "eave": 30.183
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.509,
+      3.018
+     ],
+     "m": [
+      1.509,
+      3.018
+     ],
+     "t": [
+      1.509,
+      3.018
+     ],
+     "d": [
+      1.509,
+      3.018
+     ]
+    },
+    "floor": 3.018,
+    "panel": false,
+    "eave": 30.183
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_civic_002": {
+  "kind": "civic",
+  "w": 21.05,
+  "d": 11.22,
+  "h": 16.07,
+  "fill": 0.643,
+  "floors": 5,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      3.36
+     ],
+     "t": [
+      1.72,
+      3.36
+     ],
+     "d": [
+      1.72,
+      3.36
+     ]
+    },
+    "floor": 3.36,
+    "panel": false,
+    "eave": 6.72
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      3.36
+     ],
+     "t": [
+      1.72,
+      3.36
+     ],
+     "d": [
+      1.72,
+      3.36
+     ]
+    },
+    "floor": 3.36,
+    "panel": false,
+    "eave": 6.72
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_civic_003": {
+  "kind": "civic",
+  "w": 41.12,
+  "d": 40.47,
+  "h": 44.16,
+  "fill": 0.93,
+  "floors": 14,
+  "roof": "pitched",
+  "tris": 9732,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.693,
+      3.108
+     ],
+     "m": [
+      1.693,
+      3.108
+     ],
+     "t": [
+      1.693,
+      3.108
+     ],
+     "d": [
+      1.693,
+      3.108
+     ]
+    },
+    "floor": 3.108,
+    "panel": false,
+    "eave": 27.969
+   },
+   "B": {
+    "parts": {
+     "g": [
+      41.12,
+      3.108
+     ],
+     "m": [
+      41.12,
+      3.108
+     ],
+     "t": [
+      41.12,
+      3.108
+     ]
+    },
+    "floor": 3.108,
+    "panel": true,
+    "eave": 27.969
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_house_001": {
+  "kind": "house",
+  "w": 15.5,
+  "d": 11.52,
+  "h": 14.93,
+  "fill": 1.0,
+  "floors": 5,
+  "roof": "flat",
+  "tris": 710,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      15.505,
+      2.976
+     ],
+     "m": [
+      15.505,
+      2.976
+     ],
+     "t": [
+      15.505,
+      3.025
+     ]
+    },
+    "floor": 2.976,
+    "panel": true,
+    "eave": 14.88
+   },
+   "B": {
+    "parts": {
+     "g": [
+      15.505,
+      2.976
+     ],
+     "m": [
+      15.505,
+      2.976
+     ],
+     "t": [
+      15.505,
+      3.025
+     ]
+    },
+    "floor": 2.976,
+    "panel": true,
+    "eave": 14.88
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_house_003": {
+  "kind": "house",
+  "w": 13.6,
+  "d": 10.45,
+  "h": 7.5,
+  "fill": 0.939,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      13.604,
+      4.0
+     ]
+    },
+    "floor": 4.0,
+    "panel": true,
+    "eave": 4.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      13.604,
+      4.0
+     ]
+    },
+    "floor": 4.0,
+    "panel": true,
+    "eave": 4.0
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_house_004": {
+  "kind": "house",
+  "w": 10.71,
+  "d": 8.85,
+  "h": 7.77,
+  "fill": 0.973,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      3.12
+     ],
+     "d": [
+      1.72,
+      3.12
+     ]
+    },
+    "floor": 3.12,
+    "panel": false,
+    "eave": 3.12
+   },
+   "B": {
+    "parts": {
+     "g": [
+      5.16,
+      3.12
+     ]
+    },
+    "floor": 3.12,
+    "panel": false,
+    "eave": 3.12
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_house_006": {
+  "kind": "house",
+  "w": 10.36,
+  "d": 7.66,
+  "h": 13.82,
+  "fill": 0.961,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 886,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      10.362,
+      3.44
+     ],
+     "m": [
+      10.362,
+      3.44
+     ],
+     "t": [
+      10.362,
+      3.44
+     ]
+    },
+    "floor": 3.44,
+    "panel": true,
+    "eave": 10.32
+   },
+   "B": {
+    "parts": {
+     "g": [
+      10.362,
+      4.0
+     ],
+     "m": [
+      10.362,
+      4.0
+     ],
+     "t": [
+      10.362,
+      2.32
+     ]
+    },
+    "floor": 4.0,
+    "panel": true,
+    "eave": 10.32
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_house_007": {
+  "kind": "house",
+  "w": 12.65,
+  "d": 9.58,
+  "h": 7.5,
+  "fill": 0.974,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 5999,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      3.68
+     ]
+    },
+    "floor": 3.68,
+    "panel": false,
+    "eave": 3.68
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      2.88
+     ],
+     "t": [
+      1.72,
+      2.88
+     ]
+    },
+    "floor": 2.88,
+    "panel": false,
+    "eave": 5.76
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_house_008": {
+  "kind": "house",
+  "w": 15.05,
+  "d": 14.3,
+  "h": 7.5,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      15.048,
+      2.88
+     ],
+     "t": [
+      15.048,
+      2.88
+     ]
+    },
+    "floor": 2.88,
+    "panel": true,
+    "eave": 5.76
+   },
+   "B": {
+    "parts": {
+     "g": [
+      15.048,
+      1.28
+     ]
+    },
+    "floor": 1.28,
+    "panel": true,
+    "eave": 1.28
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_house_009": {
+  "kind": "house",
+  "w": 22.25,
+  "d": 15.23,
+  "h": 13.05,
+  "fill": 0.926,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      2.853
+     ],
+     "m": [
+      1.72,
+      2.853
+     ],
+     "t": [
+      1.72,
+      2.853
+     ],
+     "d": [
+      1.72,
+      2.853
+     ]
+    },
+    "floor": 2.853,
+    "panel": false,
+    "eave": 8.56
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      2.72
+     ],
+     "m": [
+      1.72,
+      4.76
+     ],
+     "t": [
+      1.72,
+      1.24
+     ],
+     "d": [
+      1.72,
+      2.72
+     ]
+    },
+    "floor": 4.76,
+    "panel": false,
+    "eave": 8.72
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_office_001": {
+  "kind": "office",
+  "w": 27.19,
+  "d": 25.15,
+  "h": 56.37,
+  "fill": 0.947,
+  "floors": 18,
+  "roof": "pitched",
+  "tris": 1082,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.597,
+      4.323
+     ],
+     "m": [
+      1.597,
+      4.323
+     ],
+     "t": [
+      1.597,
+      1.481
+     ],
+     "d": [
+      1.597,
+      4.323
+     ]
+    },
+    "floor": 4.323,
+    "panel": false,
+    "eave": 53.362
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.785,
+      4.04
+     ],
+     "m": [
+      1.785,
+      2.537
+     ],
+     "t": [
+      1.785,
+      1.127
+     ],
+     "d": [
+      1.785,
+      4.04
+     ]
+    },
+    "floor": 2.537,
+    "panel": false,
+    "eave": 53.362
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_office_002": {
+  "kind": "office",
+  "w": 28.77,
+  "d": 17.14,
+  "h": 62.92,
+  "fill": 0.969,
+  "floors": 20,
+  "roof": "pitched",
+  "tris": 2564,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.573,
+      4.929
+     ],
+     "m": [
+      1.573,
+      2.831
+     ],
+     "t": [
+      1.573,
+      1.992
+     ]
+    },
+    "floor": 2.831,
+    "panel": false,
+    "eave": 52.222
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.573,
+      4.299
+     ],
+     "m": [
+      1.573,
+      2.412
+     ],
+     "t": [
+      1.573,
+      2.726
+     ]
+    },
+    "floor": 2.412,
+    "panel": false,
+    "eave": 52.851
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_shop_001": {
+  "kind": "shop",
+  "w": 32.0,
+  "d": 24.0,
+  "h": 12.33,
+  "fill": 0.818,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 395,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "B": {
+    "parts": {
+     "g": [
+      1.653,
+      4.639
+     ],
+     "m": [
+      1.653,
+      2.506
+     ],
+     "t": [
+      1.653,
+      2.986
+     ]
+    },
+    "floor": 2.506,
+    "panel": false,
+    "eave": 10.132
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_shop_002": {
+  "kind": "shop",
+  "w": 6.49,
+  "d": 6.15,
+  "h": 6.0,
+  "fill": 0.85,
+  "floors": 2,
+  "roof": "flat",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.49,
+      4.84
+     ],
+     "t": [
+      6.49,
+      1.16
+     ]
+    },
+    "floor": 4.68,
+    "panel": true,
+    "eave": 6.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      6.49,
+      2.56
+     ],
+     "t": [
+      6.49,
+      3.44
+     ]
+    },
+    "floor": 2.56,
+    "panel": true,
+    "eave": 5.12
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_shop_003": {
+  "kind": "shop",
+  "w": 25.21,
+  "d": 17.13,
+  "h": 7.15,
+  "fill": 0.976,
+  "floors": 2,
+  "roof": "flat",
+  "tris": 2772,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      25.208,
+      3.067
+     ],
+     "t": [
+      25.208,
+      4.083
+     ]
+    },
+    "floor": 3.067,
+    "panel": true,
+    "eave": 6.134
+   },
+   "B": {
+    "parts": {
+     "g": [
+      25.208,
+      3.571
+     ],
+     "t": [
+      25.208,
+      3.579
+     ]
+    },
+    "floor": 3.571,
+    "panel": true,
+    "eave": 7.142
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_shop_004": {
+  "kind": "shop",
+  "w": 24.0,
+  "d": 18.0,
+  "h": 5.4,
+  "fill": 0.822,
+  "floors": 2,
+  "roof": "flat",
+  "tris": 838,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      24.0,
+      2.64
+     ],
+     "t": [
+      24.0,
+      2.76
+     ]
+    },
+    "floor": 2.64,
+    "panel": true,
+    "eave": 5.28
+   },
+   "B": {
+    "parts": {
+     "g": [
+      24.0,
+      2.56
+     ],
+     "t": [
+      24.0,
+      2.84
+     ]
+    },
+    "floor": 2.56,
+    "panel": true,
+    "eave": 5.12
+   }
+  },
+  "region": "latin_america"
+ },
+ "latin_america_skyscraper_001": {
+  "kind": "skyscraper",
+  "w": 33.99,
+  "d": 31.11,
+  "h": 97.04,
+  "fill": 0.801,
+  "floors": 30,
+  "roof": "pitched",
+  "tris": 12269,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.779,
+      3.396
+     ],
+     "m": [
+      1.779,
+      2.749
+     ],
+     "t": [
+      1.779,
+      3.72
+     ],
+     "d": [
+      1.779,
+      3.396
+     ]
+    },
+    "floor": 2.749,
+    "panel": false,
+    "eave": 95.098
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.779,
+      4.367
+     ],
+     "m": [
+      1.779,
+      2.426
+     ],
+     "t": [
+      1.779,
+      3.396
+     ],
+     "d": [
+      1.779,
+      4.367
+     ]
+    },
+    "floor": 2.426,
+    "panel": false,
+    "eave": 95.098
+   }
+  },
+  "region": "latin_america"
+ },
+ "mediterranean_apartment_001": {
+  "kind": "apartment",
+  "w": 23.06,
+  "d": 21.14,
+  "h": 17.08,
+  "fill": 0.264,
+  "floors": 5,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      23.056,
+      3.4
+     ],
+     "m": [
+      23.056,
+      3.4
+     ],
+     "t": [
+      23.056,
+      3.4
+     ]
+    },
+    "floor": 3.4,
+    "panel": true,
+    "eave": 13.6
+   },
+   "B": {
+    "parts": {
+     "g": [
+      23.056,
+      3.4
+     ],
+     "m": [
+      23.056,
+      3.4
+     ],
+     "t": [
+      23.056,
+      3.4
+     ]
+    },
+    "floor": 3.4,
+    "panel": true,
+    "eave": 13.6
+   }
+  },
+  "region": "mediterranean"
+ },
+ "mediterranean_apartment_002": {
+  "kind": "apartment",
+  "w": 8.44,
+  "d": 7.5,
+  "h": 13.58,
+  "fill": 0.955,
+  "floors": 4,
+  "roof": "flat",
+  "tris": 1816,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      8.44,
+      3.24
+     ],
+     "m": [
+      8.44,
+      3.24
+     ],
+     "t": [
+      8.44,
+      3.857
+     ]
+    },
+    "floor": 3.24,
+    "panel": true,
+    "eave": 12.96
+   },
+   "B": {
+    "parts": {
+     "g": [
+      8.44,
+      3.24
+     ],
+     "m": [
+      8.44,
+      3.24
+     ],
+     "t": [
+      8.44,
+      3.857
+     ]
+    },
+    "floor": 3.24,
+    "panel": true,
+    "eave": 12.96
+   }
+  },
+  "region": "mediterranean"
+ },
+ "mediterranean_civic_001": {
+  "kind": "civic",
+  "w": 67.49,
+  "d": 24.35,
+  "h": 18.19,
+  "fill": 0.623,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {},
+  "region": "mediterranean"
+ },
+ "mediterranean_civic_002": {
+  "kind": "civic",
+  "w": 22.94,
+  "d": 12.79,
+  "h": 18.0,
+  "fill": 0.815,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 3649,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      22.936,
+      3.12
+     ],
+     "m": [
+      22.936,
+      3.12
+     ],
+     "t": [
+      22.936,
+      3.12
+     ]
+    },
+    "floor": 3.12,
+    "panel": true,
+    "eave": 9.36
+   },
+   "B": {
+    "parts": {
+     "g": [
+      22.936,
+      3.12
+     ],
+     "m": [
+      22.936,
+      3.12
+     ],
+     "t": [
+      22.936,
+      3.12
+     ]
+    },
+    "floor": 3.12,
+    "panel": true,
+    "eave": 9.36
+   }
+  },
+  "region": "mediterranean"
+ },
+ "mediterranean_house_001": {
+  "kind": "house",
+  "w": 21.69,
+  "d": 12.73,
+  "h": 7.5,
+  "fill": 0.805,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 5999,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.4,
+      4.24
+     ],
+     "d": [
+      3.4,
+      4.24
+     ]
+    },
+    "floor": 4.24,
+    "panel": false,
+    "eave": 4.24
+   },
+   "B": {
+    "parts": {
+     "g": [
+      4.92,
+      3.451
+     ],
+     "t": [
+      4.92,
+      3.989
+     ]
+    },
+    "floor": 3.451,
+    "panel": false,
+    "eave": 7.44
+   }
+  },
+  "region": "mediterranean"
+ },
+ "mediterranean_house_002": {
+  "kind": "house",
+  "w": 13.19,
+  "d": 9.37,
+  "h": 7.5,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 3350,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.44,
+      4.16
+     ]
+    },
+    "floor": 4.16,
+    "panel": false,
+    "eave": 4.16
+   },
+   "B": {
+    "parts": {
+     "g": [
+      13.189,
+      4.16
+     ]
+    },
+    "floor": 4.16,
+    "panel": true,
+    "eave": 4.16
+   }
+  },
+  "region": "mediterranean"
+ },
+ "mediterranean_house_003": {
+  "kind": "house",
+  "w": 16.32,
+  "d": 9.58,
+  "h": 7.5,
+  "fill": 0.667,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 2005,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.56,
+      2.8
+     ],
+     "t": [
+      3.56,
+      2.8
+     ]
+    },
+    "floor": 2.8,
+    "panel": false,
+    "eave": 5.6
+   },
+   "B": {
+    "parts": {
+     "g": [
+      16.32,
+      2.6
+     ],
+     "t": [
+      16.32,
+      2.6
+     ]
+    },
+    "floor": 2.6,
+    "panel": true,
+    "eave": 5.2
+   }
+  },
+  "region": "mediterranean"
+ },
+ "mediterranean_house_004": {
+  "kind": "house",
+  "w": 14.8,
+  "d": 11.9,
+  "h": 7.5,
+  "fill": 0.945,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 1972,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      14.797,
+      1.44
+     ]
+    },
+    "floor": 1.44,
+    "panel": true,
+    "eave": 1.44
+   },
+   "B": {
+    "parts": {
+     "g": [
+      14.797,
+      1.44
+     ]
+    },
+    "floor": 1.44,
+    "panel": true,
+    "eave": 1.44
+   }
+  },
+  "region": "mediterranean"
+ },
+ "mediterranean_house_005": {
+  "kind": "house",
+  "w": 13.28,
+  "d": 13.11,
+  "h": 7.5,
+  "fill": 0.877,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      4.56
+     ]
+    },
+    "floor": 4.56,
+    "panel": false,
+    "eave": 4.56
+   },
+   "B": {
+    "parts": {
+     "g": [
+      4.12,
+      4.56
+     ]
+    },
+    "floor": 4.56,
+    "panel": false,
+    "eave": 4.56
+   }
+  },
+  "region": "mediterranean"
+ },
+ "mediterranean_house_006": {
+  "kind": "house",
+  "w": 20.71,
+  "d": 9.62,
+  "h": 7.5,
+  "fill": 0.708,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 2502,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      20.706,
+      4.56
+     ]
+    },
+    "floor": 4.56,
+    "panel": true,
+    "eave": 4.56
+   },
+   "B": {
+    "parts": {
+     "g": [
+      7.88,
+      2.72
+     ]
+    },
+    "floor": 2.72,
+    "panel": false,
+    "eave": 2.72
+   }
+  },
+  "region": "mediterranean"
+ },
+ "mediterranean_house_007": {
+  "kind": "house",
+  "w": 21.89,
+  "d": 19.46,
+  "h": 7.5,
+  "fill": 0.52,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 3824,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      2.48
+     ],
+     "d": [
+      1.72,
+      2.48
+     ]
+    },
+    "floor": 2.48,
+    "panel": false,
+    "eave": 4.96
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      2.52
+     ],
+     "t": [
+      1.72,
+      2.52
+     ],
+     "d": [
+      1.72,
+      2.52
+     ]
+    },
+    "floor": 2.52,
+    "panel": false,
+    "eave": 5.04
+   }
+  },
+  "region": "mediterranean"
+ },
+ "mediterranean_townhouse_001": {
+  "kind": "townhouse",
+  "w": 6.93,
+  "d": 6.91,
+  "h": 12.0,
+  "fill": 0.93,
+  "floors": 4,
+  "roof": "flat",
+  "tris": 7999,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.32,
+      3.88
+     ],
+     "m": [
+      3.32,
+      3.88
+     ],
+     "t": [
+      3.32,
+      4.24
+     ]
+    },
+    "floor": 3.88,
+    "panel": false,
+    "eave": 11.68
+   },
+   "B": {
+    "parts": {
+     "g": [
+      3.4,
+      2.96
+     ],
+     "m": [
+      3.4,
+      4.574
+     ],
+     "t": [
+      3.4,
+      4.466
+     ]
+    },
+    "floor": 4.574,
+    "panel": false,
+    "eave": 11.68
+   }
+  },
+  "region": "mediterranean"
+ },
+ "middle_east_apartment_001": {
+  "kind": "apartment",
+  "w": 33.84,
+  "d": 29.96,
+  "h": 10.7,
+  "fill": 0.695,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 8655,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      33.836,
+      2.538
+     ],
+     "m": [
+      33.836,
+      2.538
+     ],
+     "t": [
+      33.836,
+      2.989
+     ]
+    },
+    "floor": 2.538,
+    "panel": true,
+    "eave": 10.602
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.748,
+      5.245
+     ],
+     "t": [
+      1.748,
+      4.681
+     ],
+     "d": [
+      1.748,
+      5.245
+     ]
+    },
+    "floor": 4.568,
+    "panel": false,
+    "eave": 9.925
+   }
+  },
+  "region": "middle_east"
+ },
+ "middle_east_apartment_002": {
+  "kind": "apartment",
+  "w": 33.11,
+  "d": 33.05,
+  "h": 24.0,
+  "fill": 1.0,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 11999,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.711,
+      6.787
+     ],
+     "m": [
+      1.711,
+      4.69
+     ],
+     "t": [
+      1.711,
+      1.766
+     ],
+     "d": [
+      1.711,
+      6.787
+     ]
+    },
+    "floor": 4.69,
+    "panel": false,
+    "eave": 22.624
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.711,
+      3.09
+     ],
+     "m": [
+      1.711,
+      4.69
+     ],
+     "t": [
+      1.711,
+      5.463
+     ]
+    },
+    "floor": 4.69,
+    "panel": false,
+    "eave": 22.624
+   }
+  },
+  "region": "middle_east"
+ },
+ "middle_east_civic_001": {
+  "kind": "civic",
+  "w": 21.43,
+  "d": 20.12,
+  "h": 20.86,
+  "fill": 0.86,
+  "floors": 7,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.88,
+      3.12
+     ],
+     "m": [
+      1.88,
+      3.12
+     ],
+     "t": [
+      1.88,
+      3.12
+     ],
+     "d": [
+      1.88,
+      3.12
+     ]
+    },
+    "floor": 3.12,
+    "panel": false,
+    "eave": 9.36
+   },
+   "B": {
+    "parts": {
+     "g": [
+      21.426,
+      2.747
+     ],
+     "m": [
+      21.426,
+      2.747
+     ],
+     "t": [
+      21.426,
+      2.747
+     ]
+    },
+    "floor": 2.747,
+    "panel": true,
+    "eave": 8.24
+   }
+  },
+  "region": "middle_east"
+ },
+ "middle_east_civic_002": {
+  "kind": "civic",
+  "w": 13.64,
+  "d": 10.82,
+  "h": 18.0,
+  "fill": 0.905,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      13.644,
+      2.36
+     ],
+     "t": [
+      13.644,
+      2.36
+     ]
+    },
+    "floor": 2.36,
+    "panel": true,
+    "eave": 4.72
+   },
+   "B": {
+    "parts": {
+     "g": [
+      13.644,
+      2.4
+     ],
+     "t": [
+      13.644,
+      2.4
+     ]
+    },
+    "floor": 2.4,
+    "panel": true,
+    "eave": 4.8
+   }
+  },
+  "region": "middle_east"
+ },
+ "middle_east_civic_003": {
+  "kind": "civic",
+  "w": 76.54,
+  "d": 69.73,
+  "h": 48.06,
+  "fill": 0.763,
+  "floors": 15,
+  "roof": "pitched",
+  "tris": 587,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      76.539,
+      3.572
+     ],
+     "m": [
+      76.539,
+      3.572
+     ],
+     "t": [
+      76.539,
+      3.572
+     ]
+    },
+    "floor": 3.572,
+    "panel": true,
+    "eave": 10.715
+   },
+   "B": {
+    "parts": {
+     "g": [
+      76.539,
+      2.721
+     ],
+     "m": [
+      76.539,
+      2.721
+     ],
+     "t": [
+      76.539,
+      2.721
+     ]
+    },
+    "floor": 2.721,
+    "panel": true,
+    "eave": 8.164
+   }
+  },
+  "region": "middle_east"
+ },
+ "middle_east_house_001": {
+  "kind": "house",
+  "w": 11.25,
+  "d": 7.02,
+  "h": 12.7,
+  "fill": 0.848,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      11.254,
+      2.6
+     ],
+     "m": [
+      11.254,
+      2.6
+     ],
+     "t": [
+      11.254,
+      1.76
+     ]
+    },
+    "floor": 2.6,
+    "panel": true,
+    "eave": 12.16
+   },
+   "B": {
+    "parts": {
+     "g": [
+      11.254,
+      3.64
+     ],
+     "m": [
+      11.254,
+      2.6
+     ],
+     "t": [
+      11.254,
+      1.0
+     ]
+    },
+    "floor": 2.6,
+    "panel": true,
+    "eave": 9.84
+   }
+  },
+  "region": "middle_east"
+ },
+ "middle_east_house_002": {
+  "kind": "house",
+  "w": 21.02,
+  "d": 13.67,
+  "h": 14.07,
+  "fill": 0.86,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 2205,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      21.019,
+      5.879
+     ],
+     "t": [
+      21.019,
+      4.921
+     ]
+    },
+    "floor": 4.039,
+    "panel": true,
+    "eave": 10.8
+   },
+   "B": {
+    "parts": {
+     "g": [
+      21.019,
+      5.949
+     ],
+     "t": [
+      21.019,
+      4.851
+     ]
+    },
+    "floor": 3.949,
+    "panel": true,
+    "eave": 10.8
+   }
+  },
+  "region": "middle_east"
+ },
+ "middle_east_house_003": {
+  "kind": "house",
+  "w": 17.79,
+  "d": 11.48,
+  "h": 7.5,
+  "fill": 0.897,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      17.789,
+      3.72
+     ],
+     "t": [
+      17.789,
+      3.72
+     ]
+    },
+    "floor": 3.72,
+    "panel": true,
+    "eave": 7.44
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.8,
+      3.72
+     ],
+     "t": [
+      1.8,
+      3.72
+     ],
+     "d": [
+      1.8,
+      3.72
+     ]
+    },
+    "floor": 3.72,
+    "panel": false,
+    "eave": 7.44
+   }
+  },
+  "region": "middle_east"
+ },
+ "middle_east_house_004": {
+  "kind": "house",
+  "w": 5.62,
+  "d": 5.51,
+  "h": 7.5,
+  "fill": 0.961,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      5.622,
+      3.24
+     ],
+     "t": [
+      5.622,
+      3.24
+     ]
+    },
+    "floor": 3.24,
+    "panel": true,
+    "eave": 6.48
+   },
+   "B": {
+    "parts": {
+     "g": [
+      5.622,
+      3.439
+     ],
+     "t": [
+      5.622,
+      3.041
+     ]
+    },
+    "floor": 3.359,
+    "panel": true,
+    "eave": 6.48
+   }
+  },
+  "region": "middle_east"
+ },
+ "middle_east_house_005": {
+  "kind": "house",
+  "w": 12.22,
+  "d": 9.14,
+  "h": 7.5,
+  "fill": 0.94,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 5999,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      12.218,
+      3.04
+     ],
+     "t": [
+      12.218,
+      3.04
+     ]
+    },
+    "floor": 3.04,
+    "panel": true,
+    "eave": 6.08
+   },
+   "B": {
+    "parts": {
+     "g": [
+      12.218,
+      2.44
+     ],
+     "t": [
+      12.218,
+      2.44
+     ]
+    },
+    "floor": 2.44,
+    "panel": true,
+    "eave": 4.88
+   }
+  },
+  "region": "middle_east"
+ },
+ "middle_east_house_006": {
+  "kind": "house",
+  "w": 9.2,
+  "d": 6.07,
+  "h": 3.74,
+  "fill": 1.0,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 3310,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      9.205,
+      3.28
+     ]
+    },
+    "floor": 3.28,
+    "panel": true,
+    "eave": 3.28
+   },
+   "B": {
+    "parts": {
+     "g": [
+      9.205,
+      3.28
+     ]
+    },
+    "floor": 3.28,
+    "panel": true,
+    "eave": 3.28
+   }
+  },
+  "region": "middle_east"
+ },
+ "middle_east_shop_001": {
+  "kind": "shop",
+  "w": 24.03,
+  "d": 9.02,
+  "h": 12.14,
+  "fill": 1.0,
+  "floors": 4,
+  "roof": "flat",
+  "tris": 1758,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      24.026,
+      3.023
+     ],
+     "m": [
+      24.026,
+      3.023
+     ],
+     "t": [
+      24.026,
+      3.074
+     ]
+    },
+    "floor": 3.023,
+    "panel": true,
+    "eave": 12.093
+   },
+   "B": {
+    "parts": {
+     "g": [
+      4.445,
+      2.763
+     ],
+     "m": [
+      4.445,
+      2.523
+     ],
+     "t": [
+      4.445,
+      1.813
+     ],
+     "d": [
+      4.445,
+      2.763
+     ]
+    },
+    "floor": 2.523,
+    "panel": false,
+    "eave": 12.093
+   }
+  },
+  "region": "middle_east"
+ },
+ "north_america_apartment_001": {
+  "kind": "apartment",
+  "w": 8.81,
+  "d": 8.81,
+  "h": 24.0,
+  "fill": 0.711,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 5556,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      8.809,
+      1.84
+     ]
+    },
+    "floor": 1.84,
+    "panel": true,
+    "eave": 1.84
+   },
+   "B": {
+    "parts": {
+     "g": [
+      8.809,
+      1.84
+     ]
+    },
+    "floor": 1.84,
+    "panel": true,
+    "eave": 1.84
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_002": {
+  "kind": "apartment",
+  "w": 75.41,
+  "d": 20.89,
+  "h": 17.0,
+  "fill": 0.59,
+  "floors": 5,
+  "roof": "flat",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.142,
+      6.41
+     ],
+     "m": [
+      3.142,
+      4.65
+     ],
+     "t": [
+      3.142,
+      1.292
+     ]
+    },
+    "floor": 4.65,
+    "panel": false,
+    "eave": 16.59
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.388,
+      6.41
+     ],
+     "m": [
+      2.388,
+      4.65
+     ],
+     "t": [
+      2.388,
+      1.292
+     ]
+    },
+    "floor": 4.65,
+    "panel": false,
+    "eave": 16.59
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_004": {
+  "kind": "apartment",
+  "w": 89.88,
+  "d": 32.43,
+  "h": 24.0,
+  "fill": 0.979,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 2086,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      5.243,
+      3.253
+     ],
+     "m": [
+      5.243,
+      3.253
+     ],
+     "t": [
+      5.243,
+      4.483
+     ],
+     "d": [
+      5.243,
+      3.253
+     ]
+    },
+    "floor": 3.253,
+    "panel": false,
+    "eave": 22.77
+   },
+   "B": {
+    "parts": {
+     "g": [
+      5.243,
+      3.253
+     ],
+     "m": [
+      5.243,
+      3.253
+     ],
+     "t": [
+      5.243,
+      4.483
+     ],
+     "d": [
+      5.243,
+      3.253
+     ]
+    },
+    "floor": 3.253,
+    "panel": false,
+    "eave": 22.77
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_005": {
+  "kind": "apartment",
+  "w": 30.76,
+  "d": 5.58,
+  "h": 17.99,
+  "fill": 1.0,
+  "floors": 6,
+  "roof": "flat",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      4.152,
+      3.435
+     ],
+     "m": [
+      4.152,
+      3.435
+     ],
+     "t": [
+      4.152,
+      4.249
+     ],
+     "d": [
+      4.152,
+      3.435
+     ]
+    },
+    "floor": 3.435,
+    "panel": false,
+    "eave": 13.328
+   },
+   "B": {
+    "parts": {
+     "g": [
+      30.758,
+      3.332
+     ],
+     "m": [
+      30.758,
+      3.332
+     ],
+     "t": [
+      30.758,
+      7.991
+     ]
+    },
+    "floor": 3.332,
+    "panel": true,
+    "eave": 13.328
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_006": {
+  "kind": "apartment",
+  "w": 50.58,
+  "d": 30.48,
+  "h": 24.0,
+  "fill": 1.0,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.77,
+      2.922
+     ],
+     "m": [
+      1.77,
+      2.922
+     ],
+     "t": [
+      1.77,
+      2.922
+     ],
+     "d": [
+      1.77,
+      2.922
+     ]
+    },
+    "floor": 2.922,
+    "panel": false,
+    "eave": 17.534
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.77,
+      2.922
+     ],
+     "m": [
+      1.77,
+      2.922
+     ],
+     "t": [
+      1.77,
+      2.922
+     ],
+     "d": [
+      1.77,
+      2.922
+     ]
+    },
+    "floor": 2.922,
+    "panel": false,
+    "eave": 17.534
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_007": {
+  "kind": "apartment",
+  "w": 12.4,
+  "d": 4.07,
+  "h": 15.8,
+  "fill": 1.0,
+  "floors": 5,
+  "roof": "flat",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.04,
+      2.4
+     ],
+     "m": [
+      6.04,
+      2.741
+     ],
+     "t": [
+      6.04,
+      2.434
+     ]
+    },
+    "floor": 2.741,
+    "panel": false,
+    "eave": 14.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      12.397,
+      2.832
+     ],
+     "m": [
+      12.397,
+      2.832
+     ],
+     "t": [
+      12.397,
+      4.471
+     ]
+    },
+    "floor": 2.832,
+    "panel": true,
+    "eave": 14.16
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_009": {
+  "kind": "apartment",
+  "w": 25.48,
+  "d": 24.44,
+  "h": 24.0,
+  "fill": 0.977,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 1438,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.414,
+      3.022
+     ],
+     "m": [
+      6.414,
+      3.022
+     ],
+     "t": [
+      6.414,
+      5.87
+     ]
+    },
+    "floor": 3.022,
+    "panel": false,
+    "eave": 21.152
+   },
+   "B": {
+    "parts": {
+     "g": [
+      6.329,
+      3.022
+     ],
+     "m": [
+      6.329,
+      3.022
+     ],
+     "t": [
+      6.329,
+      5.87
+     ]
+    },
+    "floor": 3.022,
+    "panel": false,
+    "eave": 21.152
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_010": {
+  "kind": "apartment",
+  "w": 14.42,
+  "d": 11.81,
+  "h": 26.12,
+  "fill": 1.0,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 7128,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      2.133,
+      3.265
+     ],
+     "m": [
+      2.133,
+      3.265
+     ],
+     "t": [
+      2.133,
+      3.831
+     ]
+    },
+    "floor": 3.265,
+    "panel": false,
+    "eave": 23.421
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.133,
+      3.265
+     ],
+     "m": [
+      2.133,
+      3.265
+     ],
+     "t": [
+      2.133,
+      3.831
+     ]
+    },
+    "floor": 3.265,
+    "panel": false,
+    "eave": 23.421
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_011": {
+  "kind": "apartment",
+  "w": 47.02,
+  "d": 44.48,
+  "h": 24.0,
+  "fill": 0.886,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 4230,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      47.024,
+      3.135
+     ],
+     "m": [
+      47.024,
+      3.135
+     ],
+     "t": [
+      47.024,
+      5.19
+     ]
+    },
+    "floor": 3.135,
+    "panel": true,
+    "eave": 21.945
+   },
+   "B": {
+    "parts": {
+     "g": [
+      47.024,
+      2.978
+     ],
+     "m": [
+      47.024,
+      2.978
+     ],
+     "t": [
+      47.024,
+      3.153
+     ]
+    },
+    "floor": 2.978,
+    "panel": true,
+    "eave": 23.826
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_013": {
+  "kind": "apartment",
+  "w": 16.07,
+  "d": 11.89,
+  "h": 24.0,
+  "fill": 0.845,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 6783,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      16.066,
+      2.96
+     ],
+     "m": [
+      16.066,
+      2.96
+     ],
+     "t": [
+      16.066,
+      3.28
+     ]
+    },
+    "floor": 2.96,
+    "panel": true,
+    "eave": 23.68
+   },
+   "B": {
+    "parts": {
+     "g": [
+      16.066,
+      2.96
+     ],
+     "m": [
+      16.066,
+      2.96
+     ],
+     "t": [
+      16.066,
+      3.28
+     ]
+    },
+    "floor": 2.96,
+    "panel": true,
+    "eave": 23.68
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_014": {
+  "kind": "apartment",
+  "w": 50.27,
+  "d": 30.42,
+  "h": 24.0,
+  "fill": 0.758,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 11999,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.592,
+      2.995
+     ],
+     "m": [
+      1.592,
+      2.995
+     ],
+     "t": [
+      1.592,
+      2.995
+     ],
+     "d": [
+      1.592,
+      2.995
+     ]
+    },
+    "floor": 2.995,
+    "panel": false,
+    "eave": 23.964
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.76,
+      3.016
+     ],
+     "m": [
+      1.76,
+      3.016
+     ],
+     "t": [
+      1.76,
+      3.016
+     ]
+    },
+    "floor": 3.016,
+    "panel": false,
+    "eave": 18.098
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_016": {
+  "kind": "apartment",
+  "w": 37.4,
+  "d": 37.4,
+  "h": 18.98,
+  "fill": 0.625,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {},
+  "region": "north_america"
+ },
+ "north_america_apartment_017": {
+  "kind": "apartment",
+  "w": 17.96,
+  "d": 13.37,
+  "h": 24.0,
+  "fill": 0.946,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      3.029
+     ],
+     "m": [
+      1.8,
+      3.029
+     ],
+     "t": [
+      1.8,
+      5.829
+     ]
+    },
+    "floor": 3.029,
+    "panel": false,
+    "eave": 21.2
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.8,
+      3.029
+     ],
+     "m": [
+      1.8,
+      3.029
+     ],
+     "t": [
+      1.8,
+      5.829
+     ],
+     "d": [
+      1.8,
+      3.029
+     ]
+    },
+    "floor": 3.029,
+    "panel": false,
+    "eave": 21.2
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_018": {
+  "kind": "apartment",
+  "w": 27.4,
+  "d": 16.31,
+  "h": 21.42,
+  "fill": 1.0,
+  "floors": 7,
+  "roof": "flat",
+  "tris": 2988,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      27.402,
+      3.053
+     ],
+     "m": [
+      27.402,
+      3.053
+     ],
+     "t": [
+      27.402,
+      3.096
+     ]
+    },
+    "floor": 3.053,
+    "panel": true,
+    "eave": 21.374
+   },
+   "B": {
+    "parts": {
+     "g": [
+      3.699,
+      3.053
+     ],
+     "m": [
+      3.699,
+      3.053
+     ],
+     "t": [
+      3.699,
+      3.096
+     ]
+    },
+    "floor": 3.053,
+    "panel": false,
+    "eave": 21.374
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_021": {
+  "kind": "apartment",
+  "w": 25.37,
+  "d": 11.84,
+  "h": 24.0,
+  "fill": 0.854,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      25.367,
+      2.991
+     ],
+     "m": [
+      25.367,
+      2.991
+     ],
+     "t": [
+      25.367,
+      3.062
+     ]
+    },
+    "floor": 2.991,
+    "panel": true,
+    "eave": 23.93
+   },
+   "B": {
+    "parts": {
+     "g": [
+      6.553,
+      5.031
+     ],
+     "m": [
+      6.553,
+      3.086
+     ],
+     "t": [
+      6.553,
+      3.537
+     ]
+    },
+    "floor": 3.086,
+    "panel": false,
+    "eave": 23.93
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_022": {
+  "kind": "apartment",
+  "w": 32.05,
+  "d": 15.64,
+  "h": 18.76,
+  "fill": 0.857,
+  "floors": 6,
+  "roof": "flat",
+  "tris": 518,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      32.052,
+      4.006
+     ],
+     "m": [
+      32.052,
+      2.724
+     ],
+     "t": [
+      32.052,
+      1.129
+     ]
+    },
+    "floor": 2.724,
+    "panel": true,
+    "eave": 17.628
+   },
+   "B": {
+    "parts": {
+     "g": [
+      32.052,
+      3.87
+     ],
+     "m": [
+      32.052,
+      2.908
+     ],
+     "t": [
+      32.052,
+      3.255
+     ]
+    },
+    "floor": 2.908,
+    "panel": true,
+    "eave": 17.628
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_apartment_023": {
+  "kind": "apartment",
+  "w": 21.24,
+  "d": 20.64,
+  "h": 24.0,
+  "fill": 0.992,
+  "floors": 7,
+  "roof": "pitched",
+  "tris": 3380,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      3.28
+     ],
+     "m": [
+      1.8,
+      3.28
+     ],
+     "t": [
+      1.8,
+      3.28
+     ],
+     "d": [
+      1.8,
+      3.28
+     ]
+    },
+    "floor": 3.28,
+    "panel": false,
+    "eave": 22.96
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_civic_001": {
+  "kind": "civic",
+  "w": 31.27,
+  "d": 23.61,
+  "h": 10.57,
+  "fill": 0.862,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 3784,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      2.137,
+      2.553
+     ],
+     "t": [
+      2.137,
+      3.387
+     ]
+    },
+    "floor": 2.449,
+    "panel": false,
+    "eave": 5.941
+   },
+   "B": {
+    "parts": {
+     "g": [
+      31.266,
+      3.231
+     ],
+     "t": [
+      31.266,
+      3.231
+     ]
+    },
+    "floor": 3.231,
+    "panel": true,
+    "eave": 6.462
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_civic_002": {
+  "kind": "civic",
+  "w": 15.19,
+  "d": 11.98,
+  "h": 18.0,
+  "fill": 0.934,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 8245,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      15.187,
+      2.92
+     ],
+     "t": [
+      15.187,
+      2.92
+     ]
+    },
+    "floor": 2.92,
+    "panel": true,
+    "eave": 5.84
+   },
+   "B": {
+    "parts": {
+     "g": [
+      15.187,
+      3.6
+     ]
+    },
+    "floor": 3.6,
+    "panel": true,
+    "eave": 3.6
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_civic_003": {
+  "kind": "civic",
+  "w": 8.44,
+  "d": 6.93,
+  "h": 13.0,
+  "fill": 0.886,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 708,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      8.438,
+      3.84
+     ]
+    },
+    "floor": 3.84,
+    "panel": true,
+    "eave": 3.84
+   },
+   "B": {
+    "parts": {
+     "g": [
+      8.438,
+      3.84
+     ]
+    },
+    "floor": 3.84,
+    "panel": true,
+    "eave": 3.84
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_civic_006": {
+  "kind": "civic",
+  "w": 105.08,
+  "d": 86.77,
+  "h": 18.0,
+  "fill": 0.444,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.927,
+      3.152
+     ],
+     "m": [
+      1.927,
+      3.152
+     ],
+     "t": [
+      1.927,
+      3.152
+     ],
+     "d": [
+      1.927,
+      3.152
+     ]
+    },
+    "floor": 3.152,
+    "panel": false,
+    "eave": 12.61
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.576,
+      3.152
+     ]
+    },
+    "floor": 3.152,
+    "panel": false,
+    "eave": 12.61
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_civic_008": {
+  "kind": "civic",
+  "w": 27.76,
+  "d": 15.92,
+  "h": 18.0,
+  "fill": 0.881,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 896,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.246,
+      3.424
+     ],
+     "m": [
+      6.246,
+      3.424
+     ],
+     "t": [
+      6.246,
+      3.424
+     ],
+     "d": [
+      6.246,
+      3.424
+     ]
+    },
+    "floor": 3.424,
+    "panel": false,
+    "eave": 10.271
+   },
+   "B": {
+    "parts": {
+     "g": [
+      6.246,
+      3.424
+     ],
+     "m": [
+      6.246,
+      3.424
+     ],
+     "t": [
+      6.246,
+      3.424
+     ]
+    },
+    "floor": 3.424,
+    "panel": false,
+    "eave": 10.271
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_civic_010": {
+  "kind": "civic",
+  "w": 54.07,
+  "d": 42.83,
+  "h": 18.0,
+  "fill": 0.969,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.712,
+      3.064
+     ],
+     "m": [
+      1.712,
+      3.064
+     ],
+     "t": [
+      1.712,
+      3.064
+     ],
+     "d": [
+      1.712,
+      3.064
+     ]
+    },
+    "floor": 3.064,
+    "panel": false,
+    "eave": 15.319
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.712,
+      3.244
+     ],
+     "m": [
+      1.712,
+      3.244
+     ],
+     "d": [
+      1.712,
+      3.244
+     ]
+    },
+    "floor": 3.244,
+    "panel": false,
+    "eave": 9.732
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_004": {
+  "kind": "house",
+  "w": 12.69,
+  "d": 8.4,
+  "h": 9.2,
+  "fill": 0.875,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      3.04
+     ],
+     "t": [
+      1.72,
+      3.04
+     ],
+     "d": [
+      1.72,
+      3.04
+     ]
+    },
+    "floor": 3.04,
+    "panel": false,
+    "eave": 6.08
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      3.0
+     ],
+     "t": [
+      1.72,
+      3.0
+     ],
+     "d": [
+      1.72,
+      3.0
+     ]
+    },
+    "floor": 3.0,
+    "panel": false,
+    "eave": 6.0
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_005": {
+  "kind": "house",
+  "w": 14.47,
+  "d": 12.19,
+  "h": 4.1,
+  "fill": 0.633,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      14.467,
+      2.56
+     ]
+    },
+    "floor": 2.56,
+    "panel": true,
+    "eave": 2.56
+   },
+   "B": {
+    "parts": {
+     "g": [
+      14.467,
+      2.56
+     ]
+    },
+    "floor": 2.56,
+    "panel": true,
+    "eave": 2.56
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_006": {
+  "kind": "house",
+  "w": 13.04,
+  "d": 7.28,
+  "h": 11.32,
+  "fill": 0.896,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      3.2
+     ],
+     "t": [
+      1.8,
+      3.2
+     ],
+     "d": [
+      1.8,
+      3.2
+     ]
+    },
+    "floor": 3.2,
+    "panel": false,
+    "eave": 6.4
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      3.16
+     ],
+     "t": [
+      1.72,
+      3.16
+     ],
+     "d": [
+      1.72,
+      3.16
+     ]
+    },
+    "floor": 3.16,
+    "panel": false,
+    "eave": 6.32
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_007": {
+  "kind": "house",
+  "w": 40.26,
+  "d": 13.29,
+  "h": 7.01,
+  "fill": 0.206,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {},
+  "region": "north_america"
+ },
+ "north_america_house_008": {
+  "kind": "house",
+  "w": 16.43,
+  "d": 15.58,
+  "h": 7.45,
+  "fill": 0.757,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 5999,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      16.43,
+      3.44
+     ]
+    },
+    "floor": 3.44,
+    "panel": true,
+    "eave": 3.44
+   },
+   "B": {
+    "parts": {
+     "g": [
+      3.16,
+      2.96
+     ],
+     "d": [
+      3.16,
+      2.96
+     ]
+    },
+    "floor": 2.96,
+    "panel": false,
+    "eave": 2.96
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_010": {
+  "kind": "house",
+  "w": 18.83,
+  "d": 15.21,
+  "h": 5.79,
+  "fill": 0.539,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      3.12
+     ],
+     "d": [
+      1.72,
+      3.12
+     ]
+    },
+    "floor": 3.12,
+    "panel": false,
+    "eave": 3.12
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.36,
+      2.8
+     ],
+     "d": [
+      2.36,
+      2.8
+     ]
+    },
+    "floor": 2.8,
+    "panel": false,
+    "eave": 2.8
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_011": {
+  "kind": "house",
+  "w": 13.47,
+  "d": 11.88,
+  "h": 7.5,
+  "fill": 0.698,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      2.4
+     ],
+     "t": [
+      1.72,
+      2.4
+     ]
+    },
+    "floor": 2.4,
+    "panel": false,
+    "eave": 4.8
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.36,
+      2.4
+     ],
+     "t": [
+      2.36,
+      2.4
+     ],
+     "d": [
+      2.36,
+      2.4
+     ]
+    },
+    "floor": 2.4,
+    "panel": false,
+    "eave": 4.8
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_012": {
+  "kind": "house",
+  "w": 12.39,
+  "d": 9.04,
+  "h": 4.69,
+  "fill": 0.796,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      3.52
+     ]
+    },
+    "floor": 3.52,
+    "panel": false,
+    "eave": 3.52
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      3.52
+     ],
+     "d": [
+      1.72,
+      3.52
+     ]
+    },
+    "floor": 3.52,
+    "panel": false,
+    "eave": 3.52
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_013": {
+  "kind": "house",
+  "w": 24.23,
+  "d": 7.24,
+  "h": 9.61,
+  "fill": 1.0,
+  "floors": 3,
+  "roof": "flat",
+  "tris": 2946,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.736,
+      4.563
+     ],
+     "t": [
+      1.736,
+      5.046
+     ],
+     "d": [
+      1.736,
+      4.563
+     ]
+    },
+    "floor": 4.401,
+    "panel": false,
+    "eave": 9.53
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.736,
+      4.563
+     ],
+     "t": [
+      1.736,
+      5.046
+     ],
+     "d": [
+      1.736,
+      4.563
+     ]
+    },
+    "floor": 4.401,
+    "panel": false,
+    "eave": 9.53
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_014": {
+  "kind": "house",
+  "w": 21.95,
+  "d": 13.02,
+  "h": 11.78,
+  "fill": 0.789,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      2.68,
+      3.32
+     ],
+     "t": [
+      2.68,
+      3.32
+     ],
+     "d": [
+      2.68,
+      3.32
+     ]
+    },
+    "floor": 3.32,
+    "panel": false,
+    "eave": 6.64
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.68,
+      3.32
+     ],
+     "t": [
+      2.68,
+      3.32
+     ]
+    },
+    "floor": 3.32,
+    "panel": false,
+    "eave": 6.64
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_016": {
+  "kind": "house",
+  "w": 10.92,
+  "d": 8.95,
+  "h": 7.84,
+  "fill": 0.803,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 5999,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      2.64
+     ],
+     "t": [
+      1.72,
+      2.64
+     ]
+    },
+    "floor": 2.64,
+    "panel": false,
+    "eave": 5.28
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      3.36
+     ]
+    },
+    "floor": 3.36,
+    "panel": false,
+    "eave": 3.36
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_017": {
+  "kind": "house",
+  "w": 8.28,
+  "d": 7.0,
+  "h": 7.5,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 4404,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      8.28,
+      2.4
+     ],
+     "t": [
+      8.28,
+      2.4
+     ]
+    },
+    "floor": 2.4,
+    "panel": true,
+    "eave": 4.8
+   },
+   "B": {
+    "parts": {
+     "g": [
+      8.28,
+      2.44
+     ],
+     "t": [
+      8.28,
+      2.44
+     ]
+    },
+    "floor": 2.44,
+    "panel": true,
+    "eave": 4.88
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_020": {
+  "kind": "house",
+  "w": 10.32,
+  "d": 7.82,
+  "h": 6.13,
+  "fill": 0.852,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 450,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      10.318,
+      3.44
+     ]
+    },
+    "floor": 3.44,
+    "panel": true,
+    "eave": 3.44
+   },
+   "B": {
+    "parts": {
+     "g": [
+      3.16,
+      3.44
+     ]
+    },
+    "floor": 3.44,
+    "panel": false,
+    "eave": 3.44
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_021": {
+  "kind": "house",
+  "w": 7.48,
+  "d": 6.58,
+  "h": 7.5,
+  "fill": 0.784,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 5970,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.476,
+      2.44
+     ],
+     "t": [
+      7.476,
+      2.44
+     ]
+    },
+    "floor": 2.44,
+    "panel": true,
+    "eave": 4.88
+   },
+   "B": {
+    "parts": {
+     "g": [
+      7.476,
+      2.4
+     ],
+     "t": [
+      7.476,
+      2.4
+     ]
+    },
+    "floor": 2.4,
+    "panel": true,
+    "eave": 4.8
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_022": {
+  "kind": "house",
+  "w": 10.47,
+  "d": 7.36,
+  "h": 7.5,
+  "fill": 0.975,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      10.468,
+      2.36
+     ],
+     "t": [
+      10.468,
+      2.36
+     ]
+    },
+    "floor": 2.36,
+    "panel": true,
+    "eave": 4.72
+   },
+   "B": {
+    "parts": {
+     "g": [
+      10.468,
+      2.36
+     ],
+     "t": [
+      10.468,
+      2.36
+     ]
+    },
+    "floor": 2.36,
+    "panel": true,
+    "eave": 4.72
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_023": {
+  "kind": "house",
+  "w": 15.63,
+  "d": 10.9,
+  "h": 4.1,
+  "fill": 0.656,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      2.8
+     ]
+    },
+    "floor": 2.8,
+    "panel": false,
+    "eave": 2.8
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.28,
+      2.8
+     ]
+    },
+    "floor": 2.8,
+    "panel": false,
+    "eave": 2.8
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_024": {
+  "kind": "house",
+  "w": 15.25,
+  "d": 9.16,
+  "h": 6.86,
+  "fill": 0.73,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      15.253,
+      2.96
+     ]
+    },
+    "floor": 2.96,
+    "panel": true,
+    "eave": 2.96
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_025": {
+  "kind": "house",
+  "w": 9.54,
+  "d": 5.55,
+  "h": 7.5,
+  "fill": 0.917,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 2752,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      9.536,
+      2.68
+     ],
+     "t": [
+      9.536,
+      2.68
+     ]
+    },
+    "floor": 2.68,
+    "panel": true,
+    "eave": 5.36
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.04,
+      2.68
+     ],
+     "t": [
+      2.04,
+      2.68
+     ],
+     "d": [
+      2.04,
+      2.68
+     ]
+    },
+    "floor": 2.68,
+    "panel": false,
+    "eave": 5.36
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_026": {
+  "kind": "house",
+  "w": 10.55,
+  "d": 10.34,
+  "h": 6.97,
+  "fill": 0.871,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      2.788
+     ],
+     "t": [
+      1.72,
+      3.212
+     ],
+     "d": [
+      1.72,
+      2.788
+     ]
+    },
+    "floor": 2.788,
+    "panel": false,
+    "eave": 6.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.8,
+      2.76
+     ],
+     "t": [
+      1.8,
+      3.16
+     ],
+     "d": [
+      1.8,
+      2.76
+     ]
+    },
+    "floor": 2.52,
+    "panel": false,
+    "eave": 5.92
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_027": {
+  "kind": "house",
+  "w": 16.21,
+  "d": 11.89,
+  "h": 4.1,
+  "fill": 0.654,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      2.56
+     ]
+    },
+    "floor": 2.56,
+    "panel": false,
+    "eave": 2.56
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.88,
+      2.56
+     ]
+    },
+    "floor": 2.56,
+    "panel": false,
+    "eave": 2.56
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_028": {
+  "kind": "house",
+  "w": 7.5,
+  "d": 6.9,
+  "h": 7.5,
+  "fill": 0.977,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.5,
+      2.72
+     ],
+     "t": [
+      7.5,
+      2.72
+     ]
+    },
+    "floor": 2.72,
+    "panel": true,
+    "eave": 5.44
+   },
+   "B": {
+    "parts": {
+     "g": [
+      7.5,
+      2.72
+     ],
+     "t": [
+      7.5,
+      2.72
+     ]
+    },
+    "floor": 2.72,
+    "panel": true,
+    "eave": 5.44
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_030": {
+  "kind": "house",
+  "w": 10.66,
+  "d": 5.31,
+  "h": 7.5,
+  "fill": 0.925,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 970,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      10.657,
+      4.0
+     ]
+    },
+    "floor": 4.0,
+    "panel": true,
+    "eave": 4.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      10.657,
+      4.0
+     ]
+    },
+    "floor": 4.0,
+    "panel": true,
+    "eave": 4.0
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_031": {
+  "kind": "house",
+  "w": 18.35,
+  "d": 15.11,
+  "h": 7.5,
+  "fill": 0.906,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 5430,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      2.72
+     ],
+     "t": [
+      1.72,
+      2.72
+     ]
+    },
+    "floor": 2.72,
+    "panel": false,
+    "eave": 5.44
+   },
+   "B": {
+    "parts": {
+     "g": [
+      18.348,
+      2.72
+     ],
+     "t": [
+      18.348,
+      2.72
+     ]
+    },
+    "floor": 2.72,
+    "panel": true,
+    "eave": 5.44
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_032": {
+  "kind": "house",
+  "w": 41.24,
+  "d": 12.72,
+  "h": 7.5,
+  "fill": 0.702,
+  "floors": 2,
+  "roof": "flat",
+  "tris": 2187,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      41.24,
+      3.162
+     ],
+     "t": [
+      41.24,
+      4.338
+     ]
+    },
+    "floor": 3.162,
+    "panel": true,
+    "eave": 6.323
+   },
+   "B": {
+    "parts": {
+     "g": [
+      41.24,
+      3.299
+     ],
+     "t": [
+      41.24,
+      4.201
+     ]
+    },
+    "floor": 3.299,
+    "panel": true,
+    "eave": 6.598
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_034": {
+  "kind": "house",
+  "w": 14.07,
+  "d": 5.66,
+  "h": 7.5,
+  "fill": 0.871,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 1468,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      14.073,
+      3.04
+     ],
+     "t": [
+      14.073,
+      3.04
+     ]
+    },
+    "floor": 3.04,
+    "panel": true,
+    "eave": 6.08
+   },
+   "B": {
+    "parts": {
+     "g": [
+      14.073,
+      3.04
+     ],
+     "t": [
+      14.073,
+      3.04
+     ]
+    },
+    "floor": 3.04,
+    "panel": true,
+    "eave": 6.08
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_035": {
+  "kind": "house",
+  "w": 27.36,
+  "d": 27.36,
+  "h": 7.5,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 5359,
+  "rescaled": true,
+  "size": "large",
+  "mod": {},
+  "region": "north_america"
+ },
+ "north_america_house_036": {
+  "kind": "house",
+  "w": 25.4,
+  "d": 23.79,
+  "h": 7.5,
+  "fill": 0.336,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.735,
+      0.085
+     ],
+     "d": [
+      1.735,
+      0.085
+     ]
+    },
+    "floor": 0.085,
+    "panel": false,
+    "eave": 0.085
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.82,
+      0.085
+     ],
+     "d": [
+      1.82,
+      0.085
+     ]
+    },
+    "floor": 0.085,
+    "panel": false,
+    "eave": 0.085
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_037": {
+  "kind": "house",
+  "w": 14.07,
+  "d": 5.66,
+  "h": 7.5,
+  "fill": 0.871,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 1465,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      14.073,
+      3.04
+     ],
+     "t": [
+      14.073,
+      3.04
+     ]
+    },
+    "floor": 3.04,
+    "panel": true,
+    "eave": 6.08
+   },
+   "B": {
+    "parts": {
+     "g": [
+      14.073,
+      3.04
+     ],
+     "t": [
+      14.073,
+      3.04
+     ]
+    },
+    "floor": 3.04,
+    "panel": true,
+    "eave": 6.08
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_038": {
+  "kind": "house",
+  "w": 14.07,
+  "d": 5.66,
+  "h": 7.5,
+  "fill": 0.871,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 1170,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      14.073,
+      3.0
+     ],
+     "t": [
+      14.073,
+      3.08
+     ]
+    },
+    "floor": 2.6,
+    "panel": true,
+    "eave": 6.08
+   },
+   "B": {
+    "parts": {
+     "g": [
+      14.073,
+      3.0
+     ],
+     "t": [
+      14.073,
+      3.08
+     ]
+    },
+    "floor": 2.6,
+    "panel": true,
+    "eave": 6.08
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_039": {
+  "kind": "house",
+  "w": 16.12,
+  "d": 10.03,
+  "h": 7.5,
+  "fill": 0.959,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 3628,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      16.12,
+      4.56
+     ]
+    },
+    "floor": 4.56,
+    "panel": true,
+    "eave": 4.56
+   },
+   "B": {
+    "parts": {
+     "g": [
+      16.12,
+      4.56
+     ]
+    },
+    "floor": 4.56,
+    "panel": true,
+    "eave": 4.56
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_040": {
+  "kind": "house",
+  "w": 13.3,
+  "d": 9.76,
+  "h": 6.92,
+  "fill": 0.848,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 788,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      13.304,
+      3.28
+     ]
+    },
+    "floor": 3.28,
+    "panel": true,
+    "eave": 3.28
+   },
+   "B": {
+    "parts": {
+     "g": [
+      13.304,
+      3.28
+     ]
+    },
+    "floor": 3.28,
+    "panel": true,
+    "eave": 3.28
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_041": {
+  "kind": "house",
+  "w": 13.63,
+  "d": 12.29,
+  "h": 7.5,
+  "fill": 0.979,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      4.08
+     ],
+     "d": [
+      1.8,
+      4.08
+     ]
+    },
+    "floor": 4.08,
+    "panel": false,
+    "eave": 4.08
+   },
+   "B": {
+    "parts": {
+     "g": [
+      3.72,
+      3.76
+     ]
+    },
+    "floor": 3.76,
+    "panel": false,
+    "eave": 3.76
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_042": {
+  "kind": "house",
+  "w": 11.16,
+  "d": 10.74,
+  "h": 7.5,
+  "fill": 0.59,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      11.161,
+      2.56
+     ],
+     "t": [
+      11.161,
+      2.96
+     ]
+    },
+    "floor": 4.52,
+    "panel": true,
+    "eave": 5.52
+   },
+   "B": {
+    "parts": {
+     "g": [
+      11.161,
+      2.6
+     ],
+     "t": [
+      11.161,
+      2.6
+     ]
+    },
+    "floor": 2.6,
+    "panel": true,
+    "eave": 5.2
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_043": {
+  "kind": "house",
+  "w": 38.5,
+  "d": 31.71,
+  "h": 7.5,
+  "fill": 0.471,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 5363,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      38.501,
+      2.31
+     ]
+    },
+    "floor": 2.31,
+    "panel": true,
+    "eave": 2.31
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.733,
+      4.492
+     ]
+    },
+    "floor": 4.492,
+    "panel": false,
+    "eave": 4.492
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_044": {
+  "kind": "house",
+  "w": 37.38,
+  "d": 33.01,
+  "h": 7.5,
+  "fill": 0.339,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 5545,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      37.382,
+      2.679
+     ],
+     "t": [
+      37.382,
+      2.679
+     ]
+    },
+    "floor": 2.679,
+    "panel": true,
+    "eave": 5.358
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.682,
+      2.679
+     ],
+     "t": [
+      1.682,
+      2.679
+     ]
+    },
+    "floor": 2.679,
+    "panel": false,
+    "eave": 5.358
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_045": {
+  "kind": "house",
+  "w": 14.05,
+  "d": 12.38,
+  "h": 7.5,
+  "fill": 0.913,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      14.053,
+      3.44
+     ]
+    },
+    "floor": 3.44,
+    "panel": true,
+    "eave": 3.44
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.44,
+      3.76
+     ]
+    },
+    "floor": 3.76,
+    "panel": false,
+    "eave": 3.76
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_046": {
+  "kind": "house",
+  "w": 15.21,
+  "d": 6.8,
+  "h": 7.5,
+  "fill": 0.794,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 966,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      15.209,
+      2.72
+     ],
+     "t": [
+      15.209,
+      2.72
+     ]
+    },
+    "floor": 2.72,
+    "panel": true,
+    "eave": 5.44
+   },
+   "B": {
+    "parts": {
+     "g": [
+      15.209,
+      2.72
+     ],
+     "t": [
+      15.209,
+      2.72
+     ]
+    },
+    "floor": 2.72,
+    "panel": true,
+    "eave": 5.44
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_047": {
+  "kind": "house",
+  "w": 32.56,
+  "d": 25.98,
+  "h": 8.44,
+  "fill": 1.0,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.202,
+      4.124
+     ],
+     "d": [
+      3.202,
+      4.124
+     ]
+    },
+    "floor": 4.124,
+    "panel": false,
+    "eave": 4.124
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.682,
+      4.124
+     ],
+     "d": [
+      1.682,
+      4.124
+     ]
+    },
+    "floor": 4.124,
+    "panel": false,
+    "eave": 4.124
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_house_048": {
+  "kind": "house",
+  "w": 13.57,
+  "d": 12.67,
+  "h": 7.5,
+  "fill": 0.93,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.44,
+      3.76
+     ]
+    },
+    "floor": 3.76,
+    "panel": false,
+    "eave": 3.76
+   },
+   "B": {
+    "parts": {
+     "g": [
+      13.574,
+      3.76
+     ]
+    },
+    "floor": 3.76,
+    "panel": true,
+    "eave": 3.76
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_office_003": {
+  "kind": "office",
+  "w": 15.32,
+  "d": 9.45,
+  "h": 35.0,
+  "fill": 0.837,
+  "floors": 11,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      4.842,
+      2.901
+     ],
+     "m": [
+      4.842,
+      2.668
+     ],
+     "t": [
+      4.842,
+      2.755
+     ]
+    },
+    "floor": 2.668,
+    "panel": false,
+    "eave": 35.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.692,
+      4.344
+     ],
+     "m": [
+      1.692,
+      3.994
+     ],
+     "t": [
+      1.692,
+      4.242
+     ],
+     "d": [
+      1.692,
+      4.344
+     ]
+    },
+    "floor": 3.994,
+    "panel": false,
+    "eave": 32.55
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_office_004": {
+  "kind": "office",
+  "w": 33.83,
+  "d": 20.75,
+  "h": 17.94,
+  "fill": 1.0,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 2006,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.635,
+      4.566
+     ],
+     "m": [
+      1.635,
+      4.566
+     ],
+     "t": [
+      1.635,
+      2.65
+     ],
+     "d": [
+      1.635,
+      4.566
+     ]
+    },
+    "floor": 4.566,
+    "panel": false,
+    "eave": 16.349
+   },
+   "B": {
+    "parts": {
+     "g": [
+      5.92,
+      4.566
+     ],
+     "m": [
+      5.92,
+      4.566
+     ],
+     "t": [
+      5.92,
+      2.65
+     ]
+    },
+    "floor": 4.566,
+    "panel": false,
+    "eave": 16.349
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_office_005": {
+  "kind": "office",
+  "w": 90.29,
+  "d": 46.1,
+  "h": 35.0,
+  "fill": 0.783,
+  "floors": 11,
+  "roof": "flat",
+  "tris": 2705,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.655,
+      2.949
+     ],
+     "t": [
+      1.655,
+      8.456
+     ]
+    },
+    "floor": 2.949,
+    "panel": false,
+    "eave": 29.493
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.655,
+      2.608
+     ],
+     "m": [
+      1.655,
+      2.608
+     ],
+     "t": [
+      1.655,
+      29.784
+     ]
+    },
+    "floor": 2.608,
+    "panel": false,
+    "eave": 7.825
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_office_007": {
+  "kind": "office",
+  "w": 23.56,
+  "d": 22.65,
+  "h": 35.0,
+  "fill": 0.854,
+  "floors": 11,
+  "roof": "pitched",
+  "tris": 1893,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      5.075,
+      4.725
+     ],
+     "m": [
+      5.075,
+      2.508
+     ],
+     "t": [
+      5.075,
+      1.983
+     ]
+    },
+    "floor": 2.508,
+    "panel": false,
+    "eave": 34.3
+   },
+   "B": {
+    "parts": {
+     "g": [
+      5.308,
+      2.45
+     ],
+     "m": [
+      5.308,
+      2.508
+     ],
+     "t": [
+      5.308,
+      1.75
+     ]
+    },
+    "floor": 2.508,
+    "panel": false,
+    "eave": 34.3
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_office_008": {
+  "kind": "office",
+  "w": 31.29,
+  "d": 24.63,
+  "h": 35.0,
+  "fill": 0.935,
+  "floors": 11,
+  "roof": "pitched",
+  "tris": 9738,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.808,
+      3.173
+     ],
+     "m": [
+      1.808,
+      3.173
+     ],
+     "t": [
+      1.808,
+      3.173
+     ],
+     "d": [
+      1.808,
+      3.173
+     ]
+    },
+    "floor": 3.173,
+    "panel": false,
+    "eave": 31.733
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.692,
+      3.115
+     ],
+     "m": [
+      1.692,
+      3.115
+     ],
+     "t": [
+      1.692,
+      3.115
+     ],
+     "d": [
+      1.692,
+      3.115
+     ]
+    },
+    "floor": 3.115,
+    "panel": false,
+    "eave": 31.15
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_office_009": {
+  "kind": "office",
+  "w": 17.66,
+  "d": 8.92,
+  "h": 35.0,
+  "fill": 1.0,
+  "floors": 11,
+  "roof": "pitched",
+  "tris": 9831,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      17.663,
+      3.01
+     ],
+     "m": [
+      17.663,
+      3.01
+     ],
+     "t": [
+      17.663,
+      3.01
+     ]
+    },
+    "floor": 3.01,
+    "panel": true,
+    "eave": 15.05
+   },
+   "B": {
+    "parts": {
+     "g": [
+      17.663,
+      3.01
+     ],
+     "m": [
+      17.663,
+      3.01
+     ],
+     "t": [
+      17.663,
+      3.01
+     ]
+    },
+    "floor": 3.01,
+    "panel": true,
+    "eave": 15.05
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_shop_001": {
+  "kind": "shop",
+  "w": 16.0,
+  "d": 10.38,
+  "h": 7.49,
+  "fill": 0.875,
+  "floors": 2,
+  "roof": "flat",
+  "tris": 2638,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      16.003,
+      3.72
+     ],
+     "t": [
+      16.003,
+      3.772
+     ]
+    },
+    "floor": 3.72,
+    "panel": true,
+    "eave": 7.44
+   },
+   "B": {
+    "parts": {
+     "g": [
+      16.003,
+      3.72
+     ],
+     "t": [
+      16.003,
+      3.772
+     ]
+    },
+    "floor": 3.72,
+    "panel": true,
+    "eave": 7.44
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_shop_002": {
+  "kind": "shop",
+  "w": 5.76,
+  "d": 5.76,
+  "h": 6.0,
+  "fill": 0.945,
+  "floors": 2,
+  "roof": "flat",
+  "tris": 4736,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      5.759,
+      3.996
+     ],
+     "t": [
+      5.759,
+      2.004
+     ]
+    },
+    "floor": 3.996,
+    "panel": true,
+    "eave": 6.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      5.759,
+      3.0
+     ],
+     "t": [
+      5.759,
+      3.0
+     ]
+    },
+    "floor": 3.0,
+    "panel": true,
+    "eave": 6.0
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_skyscraper_001": {
+  "kind": "skyscraper",
+  "w": 109.34,
+  "d": 96.54,
+  "h": 116.6,
+  "fill": 0.987,
+  "floors": 36,
+  "roof": "pitched",
+  "tris": 14999,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.36,
+      3.069
+     ],
+     "m": [
+      1.36,
+      3.069
+     ],
+     "t": [
+      1.36,
+      3.069
+     ],
+     "d": [
+      1.36,
+      3.069
+     ]
+    },
+    "floor": 3.069,
+    "panel": false,
+    "eave": 116.604
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.36,
+      3.069
+     ],
+     "t": [
+      1.36,
+      3.069
+     ],
+     "d": [
+      1.36,
+      3.069
+     ]
+    },
+    "floor": 3.069,
+    "panel": false,
+    "eave": 116.604
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_skyscraper_002": {
+  "kind": "skyscraper",
+  "w": 75.0,
+  "d": 46.87,
+  "h": 150.0,
+  "fill": 0.854,
+  "floors": 47,
+  "roof": "flat",
+  "tris": 352,
+  "rescaled": true,
+  "size": "large",
+  "mod": {},
+  "region": "north_america"
+ },
+ "north_america_skyscraper_003": {
+  "kind": "skyscraper",
+  "w": 24.41,
+  "d": 12.06,
+  "h": 57.07,
+  "fill": 1.0,
+  "floors": 18,
+  "roof": "flat",
+  "tris": 512,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.705,
+      3.171
+     ],
+     "m": [
+      7.705,
+      3.171
+     ],
+     "t": [
+      7.705,
+      3.171
+     ]
+    },
+    "floor": 3.171,
+    "panel": false,
+    "eave": 57.075
+   },
+   "B": {
+    "parts": {
+     "g": [
+      8.086,
+      3.171
+     ],
+     "m": [
+      8.086,
+      3.171
+     ],
+     "t": [
+      8.086,
+      3.171
+     ]
+    },
+    "floor": 3.171,
+    "panel": false,
+    "eave": 57.075
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_skyscraper_008": {
+  "kind": "skyscraper",
+  "w": 107.62,
+  "d": 101.69,
+  "h": 150.0,
+  "fill": 0.938,
+  "floors": 47,
+  "roof": "pitched",
+  "tris": 6540,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "B": {
+    "parts": {
+     "g": [
+      1.25,
+      2.75
+     ],
+     "m": [
+      1.25,
+      2.25
+     ],
+     "t": [
+      1.25,
+      2.0
+     ]
+    },
+    "floor": 2.25,
+    "panel": false,
+    "eave": 133.0
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_skyscraper_009": {
+  "kind": "skyscraper",
+  "w": 36.27,
+  "d": 33.83,
+  "h": 105.81,
+  "fill": 0.859,
+  "floors": 33,
+  "roof": "pitched",
+  "tris": 15000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.351,
+      4.532
+     ],
+     "m": [
+      3.351,
+      2.769
+     ],
+     "t": [
+      3.351,
+      2.615
+     ]
+    },
+    "floor": 2.769,
+    "panel": false,
+    "eave": 104.051
+   },
+   "B": {
+    "parts": {
+     "g": [
+      7.231,
+      4.895
+     ],
+     "m": [
+      7.231,
+      2.778
+     ],
+     "t": [
+      7.231,
+      1.915
+     ],
+     "d": [
+      7.231,
+      4.895
+     ]
+    },
+    "floor": 2.778,
+    "panel": false,
+    "eave": 104.051
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_skyscraper_010": {
+  "kind": "skyscraper",
+  "w": 124.54,
+  "d": 78.32,
+  "h": 150.0,
+  "fill": 0.905,
+  "floors": 47,
+  "roof": "pitched",
+  "tris": 15000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.25,
+      3.062
+     ],
+     "m": [
+      1.25,
+      3.062
+     ],
+     "t": [
+      1.25,
+      3.062
+     ]
+    },
+    "floor": 3.062,
+    "panel": false,
+    "eave": 122.5
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.25,
+      3.062
+     ],
+     "t": [
+      1.25,
+      3.062
+     ]
+    },
+    "floor": 3.062,
+    "panel": false,
+    "eave": 122.5
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_townhouse_001": {
+  "kind": "townhouse",
+  "w": 28.17,
+  "d": 10.58,
+  "h": 12.0,
+  "fill": 0.939,
+  "floors": 4,
+  "roof": "flat",
+  "tris": 4046,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      28.174,
+      2.982
+     ],
+     "m": [
+      28.174,
+      2.982
+     ],
+     "t": [
+      28.174,
+      3.055
+     ]
+    },
+    "floor": 2.982,
+    "panel": true,
+    "eave": 11.927
+   },
+   "B": {
+    "parts": {
+     "g": [
+      28.174,
+      2.982
+     ],
+     "m": [
+      28.174,
+      2.982
+     ],
+     "t": [
+      28.174,
+      3.055
+     ]
+    },
+    "floor": 2.982,
+    "panel": true,
+    "eave": 11.927
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_townhouse_002": {
+  "kind": "townhouse",
+  "w": 51.22,
+  "d": 12.48,
+  "h": 12.0,
+  "fill": 0.999,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 1484,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      51.225,
+      3.586
+     ],
+     "t": [
+      51.225,
+      3.586
+     ]
+    },
+    "floor": 3.586,
+    "panel": true,
+    "eave": 7.171
+   },
+   "B": {
+    "parts": {
+     "g": [
+      7.428,
+      3.586
+     ],
+     "t": [
+      7.428,
+      3.586
+     ]
+    },
+    "floor": 3.586,
+    "panel": false,
+    "eave": 7.171
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_townhouse_003": {
+  "kind": "townhouse",
+  "w": 6.75,
+  "d": 6.13,
+  "h": 12.0,
+  "fill": 0.959,
+  "floors": 4,
+  "roof": "flat",
+  "tris": 5046,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.16,
+      2.92
+     ],
+     "m": [
+      3.16,
+      2.52
+     ],
+     "t": [
+      3.16,
+      1.52
+     ]
+    },
+    "floor": 2.52,
+    "panel": false,
+    "eave": 12.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      3.16,
+      2.92
+     ],
+     "m": [
+      3.16,
+      2.52
+     ],
+     "t": [
+      3.16,
+      1.52
+     ]
+    },
+    "floor": 2.52,
+    "panel": false,
+    "eave": 12.0
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_townhouse_004": {
+  "kind": "townhouse",
+  "w": 7.58,
+  "d": 7.18,
+  "h": 12.0,
+  "fill": 1.0,
+  "floors": 4,
+  "roof": "flat",
+  "tris": 6242,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.583,
+      3.4
+     ],
+     "m": [
+      7.583,
+      2.76
+     ],
+     "t": [
+      7.583,
+      3.08
+     ]
+    },
+    "floor": 2.76,
+    "panel": true,
+    "eave": 12.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      7.583,
+      3.4
+     ],
+     "m": [
+      7.583,
+      2.76
+     ],
+     "t": [
+      7.583,
+      3.08
+     ]
+    },
+    "floor": 2.76,
+    "panel": true,
+    "eave": 12.0
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_warehouse_001": {
+  "kind": "warehouse",
+  "w": 10.67,
+  "d": 10.33,
+  "h": 9.0,
+  "fill": 0.784,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 2494,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      10.675,
+      2.987
+     ],
+     "m": [
+      10.675,
+      2.987
+     ],
+     "t": [
+      10.675,
+      2.987
+     ]
+    },
+    "floor": 2.987,
+    "panel": true,
+    "eave": 8.96
+   },
+   "B": {
+    "parts": {
+     "g": [
+      10.675,
+      2.987
+     ],
+     "m": [
+      10.675,
+      2.987
+     ],
+     "t": [
+      10.675,
+      2.987
+     ]
+    },
+    "floor": 2.987,
+    "panel": true,
+    "eave": 8.96
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_warehouse_002": {
+  "kind": "warehouse",
+  "w": 16.21,
+  "d": 12.25,
+  "h": 9.0,
+  "fill": 0.936,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      16.211,
+      3.08
+     ],
+     "t": [
+      16.211,
+      3.08
+     ]
+    },
+    "floor": 3.08,
+    "panel": true,
+    "eave": 6.16
+   },
+   "B": {
+    "parts": {
+     "g": [
+      16.211,
+      2.88
+     ],
+     "t": [
+      16.211,
+      2.88
+     ]
+    },
+    "floor": 2.88,
+    "panel": true,
+    "eave": 5.76
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_warehouse_003": {
+  "kind": "warehouse",
+  "w": 22.58,
+  "d": 16.38,
+  "h": 6.63,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 946,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      22.585,
+      3.28
+     ],
+     "t": [
+      22.585,
+      3.28
+     ]
+    },
+    "floor": 3.28,
+    "panel": true,
+    "eave": 6.56
+   },
+   "B": {
+    "parts": {
+     "g": [
+      22.585,
+      3.84
+     ]
+    },
+    "floor": 3.84,
+    "panel": true,
+    "eave": 3.84
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_warehouse_004": {
+  "kind": "warehouse",
+  "w": 13.59,
+  "d": 7.11,
+  "h": 6.92,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 464,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      13.595,
+      2.48
+     ],
+     "t": [
+      13.595,
+      2.48
+     ]
+    },
+    "floor": 2.48,
+    "panel": true,
+    "eave": 4.96
+   },
+   "B": {
+    "parts": {
+     "g": [
+      13.595,
+      2.48
+     ],
+     "t": [
+      13.595,
+      2.48
+     ]
+    },
+    "floor": 2.48,
+    "panel": true,
+    "eave": 4.96
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_warehouse_005": {
+  "kind": "warehouse",
+  "w": 51.72,
+  "d": 22.55,
+  "h": 9.0,
+  "fill": 1.0,
+  "floors": 3,
+  "roof": "flat",
+  "tris": 1930,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      51.72,
+      2.586
+     ],
+     "m": [
+      51.72,
+      2.586
+     ],
+     "t": [
+      51.72,
+      3.828
+     ]
+    },
+    "floor": 2.586,
+    "panel": true,
+    "eave": 7.758
+   },
+   "B": {
+    "parts": {
+     "g": [
+      51.72,
+      4.349
+     ],
+     "t": [
+      51.72,
+      4.651
+     ]
+    },
+    "floor": 4.349,
+    "panel": true,
+    "eave": 7.758
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_warehouse_006": {
+  "kind": "warehouse",
+  "w": 56.99,
+  "d": 36.15,
+  "h": 18.77,
+  "fill": 0.88,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 4855,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.615,
+      3.001
+     ],
+     "m": [
+      1.615,
+      3.001
+     ],
+     "t": [
+      1.615,
+      3.001
+     ]
+    },
+    "floor": 3.001,
+    "panel": false,
+    "eave": 15.006
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.615,
+      3.001
+     ],
+     "m": [
+      1.615,
+      3.001
+     ],
+     "t": [
+      1.615,
+      3.001
+     ]
+    },
+    "floor": 3.001,
+    "panel": false,
+    "eave": 15.006
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_warehouse_007": {
+  "kind": "warehouse",
+  "w": 11.24,
+  "d": 4.8,
+  "h": 4.1,
+  "fill": 0.906,
+  "floors": 1,
+  "roof": "flat",
+  "tris": 680,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      4.097
+     ],
+     "d": [
+      1.72,
+      4.097
+     ]
+    },
+    "floor": 3.52,
+    "panel": false,
+    "eave": 3.52
+   },
+   "B": {
+    "parts": {
+     "g": [
+      11.242,
+      4.097
+     ]
+    },
+    "floor": 3.52,
+    "panel": true,
+    "eave": 3.52
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_warehouse_008": {
+  "kind": "warehouse",
+  "w": 35.25,
+  "d": 16.53,
+  "h": 9.0,
+  "fill": 0.97,
+  "floors": 3,
+  "roof": "flat",
+  "tris": 466,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      35.251,
+      4.818
+     ],
+     "t": [
+      35.251,
+      4.182
+     ]
+    },
+    "floor": 3.29,
+    "panel": true,
+    "eave": 8.93
+   },
+   "B": {
+    "parts": {
+     "g": [
+      35.251,
+      2.977
+     ],
+     "m": [
+      35.251,
+      2.977
+     ],
+     "t": [
+      35.251,
+      3.046
+     ]
+    },
+    "floor": 2.977,
+    "panel": true,
+    "eave": 8.93
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_warehouse_009": {
+  "kind": "warehouse",
+  "w": 15.86,
+  "d": 7.04,
+  "h": 9.0,
+  "fill": 0.836,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 5999,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.08,
+      2.52
+     ],
+     "t": [
+      3.08,
+      2.52
+     ],
+     "d": [
+      3.08,
+      2.52
+     ]
+    },
+    "floor": 2.52,
+    "panel": false,
+    "eave": 5.04
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.8,
+      2.52
+     ],
+     "d": [
+      1.8,
+      2.52
+     ]
+    },
+    "floor": 2.52,
+    "panel": false,
+    "eave": 5.04
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_warehouse_010": {
+  "kind": "warehouse",
+  "w": 15.48,
+  "d": 13.11,
+  "h": 9.0,
+  "fill": 0.992,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      15.482,
+      2.933
+     ],
+     "m": [
+      15.482,
+      2.933
+     ],
+     "t": [
+      15.482,
+      2.933
+     ]
+    },
+    "floor": 2.933,
+    "panel": true,
+    "eave": 8.8
+   },
+   "B": {
+    "parts": {
+     "g": [
+      15.482,
+      3.16
+     ],
+     "t": [
+      15.482,
+      3.16
+     ]
+    },
+    "floor": 3.16,
+    "panel": true,
+    "eave": 6.32
+   }
+  },
+  "region": "north_america"
+ },
+ "north_america_warehouse_011": {
+  "kind": "warehouse",
+  "w": 22.77,
+  "d": 11.31,
+  "h": 6.79,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      5.48,
+      2.08
+     ]
+    },
+    "floor": 2.08,
+    "panel": false,
+    "eave": 2.08
+   },
+   "B": {
+    "parts": {
+     "g": [
+      5.48,
+      2.16
+     ]
+    },
+    "floor": 2.16,
+    "panel": false,
+    "eave": 2.16
+   }
+  },
+  "region": "north_america"
+ },
+ "south_asia_apartment_001": {
+  "kind": "apartment",
+  "w": 8.81,
+  "d": 7.05,
+  "h": 17.25,
+  "fill": 0.949,
+  "floors": 5,
+  "roof": "pitched",
+  "tris": 570,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      8.815,
+      3.96
+     ],
+     "m": [
+      8.815,
+      2.52
+     ],
+     "t": [
+      8.815,
+      1.48
+     ]
+    },
+    "floor": 2.52,
+    "panel": true,
+    "eave": 15.52
+   },
+   "B": {
+    "parts": {
+     "g": [
+      8.815,
+      3.96
+     ],
+     "m": [
+      8.815,
+      2.52
+     ],
+     "t": [
+      8.815,
+      1.48
+     ]
+    },
+    "floor": 2.52,
+    "panel": true,
+    "eave": 15.52
+   }
+  },
+  "region": "south_asia"
+ },
+ "south_asia_apartment_002": {
+  "kind": "apartment",
+  "w": 24.77,
+  "d": 24.0,
+  "h": 24.0,
+  "fill": 0.989,
+  "floors": 8,
+  "roof": "flat",
+  "tris": 403,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      24.767,
+      2.993
+     ],
+     "m": [
+      24.767,
+      2.993
+     ],
+     "t": [
+      24.767,
+      3.051
+     ]
+    },
+    "floor": 2.993,
+    "panel": true,
+    "eave": 23.942
+   },
+   "B": {
+    "parts": {
+     "g": [
+      24.767,
+      2.993
+     ],
+     "m": [
+      24.767,
+      2.993
+     ],
+     "t": [
+      24.767,
+      3.051
+     ]
+    },
+    "floor": 2.993,
+    "panel": true,
+    "eave": 23.942
+   }
+  },
+  "region": "south_asia"
+ },
+ "south_asia_house_001": {
+  "kind": "house",
+  "w": 6.36,
+  "d": 4.86,
+  "h": 6.03,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.358,
+      4.64
+     ]
+    },
+    "floor": 4.64,
+    "panel": true,
+    "eave": 4.64
+   },
+   "B": {
+    "parts": {
+     "g": [
+      6.358,
+      2.52
+     ],
+     "t": [
+      6.358,
+      2.52
+     ]
+    },
+    "floor": 2.52,
+    "panel": true,
+    "eave": 5.04
+   }
+  },
+  "region": "south_asia"
+ },
+ "south_asia_house_002": {
+  "kind": "house",
+  "w": 9.11,
+  "d": 8.96,
+  "h": 5.06,
+  "fill": 0.969,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 1919,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      9.11,
+      3.52
+     ]
+    },
+    "floor": 3.52,
+    "panel": true,
+    "eave": 3.52
+   },
+   "B": {
+    "parts": {
+     "g": [
+      9.11,
+      3.68
+     ]
+    },
+    "floor": 3.68,
+    "panel": true,
+    "eave": 3.68
+   }
+  },
+  "region": "south_asia"
+ },
+ "south_asia_house_004": {
+  "kind": "house",
+  "w": 21.41,
+  "d": 8.77,
+  "h": 7.42,
+  "fill": 0.619,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      21.408,
+      4.56
+     ]
+    },
+    "floor": 4.56,
+    "panel": true,
+    "eave": 4.56
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      4.56
+     ],
+     "d": [
+      1.72,
+      4.56
+     ]
+    },
+    "floor": 4.56,
+    "panel": false,
+    "eave": 4.56
+   }
+  },
+  "region": "south_asia"
+ },
+ "south_asia_house_005": {
+  "kind": "house",
+  "w": 21.06,
+  "d": 16.02,
+  "h": 7.5,
+  "fill": 0.921,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      21.058,
+      2.68
+     ],
+     "t": [
+      21.058,
+      2.68
+     ]
+    },
+    "floor": 2.68,
+    "panel": true,
+    "eave": 5.36
+   },
+   "B": {
+    "parts": {
+     "g": [
+      21.058,
+      2.68
+     ],
+     "t": [
+      21.058,
+      2.68
+     ]
+    },
+    "floor": 2.68,
+    "panel": true,
+    "eave": 5.36
+   }
+  },
+  "region": "south_asia"
+ },
+ "south_asia_house_006": {
+  "kind": "house",
+  "w": 12.87,
+  "d": 11.22,
+  "h": 10.3,
+  "fill": 0.922,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 1972,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.28,
+      3.68
+     ],
+     "t": [
+      6.28,
+      3.68
+     ]
+    },
+    "floor": 3.68,
+    "panel": false,
+    "eave": 7.36
+   },
+   "B": {
+    "parts": {
+     "g": [
+      12.875,
+      3.68
+     ],
+     "t": [
+      12.875,
+      3.68
+     ]
+    },
+    "floor": 3.68,
+    "panel": true,
+    "eave": 7.36
+   }
+  },
+  "region": "south_asia"
+ },
+ "south_asia_shop_001": {
+  "kind": "shop",
+  "w": 6.17,
+  "d": 4.88,
+  "h": 3.33,
+  "fill": 1.0,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 2716,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.169,
+      2.72
+     ]
+    },
+    "floor": 2.72,
+    "panel": true,
+    "eave": 2.72
+   },
+   "B": {
+    "parts": {
+     "g": [
+      6.169,
+      2.72
+     ]
+    },
+    "floor": 2.72,
+    "panel": true,
+    "eave": 2.72
+   }
+  },
+  "region": "south_asia"
+ },
+ "south_asia_shop_002": {
+  "kind": "shop",
+  "w": 28.16,
+  "d": 16.33,
+  "h": 9.44,
+  "fill": 0.938,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      28.158,
+      3.848
+     ],
+     "t": [
+      28.158,
+      3.848
+     ]
+    },
+    "floor": 3.848,
+    "panel": true,
+    "eave": 7.697
+   },
+   "B": {
+    "parts": {
+     "g": [
+      28.158,
+      3.848
+     ],
+     "t": [
+      28.158,
+      3.848
+     ]
+    },
+    "floor": 3.848,
+    "panel": true,
+    "eave": 7.697
+   }
+  },
+  "region": "south_asia"
+ },
+ "western_europe_apartment_002": {
+  "kind": "apartment",
+  "w": 37.63,
+  "d": 25.1,
+  "h": 24.0,
+  "fill": 0.606,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.711,
+      4.518
+     ],
+     "m": [
+      6.711,
+      4.518
+     ],
+     "t": [
+      6.711,
+      3.629
+     ]
+    },
+    "floor": 4.518,
+    "panel": false,
+    "eave": 17.184
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.32,
+      6.903
+     ]
+    },
+    "floor": 4.52,
+    "panel": false,
+    "eave": 16.557
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_apartment_003": {
+  "kind": "apartment",
+  "w": 17.78,
+  "d": 14.92,
+  "h": 24.0,
+  "fill": 0.949,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.76,
+      3.16
+     ],
+     "m": [
+      6.76,
+      3.16
+     ],
+     "t": [
+      6.76,
+      3.16
+     ]
+    },
+    "floor": 3.16,
+    "panel": false,
+    "eave": 18.96
+   },
+   "B": {
+    "parts": {
+     "g": [
+      6.76,
+      3.173
+     ],
+     "m": [
+      6.76,
+      3.173
+     ],
+     "t": [
+      6.76,
+      3.173
+     ],
+     "d": [
+      6.76,
+      3.173
+     ]
+    },
+    "floor": 3.173,
+    "panel": false,
+    "eave": 19.04
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_apartment_004": {
+  "kind": "apartment",
+  "w": 30.12,
+  "d": 30.12,
+  "h": 24.0,
+  "fill": 0.584,
+  "floors": 8,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {},
+  "region": "western_europe"
+ },
+ "western_europe_civic_001": {
+  "kind": "civic",
+  "w": 13.65,
+  "d": 8.05,
+  "h": 14.02,
+  "fill": 0.886,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 2371,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      2.44,
+      3.68
+     ],
+     "d": [
+      2.44,
+      3.68
+     ]
+    },
+    "floor": 3.68,
+    "panel": false,
+    "eave": 3.68
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.8,
+      3.68
+     ],
+     "d": [
+      1.8,
+      3.68
+     ]
+    },
+    "floor": 3.68,
+    "panel": false,
+    "eave": 3.68
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_civic_002": {
+  "kind": "civic",
+  "w": 54.24,
+  "d": 36.14,
+  "h": 18.0,
+  "fill": 0.531,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 6357,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      54.235,
+      3.48
+     ],
+     "m": [
+      54.235,
+      3.48
+     ],
+     "t": [
+      54.235,
+      3.48
+     ]
+    },
+    "floor": 3.48,
+    "panel": true,
+    "eave": 13.92
+   },
+   "B": {
+    "parts": {
+     "g": [
+      54.235,
+      3.48
+     ],
+     "m": [
+      54.235,
+      3.48
+     ],
+     "t": [
+      54.235,
+      3.48
+     ]
+    },
+    "floor": 3.48,
+    "panel": true,
+    "eave": 13.92
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_civic_003": {
+  "kind": "civic",
+  "w": 38.73,
+  "d": 15.61,
+  "h": 18.0,
+  "fill": 0.951,
+  "floors": 6,
+  "roof": "pitched",
+  "tris": 12000,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.614,
+      3.099
+     ],
+     "t": [
+      1.614,
+      3.099
+     ],
+     "d": [
+      1.614,
+      3.099
+     ]
+    },
+    "floor": 3.099,
+    "panel": false,
+    "eave": 6.197
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.743,
+      3.163
+     ],
+     "t": [
+      1.743,
+      3.163
+     ],
+     "d": [
+      1.743,
+      3.163
+     ]
+    },
+    "floor": 3.163,
+    "panel": false,
+    "eave": 6.327
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_001": {
+  "kind": "house",
+  "w": 8.27,
+  "d": 6.15,
+  "h": 7.5,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 374,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      2.6,
+      4.48
+     ],
+     "d": [
+      2.6,
+      4.48
+     ]
+    },
+    "floor": 4.48,
+    "panel": false,
+    "eave": 4.48
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.6,
+      4.48
+     ],
+     "d": [
+      2.6,
+      4.48
+     ]
+    },
+    "floor": 4.48,
+    "panel": false,
+    "eave": 4.48
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_002": {
+  "kind": "house",
+  "w": 18.9,
+  "d": 11.21,
+  "h": 21.44,
+  "fill": 1.0,
+  "floors": 7,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      18.904,
+      2.816
+     ],
+     "m": [
+      18.904,
+      2.816
+     ],
+     "t": [
+      18.904,
+      2.816
+     ]
+    },
+    "floor": 2.816,
+    "panel": true,
+    "eave": 14.08
+   },
+   "B": {
+    "parts": {
+     "g": [
+      18.904,
+      3.103
+     ],
+     "m": [
+      18.904,
+      3.023
+     ],
+     "t": [
+      18.904,
+      1.907
+     ]
+    },
+    "floor": 3.023,
+    "panel": true,
+    "eave": 14.08
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_003": {
+  "kind": "house",
+  "w": 16.57,
+  "d": 12.54,
+  "h": 10.71,
+  "fill": 0.681,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 711,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      6.84,
+      2.56
+     ],
+     "t": [
+      6.84,
+      3.2
+     ]
+    },
+    "floor": 4.721,
+    "panel": false,
+    "eave": 5.76
+   },
+   "B": {
+    "parts": {
+     "g": [
+      7.88,
+      2.56
+     ],
+     "t": [
+      7.88,
+      3.2
+     ]
+    },
+    "floor": 4.728,
+    "panel": false,
+    "eave": 5.76
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_004": {
+  "kind": "house",
+  "w": 13.97,
+  "d": 6.71,
+  "h": 11.16,
+  "fill": 0.961,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      13.97,
+      3.24
+     ],
+     "t": [
+      13.97,
+      3.24
+     ]
+    },
+    "floor": 3.24,
+    "panel": true,
+    "eave": 6.48
+   },
+   "B": {
+    "parts": {
+     "g": [
+      13.97,
+      3.24
+     ],
+     "t": [
+      13.97,
+      3.24
+     ]
+    },
+    "floor": 3.24,
+    "panel": true,
+    "eave": 6.48
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_005": {
+  "kind": "house",
+  "w": 16.44,
+  "d": 14.45,
+  "h": 16.63,
+  "fill": 0.952,
+  "floors": 5,
+  "roof": "pitched",
+  "tris": 2950,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "B": {
+    "parts": {
+     "g": [
+      16.44,
+      2.82
+     ],
+     "m": [
+      16.44,
+      2.82
+     ],
+     "t": [
+      16.44,
+      2.82
+     ]
+    },
+    "floor": 2.82,
+    "panel": true,
+    "eave": 11.28
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_006": {
+  "kind": "house",
+  "w": 8.3,
+  "d": 6.35,
+  "h": 10.48,
+  "fill": 1.0,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 382,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      8.3,
+      2.64
+     ],
+     "m": [
+      8.3,
+      2.64
+     ],
+     "t": [
+      8.3,
+      2.64
+     ]
+    },
+    "floor": 2.64,
+    "panel": true,
+    "eave": 7.92
+   },
+   "B": {
+    "parts": {
+     "g": [
+      8.3,
+      2.64
+     ],
+     "m": [
+      8.3,
+      2.64
+     ],
+     "t": [
+      8.3,
+      2.64
+     ]
+    },
+    "floor": 2.64,
+    "panel": true,
+    "eave": 7.92
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_007": {
+  "kind": "house",
+  "w": 12.18,
+  "d": 7.46,
+  "h": 12.84,
+  "fill": 1.0,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 3220,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      5.56,
+      4.706
+     ],
+     "t": [
+      5.56,
+      3.774
+     ]
+    },
+    "floor": 3.026,
+    "panel": false,
+    "eave": 8.48
+   },
+   "B": {
+    "parts": {
+     "g": [
+      5.56,
+      4.787
+     ],
+     "t": [
+      5.56,
+      3.693
+     ]
+    },
+    "floor": 3.027,
+    "panel": false,
+    "eave": 8.48
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_008": {
+  "kind": "house",
+  "w": 10.18,
+  "d": 4.2,
+  "h": 13.2,
+  "fill": 1.0,
+  "floors": 4,
+  "roof": "flat",
+  "tris": 362,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      10.181,
+      3.06
+     ],
+     "m": [
+      10.181,
+      3.06
+     ],
+     "t": [
+      10.181,
+      4.02
+     ]
+    },
+    "floor": 3.06,
+    "panel": true,
+    "eave": 12.24
+   },
+   "B": {
+    "parts": {
+     "g": [
+      10.181,
+      3.06
+     ],
+     "m": [
+      10.181,
+      3.06
+     ],
+     "t": [
+      10.181,
+      4.02
+     ]
+    },
+    "floor": 3.06,
+    "panel": true,
+    "eave": 12.24
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_009": {
+  "kind": "house",
+  "w": 15.67,
+  "d": 7.21,
+  "h": 7.5,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 1706,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.96,
+      4.32
+     ],
+     "d": [
+      1.96,
+      4.32
+     ]
+    },
+    "floor": 4.32,
+    "panel": false,
+    "eave": 4.32
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.96,
+      4.32
+     ],
+     "d": [
+      1.96,
+      4.32
+     ]
+    },
+    "floor": 4.32,
+    "panel": false,
+    "eave": 4.32
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_011": {
+  "kind": "house",
+  "w": 11.11,
+  "d": 10.25,
+  "h": 7.5,
+  "fill": 0.629,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      11.112,
+      4.64
+     ]
+    },
+    "floor": 4.64,
+    "panel": true,
+    "eave": 4.64
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      4.48
+     ],
+     "d": [
+      1.72,
+      4.48
+     ]
+    },
+    "floor": 4.48,
+    "panel": false,
+    "eave": 4.48
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_012": {
+  "kind": "house",
+  "w": 4.25,
+  "d": 2.37,
+  "h": 3.16,
+  "fill": 1.0,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 1011,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      4.253,
+      1.68
+     ]
+    },
+    "floor": 1.68,
+    "panel": true,
+    "eave": 1.68
+   },
+   "B": {
+    "parts": {
+     "g": [
+      4.253,
+      1.68
+     ]
+    },
+    "floor": 1.68,
+    "panel": true,
+    "eave": 1.68
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_013": {
+  "kind": "house",
+  "w": 7.49,
+  "d": 2.38,
+  "h": 2.65,
+  "fill": 1.0,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 1653,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.487,
+      1.68
+     ]
+    },
+    "floor": 1.68,
+    "panel": true,
+    "eave": 1.68
+   },
+   "B": {
+    "parts": {
+     "g": [
+      7.487,
+      1.68
+     ]
+    },
+    "floor": 1.68,
+    "panel": true,
+    "eave": 1.68
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_014": {
+  "kind": "house",
+  "w": 12.61,
+  "d": 10.42,
+  "h": 4.01,
+  "fill": 0.911,
+  "floors": 1,
+  "roof": "pitched",
+  "tris": 1394,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      12.607,
+      2.56
+     ]
+    },
+    "floor": 2.56,
+    "panel": true,
+    "eave": 2.56
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      2.56
+     ],
+     "d": [
+      1.72,
+      2.56
+     ]
+    },
+    "floor": 2.56,
+    "panel": false,
+    "eave": 2.56
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_015": {
+  "kind": "house",
+  "w": 13.05,
+  "d": 8.4,
+  "h": 13.63,
+  "fill": 1.0,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 803,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      13.05,
+      3.28
+     ],
+     "m": [
+      13.05,
+      3.28
+     ],
+     "t": [
+      13.05,
+      3.28
+     ]
+    },
+    "floor": 3.28,
+    "panel": true,
+    "eave": 9.84
+   },
+   "B": {
+    "parts": {
+     "g": [
+      13.05,
+      3.28
+     ],
+     "m": [
+      13.05,
+      3.28
+     ],
+     "t": [
+      13.05,
+      3.28
+     ]
+    },
+    "floor": 3.28,
+    "panel": true,
+    "eave": 9.84
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_016": {
+  "kind": "house",
+  "w": 10.2,
+  "d": 7.0,
+  "h": 16.97,
+  "fill": 1.0,
+  "floors": 5,
+  "roof": "pitched",
+  "tris": 588,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      10.2,
+      2.912
+     ],
+     "m": [
+      10.2,
+      2.912
+     ],
+     "t": [
+      10.2,
+      2.912
+     ]
+    },
+    "floor": 2.912,
+    "panel": true,
+    "eave": 14.56
+   },
+   "B": {
+    "parts": {
+     "g": [
+      10.2,
+      2.912
+     ],
+     "m": [
+      10.2,
+      2.912
+     ],
+     "t": [
+      10.2,
+      2.912
+     ]
+    },
+    "floor": 2.912,
+    "panel": true,
+    "eave": 14.56
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_018": {
+  "kind": "house",
+  "w": 13.96,
+  "d": 11.49,
+  "h": 9.11,
+  "fill": 0.885,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      13.965,
+      4.4
+     ],
+     "t": [
+      13.965,
+      1.28
+     ]
+    },
+    "floor": 4.84,
+    "panel": true,
+    "eave": 5.68
+   },
+   "B": {
+    "parts": {
+     "g": [
+      6.12,
+      4.531
+     ],
+     "t": [
+      6.12,
+      1.149
+     ]
+    },
+    "floor": 4.451,
+    "panel": false,
+    "eave": 5.68
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_020": {
+  "kind": "house",
+  "w": 11.29,
+  "d": 8.98,
+  "h": 7.5,
+  "fill": 0.9,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      3.36
+     ],
+     "d": [
+      1.72,
+      3.36
+     ]
+    },
+    "floor": 3.36,
+    "panel": false,
+    "eave": 3.36
+   },
+   "B": {
+    "parts": {
+     "g": [
+      11.292,
+      3.36
+     ]
+    },
+    "floor": 3.36,
+    "panel": true,
+    "eave": 3.36
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_021": {
+  "kind": "house",
+  "w": 15.06,
+  "d": 4.57,
+  "h": 7.5,
+  "fill": 0.982,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 782,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      4.84,
+      2.36
+     ],
+     "t": [
+      4.84,
+      2.36
+     ]
+    },
+    "floor": 2.36,
+    "panel": false,
+    "eave": 4.72
+   },
+   "B": {
+    "parts": {
+     "g": [
+      4.84,
+      2.36
+     ],
+     "t": [
+      4.84,
+      2.36
+     ],
+     "d": [
+      4.84,
+      2.36
+     ]
+    },
+    "floor": 2.36,
+    "panel": false,
+    "eave": 4.72
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_022": {
+  "kind": "house",
+  "w": 13.1,
+  "d": 12.83,
+  "h": 7.5,
+  "fill": 0.914,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 6000,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      4.84,
+      4.48
+     ]
+    },
+    "floor": 4.48,
+    "panel": false,
+    "eave": 4.48
+   },
+   "B": {
+    "parts": {
+     "g": [
+      13.098,
+      4.4
+     ]
+    },
+    "floor": 4.4,
+    "panel": true,
+    "eave": 4.4
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_house_024": {
+  "kind": "house",
+  "w": 9.47,
+  "d": 4.31,
+  "h": 6.23,
+  "fill": 1.0,
+  "floors": 2,
+  "roof": "pitched",
+  "tris": 824,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      9.474,
+      4.16
+     ]
+    },
+    "floor": 4.16,
+    "panel": true,
+    "eave": 4.16
+   },
+   "B": {
+    "parts": {
+     "g": [
+      9.474,
+      4.16
+     ]
+    },
+    "floor": 4.16,
+    "panel": true,
+    "eave": 4.16
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_shop_001": {
+  "kind": "shop",
+  "w": 8.65,
+  "d": 3.62,
+  "h": 6.0,
+  "fill": 0.775,
+  "floors": 2,
+  "roof": "flat",
+  "tris": 2408,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      8.654,
+      2.92
+     ],
+     "t": [
+      8.654,
+      3.08
+     ]
+    },
+    "floor": 2.92,
+    "panel": true,
+    "eave": 5.84
+   },
+   "B": {
+    "parts": {
+     "g": [
+      8.654,
+      2.56
+     ],
+     "t": [
+      8.654,
+      3.44
+     ]
+    },
+    "floor": 2.56,
+    "panel": true,
+    "eave": 5.12
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_shop_002": {
+  "kind": "shop",
+  "w": 15.29,
+  "d": 7.52,
+  "h": 13.26,
+  "fill": 1.0,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 1377,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      15.293,
+      3.253
+     ],
+     "m": [
+      15.293,
+      3.253
+     ],
+     "t": [
+      15.293,
+      3.253
+     ]
+    },
+    "floor": 3.253,
+    "panel": true,
+    "eave": 9.76
+   },
+   "B": {
+    "parts": {
+     "g": [
+      3.32,
+      3.253
+     ],
+     "m": [
+      3.32,
+      3.253
+     ],
+     "t": [
+      3.32,
+      3.253
+     ]
+    },
+    "floor": 3.253,
+    "panel": false,
+    "eave": 9.76
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_shop_003": {
+  "kind": "shop",
+  "w": 7.67,
+  "d": 4.13,
+  "h": 9.2,
+  "fill": 0.906,
+  "floors": 3,
+  "roof": "flat",
+  "tris": 5999,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.665,
+      2.827
+     ],
+     "m": [
+      7.665,
+      2.827
+     ],
+     "t": [
+      7.665,
+      3.548
+     ]
+    },
+    "floor": 2.827,
+    "panel": true,
+    "eave": 8.48
+   },
+   "B": {
+    "parts": {
+     "g": [
+      7.665,
+      2.827
+     ],
+     "m": [
+      7.665,
+      2.827
+     ],
+     "t": [
+      7.665,
+      3.548
+     ]
+    },
+    "floor": 2.827,
+    "panel": true,
+    "eave": 8.48
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_001": {
+  "kind": "townhouse",
+  "w": 11.27,
+  "d": 7.72,
+  "h": 18.38,
+  "fill": 0.999,
+  "floors": 6,
+  "roof": "flat",
+  "tris": 4500,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      3.08,
+      4.28
+     ],
+     "m": [
+      3.08,
+      3.96
+     ]
+    },
+    "floor": 3.96,
+    "panel": false,
+    "eave": 15.92
+   },
+   "B": {
+    "parts": {
+     "g": [
+      11.267,
+      3.248
+     ],
+     "m": [
+      11.267,
+      3.248
+     ],
+     "t": [
+      11.267,
+      5.388
+     ]
+    },
+    "floor": 3.248,
+    "panel": true,
+    "eave": 16.24
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_002": {
+  "kind": "townhouse",
+  "w": 12.25,
+  "d": 9.92,
+  "h": 11.78,
+  "fill": 0.887,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 3458,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      12.246,
+      2.907
+     ],
+     "m": [
+      12.246,
+      2.907
+     ],
+     "t": [
+      12.246,
+      2.907
+     ]
+    },
+    "floor": 2.907,
+    "panel": true,
+    "eave": 8.72
+   },
+   "B": {
+    "parts": {
+     "g": [
+      12.246,
+      2.907
+     ],
+     "m": [
+      12.246,
+      2.907
+     ],
+     "t": [
+      12.246,
+      2.907
+     ]
+    },
+    "floor": 2.907,
+    "panel": true,
+    "eave": 8.72
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_003": {
+  "kind": "townhouse",
+  "w": 15.29,
+  "d": 10.0,
+  "h": 15.22,
+  "fill": 0.812,
+  "floors": 5,
+  "roof": "flat",
+  "tris": 1357,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      3.4
+     ],
+     "m": [
+      1.72,
+      3.4
+     ],
+     "t": [
+      1.72,
+      5.024
+     ]
+    },
+    "floor": 3.4,
+    "panel": false,
+    "eave": 13.6
+   },
+   "B": {
+    "parts": {
+     "g": [
+      15.29,
+      3.24
+     ],
+     "m": [
+      15.29,
+      3.24
+     ],
+     "t": [
+      15.29,
+      5.504
+     ]
+    },
+    "floor": 3.24,
+    "panel": true,
+    "eave": 12.96
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_004": {
+  "kind": "townhouse",
+  "w": 22.2,
+  "d": 13.34,
+  "h": 12.0,
+  "fill": 0.835,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 2763,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.72,
+      2.907
+     ],
+     "m": [
+      7.72,
+      2.907
+     ],
+     "t": [
+      7.72,
+      2.907
+     ]
+    },
+    "floor": 2.907,
+    "panel": false,
+    "eave": 8.72
+   },
+   "B": {
+    "parts": {
+     "g": [
+      22.203,
+      3.067
+     ],
+     "m": [
+      22.203,
+      3.067
+     ],
+     "t": [
+      22.203,
+      3.067
+     ]
+    },
+    "floor": 3.067,
+    "panel": true,
+    "eave": 9.2
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_005": {
+  "kind": "townhouse",
+  "w": 15.58,
+  "d": 7.55,
+  "h": 15.11,
+  "fill": 0.978,
+  "floors": 5,
+  "roof": "pitched",
+  "tris": 1174,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.72,
+      2.8
+     ],
+     "m": [
+      7.72,
+      2.8
+     ],
+     "t": [
+      7.72,
+      2.8
+     ]
+    },
+    "floor": 2.8,
+    "panel": false,
+    "eave": 11.2
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      2.86
+     ],
+     "m": [
+      1.72,
+      2.86
+     ],
+     "t": [
+      1.72,
+      2.86
+     ],
+     "d": [
+      1.72,
+      2.86
+     ]
+    },
+    "floor": 2.86,
+    "panel": false,
+    "eave": 11.44
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_006": {
+  "kind": "townhouse",
+  "w": 16.2,
+  "d": 15.2,
+  "h": 15.17,
+  "fill": 0.92,
+  "floors": 5,
+  "roof": "flat",
+  "tris": 3114,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.88,
+      3.72
+     ],
+     "m": [
+      1.88,
+      3.64
+     ],
+     "t": [
+      1.88,
+      4.168
+     ],
+     "d": [
+      1.88,
+      3.72
+     ]
+    },
+    "floor": 3.64,
+    "panel": false,
+    "eave": 12.16
+   },
+   "B": {
+    "parts": {
+     "g": [
+      16.2,
+      3.16
+     ],
+     "m": [
+      16.2,
+      3.16
+     ],
+     "t": [
+      16.2,
+      5.688
+     ]
+    },
+    "floor": 3.16,
+    "panel": true,
+    "eave": 12.64
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_008": {
+  "kind": "townhouse",
+  "w": 15.49,
+  "d": 8.07,
+  "h": 13.96,
+  "fill": 0.959,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 1146,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      15.492,
+      2.8
+     ],
+     "m": [
+      15.492,
+      2.8
+     ],
+     "t": [
+      15.492,
+      2.8
+     ]
+    },
+    "floor": 2.8,
+    "panel": true,
+    "eave": 11.2
+   },
+   "B": {
+    "parts": {
+     "g": [
+      15.492,
+      3.147
+     ],
+     "m": [
+      15.492,
+      3.147
+     ],
+     "t": [
+      15.492,
+      3.147
+     ]
+    },
+    "floor": 3.147,
+    "panel": true,
+    "eave": 9.44
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_009": {
+  "kind": "townhouse",
+  "w": 16.44,
+  "d": 12.1,
+  "h": 11.81,
+  "fill": 0.747,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 691,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      2.853
+     ],
+     "m": [
+      1.8,
+      2.853
+     ],
+     "t": [
+      1.8,
+      2.853
+     ]
+    },
+    "floor": 2.853,
+    "panel": false,
+    "eave": 8.56
+   },
+   "B": {
+    "parts": {
+     "g": [
+      16.442,
+      2.933
+     ],
+     "m": [
+      16.442,
+      2.933
+     ],
+     "t": [
+      16.442,
+      2.933
+     ]
+    },
+    "floor": 2.933,
+    "panel": true,
+    "eave": 8.8
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_011": {
+  "kind": "townhouse",
+  "w": 9.83,
+  "d": 8.48,
+  "h": 16.45,
+  "fill": 1.0,
+  "floors": 5,
+  "roof": "pitched",
+  "tris": 1305,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      9.835,
+      3.12
+     ],
+     "m": [
+      9.835,
+      3.12
+     ],
+     "t": [
+      9.835,
+      3.12
+     ]
+    },
+    "floor": 3.12,
+    "panel": true,
+    "eave": 9.36
+   },
+   "B": {
+    "parts": {
+     "g": [
+      3.4,
+      3.12
+     ],
+     "m": [
+      3.4,
+      3.12
+     ],
+     "t": [
+      3.4,
+      3.12
+     ],
+     "d": [
+      3.4,
+      3.12
+     ]
+    },
+    "floor": 3.12,
+    "panel": false,
+    "eave": 9.36
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_012": {
+  "kind": "townhouse",
+  "w": 16.15,
+  "d": 15.49,
+  "h": 16.15,
+  "fill": 0.812,
+  "floors": 5,
+  "roof": "pitched",
+  "tris": 1332,
+  "rescaled": false,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      16.15,
+      3.12
+     ],
+     "m": [
+      16.15,
+      3.64
+     ],
+     "t": [
+      16.15,
+      2.92
+     ]
+    },
+    "floor": 3.64,
+    "panel": true,
+    "eave": 9.68
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.8,
+      3.227
+     ]
+    },
+    "floor": 3.227,
+    "panel": false,
+    "eave": 9.68
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_013": {
+  "kind": "townhouse",
+  "w": 8.06,
+  "d": 7.36,
+  "h": 10.46,
+  "fill": 0.906,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 792,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      8.06,
+      3.56
+     ],
+     "t": [
+      8.06,
+      3.56
+     ]
+    },
+    "floor": 3.56,
+    "panel": true,
+    "eave": 7.12
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      3.8
+     ],
+     "t": [
+      1.72,
+      3.8
+     ]
+    },
+    "floor": 3.8,
+    "panel": false,
+    "eave": 7.6
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_014": {
+  "kind": "townhouse",
+  "w": 15.89,
+  "d": 7.08,
+  "h": 12.53,
+  "fill": 0.957,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 1886,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      2.933
+     ],
+     "m": [
+      1.72,
+      2.933
+     ],
+     "t": [
+      1.72,
+      2.933
+     ]
+    },
+    "floor": 2.933,
+    "panel": false,
+    "eave": 8.8
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      2.933
+     ],
+     "m": [
+      1.72,
+      2.933
+     ],
+     "t": [
+      1.72,
+      2.933
+     ]
+    },
+    "floor": 2.933,
+    "panel": false,
+    "eave": 8.8
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_015": {
+  "kind": "townhouse",
+  "w": 12.01,
+  "d": 6.8,
+  "h": 12.0,
+  "fill": 1.0,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 968,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      12.006,
+      2.667
+     ],
+     "m": [
+      12.006,
+      2.667
+     ],
+     "t": [
+      12.006,
+      2.667
+     ]
+    },
+    "floor": 2.667,
+    "panel": true,
+    "eave": 8.0
+   },
+   "B": {
+    "parts": {
+     "g": [
+      12.006,
+      2.64
+     ],
+     "m": [
+      12.006,
+      2.64
+     ],
+     "t": [
+      12.006,
+      2.64
+     ]
+    },
+    "floor": 2.64,
+    "panel": true,
+    "eave": 7.92
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_016": {
+  "kind": "townhouse",
+  "w": 7.45,
+  "d": 7.39,
+  "h": 13.17,
+  "fill": 1.0,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 596,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.45,
+      3.2
+     ],
+     "m": [
+      7.45,
+      3.2
+     ],
+     "t": [
+      7.45,
+      3.2
+     ]
+    },
+    "floor": 3.2,
+    "panel": true,
+    "eave": 9.6
+   },
+   "B": {
+    "parts": {
+     "g": [
+      7.45,
+      2.74
+     ],
+     "m": [
+      7.45,
+      2.74
+     ],
+     "t": [
+      7.45,
+      2.74
+     ]
+    },
+    "floor": 2.74,
+    "panel": true,
+    "eave": 10.96
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_018": {
+  "kind": "townhouse",
+  "w": 12.2,
+  "d": 8.0,
+  "h": 13.51,
+  "fill": 1.0,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 529,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      3.093
+     ],
+     "m": [
+      1.72,
+      3.093
+     ],
+     "t": [
+      1.72,
+      3.093
+     ]
+    },
+    "floor": 3.093,
+    "panel": false,
+    "eave": 9.28
+   },
+   "B": {
+    "parts": {
+     "g": [
+      12.2,
+      3.12
+     ],
+     "m": [
+      12.2,
+      3.12
+     ],
+     "t": [
+      12.2,
+      3.12
+     ]
+    },
+    "floor": 3.12,
+    "panel": true,
+    "eave": 9.36
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_019": {
+  "kind": "townhouse",
+  "w": 8.94,
+  "d": 8.03,
+  "h": 15.78,
+  "fill": 1.0,
+  "floors": 5,
+  "roof": "pitched",
+  "tris": 931,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      8.944,
+      3.26
+     ],
+     "m": [
+      8.944,
+      3.26
+     ],
+     "t": [
+      8.944,
+      3.26
+     ]
+    },
+    "floor": 3.26,
+    "panel": true,
+    "eave": 13.04
+   },
+   "B": {
+    "parts": {
+     "g": [
+      8.944,
+      3.26
+     ],
+     "m": [
+      8.944,
+      3.26
+     ],
+     "t": [
+      8.944,
+      3.26
+     ]
+    },
+    "floor": 3.26,
+    "panel": true,
+    "eave": 13.04
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_020": {
+  "kind": "townhouse",
+  "w": 12.19,
+  "d": 5.44,
+  "h": 12.0,
+  "fill": 0.971,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 8000,
+  "rescaled": true,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      12.193,
+      2.96
+     ],
+     "m": [
+      12.193,
+      2.96
+     ],
+     "t": [
+      12.193,
+      2.96
+     ]
+    },
+    "floor": 2.96,
+    "panel": true,
+    "eave": 8.88
+   },
+   "B": {
+    "parts": {
+     "g": [
+      12.193,
+      2.96
+     ],
+     "m": [
+      12.193,
+      2.96
+     ],
+     "t": [
+      12.193,
+      2.96
+     ]
+    },
+    "floor": 2.96,
+    "panel": true,
+    "eave": 8.88
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_021": {
+  "kind": "townhouse",
+  "w": 13.63,
+  "d": 6.2,
+  "h": 12.9,
+  "fill": 1.0,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 1185,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      3.013
+     ],
+     "m": [
+      1.8,
+      3.013
+     ],
+     "t": [
+      1.8,
+      3.013
+     ]
+    },
+    "floor": 3.013,
+    "panel": false,
+    "eave": 9.04
+   },
+   "B": {
+    "parts": {
+     "g": [
+      13.626,
+      3.013
+     ],
+     "m": [
+      13.626,
+      3.013
+     ],
+     "t": [
+      13.626,
+      3.013
+     ]
+    },
+    "floor": 3.013,
+    "panel": true,
+    "eave": 9.04
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_022": {
+  "kind": "townhouse",
+  "w": 13.63,
+  "d": 6.2,
+  "h": 12.9,
+  "fill": 1.0,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 1185,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.8,
+      3.013
+     ],
+     "m": [
+      1.8,
+      3.013
+     ],
+     "t": [
+      1.8,
+      3.013
+     ]
+    },
+    "floor": 3.013,
+    "panel": false,
+    "eave": 9.04
+   },
+   "B": {
+    "parts": {
+     "g": [
+      13.626,
+      3.013
+     ],
+     "m": [
+      13.626,
+      3.013
+     ],
+     "t": [
+      13.626,
+      3.013
+     ]
+    },
+    "floor": 3.013,
+    "panel": true,
+    "eave": 9.04
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_023": {
+  "kind": "townhouse",
+  "w": 10.6,
+  "d": 8.0,
+  "h": 13.7,
+  "fill": 0.963,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 887,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      10.6,
+      3.307
+     ],
+     "m": [
+      10.6,
+      3.307
+     ],
+     "t": [
+      10.6,
+      3.307
+     ]
+    },
+    "floor": 3.307,
+    "panel": true,
+    "eave": 9.92
+   },
+   "B": {
+    "parts": {
+     "g": [
+      10.6,
+      2.78
+     ],
+     "m": [
+      10.6,
+      2.78
+     ],
+     "t": [
+      10.6,
+      2.78
+     ]
+    },
+    "floor": 2.78,
+    "panel": true,
+    "eave": 11.12
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_024": {
+  "kind": "townhouse",
+  "w": 14.27,
+  "d": 8.57,
+  "h": 12.0,
+  "fill": 1.0,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 460,
+  "rescaled": true,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      1.72,
+      2.747
+     ],
+     "m": [
+      1.72,
+      2.747
+     ],
+     "t": [
+      1.72,
+      2.747
+     ]
+    },
+    "floor": 2.747,
+    "panel": false,
+    "eave": 8.24
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      2.747
+     ],
+     "m": [
+      1.72,
+      2.747
+     ],
+     "t": [
+      1.72,
+      2.747
+     ]
+    },
+    "floor": 2.747,
+    "panel": false,
+    "eave": 8.24
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_025": {
+  "kind": "townhouse",
+  "w": 14.1,
+  "d": 8.1,
+  "h": 12.61,
+  "fill": 0.944,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 776,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      14.1,
+      3.2
+     ],
+     "m": [
+      14.1,
+      3.2
+     ],
+     "t": [
+      14.1,
+      3.2
+     ]
+    },
+    "floor": 3.2,
+    "panel": true,
+    "eave": 9.6
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      3.227
+     ],
+     "m": [
+      1.72,
+      3.227
+     ],
+     "t": [
+      1.72,
+      3.227
+     ],
+     "d": [
+      1.72,
+      3.227
+     ]
+    },
+    "floor": 3.227,
+    "panel": false,
+    "eave": 9.68
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_026": {
+  "kind": "townhouse",
+  "w": 7.5,
+  "d": 6.4,
+  "h": 12.91,
+  "fill": 0.922,
+  "floors": 4,
+  "roof": "flat",
+  "tris": 748,
+  "rescaled": false,
+  "size": "small",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      7.503,
+      3.36
+     ],
+     "m": [
+      7.503,
+      3.36
+     ],
+     "t": [
+      7.503,
+      6.193
+     ]
+    },
+    "floor": 3.36,
+    "panel": true,
+    "eave": 10.08
+   },
+   "B": {
+    "parts": {
+     "g": [
+      1.72,
+      3.36
+     ],
+     "m": [
+      1.72,
+      3.36
+     ],
+     "t": [
+      1.72,
+      6.193
+     ],
+     "d": [
+      1.72,
+      3.36
+     ]
+    },
+    "floor": 3.36,
+    "panel": false,
+    "eave": 10.08
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_027": {
+  "kind": "townhouse",
+  "w": 16.04,
+  "d": 12.6,
+  "h": 10.29,
+  "fill": 0.817,
+  "floors": 3,
+  "roof": "pitched",
+  "tris": 703,
+  "rescaled": false,
+  "size": "medium",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      2.36,
+      3.24
+     ],
+     "t": [
+      2.36,
+      3.4
+     ],
+     "d": [
+      2.36,
+      3.24
+     ]
+    },
+    "floor": 2.76,
+    "panel": false,
+    "eave": 6.64
+   },
+   "B": {
+    "parts": {
+     "g": [
+      2.36,
+      3.16
+     ],
+     "t": [
+      2.36,
+      3.48
+     ],
+     "d": [
+      2.36,
+      3.16
+     ]
+    },
+    "floor": 3.08,
+    "panel": false,
+    "eave": 6.64
+   }
+  },
+  "region": "western_europe"
+ },
+ "western_europe_townhouse_028": {
+  "kind": "townhouse",
+  "w": 28.6,
+  "d": 28.54,
+  "h": 12.0,
+  "fill": 0.805,
+  "floors": 4,
+  "roof": "pitched",
+  "tris": 5578,
+  "rescaled": true,
+  "size": "large",
+  "mod": {
+   "A": {
+    "parts": {
+     "g": [
+      28.605,
+      2.574
+     ],
+     "t": [
+      28.605,
+      2.574
+     ]
+    },
+    "floor": 2.574,
+    "panel": true,
+    "eave": 5.149
+   }
+  },
+  "region": "western_europe"
+ }
+}
