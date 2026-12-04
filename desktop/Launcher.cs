@@ -12,9 +12,12 @@ static class Meridiano {
  [STAThread] static void Main(string[] args) {
   Application.EnableVisualStyles();
   if(args.Length==2 && args[0]=="--remove") {Remove(args[1]);return;}
+  if(args.Length==4 && args[0]=="--make-manifest") {Updater.MakeManifest(args[1],args[2],int.Parse(args[3]));return;}
   string root=AppDomain.CurrentDomain.BaseDirectory;
   try {
    if(args.Length>0 && args[0]=="--uninstall") { Uninstall(root); return; }
+   if(args.Length>0 && args[0]=="--update-only") { Updater.CheckAndApply(root); return; }
+   Updater.CheckAndApply(root);
    bool ready=false;
    try { var request=(HttpWebRequest)WebRequest.Create("http://127.0.0.1:8766/status"); request.Timeout=1200; using(var response=request.GetResponse()) ready=true; } catch {}
    if(!ready) {

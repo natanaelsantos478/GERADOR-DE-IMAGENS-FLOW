@@ -47,17 +47,19 @@ def package_python():
             if source.is_file():copy(source,target/"Lib"/"site-packages"/rel)
     (target/"python314._pth").write_text("python314.zip\n.\nDLLs\nLib\nLib/site-packages\n../../tools/godot\nimport site\n",encoding="ascii")
     print("PYTHON PACKAGES",sorted(included),flush=True)
-def compile_csharp(source,target,installer=False):
+def compile_csharp(source,target,installer=False,extra=()):
     refs=["System.dll","System.Core.dll","System.Windows.Forms.dll","System.Drawing.dll"]
     if installer:refs+=["System.IO.Compression.dll","System.IO.Compression.FileSystem.dll","Microsoft.CSharp.dll"]
     else:refs+=["System.Web.Extensions.dll"]
-    short_source=BUILD/source.name
-    copy(source,short_source)
-    run([str(CSC),"/nologo","/target:winexe","/platform:x64","/optimize+","/out:"+str(target),*["/reference:"+r for r in refs],str(short_source)])
+    sources=[BUILD/p.name for p in (source,*extra)]
+    for original,short in zip((source,*extra),sources):copy(original,short)
+    run([str(CSC),"/nologo","/target:winexe","/platform:x64","/optimize+","/out:"+str(target),"/codepage:65001",*["/reference:"+r for r in refs],*map(str,sources)])
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("--output",type=Path,required=True);parser.add_argument("--skip-pack",action="store_true")
     args=parser.parse_args()
-    BUILD.mkdir(exist_ok=True);PAYLOAD.mkdir(exist_ok=True)
+    BUILD.mkdir(exist_ok=True)
+    shutil.rmtree(PAYLOAD,ignore_errors=True)  # sem sobras de montagens anteriores
+    PAYLOAD.mkdir()
     node=shutil.which("node")
     godot=Path(os.environ["LOCALAPPDATA"])/"Programs"/"Godot"/"Godot_v4.7.2-stable_win64_console.exe"
     run([node,"node_modules/typescript/bin/tsc","--noEmit"])
@@ -78,7 +80,7 @@ def main():
     copy(BUILD/"Meridiano.pck",PAYLOAD/"runtime"/"Meridiano.pck")
     for dll in (ROOT/"godot"/"addons"/"terrain_3d"/"bin").glob("*windows*x86_64.dll"):
         copy(dll,PAYLOAD/"runtime"/"addons"/"terrain_3d"/"bin"/dll.name)
-    compile_csharp(ROOT/"desktop"/"Launcher.cs",PAYLOAD/"Meridiano.exe")
+    compile_csharp(ROOT/"desktop"/"Launcher.cs",PAYLOAD/"Meridiano.exe",extra=(ROOT/"desktop"/"Updater.cs",))
     manifest={"product":"Meridiano","version":"0.2.0","revision":"001","node":subprocess.check_output([node,"--version"],text=True).strip(),"python":sys.version.split()[0],"godot":"4.7.2-stable","files":[]}
     manifest["files"]=[str(p.relative_to(PAYLOAD)).replace(os.sep,"/") for p in PAYLOAD.rglob("*") if p.is_file()]
     (PAYLOAD/"install-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=1),encoding="utf-8")

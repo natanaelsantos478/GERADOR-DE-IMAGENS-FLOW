@@ -16,6 +16,8 @@ A barra de unidades tem rolagem, busca, filtros, seleção por caixa/Ctrl, foco 
 
 Reprodução do instalador: Node 24.14.1, Python 3.14 com numpy/Pillow/certifi/truststore/overturemaps, Godot 4.7.2 e o compilador .NET Framework do Windows já disponíveis. Execute `python desktop/build_release.py --output <caminho-do-instalador.exe>`. O script usa `%TEMP%/MeridianoBuild`, inclui os runtimes e licenças necessários e exporta recursos PCK; o destino de instalação é `%LOCALAPPDATA%/Programs/Meridiano`. Partidas continuam no navegador; mapas e sessões ficam no diretório de dados do Godot, fora da instalação. A geração exige internet e usa fontes reais, com OpenFreeMap/OSM como alternativa quando Overpass falha; não exige API paga.
 
+Atualização automática: ao abrir, o app consulta a Release `meridiano` do GitHub e baixa só os trechos alterados. Para publicar uma versão: `python desktop/publish_update.py --publish` (requer `gh` autenticado).
+
 Verificação da integração: `npm run typecheck`, `npx vitest run src/app/nativeBattle.test.ts` e `godot --path godot --script res://scripts/tests/native_validation.gd -- --battle <pacote-real> --keep --validation-output <pasta-temporaria>`; o último confere tropas, controles, aeronaves, disparos, radar, drones, artilharia, crateras e resultado.
 
 ## Como rodar
