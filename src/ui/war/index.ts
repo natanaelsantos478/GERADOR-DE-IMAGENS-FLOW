@@ -13,3 +13,4 @@ registerInspector('formation', FormationInspector);
 registerInspector('battle', BattleInspector);
 export { UnitSelectionBridge } from './ForcesPanel';
 export { AdviceCard } from './IntelPanel';
+export { WarAlerts, WarChip } from './WarAlerts';

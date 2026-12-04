@@ -144,33 +144,63 @@ func _number(threshold: Vector2, d: Vector2, ref: String) -> void:
 	l.global_transform = Transform3D(Basis(Vector3.UP, atan2(-d.x, -d.y)) * Basis(Vector3.RIGHT, -PI / 2), _at(threshold + d * 82.0, 0.3))
 
 
+## Aircraft on the aprons in neat rows: fuselage square to the runway, wingtip to wingtip along it, every model whole
+## inside the apron (nose, tail and both wingtips), never on a taxiway, a runway or the grass.
 func _park(aprons: Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
+	var d := Vector2(1, 0)
+	if not runways.is_empty():
+		d = ((runways[0].b as Vector2) - runways[0].a).normalized()
+	var n := Vector2(-d.y, d.x)
+	var yaw := atan2(-d.y, d.x)                     # noses square to the runway (along n)
+	var clear: Array = []                           # runway centre lines: keep 90 m off them
+	for r in runways:
+		clear.append([r.a, r.b, float(r.width) * 0.5 + 45.0])
 	for pts in aprons:
-		var box := Rect2(pts[0], Vector2.ZERO)
+		if parked >= MAX_PARKED:
+			break
+		var u0 := INF
+		var u1 := -INF
+		var v0 := INF
+		var v1 := -INF
 		for q in pts:
-			box = box.expand(q)
-		var yaw := 0.0
-		if not runways.is_empty():
-			var d: Vector2 = (runways[0].b as Vector2) - runways[0].a
-			yaw = atan2(-d.y, d.x)                      # noses square to the runway
-		var y := box.position.y + 28.0
-		while y < box.end.y - 20.0 and parked < MAX_PARKED:
-			var x := box.position.x + 28.0
-			while x < box.end.x - 20.0 and parked < MAX_PARKED:
-				var p := Vector2(x, y)
-				var inside := true
-				for k in 4:
-					inside = inside and Geometry2D.is_point_in_polygon(p + Vector2(18, 0).rotated(k * PI / 2), pts)
-				if inside:
-					var key: String = PARKED[rng.randi() % PARKED.size()]
+			u0 = minf(u0, (q as Vector2).dot(d))
+			u1 = maxf(u1, (q as Vector2).dot(d))
+			v0 = minf(v0, (q as Vector2).dot(n))
+			v1 = maxf(v1, (q as Vector2).dot(n))
+		var key: String = PARKED[rng.randi() % PARKED.size()]
+		var size := minf(Aircraft._sf_size(key), 40.0)
+		var span := size * 0.95
+		var v := v0 + size * 0.5 + 6.0
+		while v <= v1 - size * 0.5 - 6.0 and parked < MAX_PARKED:
+			var u := u0 + span * 0.5 + 6.0
+			while u <= u1 - span * 0.5 - 6.0 and parked < MAX_PARKED:
+				var p := d * u + n * v
+				if _fits(p, d * (span * 0.5 + 4.0), n * (size * 0.5 + 4.0), pts, clear):
 					var path := "res://assets/vehicles/sf/%s.glb" % key
 					if ResourceLoader.exists(path):
-						var mdl := WarModel.make(path, minf(Aircraft._sf_size(key), 40.0), 0.0, Color.WHITE, true)
+						var mdl := WarModel.make(path, size, 0.0, Color.WHITE, true)
 						add_child(mdl)
 						mdl.global_position = _at(p, 0.1)
 						mdl.rotation.y = yaw
 						parked += 1
-				x += 48.0
-			y += 48.0
+						u += span + 12.0
+						key = PARKED[rng.randi() % PARKED.size()]
+						size = minf(Aircraft._sf_size(key), 40.0)
+						span = size * 0.95
+						continue
+				u += 10.0
+			v += 40.0 + 30.0
+
+
+## The whole footprint (centre, four corners, the middle of each side) inside the apron and off the runways.
+func _fits(p: Vector2, half_w: Vector2, half_l: Vector2, pts: PackedVector2Array, clear: Array) -> bool:
+	for o in [Vector2.ZERO, half_w + half_l, half_w - half_l, -half_w + half_l, -half_w - half_l, half_w, -half_w, half_l, -half_l]:
+		var q: Vector2 = p + o
+		if not Geometry2D.is_point_in_polygon(q, pts):
+			return false
+		for c in clear:
+			if Geometry2D.get_closest_point_to_segment(q, c[0], c[1]).distance_to(q) < c[2]:
+				return false
+	return true

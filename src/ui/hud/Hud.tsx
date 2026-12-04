@@ -19,7 +19,7 @@ import { Windows } from './Windows';
 import { EventModal } from '../diplo';
 import { Tutorial } from '../guide';
 import { TacticalHud } from '../tactical/TacticalHud';
-import { AdviceCard, UnitSelectionBridge } from '../war';
+import { AdviceCard, UnitSelectionBridge, WarAlerts } from '../war';
 
 function useShortcuts() {
   useEffect(() => {
@@ -115,6 +115,7 @@ export function GameHud() {
       <FpsMeter />
       <UnitSelectionBridge />
       {!tactical && <EventModal />}
+      {!tactical && <WarAlerts />}
       <SelectionController />
       {pauseMenu && <PauseMenu />}
     </>

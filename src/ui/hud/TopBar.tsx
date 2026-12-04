@@ -10,6 +10,7 @@ import { Tip, TipLines } from '../kit/Tooltip';
 import { useUi } from '../store';
 import { dispatch, me, useGame } from '../useGame';
 import type { Speed } from '../../core/contracts';
+import { WarChip } from '../war/WarAlerts';
 
 function causeLines(list: Array<{ key: string; value: number }>): Array<[string, string, string]> {
   return [...list].sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, 6).map((c) => [t(c.key), fmtSigned(c.value, (x) => fmtDec(x, 1)), c.value >= 0 ? 'good' : 'bad']);
@@ -69,6 +70,7 @@ export function TopBar() {
       <Tip tip={t('ui.top.manpowerTip')}>
         <span className="stat m-hide"><Icon name="manpower" /><b>{fmtCompact(s.manpower)}</b></span>
       </Tip>
+      <WarChip />
       <div className="grow" />
       <button className={`btn ghost m-only ${more ? 'on' : ''}`} data-testid="btn-more" aria-label={t('ui.mobile.more')} onClick={() => setMore(!more)}>⋯</button>
       <Tip tip={`${t('ui.menu.pause')} (Esc)`}>

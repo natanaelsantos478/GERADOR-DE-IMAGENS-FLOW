@@ -15,6 +15,8 @@ import { accessKeys } from './settings';
 import { SwapLayer } from './swapLayer';
 import type { CameraState, FlyOptions, Globe, GlobeOptions, LayerId, MapMode, MapModeContext, MapModeDef, PickableResolver, PickResult } from './types';
 import { bordersDraw, buildIndex, css, FillPainter, HighlightPainter, RoadPainter } from './vector';
+import { type Side, TerritoryPainter } from './territory';
+import { ZCELL, zcentre } from '../../sim/military/zone';
 
 const SIM_EPOCH = Cesium.JulianDate.fromDate(new Date(Date.UTC(2026, 0, 1)));
 const CREDITS = [
@@ -195,10 +197,58 @@ export function createGlobe(container: HTMLElement, world: WorldStatic, opts: Gl
     hlPainter = new HighlightPainter((id) => provFeat.get(id), (id) => countryFeat.get(id));
     const hp = hlPainter;
     highlightLayer = new SwapLayer(viewer, () => createCanvasImagery({ size: 512, maxLevel: 15, draw: hp.draw }), { show: false });
+    territory = new TerritoryPainter(pIndex);
+    territory.cellDeg = ZCELL;
+    const tp = territory;    territoryLayer = new SwapLayer(viewer, () => createCanvasImagery({ size: 512, maxLevel: 13, draw: tp.draw }), { show: false, top: true });
     paintFills();
+    syncTerritory();
     scene.requestRender();
   }
   setTimeout(initVectors, 30);
+
+  // ------------------------------------------------------------ war front: the player's ground (gold) and the enemies' (red)
+  let territory: TerritoryPainter | null = null;
+  let territoryLayer: SwapLayer | null = null;
+  let territorySig = '', controlVer = 0;
+  function syncTerritory() {
+    const g = getGame();
+    if (!g || !territory || !territoryLayer) return;
+    const me = g.state.meta.playerCountryId;
+    let enemies: string[] = [];
+    try { enemies = g.ctx.api.diplomacy.enemies(me); } catch { /* without diplomacy: no wars */ }
+    const mil = g.state.military as { zone?: Record<string, string>; zv?: number } | undefined;
+    const sig = `${me}|${[...enemies].sort().join()}|${mil?.zv ?? 0}|${controlVer}`;
+    if (sig === territorySig) return;
+    territorySig = sig;
+    if (!enemies.length) { territory.sides = []; territoryLayer.setShow(false); return; }
+    const foes = new Set(enemies), ctl = g.state.world.controller;
+    const mine: Side = { rgb: [255, 205, 60], provinces: new Set(), cells: [], holes: [] };
+    const foe: Side = { rgb: [235, 55, 45], provinces: new Set(), cells: [], holes: [] };
+    for (const p of world.provinces) {
+      const c = ctl[p.id] ?? p.countryId;
+      if (c === me) mine.provinces.add(p.id);
+      else if (foes.has(c)) foe.provinces.add(p.id);
+    }
+    for (const [k, c] of Object.entries(mil?.zone ?? {})) {
+      const key = +k, ll = zcentre(Math.floor(key / 4000), key % 4000);
+      if (c === me) { mine.cells.push(ll); foe.holes.push(ll); }
+      else if (foes.has(c)) {
+        foe.cells.push(ll);
+        const pr = world.locateProvince(ll[0], ll[1]);
+        if (pr && (ctl[pr] ?? world.provinceById.get(pr)?.countryId) === me) mine.holes.push(ll);
+      }
+    }
+    territory.sides = [foe, mine];
+    territoryLayer.setShow(true);
+    territoryLayer.refresh();
+  }
+  const territoryTimer = setInterval(() => {
+    if (destroyed) return;
+    syncTerritory();
+    // imagery added later (the satellite photo arrives after the first paint) must stay under the front line
+    const L = viewer.imageryLayers;
+    if (territoryLayer?.isShown() && L.indexOf(territoryLayer.layer) < L.length - 1) L.raiseToTop(territoryLayer.layer);
+  }, 1500);
 
   function ensureRoads() {
     if (roadPainter || roadsBuilding || destroyed) return;
@@ -323,7 +373,8 @@ export function createGlobe(container: HTMLElement, world: WorldStatic, opts: Gl
         } else markers.setDamage(e.kind as 'city', e.index, e.total);
       };
       busOff.push(g.bus.on('world.damaged', dmg), g.bus.on('world.repaired', dmg));
-      busOff.push(g.bus.on('world.controllerChanged', () => scheduleFills(600)), g.bus.on('world.ownerChanged', () => scheduleFills(600)));
+      busOff.push(g.bus.on('world.controllerChanged', () => { controlVer++; scheduleFills(600); }), g.bus.on('world.ownerChanged', () => { controlVer++; scheduleFills(600); }));
+      territorySig = '';
       busOff.push(g.bus.on('time.day', () => { if (modes.get(current)?.dynamic) scheduleFills(100); }));
       busOff.push(g.bus.on('game.loaded', () => bindGame()));
       busOff.push(g.bus.on('time.day', (e) => { if (globe.enableLighting) api.setGameHours(e.hours); }));
@@ -485,6 +536,8 @@ export function createGlobe(container: HTMLElement, world: WorldStatic, opts: Gl
     destroy() {
       destroyed = true;
       clearInterval(recoverTimer);
+      clearInterval(territoryTimer);
+      territoryLayer?.destroy();
       busOff.forEach((f) => f());
       offKeys();
       input.destroy();

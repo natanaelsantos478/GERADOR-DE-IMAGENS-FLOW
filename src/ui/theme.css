@@ -172,3 +172,12 @@ div[style*="max-width: 420px"][style*="font-size: 10px"]:hover { width: auto; he
 .chip { white-space: nowrap; }
 
 .native-battle-shade{position:fixed;inset:0;z-index:1800;display:grid;place-items:center;background:rgba(3,9,17,.72);backdrop-filter:blur(6px);pointer-events:auto}.native-battle-dialog{width:min(610px,92vw);padding:32px;background:#101c2b;border:1px solid #52738d;border-radius:12px;box-shadow:0 20px 90px #000a;color:#f3f7fc}.native-battle-dialog h2{margin:0 0 20px;font-size:26px}.native-battle-dialog p{line-height:1.55;font-size:16px}.native-battle-dialog progress{width:100%;height:18px;accent-color:#58bdf3}.native-battle-dialog .row{flex-wrap:wrap;gap:12px;margin-top:24px}
+
+/* war: who the player fights (top bar), war started, battle results */
+.war-chip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 10px; margin-left: 8px; border-radius: var(--radius); background: #6e1410; border: 1px solid #d23a2e; color: #fff; font-size: 12px; letter-spacing: .04em; }
+.war-chip .btn { padding: 2px 3px; }
+.war-notes { position: absolute; top: calc(var(--topbar-h) + 10px); right: 12px; display: flex; flex-direction: column; gap: 6px; width: min(380px, calc(100vw - 24px)); z-index: 7; }
+.war-note { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: var(--radius); background: #5a110ef2; border: 1px solid #e0453a; color: #fff; font-size: 14px; animation: ui-pop .16s ease-out; }
+.battle-result { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: var(--radius); background: #1b2330f2; border: 1px solid #4a5a70; color: #e8eef6; font-size: 13px; animation: ui-pop .16s ease-out; }
+.battle-result.won { border-color: #3fae4a; } .battle-result.won b:first-child { color: #7be08a; }
+.battle-result.lost { border-color: #d23a2e; } .battle-result.lost b:first-child { color: #ff8a80; }

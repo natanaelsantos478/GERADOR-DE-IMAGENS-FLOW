@@ -171,6 +171,12 @@ export interface MilitaryState {
   np?: Record<string, number>;
   /** Commanders, war support (absent in old saves; created on load). */
   cmd?: CommandState;
+  /** Ground taken in war at cell level (zone.ts): cell key → holder; absent in old saves. */
+  zone?: Record<number, CountryId>;
+  /** Bumped whenever `zone` changes (the map redraws the front). */
+  zv?: number;
+  /** Where each formation stood at the last hold update (its corridor starts there). */
+  zt?: Record<FormationId, LonLat>;
   nextF: number;
   nextB: number;
   nextQ: number;
@@ -224,7 +230,7 @@ declare module '../../core/contracts' {
       casualties: { attackers: number; defenders: number; byCountry: Record<CountryId, number> };
     };
     'mil.provinceOccupied': { province: ProvinceId; by: CountryId; from: CountryId; owner: CountryId; capital: boolean };
-    'mil.formationDestroyed': { formation: FormationId; country: CountryId; pos: LonLat };
+    'mil.formationDestroyed': { formation: FormationId; country: CountryId; pos: LonLat; name?: string; battle?: BattleId | null };
     'mil.formationCreated': { formation: FormationId; country: CountryId };
     'mil.unitProduced': { country: CountryId; template: UnitTemplateId; formation: FormationId | null };
     'mil.strike': {

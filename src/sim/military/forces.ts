@@ -96,7 +96,7 @@ export function removeFormation(ctx: Ctx, f: Formation, destroyed: boolean): voi
     env.byCountryVer = env.ver;
   }
   if (destroyed) {
-    ctx.bus.emit({ type: 'mil.formationDestroyed', formation: f.id, country: f.c, pos: f.p });
+    ctx.bus.emit({ type: 'mil.formationDestroyed', formation: f.id, country: f.c, pos: f.p, name: f.n, battle: f.bt ?? null });
     if (f.reb && f.pr) ctx.bus.emit({ type: 'mil.rebelsDefeated', province: f.pr, country: f.reb });
   }
 }

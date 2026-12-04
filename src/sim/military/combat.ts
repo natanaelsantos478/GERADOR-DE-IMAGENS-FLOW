@@ -8,6 +8,7 @@ import { orderMove } from './movement';
 import { battleExperience, commanderFate } from './commanders';
 import { type Fx, battleFx, fightWear, localWeather, sideManeuver } from './effects';
 import type { Battle, Formation, Slot } from './types';
+import { zoneTick } from './zone';
 
 const CONTACT_KM = { land: 12, naval: 45 };
 const K_LOSS = 0.014;
@@ -405,7 +406,7 @@ export function detectContacts(ctx: Ctx, A: Apis3): void {
 
 export function occupationTick(ctx: Ctx, A: Apis3, dt: number): void {
   if (!A.dip) return;
-  const st = S(ctx), w = ctx.world, ctl = ctx.state.world.controller, own = ctx.state.world.owner;
+  const st = S(ctx), w = ctx.world, ctl = ctx.state.world.controller;
   if (hash.size === 0) return;
   const occupiers: Formation[] = [];
   for (const c of envOf(ctx.world).warring.set) for (const f of formationsOf(ctx, c)) occupiers.push(f);
@@ -427,22 +428,32 @@ export function occupationTick(ctx: Ctx, A: Apis3, dt: number): void {
     if (entry.t !== ctx.state.time.hours) (entry.h += dt), (entry.t = ctx.state.time.hours);
     const need = 240 + Math.min(800, (mc !== null ? w.cities[mc].pop : 0) / 12_000);
     if (entry.h < need) continue;
-    delete st.occ[f.pr];
-    const owner = own[f.pr];
-    const newCtl = owner !== f.c && A.dip.allied(f.c, owner) && A.dip.atWar(owner, cur) ? owner : f.c;
-    A.wd.setController(f.pr, newCtl, 'mil.occupation');
-    const capital = w.capitalCityOf(owner);
-    ctx.bus.emit({
-      type: 'mil.provinceOccupied', province: f.pr, by: newCtl, from: cur, owner,
-      capital: capital !== null && w.cities[capital].provinceId === f.pr,
-    });
-    ctx.news('military', 'mil.news.occupied', { province: f.pr, by: newCtl }, { province: f.pr }, { countries: [newCtl, cur], importance: 1 });
+    flipProvince(ctx, A, f.pr, f.c);
   }
+  zoneTick(ctx, A, (f, at) => contested(A, f, at), (pr, by) => {
+    const cur = ctl[pr];
+    if (cur !== undefined && cur !== by && A.dip!.atWar(by, cur)) flipProvince(ctx, A, pr, by);
+  });
   for (const pid in st.occ) {
     // Progress that nobody maintains decays and eventually disappears.
     const e = st.occ[pid];
     if (ctl[pid] === e.by) delete st.occ[pid];
   }
+}
+
+function flipProvince(ctx: Ctx, A: Apis3, pr: string, by: CountryId): void {
+  const w = ctx.world, ctl = ctx.state.world.controller, own = ctx.state.world.owner;
+  const cur = ctl[pr];
+  delete S(ctx).occ[pr];
+  const owner = own[pr];
+  const newCtl = owner !== by && A.dip!.allied(by, owner) && A.dip!.atWar(owner, cur) ? owner : by;
+  A.wd.setController(pr, newCtl, 'mil.occupation');
+  const capital = w.capitalCityOf(owner);
+  ctx.bus.emit({
+    type: 'mil.provinceOccupied', province: pr, by: newCtl, from: cur, owner,
+    capital: capital !== null && w.cities[capital].provinceId === pr,
+  });
+  ctx.news('military', 'mil.news.occupied', { province: pr, by: newCtl }, { province: pr }, { countries: [newCtl, cur], importance: 1 });
 }
 
 function contested(A: Apis3, f: Formation, anchor: LonLat): boolean {

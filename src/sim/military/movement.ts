@@ -71,7 +71,9 @@ export function planPending(ctx: Ctx, A: Apis3, budget: Budget): void {
     else {
       f.rt = null;
       f.od = { k: 'idle' };
-      ctx.news('military', 'mil.news.noPath', { name: f.n, reason: r.reason }, { formation: f.id }, { countries: [f.c], importance: 1 });
+      const pr = r.reason === 'err.mil.noAccess' ? ctx.world.locateProvince(to[0], to[1]) : null;
+      const target = pr ? ctx.state.world.controller[pr] : undefined;
+      ctx.news('military', 'mil.news.noPath', { name: f.n, reason: r.reason, ...(target ? { target } : {}) }, { formation: f.id }, { countries: [f.c], importance: 1 });
     }
   }
 }
@@ -178,7 +180,7 @@ export function stepMovers(ctx: Ctx, A: Apis3, dt: number): void {
         if (pr && f.d === 'land' && !f.reb && !mayEnter(A, f.c, ctx.state.world.controller[pr] ?? f.c) && f.rt) {
           f.rt = null;
           f.od = { k: 'idle' };
-          ctx.news('military', 'mil.news.halted', { name: f.n }, { formation: f.id }, { countries: [f.c], importance: 1 });
+          ctx.news('military', 'mil.news.halted', { name: f.n, target: ctx.state.world.controller[pr] ?? '' }, { formation: f.id }, { countries: [f.c], importance: 1 });
         }
       }
     }

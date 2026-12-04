@@ -401,27 +401,52 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
     }
     routes.removeAll(); dests.removeAll();
     if (!g) return;
-    const nearTerrain = globe.cameraHeight() < 400_000;
-    for (const id of sel) {
-      const fs = states.get(id);
-      if (!fs || fs.rel !== 'own') continue;
-      let pts: LonLat[] = formationRoute(g.ctx, id);
+    // every own formation on the move shows where it goes (the selected ones brighter, with the destination badge),
+    // a solid line with an arrowhead at the end, lifted over the relief so it is never buried in a mountain
+    const camH = globe.cameraHeight(), nearTerrain = camH < 400_000;
+    const lift = nearTerrain ? 20 + camH * 0.002 : Math.min(40_000, camH * 0.004);
+    const yellow = Cesium.Color.fromCssColorString('#ffe14d');
+    for (const fs of states.values()) {
+      if (fs.rel !== 'own' || fs.cluster) continue;
+      const on = sel.has(fs.id);
+      const moving = fs.v.order === 'move' || fs.v.order === 'attack' || !!fs.v.destination;
+      if (!on && !moving) continue;
+      let pts: LonLat[] = formationRoute(g.ctx, fs.id);
       const dest = fs.v.destination;
       if (!pts.length && dest) pts = [dest];
       if (!pts.length) continue;
       let bi = 0, bd = Infinity;
       pts.forEach((p, i) => { const d = (p[0] - fs.lon) ** 2 + (p[1] - fs.lat) ** 2; if (d < bd) { bd = d; bi = i; } });
       const rest = [[fs.lon, fs.lat] as LonLat, ...pts.slice(bi + 1)];
-      const flat: number[] = [];
-      for (const p of rest) flat.push(p[0], p[1], nearTerrain ? gh(p[0], p[1]) + 20 : 0);
+      if (rest.length < 2 && dest) rest.push(dest);
       if (rest.length < 2) continue;
-      routes.add({ positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat), width: 3.5, material: Cesium.Material.fromType('PolylineDash', { color: Cesium.Color.fromCssColorString('#ffe14d'), dashLength: 14 }) });
-      const end = rest[rest.length - 1];
-      const d = dests.add({ position: Cesium.Cartesian3.fromDegrees(end[0], end[1], nearTerrain ? gh(end[0], end[1]) + 20 : 0), width: 22, height: 22, disableDepthTestDistance: FAR });
-      setImg(d, 'dest', () => badgeCanvas(glyphs.get('move') ?? null, '#ffe14d', 32));
+      const hAt = (p: LonLat) => (nearTerrain ? gh(p[0], p[1]) : 0) + lift;
+      const flat: number[] = [];
+      for (const p of rest) flat.push(p[0], p[1], hAt(p));
+      const color = fs.v.order === 'attack' ? Cesium.Color.fromCssColorString('#ff6a4d') : yellow;
+      routes.add({ positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat), width: on ? 4 : 2.5, material: Cesium.Material.fromType('Color', { color: color.withAlpha(on ? 0.95 : 0.7) }) });
+      // arrowhead: the last stretch of the route (about 4 % of the view height long), drawn as an arrow
+      const want = Math.max(0.3, (camH / 1000) * 0.04);
+      const tail: LonLat[] = [rest[rest.length - 1]];
+      let acc = 0;
+      for (let i = rest.length - 2; i >= 0 && acc < want; i--) {
+        const a = rest[i + 1], b = rest[i], km = Math.hypot((a[0] - b[0]) * Math.cos((a[1] * Math.PI) / 180), a[1] - b[1]) * 111;
+        if (acc + km > want && km > 0) { const t = (want - acc) / km; tail.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); acc = want; break; }
+        acc += km; tail.push(b);
+      }
+      tail.reverse();
+      const af: number[] = [];
+      for (const p of tail) af.push(p[0], p[1], hAt(p));
+      if (tail.length >= 2) routes.add({ positions: Cesium.Cartesian3.fromDegreesArrayHeights(af), width: on ? 22 : 16, material: Cesium.Material.fromType('PolylineArrow', { color }) });
+      if (on) {
+        const end = rest[rest.length - 1];
+        const d = dests.add({ position: Cesium.Cartesian3.fromDegrees(end[0], end[1], hAt(end)), width: 22, height: 22, disableDepthTestDistance: FAR, pixelOffset: V(0, -18) });
+        setImg(d, 'dest', () => badgeCanvas(glyphs.get('move') ?? null, '#ffe14d', 32));
+      }
     }
     scene.requestRender();
   }
+  let routeCamTimer = 0;
   void svgImage('move', '#ffe14d').then((i) => { glyphs.set('move', i); });
   const unsubSel = useUnitSelection.subscribe(() => { lastRegroup = 0; layout(); updateSelectionVisuals(); });
 
@@ -491,7 +516,12 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
     dirty = true;
     setTimeout(() => refresh(true), 60);
   });
-  const unCam = globe.onCamera(() => { layout(); });
+  const unCam = globe.onCamera(() => {
+    layout();
+    // the arrows scale with the view: redraw them when the camera settles
+    clearTimeout(routeCamTimer);
+    routeCamTimer = window.setTimeout(() => { if (!dead) updateSelectionVisuals(); }, 250);
+  });
   const unOverlay = globe.minimap.addOverlay((g, project) => {
     for (const fs of states.values()) {
       const [x, y] = project(fs.lon, fs.lat);
@@ -543,7 +573,7 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
     modelCount: () => [...states.values()].reduce((a, s) => a + s.handles.length, 0),
     destroy() {
       dead = true;
-      clearInterval(timer); clearInterval(fireTimer); clearTimeout(regroupTimer);
+      clearInterval(timer); clearInterval(fireTimer); clearTimeout(regroupTimer); clearTimeout(routeCamTimer);
       scene.preRender.removeEventListener(onPre);
       unsubSel(); unPick(); unClick(); unBox(); unRight(); unCam(); unOverlay();
       for (const [id, fs] of states) remove(fs, id);

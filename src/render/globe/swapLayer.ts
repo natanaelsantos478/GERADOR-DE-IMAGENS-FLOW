@@ -7,12 +7,15 @@ export class SwapLayer {
   private cancel: (() => void) | null = null;
   private show: boolean;
   private alpha: number;
+  /** Always drawn over every other layer (layers added later, such as the satellite imagery, go under it). */
+  private top: boolean;
 
   constructor(
     private viewer: Cesium.Viewer,
     private make: () => Cesium.ImageryProvider,
-    o: { alpha?: number; show?: boolean } = {},
+    o: { alpha?: number; show?: boolean; top?: boolean } = {},
   ) {
+    this.top = !!o.top;
     this.alpha = o.alpha ?? 1;
     this.show = o.show ?? true;
     this.layer = viewer.imageryLayers.addImageryProvider(make());
@@ -52,7 +55,7 @@ export class SwapLayer {
       return;
     }
     const old = this.layer;
-    const fresh = layers.addImageryProvider(this.make(), layers.indexOf(old) + 1);
+    const fresh = this.top ? layers.addImageryProvider(this.make()) : layers.addImageryProvider(this.make(), layers.indexOf(old) + 1);
     fresh.alpha = 0;
     this.pending = fresh;
     const scene = this.viewer.scene;
@@ -65,6 +68,7 @@ export class SwapLayer {
       this.layer = fresh;
       this.pending = null;
       layers.remove(old, true);
+      if (this.top) layers.raiseToTop(fresh);
       scene.requestRender();
     };
     const ev = scene.globe.tileLoadProgressEvent;
