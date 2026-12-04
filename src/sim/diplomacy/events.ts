@@ -5,7 +5,7 @@ import { DAY, addRep, enemiesOf, isLive, modRelation, monthlyGdp, rivalries, st,
 import type { PendingEvent, WorldEventView } from './types';
 
 /** Effect ops: money (% of the monthly GDP, negative = cost), unrest (points, days), mod (key, factor, days), rel (delta with `other`), rep, damage. */
-type Fx =
+export type Fx =
   | ['money', number]
   | ['unrest', number, number]
   | ['mod', string, number, number]
@@ -138,7 +138,7 @@ function pickOther(ctx: Ctx, c: CountryId, need?: Need): CountryId | undefined |
   return undefined;
 }
 
-function applyFx(ctx: Ctx, c: CountryId, other: CountryId | undefined, fx: Fx[], type: string): void {
+export function applyFx(ctx: Ctx, c: CountryId, other: CountryId | undefined, fx: Fx[], type: string): void {
   const now = ctx.state.time.hours;
   const eco = optApi(ctx, 'economy');
   for (const f of fx) {

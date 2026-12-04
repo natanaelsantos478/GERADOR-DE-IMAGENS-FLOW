@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { prepareArea } from '../../render/tactical';
+import { beginNativeBattle } from '../../app/nativeBattle';
+import { appHost } from '../../app/host';
 import { battlePreviews } from '../../sim/military';
 import { fmtDec, fmtPct } from '../fmt';
 import { goToWhere } from '../goto';
@@ -16,6 +18,7 @@ export function BattleInspector({ sel }: InspectorProps) {
   // the detailed area (terrain + 10 km of real map) is prepared only now, for this battle, then the battle opens
   const [preparing, setPreparing] = useState(false);
   const id = String(sel.id ?? '');
+  const desktop = ['localhost', '127.0.0.1'].includes(location.hostname);
   const d = useGame((g, ctx) => {
     const b = battlePreviews(ctx).find((x) => x.id === id);
     if (!b) return null;
@@ -44,7 +47,7 @@ export function BattleInspector({ sel }: InspectorProps) {
       <div className="col" style={{ marginTop: 10 }}>
         {b.tactical ? <div className="chip warn">{t('ui.mil.inTactical')}</div> : (
           <>
-            <button className="btn primary" data-testid="btn-tac-start" disabled={d.tacBusy || preparing} onClick={() => { setPreparing(true); const lim = new Promise((r) => setTimeout(r, 90_000)); void Promise.race([prepareArea(d.b.pos[0], d.b.pos[1]), lim]).finally(() => { setPreparing(false); dispatch({ type: 'tac.start', country: me(), battleId: id } as never); }); }}><Icon name="attack" />{preparing ? t('ui.tac.loading') : t('ui.mil.commandBattle')}</button>
+            <button className="btn primary" data-testid="btn-tac-start" disabled={d.tacBusy || preparing || b.tactical} onClick={() => { setPreparing(true); void (desktop ? beginNativeBattle(appHost.getState().game!, id) : prepareArea(b.pos[0], b.pos[1]).then(() => dispatch({type:'tac.start', country:me(), battleId:id} as never))).catch((e: unknown) => ui().toast(e instanceof Error ? e.message : String(e), 'error')).finally(() => setPreparing(false)); }}><Icon name="attack" />{preparing ? t('ui.tac.loading') : (desktop ? 'DETALHADO — comandar no campo' : t('ui.mil.commandBattle'))}</button>
             <button className="btn" data-testid="btn-tac-auto" onClick={() => { if (d.paused) dispatch({ type: 'game.resume', country: me() }); ui().toast(t('ui.mil.autoResolving')); ui().select(null); }}>{t('ui.mil.autoResolve')}</button>
           </>
         )}

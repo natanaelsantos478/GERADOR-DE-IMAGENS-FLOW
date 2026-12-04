@@ -1,5 +1,7 @@
 # MERIDIANO — Batalha próxima em Godot · Plano
 
+Revisão 001: a integração desktop atual preserva a simulação completa do Godot (pilotagem, física e combate individual). O serviço Node coordena geração/abertura e entrega do resultado; a campanha TypeScript aplica o resultado uma vez e permanece pausada. A arquitetura D2 anterior, com o TypeScript comandando cada entidade, não é a usada no modo nativo. O combate web é mantido como alternativa para o navegador.
+
 O jogo estratégico continua no navegador/Cesium. **Só a batalha próxima** roda em Godot: um mundo
 finito de 10×10 km, construído do zero a partir dos dados reais do local, durante uma tela de carregamento.
 Não existe mundo além do campo.

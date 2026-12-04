@@ -14,6 +14,7 @@ import { applySettings } from './menu/Settings';
 import { TooltipLayer } from './kit/Tooltip';
 import { useUi } from './store';
 import './plugins';
+import { NativeBattlePanel } from './war/NativeBattlePanel';
 
 export default function App() {
   const phase = useAppHost((s) => s.phase);
@@ -59,6 +60,7 @@ export default function App() {
       <GlobeView />
       <div className="ui-root">
         {screen === 'game' && hasGame ? <GameHud /> : <Menu />}
+        <NativeBattlePanel />
         <Toasts />
         <TooltipLayer />
       </div>

@@ -1,0 +1,43 @@
+import {beforeAll,describe,expect,it} from 'vitest';
+import {loadWorldStatic} from '../data/loadWorld';
+import {nodeFetchJson} from '../data/fetchNode';
+import type {WorldStatic} from '../core/world-types';
+import {createCombinedArmsScenario,SCENARIO_TYPES} from './combinedArmsScenario';
+import {nativePacket} from './nativeBattle';
+describe('campanha para batalha nativa com dados reais',()=>{
+ let world:WorldStatic;
+ beforeAll(async()=>{world=await loadWorldStatic(nodeFetchJson());},120000);
+ it('transfere todos os tipos, coalizões e referências únicas sem aeroporto',()=>{
+  const {game,battleId}=createCombinedArmsScenario(world),packet=nativePacket(game.ctx,battleId);
+  expect(packet.battle.sides).toHaveLength(2);
+  for(const side of packet.battle.sides){
+   expect(side.squads.length).toBeGreaterThanOrEqual(SCENARIO_TYPES.length);
+   const refs=side.squads.map(u=>u.ref);expect(new Set(refs).size).toBe(refs.length);
+   for(const kind of ['inf','special','recon','mbt','mech','artillery','mlrs','sam','radar','drone_recon','drone_kamikaze','heli','jet'])expect(side.squads.some(u=>u.kind===kind),kind).toBe(true);
+  }
+  expect(packet.battle.sides[0].country).toBe('BRA');
+  expect(packet.battle.sides[0].squads.find(u=>u.kind==='recon')!.intelligence).toBeGreaterThan(packet.battle.sides[0].squads.find(u=>u.kind==='inf')!.intelligence);
+  expect(JSON.parse(JSON.stringify(packet))).toEqual(packet);
+ },30000);
+ it('mapeia o defensor humano ao lado controlável sem inverter o vencedor estratégico',()=>{
+  const {game,battleId}=createCombinedArmsScenario(world);
+  const battle=game.ctx.api.military.battle(battleId)!;
+  game.state.meta.playerCountryId=battle.defenderCountries[0];
+  const packet=nativePacket(game.ctx,battleId);
+  expect(packet.battle.sides[0].country).toBe(game.state.meta.playerCountryId);
+  expect(packet.battle.sides[0].strategicSide).toBe('defenders');
+  expect(packet.battle.attacker).toBe(1);
+ },30000);
+ it('mantém quantidades de unidades agrupadas e o contrato de perdas relativas',()=>{
+  const {game,battleId}=createCombinedArmsScenario(world);
+  const b=game.ctx.api.military.battle(battleId)!;
+  const f=game.state.military.forms[b.attackers[0]];f.u[0].k=2;
+  const packet=nativePacket(game.ctx,battleId);
+  const unit=packet.battle.sides.flatMap(s=>s.squads).find(u=>u.ref===f.id+':0')!;
+  expect(unit.count).toBe(24);
+  const original=f.u[0].s;
+  const r=game.dispatch({type:'mil.applyTacticalResult',country:'BRA',result:{battle:battleId,winner:'draw',squads:[{ref:unit.ref,strength:.75,morale:.8,fatigue:.2}]}});
+  expect(r.ok).toBe(true);expect(f.u[0].s).toBeCloseTo(original*.75,3);
+ },30000);
+});
+

@@ -1,4 +1,5 @@
 /** Save/load flows shared by the menu and the in-game pause menu. */
+import { loadFromCloud, saveToCloud, type CloudVersion } from '../../app/cloud';
 import { appHost } from '../../app/host';
 import { exportSaveFile, importSaveFile, listSaves, loadFromSlot, saveToSlot, type SaveSlotInfo } from '../../app/save';
 import { setMusic } from '../../audio';
@@ -36,6 +37,29 @@ export async function loadSlot(name: string): Promise<boolean> {
     await loadFromSlot(name, ensureGame());
     enterGame();
     ui().toast(t('ui.save.loaded', { name }), 'ok');
+    return true;
+  } catch (e) {
+    ui().toast(t('ui.save.error', { msg: errText(e) }), 'error');
+    return false;
+  }
+}
+export async function loadCloudSlot(slot: number, version: CloudVersion): Promise<boolean> {
+  try {
+    await loadFromCloud(slot, ensureGame(), version);
+    enterGame();
+    ui().toast(t('ui.cloud.loaded', { slot }), 'ok');
+    return true;
+  } catch (e) {
+    ui().toast(t('ui.save.error', { msg: errText(e) }), 'error');
+    return false;
+  }
+}
+export async function saveCloudSlot(slot: number): Promise<boolean> {
+  const game = appHost.getState().game;
+  if (!game) return false;
+  try {
+    await saveToCloud(slot, game);
+    ui().toast(t('ui.cloud.saved', { slot }), 'ok');
     return true;
   } catch (e) {
     ui().toast(t('ui.save.error', { msg: errText(e) }), 'error');

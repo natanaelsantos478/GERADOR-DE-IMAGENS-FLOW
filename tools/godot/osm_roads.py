@@ -4,7 +4,8 @@ Every road gets a surface: from its OSM tags when present (surface / tracktype),
 photo along its centre line (grey = paved, beige/brown = gravel or dirt, green = grass track), with a confidence.
 Where the tag exists the photo is compared with it, to measure how far the photo can be trusted.
 """
-import io, json, math, os, urllib.parse, urllib.request
+import io, json, math, os, urllib.parse, urllib.request, subprocess
+from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -29,6 +30,12 @@ SURFACES = ['paved', 'gravel', 'dirt', 'grass']
 def fetch(cache, s, w, n, e):
     if os.path.exists(cache):
         return json.load(open(cache, encoding='utf-8'))
+    if os.environ.get('MERIDIANO_FAST_MAP') == '1':
+        try:
+            subprocess.run([os.environ.get('MERIDIANO_NODE', 'node'), '--use-system-ca', str(Path(__file__).with_name('fetch_vector.mjs')), str(s), str(w), str(n), str(e), cache], check=True, timeout=90)
+            return json.load(open(cache, encoding='utf-8'))
+        except Exception as error:
+            print('OpenFreeMap unavailable, trying Overpass:', error, flush=True)
     q = f'[out:json][timeout:180];(way["highway"]({s},{w},{n},{e});way["building"]({s},{w},{n},{e}););out tags geom;'
     last = None
     for url in OVERPASS:

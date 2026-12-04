@@ -16,8 +16,8 @@ BUILDING = ['Bricks075A', 'Bricks084', 'Bricks101', 'Plaster001', 'Concrete024',
             # worn plaster over brick, dressed stone, wood siding, dark planks, thatch
             'Clay005', 'Concrete047A', 'PaintedPlaster017', 'PaintedPlaster010', 'Bricks113A', 'WoodSiding008',
             'Planks037A', 'ThatchedRoof001A']
-ROAD = ['Asphalt026C', 'Gravel022', 'Ground054', 'Ground037',                                         # paved, gravel, dirt, grass
-        'PavingStones136', 'Concrete024']                                                             # 4 sidewalk, 5 curb / runway concrete
+ROAD = ['Asphalt031', 'Gravel022', 'Ground054', 'Ground037',                                         # paved, gravel, dirt, grass
+        'Concrete034', 'Concrete024']                                                             # 4 sidewalk, 5 curb / runway concrete
 N = 1024
 
 IMPORT = """[remap]

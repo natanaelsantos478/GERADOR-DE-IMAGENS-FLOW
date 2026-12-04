@@ -6,6 +6,7 @@ extends Node3D
 
 const CELL := 256.0
 const STEP := 3.0
+const ACROSS := 4.0        # widest cross-section step of a strip
 const FAR := 3500.0
 const LAYER := {"paved": 0, "gravel": 1, "dirt": 2, "grass": 3}
 # paint flags read by road.gdshader
@@ -22,6 +23,8 @@ var terrain: Terrain3D
 var count := 0
 var sidewalks := 0
 var crossings := 0
+var sunk := 0
+var _under := PackedVector3Array()   # pavement triangles, to lower the ground under once all are laid
 var _cells := {}
 var _used := {}
 var _segs := []      # [a, b, width, road] of paved roads, for snapping crossings
@@ -68,14 +71,20 @@ static func grade(h: PackedFloat32Array, n: int, vs: float, origin: float, world
 	var tiles := {}
 	var smooth := int(roundf(20.0 / GRADE_STEP))
 	var nroads := 0
-	for r in world.get("roads", []):
+	var ways: Array = world.get("roads", []).duplicate()
+	for a in world.get("aeroways", []):
+		if a.k in ["runway", "taxiway", "taxilane", "stopway"]:
+			ways.append({"p": a.p, "width": a.width, "class": a.k, "tunnel": false, "bridge": false, "air": true})
+	for r in ways:
 		if r.tunnel or r.bridge or String(r["class"]) in GRADE_SKIP:
 			continue
 		var line := resample(r.p, GRADE_STEP)
 		if line.size() < 2:
 			continue
-		var w: float = clampf(r.width, 1.5, 30.0)
-		var core := w * 0.5 + vs * 0.5
+		var air: bool = r.get("air", false)
+		var w: float = clampf(r.width, 1.5, 80.0 if air else 30.0)
+		var core := w * 0.5 + vs * (1.5 if air else 0.5)
+		var span := smooth * (8 if r["class"] == "runway" else 1)
 		if String(r.get("sidewalk", "none")) != "none":
 			core += clampf(r.get("sidewalk_w", 1.8), 1.0, 4.0)
 		var ys := PackedFloat32Array()
@@ -87,7 +96,7 @@ static func grade(h: PackedFloat32Array, n: int, vs: float, origin: float, world
 		for i in ys.size():
 			var acc := 0.0
 			var cnt := 0
-			for k in range(maxi(0, i - smooth), mini(ys.size(), i + smooth + 1)):
+			for k in range(maxi(0, i - span), mini(ys.size(), i + span + 1)):
 				acc += ys[k]
 				cnt += 1
 			sm[i] = acc / cnt
@@ -178,6 +187,13 @@ func build_all(world: Dictionary, t: Terrain3D) -> void:
 			_crossing(Vector2(n.p[0], n.p[1]))
 	for a in world.get("aeroways", []):
 		_aeroway(a)
+	# only now: every strip took its heights from the graded ground, not from ground lowered for another one
+	for i in range(0, _under.size(), 3):
+		_sink(_under[i], _under[i + 1], _under[i + 2])
+	_under = PackedVector3Array()
+	if sunk > 0:
+		terrain.data.update_maps(Terrain3DRegion.TYPE_HEIGHT)
+	print("ROADS ground lowered under the pavement at ", sunk, " vertices")
 	for c in _cells.keys():
 		if not _used.has(c):
 			continue
@@ -205,6 +221,30 @@ func _h(p: Vector2) -> float:
 	return terrain.data.get_height(Vector3(p.x, 0, p.y))
 
 
+## One ground, below the pavement: wherever the terrain would rise through this triangle of pavement (a bump between
+## its corners, a junction with a street graded to another height), the terrain's own vertices around that spot are
+## lowered just under it. The same kind of height edit the craters use.
+func _sink(a: Vector3, b: Vector3, c: Vector3) -> void:
+	var vs := terrain.vertex_spacing
+	var longest := maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a)))
+	var n := maxi(1, int(ceil(longest / (vs * 0.4))))
+	for i in n + 1:
+		for j in n + 1 - i:
+			var p := a + (b - a) * (float(i) / n) + (c - a) * (float(j) / n)
+			var h := terrain.data.get_height(p)
+			if is_nan(h) or h <= p.y - 0.03:
+				continue
+			var gx := floorf(p.x / vs)
+			var gz := floorf(p.z / vs)
+			for dz in 2:
+				for dx in 2:
+					var q := Vector3((gx + dx) * vs, 0, (gz + dz) * vs)
+					var g := terrain.data.get_height(q)
+					if not is_nan(g) and g > p.y - 0.06:
+						terrain.data.set_height(q, p.y - 0.06)
+						sunk += 1
+
+
 static func resample(pts: Array, step: float) -> PackedVector2Array:
 	var line := PackedVector2Array()
 	for i in pts.size() - 1:
@@ -218,7 +258,8 @@ static func resample(pts: Array, step: float) -> PackedVector2Array:
 
 
 ## A strip between two lateral offsets of a line. heights: callable(centre_y, edge_ground_y) -> y.
-## UV.x = 0..1 across the strip, UV.y = metres along; UV2 = (layer, flags); COLOR.r = strip width / 20, g = lanes / 10.
+## UV.x = 0..1 across the strip, UV.y = metres along; UV2 = (layer, flags); COLOR.r = strip width / 100, g = lanes / 10,
+## b = length of the way / 5000.
 func _strip(line: PackedVector2Array, off0: float, off1: float, lift: float, layer: int, flags: int, lanes: float,
 		fixed_y := NAN, bridge := false) -> void:
 	var sc := _st(line[0])
@@ -228,43 +269,49 @@ func _strip(line: PackedVector2Array, off0: float, off1: float, lift: float, lay
 	var y_a := _h(line[0])
 	var y_b := _h(line[line.size() - 1])
 	var along := 0.0
+	var total := 0.0
+	for i in line.size() - 1:
+		total += line[i].distance_to(line[i + 1])
+	var cols := 1 if bridge or not is_nan(fixed_y) else maxi(1, int(ceil(w / ACROSS)))
 	var prev := []
+	var prev_along := 0.0
 	for i in line.size():
 		var p := line[i]
 		var d := (line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]).normalized()
 		var nrm2 := Vector2(-d.y, d.x)
-		var p0 := p + nrm2 * off0
-		var p1 := p + nrm2 * off1
-		var y0: float
-		var y1: float
-		if not is_nan(fixed_y):
-			y0 = fixed_y
-			y1 = fixed_y
-		elif bridge:
-			y0 = lerpf(y_a, y_b, float(i) / maxf(line.size() - 1, 1)) + 0.6
-			y1 = y0
-		else:
-			var yc := _h(p)
-			y0 = maxf(_h(p0), yc - 0.3)
-			y1 = maxf(_h(p1), yc - 0.3)
-		if is_nan(y0) or is_nan(y1):
-			return
-		var A := Vector3(p0.x, y0 + lift, p0.y)
-		var B := Vector3(p1.x, y1 + lift, p1.y)
+		var yc := _h(p)
+		var row := PackedVector3Array()
+		for k in cols + 1:
+			var q := p + nrm2 * lerpf(off0, off1, float(k) / cols)
+			var y: float
+			if not is_nan(fixed_y):
+				y = fixed_y
+			elif bridge:
+				y = lerpf(y_a, y_b, float(i) / maxf(line.size() - 1, 1)) + 0.6
+			else:
+				y = maxf(_h(q), yc - 0.3)
+			if is_nan(y):
+				return
+			row.append(Vector3(q.x, y + lift, q.y))
 		if i > 0:
 			along += line[i].distance_to(line[i - 1])
-			_quad(st, prev[0], prev[1], B, A, prev[2], along, layer, flags, w, lanes)
+			for k in cols:
+				_quad(st, prev[k], prev[k + 1], row[k + 1], row[k], prev_along, along, layer, flags, w, lanes, total,
+						float(k) / cols, float(k + 1) / cols)
+				if not bridge and is_nan(fixed_y):
+					_under.append_array([prev[k], prev[k + 1], row[k + 1], prev[k], row[k + 1], row[k]])
 			_used[c] = true
-		prev = [A, B, along]
+		prev = row
+		prev_along = along
 
 
 func _quad(st: SurfaceTool, a0: Vector3, b0: Vector3, b1: Vector3, a1: Vector3, v0: float, v1: float,
-		layer: int, flags: int, w: float, lanes: float) -> void:
+		layer: int, flags: int, w: float, lanes: float, total := 0.0, u0 := 0.0, u1 := 1.0) -> void:
 	var n := (b0 - a0).cross(a1 - a0).normalized()
 	if n.y < 0.0:
 		n = -n
 	var vs := [a0, b0, b1, a0, b1, a1]
-	var uvs := [Vector2(0, v0), Vector2(1, v0), Vector2(1, v1), Vector2(0, v0), Vector2(1, v1), Vector2(0, v1)]
+	var uvs := [Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v0), Vector2(u1, v1), Vector2(u0, v1)]
 	for tri in [[0, 1, 2], [3, 4, 5]]:
 		var a: Vector3 = vs[tri[0]]
 		var o := [0, 1, 2] if (vs[tri[1]] - a).cross(vs[tri[2]] - a).dot(n) < 0.0 else [0, 2, 1]
@@ -272,7 +319,7 @@ func _quad(st: SurfaceTool, a0: Vector3, b0: Vector3, b1: Vector3, a1: Vector3, 
 			st.set_normal(n)
 			st.set_uv(uvs[tri[k]])
 			st.set_uv2(Vector2(layer, flags))
-			st.set_color(Color(w / 20.0, lanes / 10.0, 0, 0))
+			st.set_color(Color(w / 100.0, lanes / 10.0, total / 5000.0, 0))
 			st.add_vertex(vs[tri[k]])
 
 
@@ -339,7 +386,7 @@ func _curb(line: PackedVector2Array, off: float, lift: float, s: float) -> void:
 					st.set_normal(n)
 					st.set_uv(uvs[tri[k]])
 					st.set_uv2(Vector2(5, 0))
-					st.set_color(Color(0.01, 0, 0, 0))
+					st.set_color(Color(0.002, 0, 0, 0))
 					st.add_vertex(vs[tri[k]])
 		prev = [lo, hi, along]
 
@@ -372,7 +419,7 @@ func _aeroway(a: Dictionary) -> void:
 		var line := resample(a.p, 6.0)
 		var w: float = a.width
 		var flags := F_RUNWAY if k == "runway" else F_TAXI
-		_strip(line, -w * 0.5, w * 0.5, 0.12, 5 if String(a.surface) == "concrete" else 0, flags, 0.0)
+		_strip(line, -w * 0.5, w * 0.5, 0.17 if k == "runway" else 0.12, 5 if String(a.surface) == "concrete" else 0, flags, 0.0)
 	elif k == "apron" and a.p.size() >= 3:
 		var pts := PackedVector2Array()
 		for q in a.p:
@@ -381,14 +428,39 @@ func _aeroway(a: Dictionary) -> void:
 		var sc := _st(pts[0])
 		var st: SurfaceTool = sc[0]
 		for i in range(0, tri.size(), 3):
-			for j in [0, 2, 1]:
-				var q := pts[tri[i + j]]
-				st.set_normal(Vector3.UP)
-				st.set_uv(q / 20.0)
-				st.set_uv2(Vector2(5, 0))
-				st.set_color(Color(0.05, 0, 0, 0))
-				st.add_vertex(Vector3(q.x, _h(q) + 0.1, q.y))
+			_apron_tri(st, pts[tri[i]], pts[tri[i + 2]], pts[tri[i + 1]], 0)
 		_used[sc[1]] = true
+
+
+func _apron_tri(st: SurfaceTool, a: Vector2, b: Vector2, c: Vector2, depth: int) -> void:
+	var ab := a.distance_squared_to(b)
+	var bc := b.distance_squared_to(c)
+	var ca := c.distance_squared_to(a)
+	var longest := maxf(ab, maxf(bc, ca))
+	if longest > 36.0 and depth < 16:
+		if longest == ab:
+			var m := (a + b) * 0.5
+			_apron_tri(st, a, m, c, depth + 1)
+			_apron_tri(st, m, b, c, depth + 1)
+		elif longest == bc:
+			var m := (b + c) * 0.5
+			_apron_tri(st, a, b, m, depth + 1)
+			_apron_tri(st, a, m, c, depth + 1)
+		else:
+			var m := (c + a) * 0.5
+			_apron_tri(st, a, b, m, depth + 1)
+			_apron_tri(st, m, b, c, depth + 1)
+		return
+	var corners := []
+	for q in [a, b, c]:
+		var h := _h(q)
+		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(q.x / 20.0, q.y))
+		st.set_uv2(Vector2(5, 0))
+		st.set_color(Color(0.2, 0, 0, 0))
+		corners.append(Vector3(q.x, (0.0 if is_nan(h) else h) + 0.1, q.y))
+		st.add_vertex(corners[-1])
+	_under.append_array(corners)
 
 
 const SEG_CELL := 32.0

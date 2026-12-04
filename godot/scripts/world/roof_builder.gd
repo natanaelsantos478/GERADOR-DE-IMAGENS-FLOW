@@ -11,8 +11,8 @@ var wall_layer := 3
 var roof_col := Color(1, 1, 1, 1)   # photo colour of this roof (rgb), a = 1
 var wall_col := Color()              # wall vertex colour without windows (gable ends)
 var base := 0.0
-var photo := -1                      # roof picture from the satellite library (layer 100 + photo), -1: material
-var frame_f := []                    # the building's rectangle: the picture is stretched over it, seen from above
+var photo := -1
+var frame_f := []
 
 
 ## Frame of a near-rectangular footprint: [centre, u, v, a, b] with a along the long side.

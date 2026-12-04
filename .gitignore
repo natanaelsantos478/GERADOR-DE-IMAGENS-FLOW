@@ -9,3 +9,13 @@ playwright-report/
 # battle maps are generated on the player machine into the game cache, never kept in the project
 godot/packs/
 public/data/sites/
+
+# Reproducible Godot/editor imports, local Python caches and build workspaces.
+.godot/
+**/__pycache__/
+*.pyc
+.claude/launch.json
+**/*_Image_*
+**/*_Material_*
+*.pck
+runtime/

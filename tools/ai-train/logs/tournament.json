@@ -1,17 +1,17 @@
 {
- "version": "2026.11-short1",
+ "version": "2026-11-26-s1",
  "tactical": {
   "battles": 48,
-  "wins": 19,
+  "wins": 24,
   "draws": 0,
-  "losses": 29,
-  "rate": 0.3958333333333333
+  "losses": 24,
+  "rate": 0.5
  },
  "war": {
   "scenarios": 12,
-  "neuralWs": -4.916666666666667,
-  "controlWs": -3.75,
-  "neuralFit": -0.04597465831294245,
-  "controlFit": -0.031612483169736506
+  "neuralWs": 0.75,
+  "controlWs": -0.16666666666666666,
+  "neuralFit": 0.023128016123904346,
+  "controlFit": -0.029007875282852858
  }
 }

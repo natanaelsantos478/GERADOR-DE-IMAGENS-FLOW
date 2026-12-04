@@ -11,6 +11,7 @@ var terrain: Terrain3D
 func create(parent: Node3D) -> Terrain3D:
 	terrain = Terrain3D.new()
 	terrain.name = "Terrain"
+	if terrain.get("free_editor_textures") != null: terrain.set("free_editor_textures", false)
 	terrain.region_size = REGION
 	terrain.collision_mode = 1  # dynamic, around the camera
 	# wide enough that men and wrecks far from the camera never fall through the ground

@@ -31,7 +31,7 @@ var contacts := {}          # enemy Soldier -> [position, time]
 var last_contact_t := -999.0
 var stats := {"bounds": 0, "flanks": 0, "assaults": 0, "withdraws": 0, "covers": 0, "suppress": 0, "reloads": 0, "fled": 0, "mortars": 0, "stuck": 0, "scavenged": 0, "head": 0, "wounded": 0, "down": 0, "treated": 0, "dashes": 0}
 var modes_seen := {}
-var _think_t := 0.0
+var _think_t := randf_range(0.0, 0.8)     # platoons think at different moments (no spikes)
 var _bound_team := 1
 var _bound_until := 0.0
 var _anchor := Vector3.INF
@@ -40,6 +40,12 @@ var _flank_t := -99.0
 var _flank_side := 1.0
 var _wd_t := 0.0
 var _wd_end := -999.0
+var mission := "attack"    # given at deployment: attack, defend, reserve, recon
+var intelligence := 0.3
+var recon := false          # reconnaissance: binoculars and patience, sees and reports far, does not close in
+var seen: Array[Soldier] = []   # enemy men the platoon has in sight now (its men pick their targets from these)
+const RECON_SIGHT := 2.8    # how much farther a reconnaissance platoon picks men out
+const MAX_LOOKS := 30       # sight lines one look of the platoon may cost
 
 
 func alive() -> Array[Soldier]:
@@ -216,6 +222,7 @@ func think(dt: float) -> void:
 	var a := alive()
 	if a.is_empty():
 		return
+	_scan(a)
 	var known_now := known()
 	var strength := float(a.size()) / members.size()
 	var morale := average("morale")
@@ -250,15 +257,75 @@ func think(dt: float) -> void:
 	_think_fight(a, known_now, strength)
 
 
+## The platoon's look round (Total War style: the unit sees, not each man): a few of its men's eyes against a few men
+## of every enemy platoon in reach. A platoon picked out is reported whole to the side's picture (intel); its men in
+## rifle sight become the platoon's targets. Reconnaissance sees about three times farther but only reports.
+func _scan(a: Array[Soldier]) -> void:
+	seen.clear()
+	var eyes: Array[Soldier] = []
+	for m in a:
+		if m.role == Soldier.Role.LEADER and not m.down:
+			eyes.append(m)
+	var rest := a.duplicate()
+	rest.shuffle()
+	for m in rest:
+		if eyes.size() >= 3:
+			break
+		if not eyes.has(m) and not m.down:
+			eyes.append(m)
+	if eyes.is_empty():
+		return
+	var far := (RECON_SIGHT if recon else 1.0) * (0.85 + intelligence * 0.6)
+	var c := centre()
+	var groups := {}
+	for e in sim.enemies_near(side, c, Soldier.VISION[Soldier.Stance.STAND] * far + 20.0):
+		if not groups.has(e.squad):
+			groups[e.squad] = []
+		groups[e.squad].append(e)
+	var looks := 0
+	for g in groups:
+		var men: Array = groups[g]
+		men.shuffle()
+		var picked := false
+		for e in men.slice(0, 4):
+			var eye: Soldier = eyes.pick_random()
+			if eye.global_position.distance_to(e.global_position) > Soldier.VISION[e.stance] * far:
+				continue
+			looks += 1
+			if looks > MAX_LOOKS:
+				break
+			if sim.line_of_sight(eye.eye(), e.eye()):
+				picked = true
+				break
+		if not picked:
+			continue
+		sim.spot(side, g, g.centre(), 8.0)
+		# the platoon picked out: its men within rifle sight of ours are targets
+		for e in men:
+			if c.distance_to(e.global_position) <= Soldier.VISION[e.stance] + 15.0:
+				seen.append(e)
+				report(e, e.global_position)
+		if looks > MAX_LOOKS:
+			break
+
+
 func _think_advance(a: Array[Soldier]) -> void:
 	_set_mode(Mode.ADVANCE)
+	# the side's picture of the enemy: the platoon it knows best to go for (and mortar fire on it when well located)
+	var k: Array = sim.best_known(self)
+	if not k.is_empty():
+		var kd := centre().distance_to(k[0])
+		if float(k[1]) < 80.0 and kd > 150.0 and kd < 1500.0 and sim.request_fire(self, k[0]):
+			stats["mortars"] += 1
+		if recon and kd < 650.0:
+			return                                    # reconnaissance stays out of the fight and keeps watching
 	var moving := false
 	for m in a:
 		moving = moving or m.has_goal
 	if moving:
 		return
-	# nothing known and nobody walking: go towards where the enemy was last, else towards the other squad
-	var target := sim.enemy_guess(side)
+	# nothing known and nobody walking: go towards the enemy platoon the side knows of, else towards the other army
+	var target: Vector3 = k[0] if not k.is_empty() else sim.enemy_guess(side)
 	if target == Vector3.INF:
 		return
 	var c := centre()

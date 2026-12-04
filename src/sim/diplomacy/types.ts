@@ -89,6 +89,8 @@ export interface DiplomacyState {
   event: PendingEvent | null;
   /** Next hour at which the player may get a random event. */
   nextPlayerEvent: number;
+  /** Hours of the last game-master event (absent in older saves). */
+  gmLast?: number;
   voteCooldown: number;
   nextId: number;
   /** Counters for metrics. */

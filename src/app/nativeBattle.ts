@@ -1,0 +1,92 @@
+import type { Ctx, GameMeta } from '../core/contracts';
+import type { Game } from '../core/game';
+import { UNITS } from '../sim/military/catalog';
+import { appHost } from './host';
+import { saveToSlot } from './save';
+
+export interface NativeUnit { ref:string; name:string; kind:string; count:number; modelId:string; country:string; morale:number; ammo:number; intelligence:number; strength:number; }
+export interface NativePacket {
+  version:1; name:string; lon:number; lat:number;
+  time:{hour:number;dayOfYear:number}; weather:Record<string,number>;
+  battle:{strategicBattleId:string; player:number; attacker:number; seed:number; sides:{country:string; countries:string[]; strategicSide:'attackers'|'defenders'; position:number[]; intel:number; squads:NativeUnit[]; support:Record<string,number>}[]};
+}
+export interface NativeResult {session:string;strategicBattleId:string;outcome:string;winner:number;reason:string;squads:{ref:string;strength:number;morale:number;fatigue:number}[];collateral:number;}
+export interface NativeSession {id:string;state:string;stage:string;progress:number;error:string|null;result:NativeResult|null;battleId:string;}
+export interface NativeCampaign {session:string;battleId:string;resume:boolean;applied:boolean;input:NativePacket;}
+declare module '../core/contracts' { interface GameMeta { nativeBattle?:NativeCampaign; } }
+const API='http://127.0.0.1:8766';
+let token='';
+async function request<T>(route:string, body?:unknown):Promise<T> {
+  const response=await fetch(API+route,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json','X-Meridiano-Token':token},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||'Serviço local indisponível');return result;
+}
+export async function nativeAvailable():Promise<boolean> {
+  if(!['localhost','127.0.0.1'].includes(location.hostname))return false;
+  try {const s=await request<{version:number;token:string}>('/status');token=s.token;return s.version===1;}catch{return false;}
+}
+const TYPES:Record<string,string>={infantry:'inf',special_forces:'special',engineer:'engineer',mech_infantry:'mech',armor:'mbt',recon:'recon',artillery:'artillery',mlrs:'mlrs',air_defense:'sam',logistics:'logistics',radar:'radar',drone:'drone_recon',kamikaze_drone:'drone_kamikaze',attack_heli:'heli',transport_heli:'transport_heli',fighter:'jet',bomber:'bomber',air_transport:'air_transport'};
+function distance(a:number[],b:number[]):number {const lat=(a[1]+b[1])*Math.PI/360;return Math.hypot((a[0]-b[0])*Math.cos(lat),a[1]-b[1])*111.2;}
+export function nativePacket(ctx:Ctx,id:string):NativePacket {
+  const b=ctx.api.military.battle(id); if(!b)throw new Error('A batalha já terminou');
+  const me=ctx.state.meta.playerCountryId, defender=b.defenderCountries.includes(me);
+  if(!defender&&!b.attackerCountries.includes(me))throw new Error('Seu país não participa desta batalha');
+  const order=defender?['defenders','attackers'] as const:['attackers','defenders'] as const;
+  const sides=order.map(key=>{
+    const countries=key==='attackers'?b.attackerCountries:b.defenderCountries;
+    const ids=(key==='attackers'?b.attackers:b.defenders).slice();
+    for(const country of countries)for(const f of ctx.api.military.formations({country,domain:'air'})) {
+      if(f.battleId&&f.battleId!==id)continue;
+      if(f.units.some(u=>TYPES[u.template]&&distance(f.pos,b.pos)<=(UNITS[u.template]?.radius||0))&&!ids.includes(f.id)) ids.push(f.id);
+    }
+    const squads:NativeUnit[]=[], positions:number[][]=[];
+    for(const fid of ids) {
+      const f=ctx.api.military.formation(fid);if(!f)continue;
+      if(f.domain==='land')positions.push(f.pos);
+      f.units.forEach((unit,slot)=>{
+        const kind=TYPES[unit.template], spec=UNITS[unit.template];if(!kind||!spec||unit.strength<0.02)return;
+        squads.push({ref:fid+':'+slot,name:f.name,kind,count:Math.max(1,Math.round(spec.ents*(ctx.state.military.forms[fid]?.u[slot]?.k||1)*unit.strength)),modelId:unit.modelId,country:f.country,morale:f.morale,ammo:f.supply,strength:unit.strength,intelligence:Math.min(1,0.25+f.experience*0.35+(kind==='recon'||kind==='special'?0.35:0))});
+      });
+    }
+    if(!squads.length)throw new Error('Um dos lados está sem tropas disponíveis');
+    const position=positions.length?[positions.reduce((n,p)=>n+p[0],0)/positions.length,positions.reduce((n,p)=>n+p[1],0)/positions.length]:b.pos.slice();
+    return {country:countries[0],countries,strategicSide:key,position,intel:Math.max(...squads.map(s=>s.intelligence)),squads,support:{artillery:0,airstrike:0,drone:0}};
+  });
+  const w=ctx.api.military.weather(b.pos[0],b.pos[1]);
+  return {version:1,name:'Batalha '+id,lon:b.pos[0],lat:b.pos[1],time:{hour:((ctx.state.time.hours+b.pos[0]/15)%24+24)%24,dayOfYear:Math.floor(ctx.state.time.hours/24)%365+1},weather:{cloud:w.precip,fog:w.fog,rain:w.precip},battle:{strategicBattleId:id,player:0,attacker:defender?1:0,seed:ctx.state.meta.seed,sides}};
+}
+export async function beginNativeBattle(game:Game,id:string):Promise<NativeSession> {
+  if(!await nativeAvailable())throw new Error('Abra o Meridiano pelo aplicativo instalado para usar a batalha detalhada.');
+  if(game.state.meta.nativeBattle&&!game.state.meta.nativeBattle.applied)throw new Error('Conclua ou recupere a batalha detalhada atual');
+  const packet=nativePacket(game.ctx,id), resume=!game.state.time.paused, country=game.state.meta.playerCountryId;
+  game.dispatch({type:'game.pause',country});
+  const lock=game.dispatch({type:'mil.setTactical',country,battle:id,active:true});if(!lock.ok)throw new Error(lock.reason);
+  try {
+    await saveToSlot('antes-da-batalha',game);
+    const session=await request<NativeSession>('/prepare',packet);
+    game.state.meta.nativeBattle={session:session.id,battleId:id,resume,applied:false,input:packet};
+    await saveToSlot('autosave',game);appHost.getState().touchGame();return session;
+  }catch(e){game.dispatch({type:'mil.setTactical',country,battle:id,active:false});if(resume)game.dispatch({type:'game.resume',country});throw e;}
+}
+export const readNativeSession=(id:string)=>request<NativeSession>('/battle/'+id);
+export const launchNativeSession=(id:string)=>request<NativeSession>('/battle/'+id+'/launch',{});
+export const cancelNativeSession=(id:string)=>request<NativeSession>('/battle/'+id+'/cancel',{});
+export async function finishNativeSession(game:Game,session:NativeSession):Promise<void> {
+  const n=game.state.meta.nativeBattle;if(!n||n.session!==session.id)return;
+  const country=game.state.meta.playerCountryId;
+  if(!n.applied) {
+    const r=session.result;
+    if(session.state==='finished'&&r&&r.session===n.session&&r.strategicBattleId===n.battleId) {
+      const valid=new Set(n.input.battle.sides.flatMap(s=>s.squads.map(u=>u.ref)));
+      if(!Array.isArray(r.squads)||r.squads.length!==valid.size||new Set(r.squads.map(s=>s.ref)).size!==valid.size||r.squads.some(s=>!valid.has(s.ref)||![s.strength,s.morale,s.fatigue].every(v=>Number.isFinite(v)&&v>=0&&v<=1)))throw new Error('Resultado com tropas ou valores inconsistentes');
+      const winner=r.winner===-1?'draw':n.input.battle.sides[r.winner]?.strategicSide;
+      if(!winner)throw new Error('Vencedor inválido');
+      const result=game.dispatch({type:'mil.applyTacticalResult',country,result:{battle:n.battleId,winner,squads:r.squads,collateral:Math.max(0,Math.min(1,r.collateral||0))}});
+      if(!result.ok)throw new Error(result.reason);
+    } else game.dispatch({type:'mil.setTactical',country,battle:n.battleId,active:false});
+    n.applied=true;await saveToSlot('autosave',game);
+  }
+  // The world stays paused for inspection after returning; the player resumes explicitly.
+  await request('/battle/'+n.session+'/ack',{});
+  delete game.state.meta.nativeBattle;await saveToSlot('autosave',game);appHost.getState().touchGame();
+}
+

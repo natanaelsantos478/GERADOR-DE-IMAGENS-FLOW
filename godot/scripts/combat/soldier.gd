@@ -66,6 +66,12 @@ var _anim := ""
 var _cool := 0.0
 var _model: Node3D
 var _busy := 0.0                   # one-shot reaction playing
+var far := false                   # drawn as a still copy (CrowdView): coarser thinking and moving, no animation
+var _acc := 0.0
+var _tick := randi() % 4
+var _ragdoll := false
+var para := 0.0                    # height above the ground while coming down by parachute (0: on the ground)
+const PARA_SINK := 6.0            # m/s under the canopy
 
 
 func setup(model_path: String, s: int, t: Terrain3D, effects: CombatFx) -> void:
@@ -103,6 +109,47 @@ static func _library_for(armature: String) -> AnimationLibrary:
 	src.free()
 	_libs[armature] = lib
 	return lib
+
+
+## Far from the camera (big war): the figure is hidden and drawn by CrowdView.
+func set_far(on: bool) -> void:
+	if on == far:
+		return
+	far = on
+	if _model:
+		_model.visible = not on
+	if _player == null:
+		return
+	if alive():
+		_player.active = not on
+	elif not on and not _ragdoll:
+		# died while far: lying as the end of the death clip
+		_player.active = true
+		_anim = ""
+		_play(LIB + "/Death01", 0.0)
+		_player.seek(_player.current_animation_length - 0.05, true)
+		_player.active = false
+
+
+## Starts a parachute descent from h metres above his place.
+func jump(h: float) -> void:
+	para = h
+	global_position.y = _ground(global_position) + h
+
+
+func model_transform() -> Transform3D:
+	return _model.transform if _model else Transform3D()
+
+
+## The still pose that stands for him when far.
+func pose_name() -> String:
+	if not alive():
+		return "dead"
+	if down or stance == Stance.PRONE:
+		return "prone"
+	if stance == Stance.CROUCH:
+		return "crouch"
+	return "run" if has_goal else "stand"
 
 
 func alive() -> bool:
@@ -228,6 +275,12 @@ func _noticed(src: Soldier) -> void:
 func _die(push: Vector3, blast: bool) -> void:
 	state = State.DEAD
 	squad.on_death(self)
+	if far:
+		# far in a big war: CrowdView shows him lying; no physics body (hundreds of ragdolls would slow it down)
+		if _player:
+			_player.active = false
+		return
+	_ragdoll = true
 	if _player:
 		_player.stop()
 		_player.active = false
@@ -240,6 +293,19 @@ func _die(push: Vector3, blast: bool) -> void:
 func _physics_process(dt: float) -> void:
 	if not alive():
 		return
+	if para > 0.0:
+		# under the canopy: drifts down onto his place, does nothing else until he lands
+		para = maxf(0.0, para - PARA_SINK * dt)
+		global_position.y = _ground(global_position) + para
+		return
+	if far:
+		# far men act every fourth tick with the time gathered meanwhile
+		_acc += dt
+		_tick += 1
+		if _tick % 4 != 0:
+			return
+		dt = minf(_acc, 0.25)
+		_acc = 0.0
 	_cool -= dt
 	_busy -= dt
 	_think_t -= dt
@@ -271,7 +337,7 @@ func _physics_process(dt: float) -> void:
 		morale += support * dt * courage
 	morale = clampf(morale, 0.0, 1.0)
 	if _think_t <= 0.0:
-		_think_t = randf_range(0.3, 0.5)
+		_think_t = randf_range(0.3, 0.5) * squad.sim.think_scale
 		_think()
 	if _busy > 0.0:
 		return
@@ -282,11 +348,12 @@ func _physics_process(dt: float) -> void:
 func _think() -> void:
 	var sim := squad.sim
 	visible_enemies.clear()
-	for e in sim.enemies_of(side):
-		var d := global_position.distance_to(e.global_position)
-		if d <= VISION[e.stance] and sim.line_of_sight(eye(), e.eye()):
+	# the platoon looks (Squad._scan); the man takes his targets from what it has in sight
+	for e in squad.seen:
+		if e.alive():
 			visible_enemies.append(e)
-			squad.report(e, e.global_position)
+	if _shooter and _shooter.alive() and sim.time - _threat_t < 6.0 and not visible_enemies.has(_shooter):
+		visible_enemies.append(_shooter)          # the man shooting at him, seen or not by the others
 	var reach := GUNNER_RANGE if role == Role.GUNNER else EFFECTIVE
 	var best: Soldier = null
 	var best_score := -INF
@@ -303,6 +370,20 @@ func _think() -> void:
 		if sc > best_score:
 			best_score = sc
 			best = e
+	# his own eyes only for the man he means to shoot: hidden from him, the next best (two more tries)
+	var tries := 0
+	while best and not sim.line_of_sight(eye(), best.eye()) and tries < 2:
+		tries += 1
+		visible_enemies.erase(best)
+		best = null
+		var bd := INF
+		for e in visible_enemies:
+			var d := global_position.distance_to(e.global_position)
+			if d <= reach and d < bd:
+				bd = d
+				best = e
+	if best and not sim.line_of_sight(eye(), best.eye()):
+		best = null
 	enemy = best
 
 
@@ -543,9 +624,8 @@ func _idle(dt: float) -> void:
 			_face((c - global_position).normalized(), dt * 2.0)
 			fx.shot_area(self, c, rounds)
 			squad.stats["suppress"] += 1
-			for e in sim.enemies_of(side):
-				if e.global_position.distance_to(c) < 9.0:
-					e.near_miss(self, 0.04 + 0.01 * rounds)
+			for e in sim.enemies_near(side, c, 9.0):
+				e.near_miss(self, 0.04 + 0.01 * rounds)
 
 
 func _shoot(dt: float) -> void:
@@ -579,7 +659,7 @@ func _fire(accuracy: float) -> void:
 	var gunner := role == Role.GUNNER
 	var rounds := mini(randi_range(6, 10) if gunner else randi_range(2, 4), mag)
 	mag -= rounds
-	_cool = randf_range(0.5, 1.0) if gunner else randf_range(1.2, 2.6)
+	_cool = randf_range(0.5, 1.0) if gunner else (randf_range(0.4, 0.7) if d < 80.0 and suppression < 0.6 else randf_range(1.2, 2.6))
 	if d > EFFECTIVE:
 		_cool *= 1.6                                     # fire discipline at long range
 	fx.shot(self, enemy, rounds)
@@ -593,10 +673,17 @@ func _fire(accuracy: float) -> void:
 	var p_hit := 0.5 * clampf(1.0 - d / (RANGE * 1.2), 0.05, 1.0) * exposure * 0.45 * accuracy * cover * moving * shaky * tree
 	var dir := to.normalized()
 	for k in rounds:
-		if randf() < p_hit:
-			enemy.hit(0.0, (dir + Vector3(0, 0.15, 0)) * randf_range(25.0, 45.0), false, self)
-		else:
-			enemy.near_miss(self, (0.1 + 0.1 * (1.0 - d / RANGE)) * (1.3 if gunner else 1.0))
+		var target := enemy
+		get_tree().create_timer(float(k) * 0.09 + d / CombatFx.TRACER_SPEED).timeout.connect(_resolve_round.bind(target, p_hit, dir, gunner, d))
+
+
+func _resolve_round(target: Soldier, chance: float, direction: Vector3, gunner: bool, distance: float) -> void:
+	if not is_instance_valid(target) or not target.alive(): return
+	if randf() < chance:
+		target.hit(0.0, (direction + Vector3(0, 0.15, 0)) * randf_range(25.0, 45.0), false, self)
+	else:
+		target.near_miss(self, (0.1 + 0.1 * maxf(0.0, 1.0 - distance / RANGE)) * (1.3 if gunner else 1.0))
+
 
 
 # --------------------------------------------------------------------------- cover

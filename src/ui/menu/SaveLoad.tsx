@@ -5,6 +5,7 @@ import { fmtDate, fmtInt } from '../fmt';
 import { t } from '../i18n';
 import { Flag } from '../kit/Icon';
 import { useUi } from '../store';
+import { CloudSaves } from './CloudSaves';
 import { Modal } from './Modal';
 import { exportFile, importFile, loadSlot, saveSlot, slots } from './saveOps';
 
@@ -50,6 +51,7 @@ export function SaveLoadDialog({ onClose }: { onClose(): void }) {
           <input ref={file} type="file" accept=".json,.gz,application/json,application/gzip" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importFile(f).then((ok) => ok && onClose()); e.target.value = ''; }} />
           <button className="btn" onClick={() => file.current?.click()}>{t('ui.save.import')}</button>
         </div>
+        <CloudSaves inGame={inGame} onClose={onClose} />
       </div>
     </Modal>
   );

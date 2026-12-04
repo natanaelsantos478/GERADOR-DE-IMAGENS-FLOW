@@ -47,6 +47,8 @@ const base: Record<string, string> = {
   // votes
   'dip.vote.proposed': 'Proposta de sanção', 'dip.vote.aggression': 'Agressão sem casus belli', 'dip.vote.nuclear': 'Uso de armas nucleares',
   // news
+  'dip.news.gm': '{country}: {title}. {desc}', 'dip.event.gm': 'Acontecimento do mestre do jogo',
+  'dip.err.gmTarget': 'País indisponível para o acontecimento.', 'dip.err.gmCooldown': 'O mestre do jogo precisa esperar alguns dias de jogo.', 'dip.err.gmInvalid': 'O mestre do jogo propôs algo que o jogo não aceita.',
   'dip.news.warDeclared': '{a} declarou guerra a {b} ({cb}).', 'dip.news.joined': '{country} entrou na guerra ao lado de {leader}.',
   'dip.news.capitulated': '{country} capitulou diante de {by}.', 'dip.news.warEnded': 'Fim da guerra entre {a} e {b}.',
   'dip.news.peace.annexAll': '{winner} anexou todo o território de {loser}.', 'dip.news.peace.annexOccupied': '{winner} anexou território ocupado de {loser}.',

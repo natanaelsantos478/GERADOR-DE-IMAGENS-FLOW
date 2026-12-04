@@ -13,12 +13,18 @@ var terrain: Terrain3D
 var fx: CombatFx
 var rig: CameraRig
 var squads: Array[Squad] = []
+var support_units: Array[SupportUnit] = []
+var native_groups: Array = []
+var crater_count := 0
+var destroyed_buildings := 0
 var selected: Squad
 var time := 0.0                    # simulation seconds (used by the AI for memory and timers)
 var mortars := [MORTAR_ROUNDS, MORTAR_ROUNDS]
 var _next_mortar := [8.0, 8.0]
 var _hud_t := 0.0
 var _hud: Label
+var native_campaign := false
+var airdrop := false
 var started := false
 var commander: Commander             # the player's controls (selection, orders, map, direct control, cameras)
 var many := false                    # several squads and tanks per side, armies far apart
@@ -34,10 +40,34 @@ var _next_jet := [50.0, 70.0]
 # tank models per side, one entry per vehicle, as the squads on the strategy map have them (battle.gd fills it)
 var armour: Array = []
 var yaw_fix := {"attack_heli": 0.0, "fighter_f16": 0.0, "fighter_su35": 0.0}
+var air_rate := 1.0                  # sorties per side: 1 = one helicopter every 75 s and one jet every 60 s
+var war := false                     # big war (many platoons): both sides attack, men think less often
+var think_scale := 1.0
+const GRID_CELL := 64.0
+var _grid := [{}, {}]                # side -> cell -> living men (rebuilt a few times a second)
+var _grid_t := -1.0
+var prof := {"squads": 0.0, "tanks": 0.0, "crowd": 0.0}   # ms of the last frame (big-war log)
+# what each side knows of the enemy's platoons and tank platoons: unit -> [position, time, error m]. Fed by its
+# platoons' sight, its reconnaissance platoons, its aircraft overhead and its intelligence level (0 none .. 1 very good)
+var intel := [{}, {}]
+var intel_level := [0.3, 0.3]
+const INTEL_KEEP := 90.0
+var tank_platoons: Array = []
+var _intel_t := 0.0
+var _air_spot_t := 0.0
+var _cool_mortar := MORTAR_COOLDOWN
+# deployment (Deployment): the armies are placed by hand before the battle, each group with its mission
+var deployed := false
+var homes := [Vector3.ZERO, Vector3.ZERO]  # each side's start point
+var front := Vector3.FORWARD               # from side 0 towards side 1
+var helis: Array[Aircraft] = []           # unit helicopters (based on the field)
+var wings: Array = []                     # AirWing: fighter flights based off the field
+var airfield := {}                        # AirportField.take_off(): the player's fighters start on this runway
+var crowd: CrowdView
 
 
-func setup(t: Terrain3D, camera_rig: CameraRig, start: Vector3, toward: Vector3, world := {}, trees: TreeField = null, forces := 1) -> void:
-	many = forces > 1
+func setup(t: Terrain3D, camera_rig: CameraRig, start: Vector3, toward: Vector3, world := {}, trees: TreeField = null, forces := 1, deploy := false) -> void:
+	many = forces > 1 or deploy
 	cover.build(world, trees, start.lerp(toward, 0.5), maxf(450.0, start.distance_to(toward) * 0.5 + 350.0) if many else 450.0)
 	print("COVER trees ", cover.trees, " houses ", cover._houses.size())
 	terrain = t
@@ -51,16 +81,50 @@ func setup(t: Terrain3D, camera_rig: CameraRig, start: Vector3, toward: Vector3,
 	var enemy_pos := toward if many else start + dir * 220.0
 	enemy_pos.y = terrain.data.get_height(enemy_pos)
 	var right := dir.cross(Vector3.UP).normalized()
+	homes = [start, enemy_pos]
+	front = dir
+	if deploy:
+		# nothing on the field yet: Deployment places both armies, then finish_deploy()
+		deployed = true
+		crowd = CrowdView.new()
+		add_child(crowd)
+		crowd.setup(self)
+		_build_hud()
+		commander = Commander.new()
+		add_child(commander)
+		commander.setup(self)
+		return
 	if many:
+		# a front of up to 24 platoons side by side, 45 m apart, the rest in ranks 55 m behind
+		war = forces > 12
+		think_scale = 1.8 if war else 1.0
+		var cols := mini(forces, 24)
 		for i in forces:
-			var off := (i - (forces - 1) * 0.5) * 45.0
-			squads.append(_spawn(0, "%dº Pelotão EUA" % (i + 1), "res://assets/soldiers/nsoldier.glb", start + right * off, dir))
+			var off := (i % cols - (cols - 1) * 0.5) * 45.0
+			var back := (i / cols) * 55.0
+			squads.append(_spawn(0, "%dº Pelotão EUA" % (i + 1), "res://assets/soldiers/nsoldier.glb", start + right * off - dir * back, dir))
 		for i in forces:
-			var off := (i - (forces - 1) * 0.5) * 45.0
-			squads.append(_spawn(1, "Pelotão russo %d" % (i + 1), "res://assets/soldiers/nsoldier_ru.glb", enemy_pos - right * off, -dir))
+			var off := (i % cols - (cols - 1) * 0.5) * 45.0
+			var back := (i / cols) * 55.0
+			squads.append(_spawn(1, "Pelotão russo %d" % (i + 1), "res://assets/soldiers/nsoldier_ru.glb", enemy_pos - right * off + dir * back, -dir))
 	else:
 		squads.append(_spawn(0, "1º Pelotão OTAN", "res://assets/soldiers/nsoldier.glb", start - dir * 10.0, dir))
 		squads.append(_spawn(1, "Pelotão russo", "res://assets/soldiers/nsoldier_ru.glb", enemy_pos, -dir))
+	if many:
+		# one platoon in ten is reconnaissance (at least one a side), and a battery of mortars for the army
+		var every := maxi(2, mini(10, forces))
+		for k in squads.size():
+			if (k % forces) % every == every / 2:
+				squads[k].recon = true
+				squads[k].name = ("Reconhecimento EUA %d" if squads[k].side == 0 else "Reconhecimento russo %d") % (k % forces + 1)
+		mortars = [MORTAR_ROUNDS * maxi(1, forces / 3), MORTAR_ROUNDS * maxi(1, forces / 3)]
+		_cool_mortar = MORTAR_COOLDOWN / maxf(1.0, forces / 8.0)
+	if war:
+		Engine.max_physics_steps_per_frame = 3      # a slow frame must not pile up simulation steps
+		Engine.physics_ticks_per_second = 30         # half the simulation steps: thousands of men need no more
+		crowd = CrowdView.new()
+		add_child(crowd)
+		crowd.setup(self)
 	selected = squads[0]
 	for i in 2:
 		var models: Array = armour[i] if armour.size() == 2 and not armour[i].is_empty() else ["", ""].slice(0, 2 if many else 1)
@@ -70,22 +134,294 @@ func setup(t: Terrain3D, camera_rig: CameraRig, start: Vector3, toward: Vector3,
 			tk.setup(i, self, models[k])
 			var f: Vector3 = dir if i == 0 else -dir
 			var side_off := (30.0 if k == 0 else -30.0) if many else 24.0
+			var back := 35.0 if many else 10.0
 			if models.size() > 2:
-				side_off = (k - (models.size() - 1) * 0.5) * 22.0
-			var at: Vector3 = (start if i == 0 else enemy_pos) + f.cross(Vector3.UP) * side_off - f * (35.0 if many else 10.0)
+				# armour in rows of up to 20, 40 m apart, behind the infantry
+				var tc := mini(models.size(), 20)
+				side_off = (k % tc - (tc - 1) * 0.5) * 40.0
+				back = (35.0 if models.size() <= 20 else 0.0) + (k / tc) * 35.0 + (((forces - 1) / 24) * 55.0 + 40.0 if war else 0.0)
+			var at: Vector3 = (start if i == 0 else enemy_pos) + f.cross(Vector3.UP) * side_off - f * back
 			at.y = terrain.data.get_height(at)
 			tk.global_position = at
 			tk.rotation.y = atan2(f.x, f.z)
-			tk.ai = not (many and i == player_side)     # the player's tanks wait for orders
+			tk.ai = war or not (many and i == player_side)     # the player's tanks wait for orders (in a big war both attack)
 			tanks.append(tk)
+		# tanks fight in platoons of up to four; a tank goes on its own when ordered alone, driven, lost or the last
+		var mine := tanks.filter(func(v): return v.side == i)
+		for k in range(0, mine.size(), 4):
+			var tp := TankPlatoon.new()
+			tp.side = i
+			tp.sim = self
+			tp.name = ("%dº Pelotão de carros" if i == 0 else "Pelotão de carros russo %d") % (k / 4 + 1)
+			for v in mine.slice(k, k + 4):
+				tp.tanks.append(v)
+				v.platoon = tp
+			tank_platoons.append(tp)
 	_build_hud()
 	commander = Commander.new()
 	add_child(commander)
 	commander.setup(self)
 
 
+## Unit positions of a group: n units around `at`, facing `facing`, `spacing` metres apart.
+## line: side by side; column: one behind the other; wedge: a V pointing forward; block: rows and files; scatter.
+func formation_slots(n: int, at: Vector3, facing: Vector3, form: String, spacing: float) -> Array:
+	facing.y = 0
+	facing = facing.normalized()
+	var right := facing.cross(Vector3.UP).normalized()
+	var out := []
+	var cols := ceili(sqrt(float(n)))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(at)
+	for i in n:
+		var x := 0.0
+		var z := 0.0
+		match form:
+			"line":
+				x = (i - (n - 1) * 0.5) * spacing
+			"column":
+				z = -(i - (n - 1) * 0.5) * spacing
+			"wedge":
+				var row := (i + 1) / 2
+				x = (-1.0 if i % 2 == 1 else 1.0) * row * spacing * 0.8
+				z = -row * spacing * 0.7
+			"block":
+				x = (i % cols - (cols - 1) * 0.5) * spacing
+				z = -(i / cols) * spacing * 0.8
+			_:
+				x = rng.randf_range(-1.0, 1.0) * spacing * sqrt(float(n)) * 0.7
+				z = rng.randf_range(-1.0, 1.0) * spacing * sqrt(float(n)) * 0.5
+		var p := at + right * x + facing * z
+		p.y = terrain.data.get_height(p)
+		out.append(p)
+	return out
+
+
+const SPACING := {"inf": 45.0, "special": 45.0, "recon": 60.0, "mbt": 35.0, "heli": 40.0, "jet": 0.0, "bomber": 0.0}
+
+
+## Puts n units of a pool entry on the field (Deployment). mission: attack, defend, reserve, recon.
+## Returns what it made (squads, tanks, helicopters or one AirWing) so the group can be taken back.
+func spawn_group(side: int, entry: Dictionary, n: int, at: Vector3, facing: Vector3, form: String, mission: String) -> Array:
+	var made := []
+	var kind: String = entry.kind
+	var slots := formation_slots(n, at, facing, form, SPACING.get(kind, 40.0))
+	var first: int = entry.used
+	match kind:
+		"inf", "special", "recon":
+			var model := "res://assets/soldiers/nsoldier.glb" if side == 0 else "res://assets/soldiers/nsoldier_ru.glb"
+			for i in n:
+				var sq := _spawn(side, "%s %d" % [entry.name, first + i + 1], model, slots[i], facing)
+				sq.mission = mission
+				sq.intelligence = float(entry.get("intelligence", 0.3))
+				sq.recon = kind in ["recon", "special"] or mission == "recon"
+				for man in sq.members:
+					man.morale = float(entry.get("morale", 1.0))
+					man.courage = man.morale
+					man.reserve = int(120 * clampf(float(entry.get("ammo", 1.0)), 0.0, 1.0))
+				squads.append(sq)
+				made.append(sq)
+		"mbt":
+			var models: Array = entry.get("models", [])
+			var group: Array[Tank] = []
+			for i in n:
+				var tk := Tank.new()
+				add_child(tk)
+				tk.setup(side, self, String(models[(first + i) % models.size()]) if not models.is_empty() else "")
+				tk.global_position = slots[i]
+				tk.rotation.y = atan2(facing.x, facing.z)
+				tk.ai = mission == "attack" or mission == "recon"
+				tanks.append(tk)
+				group.append(tk)
+				made.append(tk)
+			for k in range(0, group.size(), 4):
+				var tp := TankPlatoon.new()
+				tp.side = side
+				tp.sim = self
+				tp.name = "%s %d" % [entry.name, (first + k) / 4 + 1]
+				for v in group.slice(k, k + 4):
+					tp.tanks.append(v)
+					v.platoon = tp
+				tank_platoons.append(tp)
+		"heli":
+			for i in n:
+				var h := Aircraft.new()
+				add_child(h)
+				h.setup_unit(side, self, slots[i], facing)
+				h.label = "%s %d" % [entry.name, first + i + 1]
+				h.ai = mission == "attack" or mission == "recon"
+				helis.append(h)
+				air.append(h)
+				made.append(h)
+		"jet", "bomber":
+			var w := AirWing.new()
+			w.side = side
+			w.sim = self
+			w.name = entry.name
+			w.model_key = "bomber_b1b" if kind == "bomber" and side == 0 else ("bomber_tu95" if kind == "bomber" else "")
+			w.count = n
+			w.set_meta("initial_count", n)
+			w.ready = n
+			w.home = at
+			w.from_dir = -facing
+			w.ai = mission == "attack" or mission == "recon"
+			wings.append(w)
+			made.append(w)
+		_:
+			if SupportUnit.SPECS.has(kind):
+				for i in n:
+					var unit := SupportUnit.new()
+					add_child(unit)
+					unit.setup(side, self, entry, slots[i])
+					unit.ai = side != player_side or mission in ["attack", "recon"]
+					if kind == "drone_recon": unit.goal = homes[0].lerp(homes[1], 0.5)
+					support_units.append(unit)
+					made.append(unit)
+	if entry.has("ref"):
+		native_groups.append({"entry":entry, "made":made, "side":side})
+		for unit in made: unit.set_meta("campaign_ref", entry.ref)
+	entry.used = first + n
+	return made
+
+
+## Moves a placed group to new unit positions (Deployment: dragging, turning, another formation).
+func place_group(made: Array, slots: Array, facing: Vector3) -> void:
+	var right := facing.cross(Vector3.UP).normalized()
+	var yaw := atan2(facing.x, facing.z)
+	for i in made.size():
+		var u = made[i]
+		var p: Vector3 = slots[mini(i, slots.size() - 1)]
+		if u is Squad:
+			u.home = p
+			for k in u.members.size():
+				var q: Vector3 = p + right * ((k - (PER_SQUAD - 1) * 0.5) * 4.0)
+				q.y = terrain.data.get_height(q)
+				u.members[k].global_position = q
+				u.members[k].rotation.y = yaw
+		elif u is SupportUnit:
+			u.home = p
+			u.global_position = p
+		elif u is Tank:
+			u.global_position = p
+			u.rotation.y = yaw
+			u.settle()
+		elif u is Aircraft:
+			u.base = p
+			u.global_position = p
+			u.rotation.y = yaw
+		elif u is AirWing:
+			u.home = p
+			u.from_dir = -facing
+	_grid_t = -1.0
+
+
+func set_group_mission(made: Array, mission: String) -> void:
+	for u in made:
+		if u is Squad:
+			u.mission = mission
+			u.recon = u.recon or mission == "recon"
+		elif u is Tank:
+			u.ai = mission == "attack" or mission == "recon"
+		elif u is Aircraft or u is AirWing or u is SupportUnit:
+			u.ai = mission == "attack" or mission == "recon"
+
+
+## Takes a placed group off the field again (Deployment: undo).
+func remove_group(entry: Dictionary, made: Array) -> void:
+	native_groups = native_groups.filter(func(g): return g.made != made)
+	var n := 0
+	for u in made:
+		if u is Squad:
+			for m in u.members:
+				m.queue_free()
+			squads.erase(u)
+			n += 1
+		elif u is SupportUnit:
+			support_units.erase(u)
+			u.queue_free()
+			n += 1
+		elif u is Tank:
+			tanks.erase(u)
+			if u.platoon:
+				u.platoon.tanks.erase(u)
+				if u.platoon.tanks.is_empty():
+					tank_platoons.erase(u.platoon)
+			u.queue_free()
+			n += 1
+		elif u is Aircraft:
+			helis.erase(u)
+			air.erase(u)
+			u.queue_free()
+			n += 1
+		elif u is AirWing:
+			wings.erase(u)
+			n += u.count
+	entry.used = maxi(0, int(entry.used) - n)
+	_grid_t = -1.0
+
+
+## After the deployment: how heavy the battle is (big war above 24 platoons), mortars for the size of each army.
+func finish_deploy() -> void:
+	var per := [0, 0]
+	for sq in squads:
+		per[sq.side] += 1
+	war = squads.size() > 24
+	think_scale = 1.8 if war else 1.0
+	if war:
+		Engine.max_physics_steps_per_frame = 3
+		Engine.physics_ticks_per_second = 30
+	for i in 2:
+		mortars[i] = MORTAR_ROUNDS * maxi(1, per[i] / 3)
+	_cool_mortar = MORTAR_COOLDOWN / maxf(1.0, maxf(per[0], per[1]) / 8.0)
+	for sq in squads:
+		if sq.side == player_side:
+			selected = sq
+			break
+	_grid_t = -1.0
+
+
 func start() -> void:
 	started = true
+	if deployed:
+		# each group does what it was deployed for: attack goes straight at the enemy line (the AI fights it), defence
+		# and reserve hold their ground until the player orders them, reconnaissance goes forward and watches
+		var c := [homes[0], homes[1]]
+		var n := [0, 0]
+		var acc := [Vector3.ZERO, Vector3.ZERO]
+		for sq in squads:
+			acc[sq.side] += sq.centre()
+			n[sq.side] += 1
+		for k in 2:
+			if n[k] > 0:
+				c[k] = acc[k] / n[k]
+		# the infantry jumps: every man comes down by parachute on his place, a platoon after the other
+		var order_k := 0
+		for sq in squads:
+			if not airdrop: continue
+			var wave := float(order_k % 40) * 4.0
+			order_k += 1
+			for m in sq.members:
+				m.jump(140.0 + wave + randf_range(0.0, 25.0))
+		for sq in squads:
+			if sq.mission == "defend" or sq.mission == "reserve":
+				sq.order_move(sq.centre(), true, true)
+			else:
+				var shift: Vector3 = c[1 - sq.side] - c[sq.side]
+				sq.order_move(sq.centre() + shift * 0.9, true, false)
+		return
+	if war:
+		# big war: both armies attack across the whole front, each platoon straight ahead at the enemy line
+		var c := [Vector3.ZERO, Vector3.ZERO]
+		var n := [0, 0]
+		for sq in squads:
+			c[sq.side] += sq.centre()
+			n[sq.side] += 1
+		for k in 2:
+			c[k] /= maxf(n[k], 1)
+		for sq in squads:
+			var shift: Vector3 = c[1 - sq.side] - c[sq.side]
+			sq.order_move(sq.centre() + shift * 0.9, true, false)
+		return
 	if many:
 		# the AI army marches on the player's; the player's units wait for orders
 		var target := Vector3.ZERO
@@ -132,6 +468,35 @@ func _spawn(side: int, label: String, model: String, at: Vector3, facing: Vector
 	return s
 
 
+## Living enemies of `side` within r of p (a grid of the men, rebuilt every 0.25 s).
+func enemies_near(side: int, p: Vector3, r: float) -> Array[Soldier]:
+	if time - _grid_t > 0.25 or _grid_t < 0.0 or time < _grid_t:
+		_grid_t = time
+		_grid = [{}, {}]
+		for sq in squads:
+			var g: Dictionary = _grid[sq.side]
+			for m in sq.members:
+				if m.alive():
+					var c := Vector2i(floori(m.global_position.x / GRID_CELL), floori(m.global_position.z / GRID_CELL))
+					if not g.has(c):
+						g[c] = []
+					g[c].append(m)
+	var out: Array[Soldier] = []
+	var g: Dictionary = _grid[1 - side]
+	var c0 := Vector2i(floori(p.x / GRID_CELL), floori(p.z / GRID_CELL))
+	var n := ceili(r / GRID_CELL)
+	var r2 := r * r
+	for j in range(-n, n + 1):
+		for i in range(-n, n + 1):
+			var cell = g.get(Vector2i(c0.x + i, c0.y + j))
+			if cell == null:
+				continue
+			for m in cell:
+				if m.alive() and (m.global_position - p).length_squared() <= r2:
+					out.append(m)
+	return out
+
+
 func enemies_of(side: int) -> Array[Soldier]:
 	var out: Array[Soldier] = []
 	for s in squads:
@@ -167,6 +532,64 @@ func enemy_guess(side: int) -> Vector3:
 	return c / n if n > 0 else Vector3.INF
 
 
+## A side learns where an enemy unit (platoon or tank platoon) is, with an error in metres. A worse report does not
+## replace a recent better one.
+func spot(side: int, unit, pos: Vector3, err: float) -> void:
+	var old = intel[side].get(unit)
+	if old != null and float(old[2]) < err and time - float(old[1]) < 15.0:
+		return
+	intel[side][unit] = [pos, time, err]
+
+
+## The enemy unit a platoon should go for from its side's picture: near, well located, fresh, not too strong.
+## [position, error] or [] when the side knows of nothing.
+func best_known(sq: Squad) -> Array:
+	var c := sq.centre()
+	var best := []
+	var bs := INF
+	for u in intel[sq.side].keys():
+		var k: Array = intel[sq.side][u]
+		var age := time - float(k[1])
+		var dead: bool = (u is Squad and u.alive().is_empty()) or (u is TankPlatoon and u.alive().is_empty())
+		if dead or age > INTEL_KEEP:
+			intel[sq.side].erase(u)
+			continue
+		var strong := float(u.alive().size()) / 8.0 if u is Squad else 1.5
+		var s := c.distance_to(k[0]) * (0.7 + 0.3 * strong) + age * 4.0 + float(k[2])
+		if s < bs:
+			bs = s
+			best = [k[0], k[2]]
+	return best
+
+
+## Intelligence of each side (every 20 s some enemy units turn up, roughly placed: the better the intelligence, the
+## more and the more exactly) and aircraft overhead reporting what they fly over (every second).
+func _intel(dt: float) -> void:
+	_intel_t -= dt
+	if _intel_t <= 0.0 and not native_campaign:
+		_intel_t = 20.0
+		for side in 2:
+			var lv: float = intel_level[side]
+			var err := lerpf(350.0, 30.0, lv)
+			for u in squads + tank_platoons:
+				if u.side != side and not u.alive().is_empty() and randf() < lv * 0.35:
+					var off := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * err
+					spot(side, u, u.centre() + off, err)
+	_air_spot_t -= dt
+	if _air_spot_t <= 0.0:
+		_air_spot_t = 1.0
+		for a in air:
+			if not is_instance_valid(a) or not a.flying():
+				continue
+			var reach := 700.0 if a.jet else 500.0
+			for u in squads + tank_platoons:
+				if u.side == a.side or u.alive().is_empty():
+					continue
+				var c: Vector3 = u.centre()
+				if Vector2(c.x - a.global_position.x, c.z - a.global_position.z).length() < reach:
+					spot(a.side, u, c, 40.0 if a.jet else 15.0)
+
+
 func log_event(t: String) -> void:
 	events.append("%.0f s: %s" % [time, t])
 	print("EVENTO ", events[-1])
@@ -174,6 +597,9 @@ func log_event(t: String) -> void:
 
 ## Damage to men around a burst (cover halves it).
 func blast(p: Vector3, radius: float, power: float) -> void:
+	for unit in support_units:
+		var distance := unit.global_position.distance_to(p)
+		if unit.alive() and distance < radius: unit.damage(power * (1.0 - distance / radius))
 	for sq in squads:
 		for m in sq.alive():
 			var d := m.global_position.distance_to(p)
@@ -190,6 +616,7 @@ func blast(p: Vector3, radius: float, power: float) -> void:
 		crater(p, radius * 0.3, pow(power / 110.0, 2.0) * 0.9)
 		if buildings:
 			for heap in buildings.destroy_near(p, radius * 0.25):
+				destroyed_buildings += 1
 				fx.explosion(heap[0] + Vector3(0, 3.0, 0), 1.6)
 				cover.remove_house_at(heap[0])
 				cover.add(heap[0], heap[1], 1.0)
@@ -199,6 +626,7 @@ func blast(p: Vector3, radius: float, power: float) -> void:
 ## Lowers the relief into a bowl of radius r and the given depth, with a raised rim of thrown earth.
 ## Units and vehicles stand on the new ground at once (they read the heights).
 func crater(p: Vector3, r: float, depth: float) -> void:
+	crater_count += 1
 	var sp: float = terrain.vertex_spacing
 	r = maxf(r, sp * 1.6)
 	var n := int(ceil(r * 1.5 / sp)) + 1
@@ -266,6 +694,38 @@ func fire_rocket(u: Soldier) -> bool:
 	return true
 
 
+## Where a unit helicopter or a fighter flight of the AI should strike: the enemy unit its side knows best from p
+## (near and well located), INF if it knows of none.
+func air_task(side: int, p: Vector3) -> Vector3:
+	var best := Vector3.INF
+	var bs := INF
+	for u in intel[side].keys():
+		var k: Array = intel[side][u]
+		if time - float(k[1]) > 40.0:
+			continue
+		var s := p.distance_to(k[0]) + float(k[2]) * 5.0 + (time - float(k[1])) * 10.0 - (400.0 if u is TankPlatoon else 0.0)
+		if s < bs:
+			bs = s
+			best = k[0]
+	return best
+
+
+## What a unit helicopter shoots at around the point it was sent to: enemy armour first, then men.
+func air_target_near(side: int, p: Vector3, r: float) -> Vector3:
+	var best := Vector3.INF
+	var bd := r
+	for t in tanks:
+		if t.side != side and t.alive():
+			var d := t.global_position.distance_to(p)
+			if d < bd:
+				bd = d
+				best = t.global_position
+	if best != Vector3.INF:
+		return best
+	var men := enemies_near(side, p, r)
+	return men.pick_random().global_position if not men.is_empty() else Vector3.INF
+
+
 ## What a helicopter shoots at: enemy tank, else the enemy infantry.
 func air_target(side: int) -> Vector3:
 	for t in tanks:
@@ -280,13 +740,7 @@ func air_target(side: int) -> Vector3:
 func air_rocket(from: Aircraft, muzzle: Vector3, aim: Vector3) -> void:
 	var p := aim + Vector3(randf_range(-7, 7), 0, randf_range(-7, 7))
 	p.y = terrain.data.get_height(p)
-	fx._tracer(muzzle, p)
-	get_tree().create_timer(muzzle.distance_to(p) / 200.0).timeout.connect(func():
-		fx.explosion(p, 1.1)
-		for t in tanks:
-			if t.side != from.side and t.alive() and t.global_position.distance_to(p) < 7.0:
-				t.damage(randf_range(25.0, 45.0))
-		blast(p, 8.0, 90.0))
+	AirMissile.fire(self, from.side, "rocket", muzzle, p - muzzle, 120.0, null, p)
 
 
 func bomb(p: Vector3) -> void:
@@ -302,28 +756,39 @@ func bomb(p: Vector3) -> void:
 func _air_war() -> void:
 	air = air.filter(func(a): return is_instance_valid(a))
 	for side in 2:
-		var own := squads[side]
-		var foe := squads[1 - side]
-		if own.alive().is_empty() or foe.alive().is_empty():
+		if time < _next_heli[side] and time < _next_jet[side]:
 			continue
+		# a living platoon of each side, at random along the front: the sortie supports one, strikes the other
+		var mine := squads.filter(func(q): return q.side == side and not q.alive().is_empty())
+		var theirs := squads.filter(func(q): return q.side != side and not q.alive().is_empty())
+		if mine.is_empty() or theirs.is_empty():
+			continue
+		var own: Squad = mine.pick_random()
+		var foe: Squad = theirs.pick_random()
 		var back := own.home - foe.home
 		back.y = 0
+		if back.length() < 1.0:
+			back = Vector3(1, 0, 0)
 		if time >= _next_heli[side]:
-			_next_heli[side] = time + 75.0
+			_next_heli[side] = time + 75.0 / air_rate * randf_range(0.7, 1.3)
 			_launch(side, false, foe.centre(), back)
 		if time >= _next_jet[side]:
-			_next_jet[side] = time + 60.0
-			var d := own.centre().distance_to(foe.centre())
-			if d > 60.0:                              # not on top of the own men
+			_next_jet[side] = time + 60.0 / air_rate * randf_range(0.7, 1.3)
+			var near_own := false                     # not on top of the own men
+			for q in mine:
+				near_own = near_own or q.centre().distance_to(foe.centre()) < 60.0
+			if not near_own:
 				_launch(side, true, foe.centre(), back)
 
 
-func _launch(side: int, jet: bool, target: Vector3, from: Vector3) -> void:
+func _launch(side: int, jet: bool, target: Vector3, from: Vector3, model_key := "") -> Aircraft:
 	var a := Aircraft.new()
 	add_child(a)
+	a.pick_key = model_key
 	a.setup(side, self, jet, target, from)
 	air.append(a)
 	log_event("%s da %s" % ["caça" if jet else "helicóptero", "OTAN" if side == 0 else "Rússia"])
+	return a
 
 
 ## A squad asks for mortar fire on a spot: refused if no rounds, in cooldown, or own men are within 40 m of it.
@@ -335,7 +800,7 @@ func request_fire(squad: Squad, pos: Vector3) -> bool:
 		if m.global_position.distance_to(pos) < 40.0:
 			return false
 	mortars[side] -= 1
-	_next_mortar[side] = time + MORTAR_COOLDOWN
+	_next_mortar[side] = time + _cool_mortar
 	var p := pos + Vector3(randf_range(-12, 12), 0, randf_range(-12, 12))
 	p.y = terrain.data.get_height(p)
 	get_tree().create_timer(4.0).timeout.connect(_impact.bind(p))     # flight time
@@ -346,20 +811,57 @@ func _physics_process(dt: float) -> void:
 	if not started:
 		return
 	time += dt
+	var t0 := Time.get_ticks_usec()
 	for sq in squads:
 		sq.think(dt)
-	_air_war()
+	var t1 := Time.get_ticks_usec()
+	for tp in tank_platoons:
+		tp.think(dt)
+	prof.squads = maxf(prof.squads * 0.9, (t1 - t0) / 1000.0)
+	prof.tanks = maxf(prof.tanks * 0.9, (Time.get_ticks_usec() - t1) / 1000.0)
+	_intel(dt)
+	air = air.filter(func(a): return is_instance_valid(a))
+	if deployed:
+		for w in wings:
+			w.think(dt)
+	else:
+		_air_war()
 	for a in air:
 		if not is_instance_valid(a) or a.jet or not a.flying():
 			continue
-		for e in enemies_of(a.side):
-			if e.global_position.distance_to(a.global_position) < 250.0 and randf() < dt * 0.04:
-				fx._tracer(e.eye(), a.global_position)
-				a.damage(randf_range(4.0, 12.0))
+		for e in enemies_near(a.side, a.global_position, 250.0):
+			if randf() < dt * 0.04:
+				_ground_fire(e.eye(), a)
 	_hud_t -= dt
 	if _hud_t <= 0.0:
 		_hud_t = 1.0
 		_update_hud()
+	if many and int(time / 10.0) != int((time - dt) / 10.0):
+		var men := [0, 0]
+		for sq in squads:
+			men[sq.side] += sq.alive().size()
+		var tk := [0, 0]
+		for t in tanks:
+			if t.alive():
+				tk[t.side] += 1
+		print("GUERRA %.0f s  fps %d  homens EUA %d / russos %d  tanques %d / %d  no ar %d  conhecidos %d / %d" % [time,
+			Engine.get_frames_per_second(), men[0], men[1], tk[0], tk[1], air.size(), intel[0].size(), intel[1].size()])
+		print("  pico: pelotões %.1f ms  carros %.1f ms  multidão %.1f ms" % [prof.squads, prof.tanks, prof.crowd])
+		print("  TEMPO process %.1f ms  physics %.1f ms  draw calls %d  objetos %d  prims %dk" % [
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000])
+
+
+## A burst from the ground at a helicopter: red tracers that can be followed back to whoever fires.
+func _ground_fire(from: Vector3, a: Aircraft) -> void:
+	for k in 5:
+		get_tree().create_timer(k * 0.08).timeout.connect(func():
+			if is_instance_valid(a):
+				fx._flash(from)
+				var off := Vector3(randf_range(-2, 2), randf_range(-1.5, 1.5), randf_range(-2, 2))
+				AirMissile.tracer(self, from, a.global_position + Vector3(0, 1.5, 0) + off, true, 450.0))
+	a.damage(randf_range(4.0, 12.0), from)
 
 
 func _impact(p: Vector3) -> void:

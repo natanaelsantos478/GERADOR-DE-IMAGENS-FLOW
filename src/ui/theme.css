@@ -170,3 +170,5 @@ div[style*="max-width: 420px"][style*="font-size: 10px"]:hover { width: auto; he
 .bud-ledger { flex-wrap: wrap; } .bud-ledger > .grow { min-width: 220px; }
 .pick-list button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip { white-space: nowrap; }
+
+.native-battle-shade{position:fixed;inset:0;z-index:1800;display:grid;place-items:center;background:rgba(3,9,17,.72);backdrop-filter:blur(6px);pointer-events:auto}.native-battle-dialog{width:min(610px,92vw);padding:32px;background:#101c2b;border:1px solid #52738d;border-radius:12px;box-shadow:0 20px 90px #000a;color:#f3f7fc}.native-battle-dialog h2{margin:0 0 20px;font-size:26px}.native-battle-dialog p{line-height:1.55;font-size:16px}.native-battle-dialog progress{width:100%;height:18px;accent-color:#58bdf3}.native-battle-dialog .row{flex-wrap:wrap;gap:12px;margin-top:24px}

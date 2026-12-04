@@ -22,6 +22,14 @@ export const uiPt: Record<string, string> = {
   'ui.save.title': 'Salvar jogo', 'ui.load.title': 'Carregar jogo', 'ui.save.slotName': 'Nome do slot', 'ui.save.save': 'Salvar', 'ui.save.export': 'Exportar arquivo', 'ui.save.import': 'Importar arquivo…',
   'ui.save.slot': 'Slot', 'ui.save.country': 'País', 'ui.save.gameDate': 'Data no jogo', 'ui.save.size': 'Tamanho', 'ui.save.delete': 'Apagar', 'ui.save.empty': 'Nenhum jogo salvo.',
   'ui.load.load': 'Carregar', 'ui.save.saved': 'Jogo salvo em “{name}”.', 'ui.save.loaded': 'Jogo “{name}” carregado.', 'ui.save.error': 'Falha no save: {msg}',
+  // cloud saves
+  'ui.cloud.title': 'Nuvem', 'ui.cloud.email': 'E-mail', 'ui.cloud.password': 'Senha (6 ou mais caracteres)', 'ui.cloud.signIn': 'Entrar', 'ui.cloud.signUp': 'Criar conta', 'ui.cloud.signOut': 'Sair',
+  'ui.cloud.slot': 'Espaço {n}', 'ui.cloud.empty': 'Vazio', 'ui.cloud.prev': 'Anterior', 'ui.cloud.prevTitle': 'Carregar a cópia de antes do último salvamento', 'ui.cloud.wait': 'Falando com a nuvem…',
+  'ui.cloud.saved': 'Jogo salvo na nuvem, espaço {slot}.', 'ui.cloud.loaded': 'Jogo carregado da nuvem, espaço {slot}.',
+  'ui.cloud.confirmSent': 'Abra o link que chegou no seu e-mail para confirmar a conta e depois entre aqui. Se já tinha conta, use Entrar.',
+  'ui.cloud.errLogin': 'E-mail ou senha incorretos.', 'ui.cloud.errConfirm': 'Falta confirmar o e-mail pelo link enviado.', 'ui.cloud.errWeak': 'Senha fraca: use uma mais longa.',
+  'ui.cloud.errRate': 'Muitos e-mails enviados agora. Tente mais tarde.', 'ui.cloud.errMail': 'O servidor ainda não envia e-mail para este endereço.', 'ui.cloud.errExists': 'Já existe conta com este e-mail.',
+  'ui.cloud.errNet': 'Sem conexão com a nuvem.',
   // settings
   'ui.settings.title': 'Configurações', 'ui.settings.gfx': 'Gráficos', 'ui.settings.audio': 'Áudio', 'ui.settings.keys': 'Chaves opcionais', 'ui.settings.game': 'Jogo',
   'ui.settings.resScale': 'Escala de resolução', 'ui.settings.dayNight': 'Ciclo de dia e noite (iluminação solar)', 'ui.settings.layers': 'Camadas do mapa',

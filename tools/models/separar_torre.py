@@ -18,10 +18,6 @@ CUT = {
                      (4.10, 9), (6, 9)],
     'mbt_t72': [(-6, 9), (-3.36, 9), (-3.35, 1.51), (6, 1.51)],
     'mbt_t90': [(-6, 9), (-3.23, 9), (-3.22, 1.42), (0.32, 1.42), (0.45, 1.47), (6, 1.47)],
-    'mbt_challenger2': [(-6, 1.72), (3.0, 1.72), (3.1, 1.95), (4.0, 1.95), (4.01, 9), (6, 9)],
-    'mbt_leclerc': [(-6, 9), (-3.6, 9), (-3.59, 1.66), (-0.2, 1.66), (0.0, 1.55), (6, 1.55)],
-    'mbt_merkava': [(-6, 1.95), (-1.6, 1.95), (-1.0, 1.84), (6, 1.84)],
-    'mbt_type99': [(-6, 1.63), (3.25, 1.63), (3.26, 9), (6, 9)],
 }
 
 # half width of the turret across the hull where the hull's own side armour rises above the line
@@ -34,14 +30,10 @@ GUN = {
     'mbt_m1abrams': (-1.30, 2.11, 0.45, 0.42, -1),
     'mbt_t72': (0.19, 1.69, 0.40, 0.38, 1),
     'mbt_t90': (0.19, 1.64, 0.40, 0.38, 1),
-    'mbt_challenger2': (-1.30, 2.01, 0.45, 0.30, -1),
-    'mbt_leclerc': (1.25, 1.87, 0.40, 0.30, 1),
-    'mbt_merkava': (-1.30, 2.18, 0.30, 0.22, -1),
-    'mbt_type99': (-0.45, 1.98, 0.40, 0.30, -1),
 }
 
 # how far the turret reaches towards the muzzle (m along); past it only the gun turns, the hull's front deck stays
-FRONT = {'mbt_t72': 1.9, 'mbt_t90': 1.9, 'mbt_leclerc': 1.5}
+FRONT = {'mbt_t72': 1.9, 'mbt_t90': 1.9}
 
 A = sys.argv[sys.argv.index('--') + 1:]
 SRC, DST = A[0], A[1]
@@ -129,22 +121,6 @@ tur.name = 'turret'
 
 # the gun out of the turret, before the turret is moved to its axis
 g_al, g_z, g_w, g_h, g_dir = GUN[MID]
-
-# a model delivered with its turret traversed (Merkava): the barrel's far part says by how much; the turret is
-# turned back so that the gun lies along the hull at rest
-for _ in range(3):
-    far = [f.center.copy() for f in tur.data.polygons
-           if (along(f.center) - g_al) * g_dir > 2.0 and abs(f.center.z - g_z) < g_h]
-    if not far:
-        break
-    m = sum(far, Vector()) / len(far) - piv
-    have = math.atan2(m.y, m.x)
-    want = math.atan2(g_dir, 0.0) if along_y else math.atan2(0.0, g_dir)
-    turn = (want - have + math.pi) % (2 * math.pi) - math.pi
-    if abs(turn) < math.radians(0.5):
-        break
-    tur.data.transform(Matrix.Translation(piv) @ Matrix.Rotation(turn, 4, 'Z') @ Matrix.Translation(-piv))
-    print('TURRET %s turned back %.1f degrees' % (MID, math.degrees(turn)), flush=True)
 gun = tur.copy()
 gun.data = tur.data.copy()
 bpy.context.collection.objects.link(gun)

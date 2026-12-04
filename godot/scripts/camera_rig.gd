@@ -4,7 +4,7 @@ extends Node3D
 ## Low and almost horizontal near the ground, steeper when far. Never leaves the battle square.
 
 @export var min_dist := 6.0
-@export var max_dist := 1800.0
+@export var max_dist := 3200.0
 
 var terrain: Terrain3D
 var limit := 5000.0
@@ -18,7 +18,7 @@ var _drag := false
 
 func _ready() -> void:
 	cam = Camera3D.new()
-	cam.fov = 55.0
+	cam.fov = 60.0
 	cam.near = 0.15
 	cam.far = 16000.0
 	add_child(cam)
@@ -54,7 +54,7 @@ func _process(dt: float) -> void:
 	var speed := (8.0 + dist * 1.2) * (3.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
 	position += Basis(Vector3.UP, yaw) * Vector3(mv.x, 0.0, mv.y) * speed * dt
 	yaw += (float(Input.is_key_pressed(KEY_E)) - float(Input.is_key_pressed(KEY_Q))) * 1.4 * dt
-	pitch_bias = clampf(pitch_bias + (float(Input.is_key_pressed(KEY_F)) - float(Input.is_key_pressed(KEY_R))) * 0.8 * dt, -0.5, 0.6)
+	pitch_bias = clampf(pitch_bias + (float(Input.is_key_pressed(KEY_PAGEDOWN)) - float(Input.is_key_pressed(KEY_PAGEUP))) * 0.8 * dt, -0.5, 0.6)
 	dist = lerpf(dist, _target_dist, 1.0 - exp(-10.0 * dt))
 	_apply()
 

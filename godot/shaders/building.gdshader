@@ -12,6 +12,10 @@ uniform sampler2DArray nrm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tex_m = 2.5;  // metres per texture repeat
 // real roofs cut out of the satellite photo (layer = UV2.x - 100), stretched over the roof's rectangle: UV 0..1
 uniform sampler2DArray roof_photo : source_color, filter_linear_mipmap_anisotropic;
+// real wall materials (layer = UV2.x - 200): colour + AO, normal + roughness, metres one repeat covers
+uniform sampler2DArray fac_alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray fac_nrm : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float fac_m[192];
 
 varying flat float v_layer;
 varying flat float v_len;
@@ -85,15 +89,26 @@ void fragment() {
 	bool roof = v_len < 0.0;
 	vec2 tuv = roof ? UV / tex_m : (UV + vec2(seed * 37.0, seed * 11.0)) / (tex_m * mix(0.8, 1.45, fract(seed * 3.31)));
 	vec3 t = vec3(tuv, v_layer);
-	vec4 a = texture(alb, t);
-	vec4 n = texture(nrm, t);
+	vec4 a;
+	vec4 n;
+	bool fac = v_layer > 199.5;
+	if (fac) {
+		// real material at its real size (a little variation per building), each building its own offset
+		int k = int(v_layer - 200.0 + 0.5);
+		vec2 fuv = (UV + vec2(seed * 37.0, seed * 11.0)) / (fac_m[k] * mix(0.92, 1.08, fract(seed * 3.31)));
+		a = texture(fac_alb, vec3(fuv, float(k)));
+		n = texture(fac_nrm, vec3(fuv, float(k)));
+	} else {
+		a = texture(alb, t);
+		n = texture(nrm, t);
+	}
 	float tint = v_c.a;
 	vec3 col = a.rgb * mix(0.82, 1.12, tint);
 	if (!roof) {
 		// warm / cool cast per building and large soft stains (weathering): breaks the tiling over big facades
 		col *= mix(vec3(1.06, 0.98, 0.9), vec3(0.93, 0.98, 1.05), fract(seed * 9.71));
 		float stain = vnoise(UV * vec2(0.09, 0.05) + seed * 17.0) * 0.6 + vnoise(UV * 0.31 + seed * 5.0) * 0.4;
-		col *= mix(0.8, 1.1, stain);
+		col *= fac ? mix(0.9, 1.05, stain) : mix(0.8, 1.1, stain);
 	}
 	if (roof) {
 		if (v_layer > 8.5 && v_layer < 9.5) col *= 0.62;            // laje: gravel / bitumen

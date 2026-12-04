@@ -466,6 +466,7 @@ def main(out, lat0, lon0, name):
     H = (H + detail * np.clip((slope - 15) / 30, 0, 1)).astype(np.float32)
     os.makedirs(out, exist_ok=True)
     H.astype('<f4').tofile(os.path.join(out, 'height.bin'))
+    print('PROGRESS 0.16 Baixando imagem de satélite', flush=True)
     # the raw satellite mosaic is only an intermediate: cached outside the pack
     sat = os.path.join(cache_root(), 'raw', f'sat_{lat0:.4f}_{lon0:.4f}.jpg')
     if not os.path.exists(sat):
@@ -477,16 +478,19 @@ def main(out, lat0, lon0, name):
         print('climate unavailable, assuming temperate:', ex)
         clim = {'koppen': '', 'group': 'temperate'}
     print('CLIMATE', clim)
+    print('PROGRESS 0.28 Construindo vias e edifícios reais', flush=True)
     roads, buildings = world_builder.build(out, sat, lat0, lon0, span, m_lat, m_lon, cache_dir=os.path.dirname(sat),
                                            store_dir=os.path.join(cache_root(), 'sites'),
                                            arid=clim['group'] == 'arid')
+    print('PROGRESS 0.64 Classificando solo e vegetação', flush=True)
     road, bld = osm_roads.rasterize(roads, buildings, span)
     lc, _conf, esa = cover(out, sat, H, span, road, bld, geo=(lat0, lon0, m_lat, m_lon), biome=clim['group'],
                            frost=clim.get('t_cold', 0) < 0 or clim['group'] in ('polar', 'boreal'))
+    print('PROGRESS 0.85 Preparando rios e relevo final', flush=True)
     H, water_meta = water(out, H, lc, span)
     H.astype('<f4').tofile(os.path.join(out, 'height.bin'))
     # region description by Claude (vision), cached in the pack: skipped without the anthropic package or credentials
-    if not os.path.exists(os.path.join(out, 'region.json')):
+    if os.environ.get('MERIDIANO_ENABLE_REGION_AI') == '1' and not os.path.exists(os.path.join(out, 'region.json')):
         esa_share = {} if esa is None else {k: round(float((esa == k).mean()), 3) for k in np.unique(esa).tolist()}
         lc_share = np.bincount(lc.ravel(), minlength=len(LC_NAMES)) / lc.size
         kinds = {}

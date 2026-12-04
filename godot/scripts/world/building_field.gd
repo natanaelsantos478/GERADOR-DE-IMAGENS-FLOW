@@ -13,8 +13,8 @@ extends Node3D
 const BuildingModels := preload("res://scripts/world/building_models.gd")
 const CELL := 256.0
 const FAR := 6000.0
-const DETAIL_R := 800.0      # detailed cells within this distance of the focus
-const HANDOVER := 700.0      # camera distance where a detailed cell hands over to its block version
+const DETAIL_R := 1100.0     # detailed cells within this distance of the focus
+const HANDOVER := 1000.0     # camera distance where a detailed cell hands over to its block version
 
 enum Wall { STONE, SANDSTONE, BRICK, PLASTER, CONCRETE, CORRUGATED }
 enum Roof { SLATE = 6, TILES = 7, SHEET = 8, FLAT = 9, WHITE = 10, GREEN = 11 }
@@ -49,6 +49,12 @@ var wealth := 0.5            # how well-off the region is, 0..1 (battle.json "we
 const RICH_KINDS := {"house": 0.15, "detached": 0.2, "villa": 0.3, "hotel": 0.2, "office": 0.15, "commercial": 0.1,
 	"retail": 0.05, "university": 0.1, "industrial": -0.25, "warehouse": -0.25, "garage": -0.2, "garages": -0.2,
 	"shed": -0.3, "service": -0.15, "construction": -0.3}
+const FAC_DIR := "res://assets/buildings/fachadas"
+const FAC_MAX := 192             # size of the shader's per-material scale array
+var facades: Array = []          # real wall materials: [{id, cat, clean, m, col}], layer = 200 + index
+var use_facades := true
+var _fac_bins := {}              # "cat:clean" -> material indices
+const FAC_CAT := ["stone", "sandstone", "brick", "plaster", "concrete", "metal"]   # by Wall
 
 
 func build_all(world: Dictionary, t: Terrain3D) -> void:
@@ -69,6 +75,23 @@ func build_all(world: Dictionary, t: Terrain3D) -> void:
 				_photo_bins[key].append(i)
 			_mat.set_shader_parameter("roof_photo", load(PHOTO_DIR + ".png"))
 		print("ROOF PHOTOS ", photos.size())
+	if use_facades and ResourceLoader.exists(FAC_DIR + "_alb.png") and FileAccess.file_exists(FAC_DIR + ".json"):
+		var fi = JSON.parse_string(FileAccess.get_file_as_string(FAC_DIR + ".json"))
+		if typeof(fi) == TYPE_ARRAY and fi.size() <= FAC_MAX:
+			facades = fi
+			var ms := PackedFloat32Array()
+			ms.resize(FAC_MAX)
+			for i in facades.size():
+				var e: Dictionary = facades[i]
+				var key := "%s:%d" % [e.cat, 1 if e.clean else 0]
+				if not _fac_bins.has(key):
+					_fac_bins[key] = []
+				_fac_bins[key].append(i)
+				ms[i] = float(e.m)
+			_mat.set_shader_parameter("fac_alb", load(FAC_DIR + "_alb.png"))
+			_mat.set_shader_parameter("fac_nrm", load(FAC_DIR + "_nrm.png"))
+			_mat.set_shader_parameter("fac_m", ms)
+		print("FACADES ", facades.size())
 	if use_models:
 		models = BuildingModels.new()
 		models.region = BuildingModels.region_at(lat, lon)
@@ -192,14 +215,20 @@ func _build_hlod(c: Vector2i) -> void:
 			var L := a.distance_to(bb)
 			_quad(st, [Vector3(a.x, base, a.y), Vector3(bb.x, base, bb.y), Vector3(bb.x, top, bb.y), Vector3(a.x, top, a.y)],
 				[Vector2(0, 0), Vector2(L, 0), Vector2(L, top - base), Vector2(0, top - base)], Vector2(spec.wall, L), col, _outward(a, bb, centre))
+		# the top: the same satellite roof picture the detailed house gets (a far city of grey squares otherwise),
+		# else the roof material of its kind
+		var f := RoofBuilder.frame(pts)
+		var rshape := String(b.get("roof")) if b.get("roof") != null and float(spec.height) < 20.0 else String(spec.roof)
+		var ph := _roof_photo(b, rshape, f, Color(0.5, 0.5, 0.5, 0.0))
+		var top_layer: float = 100.0 + ph if ph >= 0 else float(Roof.FLAT if rshape == "flat" else spec.roof_layer)
 		var poly := Geometry2D.triangulate_polygon(pts)
 		for k in range(0, poly.size(), 3):
 			var vs := []
 			var uvs := []
 			for q in [pts[poly[k]], pts[poly[k + 1]], pts[poly[k + 2]]]:
 				vs.append(Vector3(q.x, top, q.y))
-				uvs.append(q)
-			_tri(st, vs, uvs, Vector2(Roof.FLAT, -1.0), Color(0.5, 0.5, 0.5, 0.0), Vector3.UP)
+				uvs.append(RoofBuilder.photo_uv(f, Vector3(q.x, top, q.y)) if ph >= 0 else q)
+			_tri(st, vs, uvs, Vector2(top_layer, -1.0), Color(0.5, 0.5, 0.5, 0.0), Vector3.UP)
 		any = true
 	if not any:
 		return
@@ -564,7 +593,10 @@ func _roof_photo(b: Dictionary, roof: String, f: Array, roof_col: Color) -> int:
 			break
 	for i in near:
 		var e: Dictionary = photos[i]
-		var sc := absf(log((L / W) / (float(e.L) / float(e.W)))) * 2.0 + absf(log(L / float(e.L))) * 0.6
+		# a picture stretched over more than twice its own size is only a blur: a big block keeps its own roof
+		if L > float(e.L) * 2.0 or W > float(e.W) * 2.0:
+			continue
+		var sc :=absf(log((L / W) / (float(e.L) / float(e.W)))) * 2.0 + absf(log(L / float(e.L))) * 0.6
 		if roof_col.a > 0.5:
 			var c: Array = e.col
 			sc += Vector3(roof_col.r - c[0], roof_col.g - c[1], roof_col.b - c[2]).length() * 3.0
@@ -675,8 +707,46 @@ func _put(cell: Dictionary, key: String, xf: Transform3D) -> void:
 	cell.models[key].append(xf)
 
 
-## Height, roof and materials from the OSM type, size and how dense the neighbourhood is.
+## Height, roof and materials from the OSM type, size and how dense the neighbourhood is; the kind of wall then
+## becomes one real material of the facade library (see _facade).
 func _spec(b: Dictionary, area: float, dense: bool, h: int) -> Dictionary:
+	var s := _spec_kind(b, area, dense, h)
+	if not facades.is_empty():
+		_facade(b, s)
+	return s
+
+
+## The real wall material for a building of this kind of wall. Clean or worn by how well-off the region is (wealth,
+## with houses, hotels and offices more often clean, sheds and industry less); well-off shops, offices and hotels of
+## plaster or concrete are sometimes clad in tiles or stone; some towers get a whole glass office front (windows
+## included, so the shader draws none). Fixed per building by its id.
+func _facade(b: Dictionary, s: Dictionary) -> void:
+	var w0: int = s.wall
+	if w0 < 0 or w0 >= FAC_CAT.size():
+		return
+	var cat: String = FAC_CAT[w0]
+	var kind := String(b.get("kind", "yes"))
+	var id := str(b.get("id", 0))
+	var roll := func(salt: String) -> float: return float(absi(hash(id + salt)) % 1000) / 1000.0
+	var w := clampf(wealth + float(RICH_KINDS.get(kind, 0.0)), 0.0, 1.0)
+	var clean: bool = roll.call("f") < w
+	var commercial := kind in ["office", "commercial", "retail", "hotel", "bank"]
+	if cat in ["plaster", "concrete"]:
+		if float(s.height) > 40.0 and (commercial or kind == "yes") and roll.call("g") < 0.15 + 0.35 * w:
+			cat = "glass"
+		elif clean and commercial and roll.call("c") < 0.35:
+			cat = "cladding"
+	var list: Array = _fac_bins.get("%s:%d" % [cat, 1 if clean else 0], [])
+	if list.is_empty():
+		list = _fac_bins.get("%s:%d" % [cat, 0 if clean else 1], [])
+	if list.is_empty():
+		return
+	s.wall = 200 + int(list[absi(hash(id + "m")) % list.size()])
+	if cat == "glass":
+		s.windows = false
+
+
+func _spec_kind(b: Dictionary, area: float, dense: bool, h: int) -> Dictionary:
 	var r := func(k: int) -> float: return float((h >> k) & 255) / 255.0
 	var kind: String = b.get("kind", "yes")
 	var levels = b.get("levels")

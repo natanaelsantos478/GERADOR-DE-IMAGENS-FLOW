@@ -126,6 +126,13 @@ export const UNIT_LIST: UnitTemplate[] = [
     range: 8, vis: 40, fly: 200, radius: 1000, fuel: 0.2, ammo: 0.3, pts: 30, cost: { money: 60, electronics: 3, munitions: 2 },
     upkeep: 0.06, expo: 1.2,
   }),
+  land('radar', 'radar', 'radar', 80, 'support', {
+    ents: 2, def: 1.5, vis: 120, road: 45, off: 10, fuel: 0.1, pts: 35,
+    cost: { money: 140, electronics: 5, steel: 0.3 }, upkeep: 0.08,
+  }),
+  T({ id: 'kamikaze_drone', domain: 'air', modelId: 'drone', iconId: 'drone', men: 10, group: 'air', ents: 8,
+    soft: 6, hard: 8, def: 0.5, vis: 12, fly: 140, radius: 120, range: 4, ammo: 1,
+    pts: 12, cost: { money: 20, electronics: 1, munitions: 2 }, upkeep: 0.02, expo: 1.5 }),
   T({
     id: 'destroyer', domain: 'naval', modelId: 'destroyer', iconId: 'destroyer', men: 300, group: 'naval', ents: 1, soft: 2, hard: 2, air: 8,
     naval: 10, def: 14, hardness: 0.7, range: 40, vis: 50, sea: 55, fuel: 2, ammo: 0.6, pts: 160,

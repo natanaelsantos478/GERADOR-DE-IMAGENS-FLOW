@@ -15,7 +15,7 @@ export function emptyState(): MilitaryState {
 }
 
 const KIND_NAME: Record<string, string> = {
-  infantry: 'Bda de Infantaria', mech_infantry: 'Bda Mecanizada', armor: 'Bda Blindada', artillery: 'Grupo de Artilharia',
+  radar: 'Grupo de Radar', kamikaze_drone: 'Esquadrão de Drones de Ataque', infantry: 'Bda de Infantaria', mech_infantry: 'Bda Mecanizada', armor: 'Bda Blindada', artillery: 'Grupo de Artilharia',
   mlrs: 'Grupo de Foguetes', air_defense: 'Grupo Antiaéreo', special_forces: 'Forças Especiais', recon: 'Rg Reconhecimento',
   fighter: 'Ala de Caça', bomber: 'Ala de Bombardeio', attack_heli: 'Ala de Helicópteros', transport_heli: 'Ala de Helicópteros',
   air_transport: 'Ala de Transporte', drone: 'Esq. de Drones', destroyer: 'Esquadra', frigate: 'Esquadra', submarine: 'Flotilha de Submarinos',

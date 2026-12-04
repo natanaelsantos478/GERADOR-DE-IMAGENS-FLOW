@@ -8,6 +8,10 @@ import App from '../ui/App';
 import { appHost, type AppHostState } from './host';
 import { startLoop } from './loop';
 import { initPlatform } from '../ui/platform';
+import { ui } from '../ui/store';
+import { saveToSlot } from './save';
+import { createCombinedArmsScenario } from './combinedArmsScenario';
+import { getGlobe } from '../render/globe/registry';
 
 declare global {
   interface Window {
@@ -38,6 +42,15 @@ async function boot() {
     (window as unknown as { __dataBytes?: number }).__dataBytes = bytes;
     appHost.getState().setWorld(world);
     startLoop();
+    if (new URLSearchParams(location.search).get('scenario') === 'combined-arms') {
+      const exercise = createCombinedArmsScenario(world);
+      appHost.getState().loadSave(exercise.game.serialize());
+      ui().go('game');
+      ui().select({kind:'battle',id:exercise.battleId});
+      await saveToSlot('exercicio-armas-combinadas', appHost.getState().game!);
+      const timer = setInterval(() => { const globe=getGlobe(); if(globe) {clearInterval(timer);void globe.flyTo(-49.155,-16.672,{height:32000,durationS:1});} },300);
+      setTimeout(()=>clearInterval(timer),15000);
+    }
   } catch (e) {
     console.error(e);
     appHost.getState().setError(e instanceof Error ? e.message : String(e));

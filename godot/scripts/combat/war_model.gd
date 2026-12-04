@@ -44,38 +44,12 @@ static func paint(n: Node, tint: Color) -> void:
 		(mi as MeshInstance3D).material_override = m
 
 
-## Fire and a black smoke column that keep going on a wreck.
-static func burn(parent: Node3D, soft: Texture2D, at: Vector3) -> void:
-	for o in [[Color(1.0, 0.5, 0.1, 0.9), 24, 0.9, 1.4, 2.0, true], [Color(0.07, 0.07, 0.07, 0.75), 40, 8.0, 3.5, 3.0, false]]:
-		var p := GPUParticles3D.new()
-		p.amount = o[1]
-		p.lifetime = o[2]
-		var pm := ParticleProcessMaterial.new()
-		pm.direction = Vector3.UP
-		pm.spread = 15.0
-		pm.initial_velocity_min = o[4] * 0.6
-		pm.initial_velocity_max = o[4]
-		pm.gravity = Vector3(0.4, 0.5, 0)
-		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-		pm.emission_sphere_radius = 1.0
-		var g := Gradient.new()
-		g.set_color(0, o[0])
-		g.set_color(1, Color(o[0].r, o[0].g, o[0].b, 0.0))
-		var gt := GradientTexture1D.new()
-		gt.gradient = g
-		pm.color_ramp = gt
-		p.process_material = pm
-		var q := QuadMesh.new()
-		q.size = Vector2(o[3], o[3])
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if o[5] else BaseMaterial3D.BLEND_MODE_MIX
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		m.vertex_color_use_as_albedo = true
-		m.albedo_texture = soft
-		q.material = m
-		p.draw_pass_1 = q
-		p.visibility_aabb = AABB(Vector3(-20, -5, -20), Vector3(40, 60, 40))
-		parent.add_child(p)
-		p.position = at
+## Fire and a black smoke column that keep going on a wreck: Unity Labs' Flame02 flipbook (looping, a few overlapping
+## sprites at random phases) under Kenney smoke puffs. Shares CombatFx's cached materials. `_soft` is unused (old API).
+static func burn(parent: Node3D, _soft: Texture2D, at: Vector3) -> void:
+	CombatFx._spawn(parent, at + Vector3(0, 1.6, 0), "flame", {"amount": 4, "life": 1.6, "scale": Vector2(4.0, 5.5),
+		"colour": Color(1, 1, 1, 0.95), "speed": Vector2(0.2, 0.6), "spread": 10.0, "gravity": Vector3(0, 0.5, 0),
+		"radius": 0.7, "anim": 1.0, "fade_in": true, "fade_at": 0.7, "loop": true})
+	CombatFx._spawn(parent, at + Vector3(0, 2.0, 0), "smoke", {"amount": 18, "life": 9.0, "scale": Vector2(2.5, 3.5),
+		"grow": 3.0, "colour": Color(0.1, 0.1, 0.1, 0.8), "speed": Vector2(1.8, 3.0), "spread": 12.0,
+		"gravity": Vector3(0.4, 0.4, 0), "radius": 0.8, "variant": true, "fade_in": true, "loop": true})

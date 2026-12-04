@@ -7,14 +7,18 @@ extends Node3D
 ##  - map (M): small in the corner or large; left click on it moves the camera, right click orders the selection;
 ##  - direct control (T): third person behind a tank (W/S drive, A/D turn, mouse aims, click fires) or a soldier
 ##    (WASD walks, mouse looks, click shoots at the man under the cross); T or Esc returns;
+##    or at the controls of a helicopter or of one jet of a fighter flight (see Aircraft: the mouse aims, V switches
+##    between the view from behind and the cockpit);
 ##  - cinematic camera (C): turns around the action and cuts between shots by itself; C or Esc returns.
+##  - aircraft: a helicopter card flies to the point of the right click and attacks there (then flies back to rearm);
+##    a fighter flight card sends one jet to bomb the point; G gives them to the AI.
 
 enum Mode { COMMAND, DIRECT, CINEMA }
 
 var sim: CombatSim
 var rig: CameraRig
 var mode := Mode.COMMAND
-var sel: Array = []                 # selected units: Squad or Tank
+var sel: Array = []                 # selected units: Squad, Tank, Aircraft (helicopter) or AirWing
 var _rings: Array[Decal] = []
 var _arrows: MeshInstance3D
 var _imesh: ImmediateMesh
@@ -23,13 +27,30 @@ var _map: MapView
 var _map_big := false
 var _layer: CanvasLayer
 var _cross: Label
-var _bar: UnitBar                   # unit cards along the bottom, with the order buttons
+var _bar: BattleUnitBar                   # unit cards along the bottom, with the order buttons
 var _banners: Banners               # flags over the units in the 3D view
 var _banner_hits: Array = []        # [Rect2, unit] of the flags drawn this frame (click to select)
+var command_mode := "move"
+var _selection_start := Vector2.INF
+var _selection_end := Vector2.INF
 var walk := false                   # orders are given walking instead of running
 # direct control
 var _tank: Tank
 var _man: Soldier
+var _air: Aircraft                  # flown by the player
+var _piloting := false
+var _cockpit := false               # first person in the aircraft
+var _apitch := 0.0
+var _info: Label
+var _nose: Label
+var _ccip: Label
+var _lock: Label
+var _warn: HitView                   # "you are being hit, from there"
+var _shooter: Label
+var _dead := 0.0                     # seconds watching the aircraft that was just lost
+var _dead_at := Vector3.ZERO
+var _dead_dir := Vector3.BACK
+var _wreck_t := 0.0
 var _yaw := 0.0
 var _pitch := 0.15
 # cinema
@@ -61,7 +82,7 @@ func setup(s: CombatSim) -> void:
 	_banners = Banners.new()
 	_banners.commander = self
 	_layer.add_child(_banners)
-	_bar = UnitBar.new()
+	_bar = BattleUnitBar.new()
 	_bar.commander = self
 	_layer.add_child(_bar)
 	_map = MapView.new()
@@ -73,10 +94,41 @@ func setup(s: CombatSim) -> void:
 	_cross.add_theme_font_size_override("font_size", 28)
 	_cross.visible = false
 	_layer.add_child(_cross)
+	_info = Label.new()
+	_info.add_theme_font_size_override("font_size", 15)
+	_info.add_theme_color_override("font_outline_color", Color.BLACK)
+	_info.add_theme_constant_override("outline_size", 4)
+	_info.position = Vector2(16, 16)
+	_info.visible = false
+	_layer.add_child(_info)
+	_warn = HitView.new()
+	_warn.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_warn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_warn.visible = false
+	_layer.add_child(_warn)
+	_shooter = _marker("▼ atirador", 18)
+	_shooter.add_theme_color_override("font_color", Color(1.0, 0.25, 0.2))
+	_nose = _marker("o", 26)
+	_ccip = _marker("[ ]", 22)
+	_lock = _marker("◇", 34)
+	_lock.add_theme_color_override("font_color", Color(1.0, 0.3, 0.25))
 	_layout_map()
+	get_viewport().size_changed.connect(_layout_map)
 	var own := units()
 	if not own.is_empty():
 		sel = [own[0]]
+
+
+func _marker(t: String, size: int) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color(0.55, 1.0, 0.55))
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 3)
+	l.visible = false
+	_layer.add_child(l)
+	return l
 
 
 func visible_ui(on: bool) -> void:
@@ -95,15 +147,31 @@ func units() -> Array:
 	for t in sim.tanks:
 		if t.side == sim.player_side and t.alive():
 			out.append(t)
+	for h in sim.helis:
+		if is_instance_valid(h) and h.side == sim.player_side and h.hp > 0.0:
+			out.append(h)
+	for unit in sim.support_units:
+		if unit.side == sim.player_side and unit.alive(): out.append(unit)
+	for w in sim.wings:
+		if w.side == sim.player_side and w.alive():
+			out.append(w)
 	return out
 
 
 func _pos(u) -> Vector3:
-	return u.centre() if u is Squad else u.global_position
+	if u is Squad:
+		return u.centre()
+	if u is AirWing:
+		return u.home
+	return u.global_position
 
 
 func _name(u) -> String:
-	return u.name if u is Squad else "%s (tanque)" % u.label
+	if u is Squad or u is AirWing:
+		return u.name
+	if u is Aircraft or u is SupportUnit:
+		return u.label
+	return "%s (tanque)" % u.label
 
 
 # ------------------------------------------------------------------------------------------------- input
@@ -134,8 +202,27 @@ func _unhandled_input(e: InputEvent) -> void:
 			_map_big = not _map_big
 			_layout_map()
 		return
+	if e is InputEventKey and e.pressed and e.keycode == KEY_F:
+		focus_selection()
+		return
+	if e is InputEventMouseMotion and _selection_start != Vector2.INF:
+		_selection_end = e.position
+		_banners.queue_redraw()
 	if not (e is InputEventMouseButton):
 		return
+	if e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			_selection_start = e.position
+			_selection_end = e.position
+		elif _selection_start != Vector2.INF:
+			if _selection_start.distance_to(e.position) > 12.0:
+				var area := Rect2(_selection_start, e.position - _selection_start).abs()
+				if not e.ctrl_pressed: sel.clear()
+				for unit in units():
+					var world_pos := _pos(unit)
+					if not rig.cam.is_position_behind(world_pos) and area.has_point(rig.cam.unproject_position(world_pos)) and not sel.has(unit): sel.append(unit)
+			_selection_start = Vector2.INF
+			_selection_end = Vector2.INF
 	if e.button_index == MOUSE_BUTTON_RIGHT:
 		_rmb = e.pressed
 		if not e.pressed:
@@ -176,24 +263,39 @@ func _pick(u, add: bool) -> void:
 
 ## Move the selection to p, in a line across the way (35 m between units).
 func order(p: Vector3, run := true) -> void:
-	sel = sel.filter(func(u): return (u is Squad and not u.alive().is_empty()) or (u is Tank and u.alive()))
+	sel = sel.filter(func(u): return _ok(u))
 	if sel.is_empty():
 		return
-	var c := Vector3.ZERO
+	# aircraft go to the point itself: a helicopter attacks there, a fighter flight sends one jet to bomb it
 	for u in sel:
+		if u is Aircraft:
+			u.ai = false
+			u.order_to(p)
+		elif u is SupportUnit:
+			u.ai = false
+			if command_mode == "attack": u.order_attack(p)
+			else: u.order_move(p)
+		elif u is AirWing:
+			if u.strike(p):
+				sim.log_event("ataque aéreo pedido (%s)" % u.name)
+	var ground := sel.filter(func(u): return u is Squad or u is Tank)
+	if ground.is_empty():
+		return
+	var c := Vector3.ZERO
+	for u in ground:
 		c += _pos(u)
-	c /= sel.size()
+	c /= ground.size()
 	var dir := p - c
 	dir.y = 0
 	dir = dir.normalized() if dir.length() > 1.0 else Vector3.FORWARD
 	var right := dir.cross(Vector3.UP).normalized()
-	for i in sel.size():
-		var q := p + right * ((i - (sel.size() - 1) * 0.5) * 35.0)
+	for i in ground.size():
+		var q := p + right * ((i - (ground.size() - 1) * 0.5) * 35.0)
 		q.y = sim.terrain.data.get_height(q)
-		if sel[i] is Squad:
-			sel[i].order_move(q, run)
+		if ground[i] is Squad:
+			ground[i].order_move(q, run)
 		else:
-			sel[i].order_move(q)
+			ground[i].order_move(q)
 
 
 # ---------------------------------------------------------------------------------------- direct control
@@ -205,12 +307,27 @@ func _take_control() -> void:
 		_tank = u
 		_tank.driver = true
 		_yaw = _tank.rotation.y
-	else:
+	elif u is Squad:
 		var a: Array = u.alive()
 		if a.is_empty():
 			return
 		_man = a[0]
 		_yaw = _man.rotation.y
+	elif u is Aircraft and u.hp > 0.0:
+		_air = u
+	elif u is AirWing:
+		_air = u.launch_pilot()
+		if _air == null:
+			sim.log_event("nenhum caça pronto em %s" % u.name)
+			return
+	else:
+		return
+	if _air:
+		_piloting = true
+		_air.take_pilot()
+		_yaw = atan2(_air.global_basis.z.x, _air.global_basis.z.z)
+		_apitch = 0.0
+		rig.cam.fov = 65.0
 	_set_mode(Mode.DIRECT)
 
 
@@ -218,6 +335,16 @@ func _release_control() -> void:
 	if _tank:
 		_tank.driver = false
 		_tank.drive_input = Vector2.ZERO
+	if _piloting:
+		_piloting = false
+		if is_instance_valid(_air):
+			_air.release_pilot()
+		_air = null
+		rig.cam.fov = 55.0
+	_dead = 0.0
+	_wreck_t = 0.0
+	for l in [_info, _nose, _ccip, _lock, _warn, _shooter]:
+		l.visible = false
 	_tank = null
 	_man = null
 	_set_mode(Mode.COMMAND)
@@ -226,6 +353,29 @@ func _release_control() -> void:
 func _direct_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and (e.keycode == KEY_T or e.keycode == KEY_ESCAPE):
 		_release_control()
+		return
+	if _piloting:
+		if _dead > 0.0:
+			return
+		if e is InputEventMouseMotion:
+			_yaw -= e.relative.x * 0.0025
+			_apitch = clampf(_apitch - e.relative.y * 0.0025, -1.3, 1.3)
+		elif e is InputEventKey and e.pressed and not e.echo:
+			if e.keycode == KEY_V:
+				_cockpit = not _cockpit
+			elif e.keycode == KEY_SPACE and is_instance_valid(_air) and _air.jet:
+				_air.drop_bomb()
+			elif e.keycode == KEY_F and is_instance_valid(_air):
+				_air.fire_missile()
+		elif e is InputEventMouseButton and e.pressed and is_instance_valid(_air):
+			if e.button_index == MOUSE_BUTTON_LEFT and not _air.jet:
+				_air.fire_rocket(_aim_point())
+			elif e.button_index == MOUSE_BUTTON_RIGHT and _air.jet:
+				_air.fire_missile()
+			elif e.button_index == MOUSE_BUTTON_WHEEL_UP and _air.jet:
+				_air.throttle = minf(1.0, _air.throttle + 0.1)
+			elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN and _air.jet:
+				_air.throttle = maxf(0.0, _air.throttle - 0.1)
 		return
 	if e is InputEventMouseMotion:
 		_yaw -= e.relative.x * 0.003
@@ -244,7 +394,13 @@ func _aim_point() -> Vector3:
 
 
 func _man_shoot() -> void:
-	if not _man.alive() or _man._cool > 0.0 or _man.mag <= 0:
+	if not _man.alive() or _man._cool > 0.0: return
+	if _man.mag <= 0:
+		if _man.reserve > 0:
+			var amount := mini(Soldier.MAG, _man.reserve)
+			_man.reserve -= amount
+			_man.mag = amount
+			_man._cool = 2.6
 		return
 	var cam := rig.cam
 	var o := cam.global_position
@@ -266,6 +422,9 @@ func _man_shoot() -> void:
 
 
 func _direct(dt: float) -> void:
+	if _piloting:
+		_fly(dt)
+		return
 	var cam := rig.cam
 	var target: Node3D = _tank if _tank else _man
 	if target == null or not is_instance_valid(target) or (_tank and not _tank.alive()) or (_man and not _man.alive()):
@@ -295,6 +454,144 @@ func _direct(dt: float) -> void:
 	_cross.visible = true
 	var vp := get_viewport().get_visible_rect().size
 	_cross.position = vp * 0.5 - Vector2(8, 18)
+
+
+func _key(k: Key) -> float:
+	return 1.0 if Input.is_key_pressed(k) else 0.0
+
+
+## At the controls of an aircraft: the camera looks where the mouse points (behind the aircraft, or from the cockpit
+## with V); the jet steers itself towards that direction, the helicopter turns to it.
+func _fly(dt: float) -> void:
+	if _dead > 0.0 or not is_instance_valid(_air) or _air.hp <= 0.0:
+		_death_view(dt)
+		return
+	var a := _air
+	_dead_at = a.global_position
+	_hit_warning(a)
+	var cam := rig.cam
+	var look := Vector3(sin(_yaw) * cos(_apitch), sin(_apitch), cos(_yaw) * cos(_apitch))
+	a.pilot_aim = look
+	if a.jet:
+		a.pilot_in = Vector3(_key(KEY_D) - _key(KEY_A), _key(KEY_W) - _key(KEY_S), _key(KEY_E) - _key(KEY_Q))
+		a.gun_held = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		a.burner = Input.is_key_pressed(KEY_SHIFT)
+		a.brake = Input.is_key_pressed(KEY_CTRL)
+	else:
+		a.pilot_yaw = _yaw
+		a.pilot_in = Vector3(_key(KEY_D) - _key(KEY_A), _key(KEY_SPACE) - _key(KEY_CTRL), _key(KEY_W) - _key(KEY_S))
+		a.gun_held = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	if _cockpit:
+		if a.jet:
+			var eye := a.eye if a.eye != Vector3.INF else Vector3(0, a.size.y * 0.62, a.size.x * 0.27)
+			cam.global_transform = Transform3D(a.global_basis * Basis(Vector3.UP, PI), a.global_position + a.global_basis * eye)
+		else:
+			cam.global_position = a.global_position + a.global_basis * Vector3(0, a.size.y * 0.3, a.size.x * 0.5 + 0.4)     # the gunner's sight at the nose
+			cam.look_at(cam.global_position + look, Vector3.UP)
+	else:
+		var p := a.global_position - look * (32.0 if a.jet else 22.0) + Vector3(0, 7.0 if a.jet else 5.0, 0)
+		var g := sim.terrain.data.get_height(p)
+		if not is_nan(g):
+			p.y = maxf(p.y, g + 2.0)
+		cam.global_position = p if a.jet else cam.global_position.lerp(p, 1.0 - exp(-10.0 * dt))
+		cam.look_at(a.global_position + look * 150.0, Vector3.UP)
+	# sights: + where the mouse aims, o where the nose points, [ ] where a bomb would fall
+	_put(_cross, a.global_position + look * 1500.0, Vector2(8, 18))
+	_put(_nose, a.global_position + a.global_basis.z * 1500.0 if a.jet else Vector3.INF, Vector2(7, 18))
+	_put(_ccip, a.bomb_point()[0] if a.jet and a.bombs > 0 else Vector3.INF, Vector2(12, 15))
+	_put(_lock, a.lock.global_position + Vector3(0, 2, 0) if a.lock and is_instance_valid(a.lock) else Vector3.INF, Vector2(12, 24))
+	var alt := a.global_position.y - a._ground(a.global_position)
+	var locked := "ALVO TRAVADO" if a.lock and is_instance_valid(a.lock) else "sem alvo (o míssil vai no +)"
+	if a.jet:
+		var eng := "PÓS-COMBUSTÃO" if a.burner else ("FREIO AERODINÂMICO" if a.brake else "motor %d%%" % (a.throttle * 100))
+		_info.text = "%s  ·  %d km/h  ·  altura %d m  ·  %s\ncanhão %d  ·  mísseis %d  ·  bombas %d  ·  %s\n" % [Aircraft.NAMES.get(a.model_key, "Caça"), a.speed * 3.6, alt, eng, maxi(a.rounds, 0), a.missiles, a.bombs, locked] \
+			+ "Mouse: para onde o avião vai   W/S ou roda: motor   Shift: pós-combustão   Ctrl: freio   A/D: rolar   Q/E: leme\n" \
+			+ "Clique esq.: canhão   Clique dir. ou F: míssil (trava no tanque perto do +)   Espaço: bomba (cai no [ ])   V: cabine   T/Esc: sair"
+	else:
+		_info.text = "%s  ·  %d km/h  ·  altura %d m  ·  casco %d%%\ncanhão %d  ·  foguetes %d  ·  mísseis %d  ·  %s\n" % [a.label, a.speed * 3.6, alt, maxi(int(a.hp), 0), maxi(a.rounds, 0), a._shots, a.missiles, locked] \
+			+ "WASD: mover   Espaço/Ctrl: subir/descer   Mouse: virar e mirar\n" \
+			+ "Clique esq.: foguete   Clique dir.: canhão   F: míssil guiado   V: cabine   T/Esc: sair (volta à base)"
+	if a.jet and a.rolling:
+		_info.text = "NA PISTA %s  ·  %d km/h  ·  motor %d%%\nSegure W (ou Shift) para acelerar   A/D: direção   Ctrl: freio\nAcima de 270 km/h aponte o mouse para cima para decolar" % [sim.airfield.get("ref", ""), a.speed * 3.6, a.throttle * 100]
+	_info.position = Vector2(16, get_viewport().get_visible_rect().size.y - 110.0)
+	_info.visible = true
+
+
+## Red frame and an arrow towards whoever hit the aircraft, and a mark on him, for a moment after each hit.
+func _hit_warning(a: Aircraft) -> void:
+	var age := (Time.get_ticks_msec() - a.hit_ms) / 1000.0
+	_warn.visible = age < 2.5
+	if not _warn.visible:
+		_shooter.visible = false
+		return
+	var rel := rig.cam.global_basis.inverse() * (a.hit_from - a.global_position)
+	_warn.angle = atan2(rel.x, -rel.z)
+	_warn.strength = clampf(1.0 - age / 2.5, 0.0, 1.0)
+	var sides := ["à frente", "à frente, à direita", "à direita", "atrás, à direita", "atrás", "atrás, à esquerda", "à esquerda", "à frente, à esquerda"]
+	_warn.text = "ATINGIDO · tiros de infantaria %s, a %d m · casco %d%%" % [sides[posmod(roundi(_warn.angle / (PI / 4.0)), 8)],
+		a.hit_from.distance_to(a.global_position), maxi(int(a.hp), 0)]
+	_warn.queue_redraw()
+	_put(_shooter, a.hit_from, Vector2(40, 22))
+
+
+## The aircraft is lost: the camera stands off and follows it down, says what happened, and returns by itself
+## 3 s after the wreck is on the ground (T or Esc: at once).
+func _death_view(dt: float) -> void:
+	var alive_node := is_instance_valid(_air)
+	if _dead == 0.0:
+		_dead_dir = -Vector3(sin(_yaw), 0, cos(_yaw))
+		for l in [_info, _nose, _ccip, _lock, _shooter, _cross]:
+			l.visible = false
+	_dead += dt
+	var at := _air.global_position if alive_node else _dead_at
+	if not alive_node or _air._wreck:
+		_wreck_t += dt
+	var cam := rig.cam
+	var p := at + _dead_dir * 55.0 + Vector3(0, 22.0, 0)
+	var g := sim.terrain.data.get_height(p)
+	if not is_nan(g):
+		p.y = maxf(p.y, g + 6.0)
+	cam.global_position = p if _dead <= dt else cam.global_position.lerp(p, 1.0 - exp(-4.0 * dt))
+	cam.look_at(at, Vector3.UP)
+	_warn.visible = true
+	_warn.strength = 0.0
+	var heli := alive_node and not _air.jet
+	_warn.text = ("ABATIDO por tiros de infantaria" if heli and _air.hit_from != Vector3.INF else "AERONAVE PERDIDA · bateu no chão") \
+		+ "   (T ou Esc: voltar)"
+	_warn.queue_redraw()
+	if _wreck_t > 3.0 or _dead > 20.0:
+		_release_control()
+		rig.place(at, rad_to_deg(atan2(_dead_dir.x, _dead_dir.z)), 120.0, -0.5)
+
+
+class HitView extends Control:
+	var angle := 0.0
+	var strength := 0.0
+	var text := ""
+
+	func _draw() -> void:
+		var f := ThemeDB.fallback_font
+		if strength > 0.0:
+			var c := size * 0.5
+			var red := Color(1.0, 0.12, 0.08, 0.35 + 0.6 * strength)
+			draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.05, 0.0, 0.5 * strength), false, 18.0)
+			var d := Vector2(sin(angle), -cos(angle))
+			var r := minf(size.x, size.y) * 0.3
+			draw_arc(c, r, d.angle() - 0.35, d.angle() + 0.35, 24, red, 10.0)
+			var tip := c + d * (r + 34.0)
+			var n := Vector2(-d.y, d.x)
+			draw_colored_polygon(PackedVector2Array([tip, c + d * (r + 10.0) + n * 18.0, c + d * (r + 10.0) - n * 18.0]), red)
+		var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		var at := Vector2((size.x - w) * 0.5, size.y * 0.16)
+		draw_string_outline(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color.BLACK)
+		draw_string(f, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.45, 0.38))
+
+
+func _put(l: Label, p: Vector3, half: Vector2) -> void:
+	var cam := rig.cam
+	l.visible = p != Vector3.INF and not cam.is_position_behind(p)
+	if l.visible:
+		l.position = cam.unproject_position(p) - half
 
 
 # -------------------------------------------------------------------------------------------- cinema
@@ -386,6 +683,7 @@ func _cinema_eye(at: Vector3, _dt: float) -> Vector3:
 func _process(dt: float) -> void:
 	if mode == Mode.DIRECT:
 		_direct(dt)
+		if _man and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): _man_shoot()
 	elif mode == Mode.CINEMA:
 		_cinema(dt)
 	_draw_rings()
@@ -396,7 +694,7 @@ func _process(dt: float) -> void:
 
 
 func _draw_rings() -> void:
-	sel = sel.filter(func(u): return is_instance_valid(u) and ((u is Squad and not u.alive().is_empty()) or (u is Tank and u.alive())))
+	sel = sel.filter(func(u): return _ok(u))
 	while _rings.size() < sel.size():
 		var r := Decal.new()
 		r.texture_albedo = CombatSim.ring_texture()
@@ -426,6 +724,8 @@ func _draw_arrows() -> void:
 			to = u.objective
 		elif u is Tank and u.goal_override != Vector3.INF:
 			to = u.goal_override
+		elif u is Aircraft and u.order_p != Vector3.INF:
+			to = u.order_p
 		if to == Vector3.INF or _pos(u).distance_to(to) < 8.0:
 			continue
 		var col := Color(0.35, 1.0, 0.45, 0.8) if sel.has(u) else Color(1, 1, 1, 0.5)
@@ -491,8 +791,8 @@ func _layout_map() -> void:
 	_map.position = Vector2((vp.x - s) * 0.5, (vp.y - s) * 0.5) if _map_big else Vector2(vp.x - s - 16.0, vp.y - s - 16.0)
 	_banners.size = vp
 	var bw := vp.x - (240.0 + 48.0)
-	_bar.size = Vector2(bw, UnitBar.H)
-	_bar.position = Vector2(16.0, vp.y - UnitBar.H - 16.0)
+	_bar.size = Vector2(bw, BattleUnitBar.H)
+	_bar.position = Vector2(16.0, vp.y - BattleUnitBar.H - 16.0)
 
 
 func hud_text() -> String:
@@ -511,11 +811,19 @@ func hud_text() -> String:
 func health(u) -> float:
 	if u is Squad:
 		return float(u.alive().size()) / maxf(1.0, float(u.members.size()))
+	if u is AirWing:
+		return float(u.ready) / maxf(1.0, float(u.count))
+	if u is Aircraft or u is SupportUnit:
+			return clampf(u.hp / 100.0, 0.0, 1.0)
 	return clampf(u.hp / 160.0, 0.0, 1.0)
 
 
 func _ok(u) -> bool:
-	return is_instance_valid(u) and ((u is Squad and not u.alive().is_empty()) or (u is Tank and u.alive()))
+	if u is AirWing:
+		return u.alive()
+	if u is Squad:
+		return not u.alive().is_empty()
+	return is_instance_valid(u) and ((u is Tank and u.alive()) or ((u is Aircraft or u is SupportUnit) and u.hp > 0.0))
 
 
 func give_back() -> void:
@@ -525,6 +833,8 @@ func give_back() -> void:
 		elif u is Tank:
 			u.ai = true
 			u.goal_override = Vector3.INF
+		elif u is Aircraft or u is AirWing or u is SupportUnit:
+			u.ai = true
 
 
 ## Map of the field: land cover colours, the player's units, enemies the player's men can see near them,
@@ -584,26 +894,8 @@ class MapView:
 				draw_rect(Rect2(p - Vector2(4, 4), Vector2(8, 8)), c)
 			else:
 				draw_circle(p, 4.0, c)
-		# enemies seen: within 700 m of one of the player's men or tanks
-		var eyes := []
-		for u in own:
-			eyes.append(commander._pos(u))
-		for s in sim.squads:
-			if s.side == sim.player_side or s.alive().is_empty():
-				continue
-			var c := s.centre()
-			for e in eyes:
-				if e.distance_to(c) < 700.0:
-					draw_circle(_to_map(c), 4.0, Color(1.0, 0.25, 0.2))
-					break
-		for t in sim.tanks:
-			if t.side == sim.player_side or not t.alive():
-				continue
-			for e in eyes:
-				if e.distance_to(t.global_position) < 900.0:
-					var p := _to_map(t.global_position)
-					draw_rect(Rect2(p - Vector2(4, 4), Vector2(8, 8)), Color(1.0, 0.25, 0.2))
-					break
+		for contact in commander.known_contacts():
+			draw_circle(_to_map(contact[1]), 4.0, Color(1.0, 0.25, 0.2))
 		var cp := _to_map(commander.rig.position)
 		draw_arc(cp, 6.0, 0, TAU, 16, Color(1, 1, 1), 1.5)
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.5), false, 1.0)
@@ -612,137 +904,6 @@ class MapView:
 ## Unit cards along the bottom of the screen (as in Total War): one card per unit with its number key, kind,
 ## strength (men standing or hull) and morale; click selects (Ctrl adds), double click goes to the unit.
 ## Above the cards, the order buttons.
-class UnitBar:
-	extends Control
-
-	const H := 150.0
-	const CARD := Vector2(118, 104)
-	const BTN_H := 30.0
-	var commander: Commander
-	var _cards: Array = []      # [Rect2, unit]
-	var _buttons: Array = []    # [Rect2, id, label, on]
-
-	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_STOP
-
-	func _has_point(p: Vector2) -> bool:
-		for c in _cards:
-			if (c[0] as Rect2).has_point(p):
-				return true
-		for b in _buttons:
-			if (b[0] as Rect2).has_point(p):
-				return true
-		return false
-
-	func _gui_input(e: InputEvent) -> void:
-		if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
-			return
-		for b in _buttons:
-			if (b[0] as Rect2).has_point(e.position):
-				_press(b[1])
-				accept_event()
-				return
-		for c in _cards:
-			if (c[0] as Rect2).has_point(e.position):
-				commander._pick(c[1], e.ctrl_pressed)
-				if e.double_click:
-					commander.rig.position = commander._pos(c[1])
-				accept_event()
-				return
-
-	func _press(id: String) -> void:
-		match id:
-			"all":
-				commander.sel = commander.units().duplicate()
-			"run":
-				commander.walk = false
-			"walk":
-				commander.walk = true
-			"ai":
-				commander.give_back()
-			"take":
-				commander._take_control()
-			"cine":
-				commander._set_mode(Commander.Mode.CINEMA)
-			"map":
-				commander._map_big = not commander._map_big
-				commander._layout_map()
-
-	func _draw() -> void:
-		var f := ThemeDB.fallback_font
-		var own := commander.units()
-		_cards.clear()
-		_buttons.clear()
-		# order buttons
-		var defs := [["all", "Todas (Ctrl+A)", false], ["run", "Correr", not commander.walk], ["walk", "Andar (Shift)", commander.walk],
-			["ai", "Devolver à IA (G)", false], ["take", "Controlar (T)", false], ["cine", "Câmera cinema (C)", false],
-			["map", "Mapa (M)", commander._map_big]]
-		var x := 0.0
-		for d in defs:
-			var w := f.get_string_size(d[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 22.0
-			var r := Rect2(x, 0, w, BTN_H)
-			draw_rect(r, Color(0.16, 0.42, 0.22, 0.92) if d[2] else Color(0.08, 0.09, 0.1, 0.82))
-			draw_rect(r, Color(1, 1, 1, 0.35), false, 1.0)
-			draw_string(f, Vector2(x + 11, 21), d[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1))
-			_buttons.append([r, d[0]])
-			x += w + 6.0
-		# hint for the right button
-		var hint := "Botão direito no chão ou no mapa: mover a seleção" if not commander.sel.is_empty() else "Clique num cartão ou numa bandeira para selecionar"
-		draw_string(f, Vector2(x + 8, 21), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.85))
-		# cards
-		var y := BTN_H + 10.0
-		x = 0.0
-		for i in own.size():
-			if x + CARD.x > size.x:
-				break
-			var u = own[i]
-			var r := Rect2(x, y, CARD.x, CARD.y)
-			_cards.append([r, u])
-			_card(f, r, u, i, commander.sel.has(u))
-			x += CARD.x + 6.0
-
-	func _card(f: Font, r: Rect2, u, i: int, on: bool) -> void:
-		draw_rect(r, Color(0.13, 0.2, 0.14, 0.92) if on else Color(0.07, 0.08, 0.09, 0.85))
-		draw_rect(r, Color(0.4, 1.0, 0.5) if on else Color(1, 1, 1, 0.3), false, 2.0 if on else 1.0)
-		var o := r.position
-		# number key and kind
-		if i < 9:
-			draw_string(f, o + Vector2(7, 18), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.9, 0.4))
-		var hp := commander.health(u)
-		if u is Squad:
-			# one dot per man: standing in white, fallen in dark red
-			var men: Array = u.members
-			var cols := 8
-			for k in men.size():
-				var c := Vector2(30 + (k % cols) * 10, 12 + (k / cols) * 10)
-				var up: bool = is_instance_valid(men[k]) and men[k].alive()
-				draw_circle(o + c, 3.5, Color(0.92, 0.95, 0.9) if up else Color(0.45, 0.12, 0.1))
-			var nm: String = u.name
-			draw_string(f, o + Vector2(7, 60), nm, HORIZONTAL_ALIGNMENT_LEFT, CARD.x - 12, 13, Color(1, 1, 1))
-			draw_string(f, o + Vector2(7, 76), Squad.MODE_NAMES[u.mode], HORIZONTAL_ALIGNMENT_LEFT, CARD.x - 12, 12, Color(0.75, 0.85, 1.0))
-			_bar(o + Vector2(7, 84), CARD.x - 14, hp, Color(0.35, 0.9, 0.4).lerp(Color(0.95, 0.25, 0.2), 1.0 - hp))
-			_bar(o + Vector2(7, 93), CARD.x - 14, u.average("morale"), Color(0.35, 0.6, 1.0))
-		else:
-			# tank seen from above: hull, turret and gun
-			var c := o + Vector2(CARD.x * 0.5 + 8, 26)
-			var col := Color(0.8, 0.85, 0.75)
-			draw_rect(Rect2(c - Vector2(24, 11), Vector2(48, 22)), col)
-			draw_rect(Rect2(c - Vector2(24, 11), Vector2(48, 4)), col.darkened(0.4))
-			draw_rect(Rect2(c + Vector2(-24, 7), Vector2(48, 4)), col.darkened(0.4))
-			draw_circle(c, 8.0, col.darkened(0.2))
-			draw_line(c, c + Vector2(30, 0), col.darkened(0.2), 3.0)
-			draw_string(f, o + Vector2(7, 60), u.label, HORIZONTAL_ALIGNMENT_LEFT, CARD.x - 12, 13, Color(1, 1, 1))
-			var st := "ordem do jogador" if u.goal_override != Vector3.INF else ("IA" if u.ai else "aguarda ordem")
-			draw_string(f, o + Vector2(7, 76), st, HORIZONTAL_ALIGNMENT_LEFT, CARD.x - 12, 12, Color(0.75, 0.85, 1.0))
-			_bar(o + Vector2(7, 84), CARD.x - 14, hp, Color(0.35, 0.9, 0.4).lerp(Color(0.95, 0.25, 0.2), 1.0 - hp))
-
-	func _bar(p: Vector2, w: float, v: float, col: Color) -> void:
-		draw_rect(Rect2(p, Vector2(w, 6)), Color(0, 0, 0, 0.7))
-		draw_rect(Rect2(p, Vector2(w * clampf(v, 0.0, 1.0), 6)), col)
-
-
-## Flags over the units in the 3D view: the player's with their number (green when selected) and a strength bar,
-## enemies the player's men can see in red. Clicking a flag selects the unit (handled by the commander).
 class Banners:
 	extends Control
 
@@ -753,6 +914,10 @@ class Banners:
 
 	func _draw() -> void:
 		commander._banner_hits.clear()
+		if commander._selection_start != Vector2.INF and commander._selection_end != Vector2.INF:
+			var rect := Rect2(commander._selection_start, commander._selection_end - commander._selection_start).abs()
+			draw_rect(rect, Color(0.3, 0.7, 1.0, 0.12))
+			draw_rect(rect, Color(0.4, 0.8, 1.0, 0.85), false, 1.5)
 		var cam := commander.rig.cam
 		var f := ThemeDB.fallback_font
 		var own := commander.units()
@@ -765,22 +930,8 @@ class Banners:
 			var r = _flag(cam, f, commander._pos(u) + Vector3(0, 9.0 if u is Squad else 6.0, 0), str(i + 1) if i < 9 else "", col, commander.health(u))
 			if r != null:
 				commander._banner_hits.append([r, u])
-		var sim := commander.sim
-		for s in sim.squads:
-			if s.side == sim.player_side or s.alive().is_empty():
-				continue
-			var c: Vector3 = s.centre()
-			for e in eyes:
-				if e.distance_to(c) < 700.0:
-					_flag(cam, f, c + Vector3(0, 9.0, 0), "", Color(0.9, 0.2, 0.15), -1.0)
-					break
-		for t in sim.tanks:
-			if t.side == sim.player_side or not t.alive():
-				continue
-			for e in eyes:
-				if e.distance_to(t.global_position) < 900.0:
-					_flag(cam, f, t.global_position + Vector3(0, 6.0, 0), "", Color(0.9, 0.2, 0.15), -1.0)
-					break
+		for contact in commander.known_contacts():
+			_flag(cam, f, contact[1] + Vector3(0, 9, 0), "", Color(0.9, 0.2, 0.15), -1.0)
 
 	func _flag(cam: Camera3D, f: Font, p: Vector3, txt: String, col: Color, hp: float):
 		if cam.is_position_behind(p):
@@ -804,3 +955,48 @@ class Banners:
 			draw_rect(Rect2(r.position + Vector2(0, h + 1), Vector2(w, 3)), Color(0, 0, 0, 0.8))
 			draw_rect(Rect2(r.position + Vector2(0, h + 1), Vector2(w * hp, 3)), Color(0.35, 0.9, 0.4).lerp(Color(0.95, 0.25, 0.2), 1.0 - hp))
 		return r.grow(4.0)
+
+
+func focus_selection() -> void:
+	if sel.is_empty(): return
+	var centre := Vector3.ZERO
+	for unit in sel: centre += _pos(unit)
+	centre /= sel.size()
+	rig.place(centre, rad_to_deg(rig.yaw), clampf(float(sel.size()) * 30.0 + 140.0, 160.0, 900.0))
+
+func issue_action(action: String) -> void:
+	match action:
+		"runway":
+			for unit in sel:
+				if unit is AirWing: unit.start_at_airport = not unit.start_at_airport and not sim.airfield.is_empty()
+			sim.log_event("Decolagem em pista alternada; sem pista, entrada em voo")
+		"all": sel = units().duplicate()
+		"move", "attack": command_mode = action
+		"focus": focus_selection()
+		"take": _take_control()
+		"ai": give_back()
+		"map":
+			_map_big = not _map_big
+			_layout_map()
+		"hold":
+			for unit in sel:
+				if unit is Squad:
+					unit.player_order = true
+					unit.mode = Squad.Mode.HOLD
+					for man in unit.alive(): man.set_task(Soldier.Task.OVERWATCH)
+				elif unit is Tank:
+					unit.ai = false
+					unit.goal_override = Vector3.INF
+				elif unit is SupportUnit:
+					unit.ai = false
+					unit.goal = Vector3.INF
+		"retreat": order(sim.homes[sim.player_side], true)
+
+
+func known_contacts() -> Array:
+	var contacts := []
+	for unit in sim.intel[sim.player_side]:
+		if not is_instance_valid(unit): continue
+		var report: Array = sim.intel[sim.player_side][unit]
+		if sim.time - float(report[1]) <= 30.0: contacts.append([unit, report[0]])
+	return contacts

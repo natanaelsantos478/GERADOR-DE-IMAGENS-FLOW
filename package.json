@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test --trace off",
-    "sim:soak": "tsx src/app/soak.ts"
+    "sim:soak": "tsx src/app/soak.ts",
+    "gm": "node tools/gm/start.mjs"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^3.0.0",

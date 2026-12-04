@@ -4,6 +4,7 @@ import { ACTION_COMMAND, applyTreaty, cancelTreaty, execute, fail, respond, type
 import { closeVote, onNuclearUse, proposeSanctionCmd, voteCmd } from './assembly';
 import { directorDay } from './director';
 import { dailyEvents, eventChoose } from './events';
+import { gmEvent } from './gm';
 import {
   DAY, access, addRep, allied, atWar, embargo, enemiesOf, flagOn, getPair, modRelation, pairKey, relation, rep, sanctionLevel, sideOf, st, tradeDeal, tradeFactor,
   warById, warsOf, invalidateWars,
@@ -106,6 +107,7 @@ export const diplomacySystem = defineSystem({
       case 'dip.proposeSanction': return proposeSanctionCmd(ctx, cmd);
       case 'dip.vote': return voteCmd(ctx, cmd);
       case 'dip.eventChoose': return eventChoose(ctx, cmd);
+      case 'dip.gmEvent': return gmEvent(ctx, cmd);
       case 'dip.respond': {
         const p = st(ctx).inbox.find((x) => x.id === Number(cmd.proposal));
         if (p && p.kind === 'peace' && p.to === from) {

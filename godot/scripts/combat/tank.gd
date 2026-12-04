@@ -31,11 +31,19 @@ var _model: Node3D
 var _turret: Node3D
 var _gun: Node3D                    # child of the turret, pitches about the trunnion
 var _muzzle_local := Vector3.ZERO   # gun tip in the gun's own space
-var _hull_pitch := 0.0             # gun elevation of a turretless tank: the whole vehicle tilts (rad, + up)
+var _hull_pitch := 0.0
 var _raise := 1.0                   # +rotation.x raises the gun (-1 when the barrel runs along +Z)
 var _cool := 4.0
 var _mg := 2.0
 var _length := 9.5
+var _scan := 0.0                    # next look round for targets
+var _man: Soldier
+var _md := 350.0
+var _foe: Tank
+var _foe_seen := false
+var platoon: TankPlatoon          # null or detached: the tank looks and moves on its own
+var detached := false
+var slot := Vector3.INF           # where the platoon wants it (AI moves)
 
 
 func setup(s: int, world: CombatSim, model_id := "") -> void:
@@ -122,21 +130,39 @@ func _physics_process(dt: float) -> void:
 		_direct(dt)
 		settle()
 		return
-	var foe: Tank = null
-	for t in sim.tanks:
-		if t.side != side and t.alive():
-			if foe == null or t.global_position.distance_to(global_position) < foe.global_position.distance_to(global_position):
-				foe = t
-	var man: Soldier = null
-	var md := 350.0
-	for e in sim.enemies_of(side):
-		var d := global_position.distance_to(e.global_position)
-		if d < md and sim.line_of_sight(global_position + Vector3(0, 2.6, 0), e.eye()):
-			md = d
-			man = e
+	# the crew looks round a few times a second, not every frame (a big war has thousands of men)
+	# on its own when the player orders or drives it, or when it is the platoon's last; else the platoon looks for it
+	detached = platoon == null or goal_override != Vector3.INF or platoon.alive().size() <= 1 \
+		or (slot != Vector3.INF and global_position.distance_to(slot) > 220.0)
+	_scan -= dt
+	if _scan <= 0.0 and detached:
+		_scan = randf_range(0.4, 0.7)
+		_foe = null
+		for t in sim.tanks:
+			if t.side != side and t.alive():
+				if _foe == null or t.global_position.distance_to(global_position) < _foe.global_position.distance_to(global_position):
+					_foe = t
+		_foe_seen = _foe != null and _foe.global_position.distance_to(global_position) < 1500.0 \
+			and sim.line_of_sight(global_position + Vector3(0, 2.6, 0), _foe.global_position + Vector3(0, 1.8, 0))
+		_man = null
+		_md = 350.0
+		var near := sim.enemies_near(side, global_position, 350.0)
+		near.sort_custom(func(a, b): return a.global_position.distance_squared_to(global_position) < b.global_position.distance_squared_to(global_position))
+		for e in near.slice(0, 12):
+			if sim.line_of_sight(global_position + Vector3(0, 2.6, 0), e.eye()):
+				_md = global_position.distance_to(e.global_position)
+				_man = e
+				break
+	if _man and not _man.alive():
+		_man = null
+	if _foe and not _foe.alive():
+		_foe = null
+		_foe_seen = false
+	var foe := _foe
+	var man := _man
+	var md := _md if man else 350.0
 	var aim := Vector3.INF
-	if foe and foe.global_position.distance_to(global_position) < 1500.0 \
-			and sim.line_of_sight(global_position + Vector3(0, 2.6, 0), foe.global_position + Vector3(0, 1.8, 0)):
+	if foe and _foe_seen:
 		aim = foe.global_position
 	elif man:
 		aim = man.global_position
@@ -146,6 +172,10 @@ func _physics_process(dt: float) -> void:
 		moving = true
 		if _drive_to(goal_override, dt, 6.0):
 			goal_override = Vector3.INF
+	elif ai and not detached and slot != Vector3.INF:
+		if global_position.distance_to(slot) > 8.0:
+			moving = true
+			_drive_to(slot, dt, 8.0)
 	elif ai:
 		var goal := aim if aim != Vector3.INF else sim.enemy_guess(side)
 		if goal != Vector3.INF and global_position.distance_to(goal) > KEEP:
@@ -191,29 +221,19 @@ func _lay_gun(target: Vector3, step: float) -> void:
 	_gun.rotation.x = rotate_toward(_gun.rotation.x, want * _raise, step)
 
 
-## A tank without a turret (Strv 103) lays its gun by tilting the whole vehicle on its suspension: -10 to +12 degrees.
-func _lay_hull(target: Vector3, step: float) -> void:
-	if _turret or not _model:
-		return
-	var d := target - (global_position + Vector3(0, 2.0, 0))
-	var want := clampf(atan2(d.y, maxf(Vector2(d.x, d.z).length(), 1.0)), deg_to_rad(-10.0), deg_to_rad(12.0))
-	_hull_pitch = rotate_toward(_hull_pitch, want, step)
-
-
 ## Where the shell leaves: the gun's tip when the model has a gun, otherwise a point ahead of the turret.
 func _muzzle(dir: Vector3) -> Vector3:
 	if _gun:
 		return _gun.global_transform * _muzzle_local
-	var lift := tan(_hull_pitch) * 5.0
-	return global_position + dir.normalized() * 5.0 + Vector3(0, 2.4 + lift, 0)
+	return global_position + dir.normalized() * 5.0 + Vector3(0, 2.4, 0)
 
 
 func _machine_gun(muzzle: Vector3, man: Soldier, to: Vector3) -> void:
 	_mg = randf_range(1.5, 3.0)
 	sim.fx._flash(muzzle)
 	sim.fx._tracer(muzzle, man.eye())
-	for e in sim.enemies_of(side):
-		if e.global_position.distance_to(man.global_position) < 5.0:
+	for e in sim.enemies_near(side, man.global_position, 5.0):
+		if true:
 			if randf() < 0.08 * (0.35 if e.in_cover else 1.0):
 				e.hit(0.0, to.normalized() * 30.0)
 			else:
@@ -235,8 +255,6 @@ func _direct(dt: float) -> void:
 	if _turret:
 		_turret.rotation.y = rotate_toward(_turret.rotation.y, atan2(to.x, to.z) - rotation.y, dt * 1.2)
 		_lay_gun(aim_point, dt * 0.6)
-	else:
-		_lay_hull(aim_point, dt * 0.4)
 	if fire_request and _cool <= 0.0:
 		fire_request = false
 		_cool = 4.0
@@ -273,3 +291,11 @@ func damage(d: float) -> void:
 		sim.cover.add(at + Vector3(sin(rotation.y), 0, cos(rotation.y)) * (k - 2) * 1.6, 1.7, 1.0)
 	sim.blast(at, 10.0, 90.0)
 	sim.log_event("%s destruído (%s)" % [label, "EUA" if side == 0 else "Rússia"])
+
+
+func _lay_hull(target: Vector3, step: float) -> void:
+	if _turret or not _model:
+		return
+	var d := target - (global_position + Vector3(0, 2.0, 0))
+	var want := clampf(atan2(d.y, maxf(Vector2(d.x, d.z).length(), 1.0)), deg_to_rad(-10.0), deg_to_rad(12.0))
+	_hull_pitch = rotate_toward(_hull_pitch, want, step)

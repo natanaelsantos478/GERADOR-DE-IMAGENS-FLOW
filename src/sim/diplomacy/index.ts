@@ -9,6 +9,7 @@ export { diplomacySystem } from './system';
 export { diplomacyPt } from './i18n.pt';
 export { EVENTS } from './events';
 export { evaluate } from './actions';
+export { GM_COOLDOWN_DAYS, GM_FIELDS, sanitizeProposal, type GmProposal, type GmTone } from './gm';
 export type { ActionId } from './actions';
 export type { Cause, Conference, DiplomacyState, PeaceOption, Proposal, Vote, WarState, WorldEventView } from './types';
 
@@ -36,6 +37,7 @@ export const dipCommands = {
   proposeSanction: (c: CountryId, target: CountryId) => t('dip.proposeSanction', c, { target }),
   vote: (c: CountryId, yes: boolean) => t('dip.vote', c, { yes }),
   eventChoose: (c: CountryId, event: number, choice: string) => t('dip.eventChoose', c, { event, choice }),
+  gmEvent: (c: CountryId, target: CountryId, proposal: unknown, other?: CountryId) => t('dip.gmEvent', c, { target, proposal, ...(other ? { other } : {}) }),
 };
 
 // ---- UI selectors

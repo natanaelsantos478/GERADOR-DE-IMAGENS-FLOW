@@ -32,6 +32,7 @@ func _ready() -> void:
 	if not _debug_flags.has("fsr"):
 		# FSR 2: renders at 77% and rebuilds the full picture (its own anti-aliasing, so no MSAA)
 		get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+		get_viewport().use_taa = false
 		get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
 		get_viewport().scaling_3d_scale = 0.77
 	pack = BattlePack.open(dir)
@@ -58,7 +59,12 @@ func _ready() -> void:
 
 	await _step(ls, "Construindo o terreno", 0.25)
 	var tb := TerrainBuilder.new()
+	rig = CameraRig.new()
+	rig.limit = pack.size_m * 0.5
+	add_child(rig)
 	terrain = tb.create(self)
+	rig.terrain = terrain
+	terrain.set_camera(rig.cam)
 	var world := pack.load_world()
 	tb.import_pack(pack, {} if _debug_flags.has("city") or _debug_flags.has("grade") else world)
 	await _step(ls, "Materiais do solo", 0.55)
@@ -70,11 +76,6 @@ func _ready() -> void:
 		water.free()
 	times.terrain = Time.get_ticks_msec() - t0
 
-	rig = CameraRig.new()
-	rig.terrain = terrain
-	rig.limit = pack.size_m * 0.5
-	add_child(rig)
-	terrain.set_camera(rig.cam)
 	_start = _find_start()
 	rig.place(_start, 35.0, 28.0)
 
@@ -147,8 +148,26 @@ func _ready() -> void:
 	add_child(combat)
 	combat.buildings = _buildings
 	combat.armour = _armour()
+	combat.native_campaign = pack.meta.has("battle")
+	combat.airdrop = bool(pack.meta.get("battle", {}).get("airdrop", false))
+	combat.air_rate = float(_args().get("air", "1"))
+	# intelligence of each side, 0 .. 1 (--intel "0.3,0.8", else battle.json sides[i].intel, else 0.3)
+	var bsides: Array = pack.meta.get("battle", {}).get("sides", [])
+	for i in 2:
+		if i < bsides.size() and bsides[i].get("intel") != null:
+			combat.intel_level[i] = float(bsides[i].intel)
+	var ia: String = _args().get("intel", "")
+	if ia != "":
+		var parts := ia.split(",")
+		for i in mini(2, parts.size()):
+			combat.intel_level[i] = clampf(float(parts[i]), 0.0, 1.0)
 	var sides := _sides_from_args()
-	if sides.is_empty():
+	# two armies at given places: deployment by the player first (not in the screenshot runs, nor with --deploy 0)
+	var deploy: bool = not sides.is_empty() and _shots_dir == "" and _args().get("deploy", "1") != "0"
+	if deploy:
+		combat.setup(terrain, rig, sides[0], sides[1], world, trees, 2, true)
+		rig.place(sides[0], rad_to_deg(atan2(-(sides[1] - sides[0]).x, -(sides[1] - sides[0]).z)), 900.0, 0.0)
+	elif sides.is_empty():
 		var site := _battle_site(world, trees)
 		combat.setup(terrain, rig, site[0], site[0] + site[1] * 220.0, world, trees)
 	else:
@@ -156,13 +175,80 @@ func _ready() -> void:
 		combat.setup(terrain, rig, sides[0], sides[1], world, trees, int(_args().get("forces", "4")))
 		rig.place(sides[0], rad_to_deg(atan2(-(sides[1] - sides[0]).x, -(sides[1] - sides[0]).z)), 120.0, 0.0)
 
+	var airport := AirportField.new()
+	add_child(airport)
+	airport.build(world, terrain)
+	combat.airfield = airport.take_off(combat.homes[0], combat.homes[1] - combat.homes[0])
+
 	await _step(ls, "Preparando gráficos", 0.95)
 	for i in 30:
 		await get_tree().process_frame
 	times.total = Time.get_ticks_msec() - t0
 	print("LOAD ms ", times)
 	ls.queue_free()
+	if deploy:
+		var dp := Deployment.new()
+		add_child(dp)
+		dp.begin(combat, Deployment.build_pool(pack.meta, _args(), combat.armour))
+		var test_shot: String = _args().get("deploy_test", "")
+		if test_shot != "":
+			# test (--deploy_test dir): the deployment screen with one group placed by hand, then all placed, then the fight
+			DirAccess.make_dir_recursive_absolute(test_shot)
+			# a click on the infantry in the list, then the group dragged 150 m forward and a tank group beside it
+			dp._list.select(0)
+			dp._add_group(0)
+			var g0: Dictionary = dp.groups[0]
+			dp._move(g0, g0.at + combat.front * 150.0, g0.face, "wedge")
+			dp._add_group(2)
+			rig.place(g0.at, rad_to_deg(atan2(-combat.front.x, -combat.front.z)), 220.0, 0.0)
+			for i in 90:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(test_shot + "/40_mobilizacao.png")
+			dp._auto_place(0)
+			dp._refresh()
+			for i in 30:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(test_shot + "/41_mobilizado.png")
+			dp.call_deferred("_finish")
+		await dp.done
+		dp.queue_free()
+		combat.finish_deploy()
+	var campaign_session := BattleSession.new()
+	add_child(campaign_session)
+	campaign_session.setup(combat, pack.meta, _args())
 	combat.start()
+	if deploy and not combat.commander.units().is_empty():
+		combat.commander.sel = [combat.commander.units()[0]]
+		combat.commander.focus_selection()
+	if deploy and _args().get("deploy_test", "") != "":
+		var d: String = _args().get("deploy_test", "")
+		if _args().has("fly"):
+			await _fly_test(d)
+			get_tree().quit()
+			return
+		# the player's helicopters and a fighter strike sent at the enemy line, then pictures of them
+		var enemy_c: Vector3 = combat.homes[1]
+		for h in combat.helis:
+			if h.side == 0:
+				h.order_to(enemy_c + Vector3(randf_range(-300, 300), 0, randf_range(-300, 300)))
+		for w in combat.wings:
+			if w.side == 0:
+				w.strike(enemy_c)
+		# the jump: the first platoon coming down
+		await get_tree().create_timer(5.0).timeout
+		rig.place(combat.squads[0].home, rad_to_deg(atan2(-combat.front.x, -combat.front.z)), 160.0, -0.3)
+		for i in 40:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(d + "/43_paraquedas.png")
+		for k in 3:
+			await get_tree().create_timer(12.0).timeout
+			var h0: Aircraft = combat.helis[0]
+			rig.place(h0.global_position - Vector3(0, 30, 0), rad_to_deg(h0.rotation.y) + 180.0, 90.0, 0.0)
+			for i in 20:
+				await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(d + "/42_aereo_%d.png" % k)
+		print("DEPLOY TEST done helis ", combat.helis.map(func(h): return h.status()), " wings ", combat.wings.map(func(w): return w.status()))
+		get_tree().quit()
 	if _shots_dir != "":
 		_take_shots()
 
@@ -244,6 +330,14 @@ func _step(ls: LoadingScreen, text: String, p: float) -> void:
 func _armour() -> Array:
 	var out := [[], []]
 	var arg: String = _args().get("tanks", "")
+	# --armour N: N tanks a side, the side's real models in turn (big war tests)
+	var count := int(_args().get("armour", "0"))
+	if count > 0:
+		var kinds := [["mbt_leopard2", "mbt_m1abrams", "mbt_challenger2", "mbt_leclerc"], ["mbt_t72", "mbt_t90"]]
+		for i in 2:
+			for k in count:
+				out[i].append(kinds[i][k % kinds[i].size()])
+		return out
 	if arg != "":
 		var halves := arg.split(";")
 		for i in mini(2, halves.size()):
@@ -356,7 +450,7 @@ func _take_shots() -> void:
 	views = [] if (only_rag or only_ai or only_film) else (combat_views if only_combat else combat_views + views)
 	if _args().get("views", "") == "buildings":
 		views = mod_views
-	# the satellite roof pictures (views=roofs): low blocks seen from high above and from closer
+	# the satellite roof pictures and the facade materials (views=roofs): low blocks from above, closer, from the street
 	if _args().get("views", "") == "roofs":
 		views = []
 		var low := []
@@ -370,6 +464,19 @@ func _take_shots() -> void:
 			q.y = terrain.data.get_height(q)
 			views.append(["30_telhados_cima_%d" % i, q, 30.0 + i * 70.0, 160.0, 0.35])
 			views.append(["31_telhados_perto_%d" % i, q, 30.0 + i * 70.0, 60.0, 0.2])
+			views.append(["32_fachadas_%d" % i, q, 30.0 + i * 70.0, 28.0, 0.04])
+	# towers (views=towers): the tallest blocks of the map, from mid height, for the glass office fronts
+	if _args().get("views", "") == "towers":
+		views = []
+		var tall := []
+		for b in pack.load_world().get("buildings", []):
+			if b.get("height") != null and float(b.height) > 50.0 and float(b.height) < 160.0 and b["p"].size() >= 4:
+				tall.append(b["p"][0])
+		for i in mini(8, tall.size()):
+			var p0: Array = tall[(i * tall.size()) / 8 + tall.size() / 16]
+			var q := Vector3(p0[0], 0.0, p0[1])
+			q.y = terrain.data.get_height(q) + 25.0
+			views.append(["33_torres_%d" % i, q, 20.0 + i * 45.0, 140.0, 0.0])
 	# the ground (views=ground): a tank parked on a graded street, from low and close, from the side and from above
 	if _args().get("views", "") == "ground":
 		views = []
@@ -749,6 +856,23 @@ func _discard_map() -> void:
 
 ## --sides "lat,lon;lat,lon": the two armies' places in local metres (on the ground), or [] when not given.
 func _sides_from_args() -> Array:
+	var battle: Dictionary = pack.meta.get("battle", {})
+	var supplied: Array = battle.get("sides", [])
+	if supplied.size() == 2:
+		var lat0: float = pack.meta.lat
+		var lon0: float = pack.meta.lon
+		var metres_lon := 111412.84 * cos(deg_to_rad(lat0))
+		var result := []
+		for side in supplied:
+			var ll: Array = side.get("position", [lon0, lat0])
+			result.append(Vector3((float(ll[0]) - lon0) * metres_lon, 0, (lat0 - float(ll[1])) * 111132.954))
+		var direction: Vector3 = result[1] - result[0]
+		if direction.length() < 100.0: direction = Vector3(1, 0, 0)
+		else: direction = direction.normalized()
+		for i in 2:
+			result[i] = direction * (-1500.0 if i == 0 else 1500.0)
+			result[i].y = terrain.data.get_height(result[i])
+		return result
 	var a: String = _args().get("sides", "")
 	if a == "":
 		return []
@@ -815,3 +939,187 @@ static func _mesh_tris(m: Mesh) -> int:
 		var idx = a[Mesh.ARRAY_INDEX]
 		t += (idx.size() if idx != null and idx.size() > 0 else (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
 	return t
+
+
+## Test (--deploy_test dir --fly 1): the player flies a jet of his flight (turns, cockpit, bomb) and a helicopter.
+func _fly_test(d: String) -> void:
+	var cmd: Commander = combat.commander
+	var shot := func(n: String):
+		for i in 3:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(d + "/" + n + ".png")
+	var near := func(a: Aircraft, off: Vector3, n: String):
+		cmd.set_process(false)
+		for i in 3:
+			rig.cam.global_position = a.global_position + a.global_basis * off
+			rig.cam.look_at(a.global_position, Vector3.UP)
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(d + "/" + n + ".png")
+		cmd.set_process(true)
+	await get_tree().create_timer(2.0).timeout
+	# every jet model side by side, nose towards the camera's right, then a close look at the bohmerang ones
+	cmd.set_process(false)
+	var keys: Array = Aircraft.JETS[0] + Aircraft.JETS[1]
+	var row := []
+	var base: Vector3 = combat.homes[0] + Vector3(0, 400, 0)
+	for i in keys.size():
+		var a := Aircraft.new()
+		a.pick_key = keys[i]
+		combat.add_child(a)
+		a.setup(0, combat, true, base, Vector3.BACK)
+		a.set_physics_process(false)
+		a.global_position = base + Vector3((i % 7) * 32.0, -(i / 7) * 16.0, 0)
+		a.global_basis = Basis(Vector3.UP, PI / 2)       # nose +x
+		row.append(a)
+	var view := func(at: Vector3, look: Vector3, n: String):
+		rig.set_process(false)
+		for i in 4:
+			rig.cam.global_position = at
+			rig.cam.look_at(look, Vector3.UP)
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(d + "/" + n + ".png")
+	await view.call(base + Vector3(96, 10, 170), base + Vector3(96, -24, 0), "52_jatos_todos")
+	for a in row:
+		await view.call(a.global_position + Vector3(5, 5, 20), a.global_position, "53_jato_%s" % a.model_key)
+	rig.set_process(true)
+	print("FLY models ", row.map(func(a): return "%s %.1fx%.1f eye %s surf %d" % [a.model_key, a.size.x, a.size.y, a.eye, a._surf.size()]))
+	for a in row:
+		a.queue_free()
+	cmd.set_process(true)
+	var w: AirWing = combat.wings.filter(func(x): return x.side == 0)[0]
+	cmd.sel = [w]
+	if not combat.airfield.is_empty():
+		await _takeoff_test(d, w)
+		return
+	cmd._take_control()
+	var j: Aircraft = cmd._air
+	await get_tree().create_timer(2.0).timeout
+	await shot.call("44_caca_reto")
+	cmd._yaw += 1.2                                        # the mouse swings right and up: the jet banks and pulls
+	cmd._apitch = 0.25
+	await get_tree().create_timer(0.6).timeout
+	await shot.call("45_caca_curva")
+	await near.call(j, Vector3(-13, 7, -5), "46_superficies")
+	print("FLY jet speed %.0f alt %.0f ctl %s surf %d" % [j.speed, j.global_position.y - j._ground(j.global_position), j._ctl, j._surf.size()])
+	await get_tree().create_timer(3.0).timeout
+	cmd._cockpit = true
+	await get_tree().create_timer(0.5).timeout
+	await shot.call("47_caca_cabine")
+	cmd._cockpit = false
+	cmd._yaw = atan2(combat.front.x, combat.front.z)
+	cmd._apitch = -0.35
+	await get_tree().create_timer(4.0).timeout
+	j.drop_bomb()
+	await shot.call("48_caca_mira_bomba")
+	j.gun_held = true
+	var fired: bool = j.fire_missile()
+	await get_tree().create_timer(0.5).timeout
+	await shot.call("54_canhao_missil")
+	print("FLY missile fired %s lock %s rounds %d" % [fired, j.lock, j.rounds])
+	j.gun_held = false
+	print("FLY jet bombs %d speed %.0f alt %.0f" % [j.bombs, j.speed, j.global_position.y - j._ground(j.global_position)])
+	await get_tree().create_timer(6.0).timeout
+	cmd._release_control()
+	var h: Aircraft = combat.helis.filter(func(x): return x.side == 0)[0]
+	cmd.sel = [h]
+	cmd._take_control()
+	var press := func(k: Key, on: bool):
+		var e := InputEventKey.new()
+		e.keycode = k
+		e.physical_keycode = k
+		e.pressed = on
+		Input.parse_input_event(e)
+	press.call(KEY_SPACE, true)
+	await get_tree().create_timer(2.5).timeout
+	press.call(KEY_SPACE, false)
+	press.call(KEY_W, true)
+	await get_tree().create_timer(4.0).timeout
+	await shot.call("49_heli_voando")
+	await near.call(h, Vector3(8, 3, 12), "50_heli_rotor")
+	press.call(KEY_W, false)
+	cmd._cockpit = true
+	cmd._apitch = -0.2
+	await get_tree().create_timer(1.0).timeout
+	h.fire_rocket(cmd._aim_point())
+	await shot.call("51_heli_cabine")
+	print("FLY heli speed %.0f alt %.0f shots %d status %s" % [h.speed, h.global_position.y - h._ground(h.global_position), h._shots, h.status()])
+	cmd._release_control()
+	await get_tree().create_timer(2.0).timeout
+	print("FLY after release heli ", h.status(), " wing ", w.status())
+
+
+## Test on a map with a runway: line up, roll, lift off, gear up; pictures of the apron and the runway; then a
+## helicopter is shot down to see the hit warning and the death camera, and a bomb to see its crater.
+func _takeoff_test(d: String, w: AirWing) -> void:
+	var cmd: Commander = combat.commander
+	var f: Dictionary = combat.airfield
+	var save := func(n: String):
+		for i in 3:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(d + "/" + n + ".png")
+	var view := func(at: Vector3, look: Vector3, n: String):
+		cmd.set_process(false)
+		rig.set_process(false)
+		for i in 5:
+			rig.cam.global_position = at
+			rig.cam.look_at(look, Vector3.UP)
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(d + "/" + n + ".png")
+		cmd.set_process(true)
+		rig.set_process(true)
+	print("TAKEOFF pista ", f.ref, " ", f.length, " m em ", f.start)
+	var side_v: Vector3 = (f.dir as Vector3).cross(Vector3.UP)
+	await view.call(f.start - f.dir * 220.0 + Vector3(0, 90, 0), f.start + f.dir * 150.0, "60_cabeceira")
+	await view.call(f.start + f.dir * f.length * 0.45 + Vector3(0, 700, 0) + side_v * 500.0, f.start + f.dir * f.length * 0.45, "61_aeroporto_alto")
+	var ap: Array = get_children().filter(func(n): return n is AirportField)
+	for n in ap[0].get_children():
+		if n is Node3D and not (n is MultiMeshInstance3D) and not (n is Label3D):
+			await view.call(n.global_position + Vector3(60, 28, 60), n.global_position, "62_patio")
+			break
+	cmd._take_control()
+	var j: Aircraft = cmd._air
+	await get_tree().create_timer(1.0).timeout
+	await save.call("63_na_pista")
+	await view.call(j.global_position + j.global_basis * Vector3(18, 3, 4), j.global_position + Vector3(0, 2, 0), "64_trem_baixado")
+	var press := func(k: Key, on: bool):
+		var e := InputEventKey.new()
+		e.keycode = k
+		e.physical_keycode = k
+		e.pressed = on
+		Input.parse_input_event(e)
+	press.call(KEY_SHIFT, true)
+	await get_tree().create_timer(4.0).timeout
+	await save.call("65_rolando")
+	print("TAKEOFF rolando %.0f m/s rolling %s" % [j.speed, j.rolling])
+	await get_tree().create_timer(2.0).timeout
+	cmd._apitch = 0.25
+	await get_tree().create_timer(1.2).timeout
+	await save.call("66_decolou")
+	await get_tree().create_timer(5.0).timeout
+	press.call(KEY_SHIFT, false)
+	await save.call("67_trem_recolhido")
+	print("TAKEOFF alt %.0f gear %s rolling %s hp %.0f" % [j.global_position.y - j._ground(j.global_position), j.gear_down, j.rolling, j.hp])
+	cmd._release_control()
+	# helicopter hit from the ground, then shot down
+	var h: Aircraft = combat.helis.filter(func(x): return x.side == 0)[0]
+	cmd.sel = [h]
+	cmd._take_control()
+	press.call(KEY_SPACE, true)
+	await get_tree().create_timer(3.0).timeout
+	press.call(KEY_SPACE, false)
+	combat._ground_fire(h.global_position + Vector3(90, -h.global_position.y + h._ground(h.global_position) + 2.0, 40), h)
+	await get_tree().create_timer(0.25).timeout
+	await save.call("68_atingido")
+	h.damage(1000.0, h.global_position + Vector3(80, -30, 0))
+	await get_tree().create_timer(1.2).timeout
+	await save.call("69_abatido")
+	await get_tree().create_timer(2.0).timeout
+	await save.call("70_caindo")
+	# a bomb crater
+	var p: Vector3 = f.start + f.dir * 200.0 + side_v * 140.0
+	p.y = terrain.data.get_height(p)
+	var before := p.y
+	combat.bomb(p)
+	await get_tree().create_timer(14.0).timeout
+	print("CRATERA funda %.2f m" % [before - terrain.data.get_height(p)])
+	await view.call(p + Vector3(22, 20, 22), p, "71_cratera")

@@ -23,6 +23,10 @@ func build(parent: Node3D, pack: BattlePack) -> void:
 	parent.add_child(sun)
 	var d := sun_direction(pack.latitude(), pack.day_of_year(), pack.hour())
 	sun.look_at_from_position(Vector3.ZERO, -d, Vector3.UP if absf(d.y) < 0.99 else Vector3.FORWARD)
+	var night := d.y < -0.04
+	if night:
+		sun.look_at_from_position(Vector3.ZERO, d, Vector3.UP)
+		sun.light_energy = 0.22
 	sun.light_color = Color(1.0, 0.96, 0.9).lerp(Color(1.0, 0.72, 0.5), clampf(1.0 - d.y / 0.35, 0.0, 1.0))
 
 	var sky_mat := PhysicalSkyMaterial.new()
@@ -34,7 +38,7 @@ func build(parent: Node3D, pack: BattlePack) -> void:
 	sky_mat.energy_multiplier = 1.0
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
-	sky.radiance_size = Sky.RADIANCE_SIZE_256
+	sky.radiance_size = Sky.RADIANCE_SIZE_512
 
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -42,10 +46,20 @@ func build(parent: Node3D, pack: BattlePack) -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 1.0
 	env.ambient_light_energy = 0.9
+	if night:
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.24, 0.32, 0.46)
+		env.ambient_light_energy = 0.65
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.15
 	env.tonemap_white = 6.0
+	# screen-space reflections: wet roads, water, canopies and the aircraft's paint pick up what is around them
+	env.ssr_enabled = true
+	env.ssr_max_steps = 48
+	env.ssr_fade_in = 0.2
+	env.ssr_fade_out = 2.0
+	env.ssr_depth_tolerance = 0.3
 	env.ssao_enabled = true
 	env.ssao_radius = 1.5
 	env.ssao_intensity = 1.6

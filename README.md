@@ -6,6 +6,18 @@ também. Você governa um país (economia, orçamento, energia, pesquisa, diplom
 pode **entrar numa batalha em modo tático**, comandando esquadrões sobre o terreno de verdade. Tudo roda estático no
 navegador, sem backend. O plano mestre (contrato entre os módulos) está em [`docs/PLANO.md`](docs/PLANO.md).
 
+## Aplicativo Windows — revisão 001 (0.2.0)
+
+O iniciador abre a campanha; **DETALHADO** prepara o local real no cache, abre a implantação e o combate no Godot e devolve as perdas à campanha. A simulação detalhada nativa é a autoridade do combate; a campanha fica pausada e não executa outra resolução em paralelo. Fechar a janela antes de concluir preserva a campanha sem inventar um vencedor. A versão web continua com o combate TypeScript existente.
+
+A barra de unidades tem rolagem, busca, filtros, seleção por caixa/Ctrl, foco por F e ordens de mover, atacar/apoiar, manter e retirar. Caças podem entrar em voo sem aeroporto; decolagem em pista é opcional. Reconhecimento e radar alimentam contatos, drones de observação e ataque têm funções separadas, artilharia consome munição, e explosões fortes deformam o terreno.
+
+`Meridiano.exe --test` abre **um exercício** Brasil × Argentina na região de Goiânia, com 18 categorias de forças por lado, no jogo estratégico e com a batalha selecionada. Não abre automaticamente a detalhada. É um cenário de exercício, não uma guerra factual. A partida é salva no slot fixo `exercicio-armas-combinadas`.
+
+Reprodução do instalador: Node 24.14.1, Python 3.14 com numpy/Pillow/certifi/truststore/overturemaps, Godot 4.7.2 e o compilador .NET Framework do Windows já disponíveis. Execute `python desktop/build_release.py --output <caminho-do-instalador.exe>`. O script usa `%TEMP%/MeridianoBuild`, inclui os runtimes e licenças necessários e exporta recursos PCK; o destino de instalação é `%LOCALAPPDATA%/Programs/Meridiano`. Partidas continuam no navegador; mapas e sessões ficam no diretório de dados do Godot, fora da instalação. A geração exige internet e usa fontes reais, com OpenFreeMap/OSM como alternativa quando Overpass falha; não exige API paga.
+
+Verificação da integração: `npm run typecheck`, `npx vitest run src/app/nativeBattle.test.ts` e `godot --path godot --script res://scripts/tests/native_validation.gd -- --battle <pacote-real> --keep --validation-output <pasta-temporaria>`; o último confere tropas, controles, aeronaves, disparos, radar, drones, artilharia, crateras e resultado.
+
 ## Como rodar
 
 Requer Node 22.

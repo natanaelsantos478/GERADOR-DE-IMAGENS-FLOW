@@ -5,7 +5,7 @@ const NAMES: Record<string, string> = {
   infantry: 'Infantaria', mech_infantry: 'Infantaria mecanizada', armor: 'Blindados', recon: 'Reconhecimento', artillery: 'Artilharia',
   mlrs: 'Lançadores de foguetes', air_defense: 'Defesa antiaérea', engineer: 'Engenharia', logistics: 'Logística', special_forces: 'Forças especiais',
   attack_heli: 'Helicópteros de ataque', transport_heli: 'Helicópteros de transporte', fighter: 'Caças', bomber: 'Bombardeiros',
-  air_transport: 'Transporte aéreo', drone: 'Drones', destroyer: 'Destróier', frigate: 'Fragata', submarine: 'Submarino',
+  air_transport: 'Transporte aéreo', drone: 'Drones de reconhecimento', kamikaze_drone: 'Drones de ataque descartáveis', radar: 'Radar móvel', destroyer: 'Destróier', frigate: 'Fragata', submarine: 'Submarino',
   carrier: 'Porta-aviões', landing_ship: 'Navio de desembarque', cruise_missile: 'Míssil de cruzeiro', ballistic_missile: 'Míssil balístico', nuke: 'Ogiva nuclear',
 };
 
