@@ -27,6 +27,14 @@ static class Embed {
  [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int hh,uint flags);
  [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h,out Rect r);
  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+ [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string cls,string title);
+ [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
+ // camera and command keys: W A S D Q E R F Z X, arrows, Shift, Ctrl, Alt, Page Up/Down, space
+ static readonly int[] Keys={0x57,0x41,0x53,0x44,0x51,0x45,0x52,0x46,0x5A,0x58,0x25,0x26,0x27,0x28,0x10,0x11,0x12,0x21,0x22,0x20};
+ /// A child window never hears that the app lost focus, so a key held while switching apps stays pressed in the
+ /// battle (the camera walks by itself): release them when the Meridiano window stops being the active one.
+ static void ReleaseKeys(IntPtr battle) { foreach(int k in Keys)PostMessage(battle,0x101,new IntPtr(k),new IntPtr(0xC0000001)); }
  struct Rect { public int L,T,R,B; }
  static IntPtr Find(Func<IntPtr,string,string,bool> match) {
   IntPtr found=IntPtr.Zero;
@@ -41,22 +49,26 @@ static class Embed {
  public static void Run(int pid) {
   SetProcessDPIAware();
   Process game;try{game=Process.GetProcessById(pid);}catch{return;}
-  IntPtr battle=IntPtr.Zero,host=IntPtr.Zero;
-  // The battle loads its pack before showing a window.
+  IntPtr battle=IntPtr.Zero,host=Find((h,c,t)=>c=="Chrome_WidgetWin_1"&&t.StartsWith("MERIDIANO"));
+  // The battle loads its pack before showing a window (or it is already inside the campaign window).
   for(int i=0;i<1200&&battle==IntPtr.Zero;i++) {
    if(game.HasExited)return;
    battle=Find((h,c,t)=>{uint p;GetWindowThreadProcessId(h,out p);return p==pid&&c=="Engine";});
+   if(battle==IntPtr.Zero&&host!=IntPtr.Zero){IntPtr inner=FindWindowEx(host,IntPtr.Zero,"Engine",null);uint p=0;if(inner!=IntPtr.Zero)GetWindowThreadProcessId(inner,out p);if(p==pid)battle=inner;}
    if(battle==IntPtr.Zero)Thread.Sleep(100);
   }
-  host=Find((h,c,t)=>c=="Chrome_WidgetWin_1"&&t.StartsWith("MERIDIANO"));
+  if(host==IntPtr.Zero)host=Find((h,c,t)=>c=="Chrome_WidgetWin_1"&&t.StartsWith("MERIDIANO"));
   if(battle==IntPtr.Zero||host==IntPtr.Zero)return;
   const long CHILD=0x40000000,POPUP=0x80000000L,CAPTION=0xC00000,FRAME=0x40000,SYSMENU=0x80000,MIN=0x20000,MAX=0x10000,MAXIMIZED=0x1000000,MINIMIZED=0x20000000,CLIP=0x04000000;
   long style=GetLong(battle,-16).ToInt64();
   style=(style&~(POPUP|CAPTION|FRAME|SYSMENU|MIN|MAX|MAXIMIZED|MINIMIZED))|CHILD|CLIP;
   SetLong(battle,-16,new IntPtr(style));
   SetParent(battle,host);
-  int w=-1,hh=-1;
+  int w=-1,hh=-1;bool active=true;
   while(!game.HasExited&&IsWindow(battle)&&IsWindow(host)) {
+   bool now=GetForegroundWindow()==host;
+   if(active&&!now)ReleaseKeys(battle);
+   active=now;
    Rect r;GetClientRect(host,out r);
    int nw=r.R-r.L,nh=r.B-r.T;
    if(nw>0&&nh>0&&(nw!=w||nh!=hh)) {
