@@ -29,12 +29,9 @@ static class Embed {
  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string cls,string title);
- [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h,uint m,IntPtr w,IntPtr l);
- // camera and command keys: W A S D Q E R F Z X, arrows, Shift, Ctrl, Alt, Page Up/Down, space
- static readonly int[] Keys={0x57,0x41,0x53,0x44,0x51,0x45,0x52,0x46,0x5A,0x58,0x25,0x26,0x27,0x28,0x10,0x11,0x12,0x21,0x22,0x20};
- /// A child window never hears that the app lost focus, so a key held while switching apps stays pressed in the
- /// battle (the camera walks by itself): release them when the Meridiano window stops being the active one.
- static void ReleaseKeys(IntPtr battle) { foreach(int k in Keys)PostMessage(battle,0x101,new IntPtr(k),new IntPtr(0xC0000001)); }
+ [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h,ref Pt p);
+ [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h,int cmd);
+ struct Pt { public int X,Y; }
  struct Rect { public int L,T,R,B; }
  static IntPtr Find(Func<IntPtr,string,string,bool> match) {
   IntPtr found=IntPtr.Zero;
@@ -59,25 +56,29 @@ static class Embed {
   }
   if(host==IntPtr.Zero)host=Find((h,c,t)=>c=="Chrome_WidgetWin_1"&&t.StartsWith("MERIDIANO"));
   if(battle==IntPtr.Zero||host==IntPtr.Zero)return;
-  const long CHILD=0x40000000,POPUP=0x80000000L,CAPTION=0xC00000,FRAME=0x40000,SYSMENU=0x80000,MIN=0x20000,MAX=0x10000,MAXIMIZED=0x1000000,MINIMIZED=0x20000000,CLIP=0x04000000;
+  // The battle is an owned window laid over the campaign window's client area rather than a child window: a child
+  // never gets real focus, so clicks were sometimes lost, the wheel went to the browser and keys stuck. An owned
+  // window stays above its owner, minimises and closes with it and has no taskbar button of its own.
+  const long POPUP=0x80000000L,CAPTION=0xC00000,FRAME=0x40000,SYSMENU=0x80000,MIN=0x20000,MAX=0x10000,MAXIMIZED=0x1000000,MINIMIZED=0x20000000,CHILD=0x40000000;
   long style=GetLong(battle,-16).ToInt64();
-  style=(style&~(POPUP|CAPTION|FRAME|SYSMENU|MIN|MAX|MAXIMIZED|MINIMIZED))|CHILD|CLIP;
+  style=(style&~(CHILD|CAPTION|FRAME|SYSMENU|MIN|MAX|MAXIMIZED|MINIMIZED))|POPUP;
+  ShowWindow(battle,0);
+  SetParent(battle,IntPtr.Zero); // in case an older helper had made it a child
   SetLong(battle,-16,new IntPtr(style));
-  SetParent(battle,host);
-  int w=-1,hh=-1;bool active=true;
+  SetLong(battle,-20,new IntPtr(GetLong(battle,-20).ToInt64()&~0x40000L)); // no WS_EX_APPWINDOW: no taskbar button
+  SetLong(battle,-8,host); // owner
+  int x=int.MinValue,y=0,w=-1,hh=-1;
   while(!game.HasExited&&IsWindow(battle)&&IsWindow(host)) {
-   bool now=GetForegroundWindow()==host;
-   if(active&&!now)ReleaseKeys(battle);
-   active=now;
-   Rect r;GetClientRect(host,out r);
+   Rect r;GetClientRect(host,out r);var o=new Pt();ClientToScreen(host,ref o);
    int nw=r.R-r.L,nh=r.B-r.T;
-   if(nw>0&&nh>0&&(nw!=w||nh!=hh)) {
-    // 0x20 frame changed, 0x40 show; then 0x10 no activate on later resizes
-    SetWindowPos(battle,IntPtr.Zero,0,0,nw,nh,w<0?0x60u:0x10u);
-    if(w<0)SetForegroundWindow(host);
-    w=nw;hh=nh;
+   if(nw>0&&nh>0&&(nw!=w||nh!=hh||o.X!=x||o.Y!=y)) {
+    // 0x20 frame changed, 0x40 show, 0x04 keep z-order (owned windows stay above the owner anyway)
+    bool first=w<0;
+    SetWindowPos(battle,IntPtr.Zero,o.X,o.Y,nw,nh,first?0x60u:0x14u);
+    if(first)SetForegroundWindow(battle);
+    x=o.X;y=o.Y;w=nw;hh=nh;
    }
-   Thread.Sleep(100);
+   Thread.Sleep(50);
   }
   // Closing the Meridiano window takes the battle window with it: a battle left without a window is ended (the
   // campaign records it as interrupted and keeps the saved game).
