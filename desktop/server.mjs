@@ -80,6 +80,9 @@ async function launch(s) {
   const gameArgs=await exists(mainPack)?['--path',path.join(root,'runtime'),'--main-pack',mainPack]:['--path',path.join(root,'godot'),'res://scenes/battle.tscn'];
   const args=[...gameArgs,'--','--battle',pack,'--keep','--session',s.id,'--result',path.join(s.dir,'result.json')];
   const child=run(godot,args,{cwd:await exists(mainPack)?path.join(root,'runtime'):root}); s.child=child;s.state='running';s.stage='Batalha aberta no Godot'; await persist(s);
+  // installed app: the battle opens inside the campaign window, not as a separate app
+  const host=path.join(root,'Meridiano.exe');
+  if (child.pid && await exists(host)) spawn(host,['--embed',String(child.pid)],{cwd:root,detached:true,stdio:'ignore',windowsHide:true}).unref();
   child.stdout.on('data',()=>{});child.stderr.on('data',b=>{s.runtimeLog=((s.runtimeLog||'')+b.toString()).slice(-12000);});
   child.on('error',e=>{s.state='error';s.error=e.message;void persist(s);});
   child.on('close',async()=>{

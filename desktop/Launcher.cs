@@ -7,9 +7,72 @@ using System.Windows.Forms;
 using System.Web.Script.Serialization;
 using System.Collections.Generic;
 using Microsoft.Win32;
+using System.Text;
+using System.Runtime.InteropServices;
+
+/// The detailed battle runs inside the campaign window: the battle window becomes a child that fills it, follows its
+/// size, and disappears with the battle.
+static class Embed {
+ delegate bool EnumProc(IntPtr h,IntPtr l);
+ [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+ [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc p,IntPtr l);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h,StringBuilder s,int n);
+ [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+ [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+ [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out uint pid);
+ [DllImport("user32.dll")] static extern IntPtr SetParent(IntPtr child,IntPtr parent);
+ [DllImport("user32.dll",EntryPoint="GetWindowLongPtrW")] static extern IntPtr GetLong(IntPtr h,int i);
+ [DllImport("user32.dll",EntryPoint="SetWindowLongPtrW")] static extern IntPtr SetLong(IntPtr h,int i,IntPtr v);
+ [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int hh,uint flags);
+ [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h,out Rect r);
+ [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+ struct Rect { public int L,T,R,B; }
+ static IntPtr Find(Func<IntPtr,string,string,bool> match) {
+  IntPtr found=IntPtr.Zero;
+  EnumWindows((h,l)=>{
+   if(!IsWindowVisible(h))return true;
+   var t=new StringBuilder(256);var c=new StringBuilder(256);GetWindowText(h,t,256);GetClassName(h,c,256);
+   if(match(h,c.ToString(),t.ToString())){found=h;return false;}
+   return true;
+  },IntPtr.Zero);
+  return found;
+ }
+ public static void Run(int pid) {
+  SetProcessDPIAware();
+  Process game;try{game=Process.GetProcessById(pid);}catch{return;}
+  IntPtr battle=IntPtr.Zero,host=IntPtr.Zero;
+  // The battle loads its pack before showing a window.
+  for(int i=0;i<1200&&battle==IntPtr.Zero;i++) {
+   if(game.HasExited)return;
+   battle=Find((h,c,t)=>{uint p;GetWindowThreadProcessId(h,out p);return p==pid&&c=="Engine";});
+   if(battle==IntPtr.Zero)Thread.Sleep(100);
+  }
+  host=Find((h,c,t)=>c=="Chrome_WidgetWin_1"&&t.StartsWith("MERIDIANO"));
+  if(battle==IntPtr.Zero||host==IntPtr.Zero)return;
+  const long CHILD=0x40000000,POPUP=0x80000000L,CAPTION=0xC00000,FRAME=0x40000,SYSMENU=0x80000,MIN=0x20000,MAX=0x10000,MAXIMIZED=0x1000000,MINIMIZED=0x20000000,CLIP=0x04000000;
+  long style=GetLong(battle,-16).ToInt64();
+  style=(style&~(POPUP|CAPTION|FRAME|SYSMENU|MIN|MAX|MAXIMIZED|MINIMIZED))|CHILD|CLIP;
+  SetLong(battle,-16,new IntPtr(style));
+  SetParent(battle,host);
+  int w=-1,hh=-1;
+  while(!game.HasExited&&IsWindow(battle)&&IsWindow(host)) {
+   Rect r;GetClientRect(host,out r);
+   int nw=r.R-r.L,nh=r.B-r.T;
+   if(nw>0&&nh>0&&(nw!=w||nh!=hh)) {
+    // 0x20 frame changed, 0x40 show; then 0x10 no activate on later resizes
+    SetWindowPos(battle,IntPtr.Zero,0,0,nw,nh,w<0?0x60u:0x10u);
+    if(w<0)SetForegroundWindow(host);
+    w=nw;hh=nh;
+   }
+   Thread.Sleep(100);
+  }
+ }
+}
 
 static class Meridiano {
  [STAThread] static void Main(string[] args) {
+  if(args.Length==2 && args[0]=="--embed") {Embed.Run(int.Parse(args[1]));return;}
   Application.EnableVisualStyles();
   if(args.Length==2 && args[0]=="--remove") {Remove(args[1]);return;}
   if(args.Length==4 && args[0]=="--make-manifest") {Updater.MakeManifest(args[1],args[2],int.Parse(args[3]));return;}
