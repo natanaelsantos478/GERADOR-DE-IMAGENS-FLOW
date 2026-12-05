@@ -2,9 +2,10 @@ class_name Deployment
 extends Node
 ## Before the battle: the troops each side has at this place (from the strategy game's battle.json, sides[i].squads
 ## and support.airstrike; for tests from the command line) and the player's deployment of them. The player picks a
-## kind of troops, how many, the formation and the mission and clicks it in the list: the group appears on the field
-## (real men, tanks, aircraft) and is dragged with the mouse inside the own area (Z / X turn the group held or picked,
-## right click takes it back). The enemy deploys by itself. "Iniciar batalha" ends the deployment (signal `done`);
+## kind of troops, how many, the formation and the mission and clicks it in the list: the group (real men, tanks,
+## aircraft) sticks to the mouse and follows it inside the own area until a click on the field sets it down; a click on
+## a placed group picks it up again (Z / X turn it, right click takes it back, Esc lets go). The held group has a
+## blue outline. The enemy deploys by itself. "Iniciar batalha" ends the deployment (signal `done`);
 ## the infantry then comes down by parachute on the places chosen (CombatSim.start).
 
 signal done
@@ -18,12 +19,13 @@ const ZONE_D := 550.0         # half depth, along the front
 var sim: CombatSim
 var pool := [[], []]          # side -> [{name, kind, count, used, models}]
 var groups: Array = []        # placed groups of the player: {e, made, at, face, form, mission}
-var _picked = null           # the group held / last touched (highlighted)
-var _drag := false
+var _picked = null           # the group held / last touched
+var _drag := false            # the picked group follows the mouse
 var _drag_off := Vector3.ZERO
+var _press_at := Vector2.ZERO
+var _lit = null               # the group drawn with the outline (the one held)
 var _cur := -1
 var _face := 0.0              # turn of the group from the front direction (rad)
-var _ghost: MultiMeshInstance3D
 var _zone_mesh: MeshInstance3D
 var _ui: CanvasLayer
 var _list: ItemList
@@ -55,7 +57,7 @@ static func build_pool(meta: Dictionary, args: Dictionary, armour: Array) -> Arr
 				if models.is_empty() and sq.get("modelId", "") != "":
 					models = [sq.modelId]
 				out[i].append({"name": String(sq.get("name", KIND_NAMES.get(kind, kind).capitalize())), "kind": kind,
-					"count": maxi(1, int(sq.get("count", 1))), "used": 0, "models": models, "ref":sq.get("ref", ""), "morale":sq.get("morale", 1.0), "ammo":sq.get("ammo", 1.0), "intelligence":sq.get("intelligence", 0.3)})
+					"count": maxi(1, int(sq.get("count", 1))), "used": 0, "models": models, "ref":sq.get("ref", ""), "morale":sq.get("morale", 1.0), "ammo":sq.get("ammo", 1.0), "intelligence":sq.get("intelligence", 0.3), "airdrop":bool(sq.get("airdrop", false))})
 			var air := int(sides[i].get("support", {}).get("airstrike", 0))
 			if air > 0:
 				out[i].append({"name": "Caças " + flag[i], "kind": "jet", "count": air, "used": 0, "models": []})
@@ -129,22 +131,6 @@ func _build_marks() -> void:
 	m.no_depth_test = true
 	_zone_mesh.material_override = m
 	sim.add_child(_zone_mesh)
-	# the group under the mouse: one box per unit
-	_ghost = MultiMeshInstance3D.new()
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = BoxMesh.new()
-	mm.instance_count = 0
-	_ghost.multimesh = mm
-	var gm := StandardMaterial3D.new()
-	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	gm.vertex_color_use_as_albedo = true
-	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	gm.no_depth_test = true
-	_ghost.material_override = gm
-	_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	sim.add_child(_ghost)
 
 
 # ---------------------------------------------------------------------------------------------- panel
@@ -195,7 +181,7 @@ func _build_ui() -> void:
 	_hint.custom_minimum_size = Vector2(356, 0)
 	_hint.add_theme_font_size_override("font_size", 13)
 	_hint.add_theme_color_override("font_color", Color(0.8, 0.85, 0.9))
-	_hint.text = "Clique numa tropa da lista: ela aparece no campo. Arraste o grupo com o botão esquerdo dentro da área azul · Z / X: girar · botão direito num grupo: retirar · WASD, roda e botão do meio: câmera"
+	_hint.text = "Clique numa tropa da lista: ela fica presa ao mouse. Clique no campo, dentro da área azul, para colocá-la. Clique num grupo colocado para pegá-lo de novo · Z / X: girar · botão direito: retirar · Esc: soltar · WASD, roda e botão do meio: câmera"
 	v.add_child(_hint)
 	var b1 := Button.new()
 	b1.text = "Posicionar o resto automaticamente"
@@ -292,6 +278,10 @@ func _add_group(i: int) -> void:
 	var made := sim.spawn_group(0, e, n, at, face, form, mission)
 	_picked = {"e": e, "made": made, "at": at, "face": face, "form": form, "mission": mission}
 	groups.append(_picked)
+	# it sticks to the mouse until a click on the field sets it down
+	_drag = true
+	_drag_off = Vector3.ZERO
+	_press_at = get_viewport().get_mouse_position()
 	_refresh()
 	_mark()
 
@@ -338,20 +328,25 @@ func _remission() -> void:
 	sim.set_group_mission(_picked.made, _picked.mission)
 
 
-## The group picked: a light box under each of its units.
+## Only the group being chosen (held on the mouse) has the blue outline on its models; set down, it has none.
 func _mark() -> void:
-	var mm := _ghost.multimesh
-	if _picked == null or not groups.has(_picked):
-		mm.instance_count = 0
-		return
-	var size: Vector3 = {"inf": Vector3(32, 1.5, 6), "recon": Vector3(32, 1.5, 6), "mbt": Vector3(6, 1.5, 12), "heli": Vector3(16, 1.5, 16), "jet": Vector3(30, 1.5, 30)}.get(_picked.e.kind, Vector3(8, 1.5, 10))
-	var slots := _slots_for(_picked.e, _count(_picked), _picked.at, _picked.face, _picked.form)
-	mm.instance_count = slots.size()
-	var f: Vector3 = _picked.face
-	var b := Basis(Vector3.UP, atan2(f.x, f.z)).scaled(size)
-	for k in slots.size():
-		mm.set_instance_transform(k, Transform3D(b, slots[k] + Vector3(0, 0.5, 0)))
-		mm.set_instance_color(k, Color(0.3, 0.75, 1.0, 0.45) if not _drag else Color(1.0, 0.85, 0.3, 0.5))
+	var want = _picked if _drag and _picked != null and groups.has(_picked) else null
+	if _lit != null and _lit != want and groups.has(_lit):
+		_paint(_lit, null)
+	_lit = want
+	if want != null:
+		_paint(want, sim.side_outline(0))
+
+
+func _paint(g: Dictionary, mat: Material) -> void:
+	for n in CombatSim.group_nodes(g.made):
+		CombatSim.set_outline(n, mat)
+
+
+## The held group stays where it is now.
+func _drop() -> void:
+	_drag = false
+	_mark()
 
 
 func _unit_pos(u) -> Vector3:
@@ -385,25 +380,38 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e is InputEventKey and e.pressed and (e.keycode == KEY_Z or e.keycode == KEY_X) and _picked != null:
 		var face: Vector3 = Basis(Vector3.UP, deg_to_rad(15.0) * (1.0 if e.keycode == KEY_Z else -1.0)) * _picked.face
 		_move(_picked, _picked.at, face, _picked.form)
+	elif e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE and _drag:
+		_drop()
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
+			if _drag:
+				# held: this click sets it down here
+				_drop()
+				get_viewport().set_input_as_handled()
+				return
 			var hit = sim._ground_under_mouse(get_viewport().get_mouse_position())
 			if hit == null:
 				return
 			var g = _group_at(hit)
 			if g != null:
+				# picked up: it follows the mouse until the next click
 				_picked = g
 				_drag = true
 				_drag_off = (g.at as Vector3) - hit
 				_drag_off.y = 0
+				_press_at = e.position
 				_form.select(FORMS.map(func(f): return f[0]).find(g.form))
 				_mission.select(MISSIONS.map(func(m): return m[0]).find(g.mission))
 				_mark()
-		elif _drag:
-			_drag = false
-			_mark()
+		elif _drag and e.position.distance_to(_press_at) > 8.0:
+			# dragged with the button down: set down where it is let go
+			_drop()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
-		_take_back()
+		if _drag and _picked != null:
+			_drag = false
+			_remove(_picked)
+		else:
+			_take_back()
 
 
 ## Right click: the placed group under the click goes back to the pool.
@@ -414,6 +422,10 @@ func _take_back() -> void:
 	var g = _group_at(hit)
 	if g == null:
 		return
+	_remove(g)
+
+
+func _remove(g: Dictionary) -> void:
 	sim.remove_group(g.e, g.made)
 	groups.erase(g)
 	if _picked == g:
@@ -483,9 +495,11 @@ func _finish() -> void:
 	if groups.is_empty():
 		_hint.text = "Posicione pelo menos um grupo antes de iniciar."
 		return
+	_drag = false
+	_picked = null
+	_mark()
 	_ui.queue_free()
 	_ui = null
-	_ghost.queue_free()
 	_zone_mesh.queue_free()
 	sim.commander.visible_ui(true)
 	sim.commander.set_process_unhandled_input(true)

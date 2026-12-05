@@ -79,6 +79,9 @@ static class Embed {
    }
    Thread.Sleep(100);
   }
+  // Closing the Meridiano window takes the battle window with it: a battle left without a window is ended (the
+  // campaign records it as interrupted and keeps the saved game).
+  if(!game.HasExited&&!IsWindow(battle)) { try{game.Kill();}catch{} }
  }
 }
 

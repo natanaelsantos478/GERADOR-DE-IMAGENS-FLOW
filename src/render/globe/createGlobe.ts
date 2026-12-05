@@ -378,7 +378,13 @@ export function createGlobe(container: HTMLElement, world: WorldStatic, opts: Gl
       territorySig = '';
       busOff.push(g.bus.on('time.day', () => { if (modes.get(current)?.dynamic) scheduleFills(100); }));
       busOff.push(g.bus.on('game.loaded', () => bindGame()));
-      busOff.push(g.bus.on('time.day', (e) => { if (globe.enableLighting) api.setGameHours(e.hours); }));
+      // day and night follow the game clock hour by hour (it used to move only at midnight UTC)
+      let litAt = -1;
+      const lit = setInterval(() => {
+        const h = g.state.time.hours;
+        if (globe.enableLighting && Math.abs(h - litAt) >= 0.1) { litAt = h; api.setGameHours(h); }
+      }, 1000);
+      busOff.push(() => clearInterval(lit));
     }
     paintFills();
   }

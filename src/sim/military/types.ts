@@ -63,6 +63,8 @@ export interface Formation {
   bt: BattleId | null;
   /** Carrier formation (embarked) — position follows it. */
   cr?: FormationId;
+  /** Game hour it came down by parachute (a battle soon after starts with the jump in the detailed battle). */
+  pd?: number;
   /** Rebel formation hostile to this country. */
   reb?: CountryId;
   /** Fatigue 0..1 (absent = rested), equipment readiness 0..1 (absent = 1), commander id. */

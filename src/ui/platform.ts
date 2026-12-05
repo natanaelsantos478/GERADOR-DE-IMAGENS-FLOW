@@ -58,7 +58,8 @@ function onHidden() {
   if (!game || ui().screen !== 'game') return;
   releaseWake();
   if (useSettings.getState().autosave) void saveSlot(AUTOSAVE);
-  if (!game.state.time.paused) {
+  // on the computer the player alone pauses or changes the speed; only a phone pauses when the app goes to background
+  if (isMobileLayout() && !game.state.time.paused) {
     pausedByHide = true;
     dispatch({ type: 'game.pause', country: me() });
   }

@@ -1,6 +1,6 @@
 /**
  * What the war does to the player, said plainly: a war that starts (declared by or on the player, or an ally's),
- * every battle of the player's troops (paused, with the choice of commanding it in the detailed battle or letting it
+ * every battle of the player's troops (the clock is not touched: only the player pauses or changes speed), with the choice of commanding it in the detailed battle or letting it
  * resolve), how each battle ended and which troops were lost, and the declaration of war needed to enter a country.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -49,7 +49,6 @@ export function WarAlerts() {
         if (!mine(e.attackerCountries, e.defenderCountries) || game.state.meta.nativeBattle) return;
         playSound('notify_alert');
         if (!askRef.current) return;
-        setTimeout(() => { if (!game.state.time.paused) dispatch({ type: 'game.pause', country: me() }); }, 0);
         setQueue((q) => (q.includes(e.battle) ? q : [...q, e.battle]));
       }),
       game.bus.on('mil.formationDestroyed', (e) => {
@@ -123,7 +122,7 @@ export function WarAlerts() {
   if (!game) return null;
 
   const next = () => { setErr(null); setQueue((q) => q.filter((x) => x !== battleId)); };
-  const auto = () => { next(); if (queue.length <= 1 && game.state.time.paused) dispatch({ type: 'game.resume', country: me() }); };
+  const auto = () => next();
   const detailed = () => {
     if (!battleId) return;
     setBusy(true);
@@ -164,7 +163,7 @@ export function WarAlerts() {
             <Flag id={me()} width={30} /><b>{countryName(me())}</b><span className="dim">contra</span>
             {enemyOf(b).map((c) => <span key={c} className="row gap4"><Flag id={c} width={30} /><b>{countryName(c)}</b></span>)}
           </div>
-          <p>{b.attackerCountries.includes(me()) ? 'Suas tropas atacaram' : 'Suas tropas foram atacadas'}. Poder em combate: você {Math.round((100 * (b.attackerCountries.includes(me()) ? b.attackerStrength : b.defenderStrength)) / Math.max(1e-6, b.attackerStrength + b.defenderStrength))}%, inimigo {Math.round((100 * (b.attackerCountries.includes(me()) ? b.defenderStrength : b.attackerStrength)) / Math.max(1e-6, b.attackerStrength + b.defenderStrength))}%. O jogo está pausado.</p>
+          <p>{b.attackerCountries.includes(me()) ? 'Suas tropas atacaram' : 'Suas tropas foram atacadas'}. Poder em combate: você {Math.round((100 * (b.attackerCountries.includes(me()) ? b.attackerStrength : b.defenderStrength)) / Math.max(1e-6, b.attackerStrength + b.defenderStrength))}%, inimigo {Math.round((100 * (b.attackerCountries.includes(me()) ? b.defenderStrength : b.attackerStrength)) / Math.max(1e-6, b.attackerStrength + b.defenderStrength))}%.</p>
           <div className="row gap8 wrap">
             {desktop && <button className="btn primary" disabled={busy} data-testid="prompt-detailed" onClick={detailed}><Icon name="attack" />{busy ? 'Preparando…' : 'Batalha detalhada'}</button>}
             <button className={desktop ? 'btn' : 'btn primary'} disabled={busy} data-testid="prompt-auto" onClick={auto}>Resolver automaticamente</button>

@@ -1,4 +1,4 @@
-/** Route planning: land (A* on the road graph + off-road), sea (A* on the navgrid, cached) and air (great circle). */
+﻿/** Route planning: land (A* on the road graph + off-road), sea (A* on the navgrid, cached) and air (great circle). */
 import { aStar } from '../../core/astar';
 import type { Ctx, LonLat, PathPreview } from '../../core/contracts';
 import { EARTH_RADIUS_KM, greatCirclePoints, interpolateGreatCircle } from '../../core/geo';
@@ -14,15 +14,25 @@ export interface Budget {
 }
 export type PlanResult = { ok: true; route: Route } | { ok: false; reason: string };
 
-/** Slowest relevant unit speed (km/h) of a formation for a movement kind. */
+/** Share of the day a land column actually covers ground at its march speed: halts, rest, refuelling, traffic and
+ * regrouping take the rest. Without it an armoured column ran 40 km/h for 24 h (~960 km a day, half a country);
+ * now ~190 km a day on good roads. Men on foot (slow units) march about half the day: ~25-30 km a day once roads,
+ * relief and weather are counted. Faster movement is by air (airlift, then a parachute drop). */
+export const MARCH_DUTY = 0.2;
+export const FOOT_DUTY = 0.5;
+
+/** Slowest relevant unit speed (km/h, averaged over the day for land) of a formation for a movement kind. */
 export function speedOf(A: Apis3, f: Formation, kind: 'road' | 'off' | 'sea' | 'fly'): number {
-  let v = Infinity;
+  let v = Infinity, road = Infinity;
   for (const s of f.u) if (s.s > 0.04) {
     const t = UNITS[s.t];
     if (t[kind] > 0 && t[kind] < v) v = t[kind];
+    if (t.road > 0 && t.road < road) road = t.road;
   }
   if (v === Infinity) v = 0;
-  const m = kind === 'sea' ? mod(A, f.c, 'mil.naval.speed') : kind === 'fly' ? 1 : mod(A, f.c, 'mil.speed');
+  // a column that has men on foot (road speed up to 12 km/h) moves at their pace and rhythm
+  const duty = road <= 12 ? FOOT_DUTY : MARCH_DUTY;
+  const m = kind === 'sea' ? mod(A, f.c, 'mil.naval.speed') : kind === 'fly' ? 1 : mod(A, f.c, 'mil.speed') * duty;
   return v * m;
 }
 
@@ -129,7 +139,7 @@ export function planLand(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, budget: B
       };
       if (until !== undefined && until > day) { res = null; pathStats.negHits++; }
       else {
-        // Real routes need ≤ ~4 expansions per straight-line km; a generous 15/km bound keeps short impossible trips (blocked border) from flooding 60k nodes.
+        // Real routes need â‰¤ ~4 expansions per straight-line km; a generous 15/km bound keeps short impossible trips (blocked border) from flooding 60k nodes.
         const cap = Math.max(2000, Math.floor(Math.min(MAX_NODES, budget.left, 2000 + 15 * total)));
         if (hit !== undefined && (hit.res ? hit.res.expanded <= cap : hit.cap >= cap)) {
           // Same outcome a fresh search with this cap would give (A* is deterministic), same budget charge.

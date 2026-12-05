@@ -39,7 +39,8 @@ export function TopBar() {
         <button className="btn ghost m-hide" onClick={() => goToWhere({ country: d.c }, 2_500_000)}><Flag id={d.c} width={26} /><b className="m-hide">{country.namePt}</b></button>
       </Tip>
       <div className="sep m-hide" />
-      <span className="mono" data-testid="game-date" style={{ minWidth: 118, fontSize: 14 }}>{fmtDate(time.hours)}</span>
+      {/* local time of the capital (the detailed battle shows the same clock at its own place) */}
+      <span className="mono" data-testid="game-date" title={`Hora local de ${country.capital.name}`} style={{ minWidth: 170, fontSize: 14 }}>{fmtDate(time.hours + Math.round(country.capital.lon / 15), true)}</span>
       <div className="speedbar m-hide">
         <Tip tip={`${t('ui.top.pause')} (Espaço)`}>
           <button className={`btn sm ${time.paused ? 'on' : ''}`} data-testid="btn-pause" onClick={() => dispatch({ type: 'game.togglePause', country: me() })}><Icon name={time.paused ? 'play' : 'pause'} /></button>

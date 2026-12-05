@@ -41,8 +41,55 @@ describe.skipIf(missing.length > 0)('military (dados reais + sistemas reais)', (
     expect(p.mode).toBe('road');
     expect(p.km).toBeGreaterThan(850);
     expect(p.km).toBeLessThan(1500);
-    expect(p.etaHours).toBeGreaterThan(15);
-    expect(p.etaHours).toBeLessThan(120);
+    // a mechanized column marches part of the day (MARCH_DUTY): ~1,000 km takes days, not one day
+    expect(p.etaHours).toBeGreaterThan(72);
+    expect(p.etaHours).toBeLessThan(240);
+  });
+
+  it('ponte aérea: tanque só em avião e desembarca em aeroporto; infantaria salta de paraquedas', () => {
+    const m = game.ctx.api.military;
+    let ai = -1, bd = 1e9;
+    world.airports.forEach((a) => { const d = Math.hypot(a.lon + 47.92, a.lat + 15.87); if (d < bd) (bd = d), (ai = a.index); });
+    const field = world.airports[ai];
+    const st = game.state.military.forms;
+    // spawn reinforces an idle group at the same spot, so each one is set apart right after it is created
+    const apart = (id: string, i: number) => { st[id].p = [field.lon + 0.06 * i, field.lat]; return id; };
+    const plane = apart(m.spawn('BRA', 'air_transport', { kind: 'airport', index: ai })!, 1);
+    st[plane].u = [{ t: 'air_transport', k: 1, s: 1 }];
+    const heli = apart(m.spawn('BRA', 'transport_heli', { kind: 'airport', index: ai })!, 2);
+    st[heli].u = [{ t: 'transport_heli', k: 1, s: 1 }];
+    const tank = apart(m.spawn('BRA', 'armor', { lon: field.lon, lat: field.lat })!, -1);
+    st[tank].u = [{ t: 'armor', k: 1, s: 1 }];
+    const inf = apart(m.spawn('BRA', 'infantry', { lon: field.lon, lat: field.lat })!, -2);
+    st[inf].u = [{ t: 'infantry', k: 1, s: 1 }];
+    expect(game.dispatch(milCmd.embark('BRA', tank, heli))).toMatchObject({ ok: false, reason: 'err.mil.tooHeavy' });
+    // a tank battalion takes the room of 4 light ones: one small plane group cannot lift it, a bigger one can
+    expect(game.dispatch(milCmd.embark('BRA', tank, plane)).ok).toBe(false);
+    st[plane].u[0].k = 20;
+    expect(game.dispatch(milCmd.embark('BRA', tank, plane)).ok).toBe(true);
+    expect(game.dispatch(milCmd.embark('BRA', inf, plane)).ok).toBe(true);
+    // a drop zone on land in the cerrado, away from any airport
+    const clear = (q: number[]) => !world.airports.some((a) => Math.hypot(a.lon - q[0], a.lat - q[1]) < 0.3);
+    const to = ([[-46.2, -13.9], [-46.8, -14.6], [-45.6, -13.2], [-47.4, -13.6], [-46.0, -15.2]] as [number, number][]).find(clear)!;
+    expect(to).toBeDefined();
+    // with a tank aboard the planes can only go to an airfield, and the tank only leaves a plane on the ground
+    expect(game.dispatch(milCmd.move('BRA', [plane], to, false)).ok).toBe(true);
+    expect(world.airports.some((a) => st[plane].od.k === 'move' && Math.hypot(a.lon - st[plane].od.to[0], a.lat - st[plane].od.to[1]) < 1e-3)).toBe(true);
+    expect(game.dispatch(milCmd.disembark('BRA', tank))).toMatchObject({ ok: false, reason: 'err.mil.heavyNeedsAirfield' });
+    st[plane].od = { k: 'idle' };
+    st[plane].pend = false;
+    expect(game.dispatch(milCmd.disembark('BRA', tank)).ok).toBe(true);
+    expect(st[tank].pd).toBeUndefined();
+    // with only light troops they fly straight to the jump zone
+    expect(game.dispatch(milCmd.move('BRA', [plane], to, false)).ok).toBe(true);
+    for (let h = 0; h < 24 && Math.hypot(st[plane].p[0] - to[0], st[plane].p[1] - to[1]) >= 0.05; h++) game.advanceHours(1);
+    expect(Math.hypot(st[plane].p[0] - to[0], st[plane].p[1] - to[1])).toBeLessThan(0.05);
+    expect(game.dispatch(milCmd.disembark('BRA', inf)).ok).toBe(true);
+    expect(st[inf].cr).toBeUndefined();
+    expect(st[inf].pd).toBe(game.state.time.hours);
+    expect(Math.hypot(st[inf].p[0] - to[0], st[inf].p[1] - to[1])).toBeLessThan(0.05);
+    // empty, the planes fly back to an airfield
+    expect(st[plane].od.k).toBe('move');
   });
 
   it('Lisboa -> Nova York: impossível por terra, possível por mar', () => {

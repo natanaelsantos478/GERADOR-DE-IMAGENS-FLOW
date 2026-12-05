@@ -59,14 +59,13 @@ describe('destruição tática → camada estratégica', () => {
     const dmg0 = g.state.world.cityDamage[ruin.city] ?? 0;
     expect(ruin.city).toBeGreaterThanOrEqual(0);
     expect(dmg0).toBeGreaterThan(0);
-    const ctl = await scenario();
-    const ctlBase = ctl.g.state.world.cityDamage[ruin.city] ?? 0;
-    for (let d = 0; d < ruin.days + 5; d++) { g.advanceHours(24); ctl.g.advanceHours(24); }
-    const extraDmg = dmg0 - ctlBase;
+    // the war goes on and may hit the city again, so what is measured is the repair itself
+    let repaired = 0;
+    g.bus.onPrefix('world', (e) => { if (e.type === 'world.repaired' && e.kind === 'city' && e.index === ruin.city) repaired += Number(e.amount); });
+    for (let d = 0; d < ruin.days + 5; d++) g.advanceHours(24);
     expect(g.state.economy.ruins?.length ?? 0).toBe(0);
-    // same war without the destruction (control): what is left above the control is what recovered
-    const dmg1 = g.state.world.cityDamage[ruin.city] ?? 0, ctlEnd = ctl.g.state.world.cityDamage[ruin.city] ?? 0;
-    expect(dmg1 - ctlEnd).toBeLessThan(extraDmg * 0.15);
+    expect(repaired).toBeGreaterThan(ruin.dmg * 0.95);
+    const dmg1 = g.state.world.cityDamage[ruin.city] ?? 0;
     expect(findJsonIssues(g.state)).toEqual([]);
     console.log(`casas x40: tesouro ${r.before.treasury.toFixed(0)} -> ${r.after.treasury.toFixed(0)}, sat ${r.before.sat.toFixed(1)} -> ${r.after.sat.toFixed(1)}, rep ${r.before.rep.toFixed(2)} -> ${r.after.rep.toFixed(2)}, dano cidade ${dmg0.toFixed(3)} -> ${dmg1.toFixed(3)}`);
   }, 180_000);

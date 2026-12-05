@@ -149,6 +149,8 @@ func _ready() -> void:
 	combat.buildings = _buildings
 	combat.armour = _armour()
 	combat.native_campaign = pack.meta.has("battle")
+	# the campaign clock at this place, shown at the top and running with the battle
+	combat.clock_start = float(pack.meta.get("time", {}).get("clock", -1.0))
 	combat.airdrop = bool(pack.meta.get("battle", {}).get("airdrop", false))
 	combat.air_rate = float(_args().get("air", "1"))
 	# intelligence of each side, 0 .. 1 (--intel "0.3,0.8", else battle.json sides[i].intel, else 0.3)

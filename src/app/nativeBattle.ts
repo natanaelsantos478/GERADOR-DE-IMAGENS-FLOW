@@ -4,10 +4,13 @@ import { UNITS } from '../sim/military/catalog';
 import { appHost } from './host';
 import { saveToSlot } from './save';
 
-export interface NativeUnit { ref:string; name:string; kind:string; count:number; modelId:string; country:string; morale:number; ammo:number; intelligence:number; strength:number; }
+/** airdrop: the formation came down by parachute in the last day, so in the detailed battle it starts jumping. */
+export interface NativeUnit { ref:string; name:string; kind:string; count:number; modelId:string; country:string; morale:number; ammo:number; intelligence:number; strength:number; airdrop?:boolean; }
+const AIRDROP_HOURS=24;
 export interface NativePacket {
   version:1; name:string; lon:number; lat:number;
-  time:{hour:number;dayOfYear:number}; weather:Record<string,number>;
+  /** hour: local solar hour (sun); clock: campaign hours in the place's local time (the clock the battle shows) */
+  time:{hour:number;dayOfYear:number;clock:number}; weather:Record<string,number>;
   battle:{strategicBattleId:string; player:number; attacker:number; seed:number; sides:{country:string; countries:string[]; strategicSide:'attackers'|'defenders'; position:number[]; intel:number; squads:NativeUnit[]; support:Record<string,number>}[]};
 }
 export interface NativeResult {session:string;strategicBattleId:string;outcome:string;winner:number;reason:string;squads:{ref:string;strength:number;morale:number;fatigue:number}[];collateral:number;}
@@ -54,9 +57,10 @@ export function nativePacket(ctx:Ctx,id:string):NativePacket {
     for(const fid of ids) {
       const f=ctx.api.military.formation(fid);if(!f)continue;
       if(f.domain==='land')positions.push(f.pos);
+      const pd=ctx.state.military.forms[fid]?.pd, jumped=pd!==undefined&&ctx.state.time.hours-pd<=AIRDROP_HOURS;
       f.units.forEach((unit,slot)=>{
         const kind=TYPES[unit.template], spec=UNITS[unit.template];if(!kind||!spec||unit.strength<0.02)return;
-        squads.push({ref:fid+':'+slot,name:f.name,kind,count:Math.max(1,Math.round(spec.ents*(ctx.state.military.forms[fid]?.u[slot]?.k||1)*unit.strength)),modelId:unit.modelId,country:f.country,morale:f.morale,ammo:f.supply,strength:unit.strength,intelligence:Math.min(1,0.25+f.experience*0.35+(kind==='recon'||kind==='special'?0.35:0))});
+        squads.push({ref:fid+':'+slot,name:f.name,kind,count:Math.max(1,Math.round(spec.ents*(ctx.state.military.forms[fid]?.u[slot]?.k||1)*unit.strength)),modelId:unit.modelId,country:f.country,morale:f.morale,ammo:f.supply,strength:unit.strength,intelligence:Math.min(1,0.25+f.experience*0.35+(kind==='recon'||kind==='special'?0.35:0)),...(jumped&&['inf','special','recon'].includes(kind)?{airdrop:true}:{})});
       });
     }
     if(!squads.length)throw new Error('Um dos lados está sem tropas disponíveis');
@@ -64,7 +68,7 @@ export function nativePacket(ctx:Ctx,id:string):NativePacket {
     return {country:countries[0],countries,strategicSide:key,position,intel:Math.max(...squads.map(s=>s.intelligence)),squads,support:{artillery:0,airstrike:0,drone:0}};
   });
   const w=ctx.api.military.weather(b.pos[0],b.pos[1]);
-  return {version:1,name:'Batalha '+id,lon:b.pos[0],lat:b.pos[1],time:{hour:((ctx.state.time.hours+b.pos[0]/15)%24+24)%24,dayOfYear:Math.floor(ctx.state.time.hours/24)%365+1},weather:{cloud:w.precip,fog:w.fog,rain:w.precip},battle:{strategicBattleId:id,player:0,attacker:defender?1:0,seed:ctx.state.meta.seed,sides}};
+  return {version:1,name:'Batalha '+id,lon:b.pos[0],lat:b.pos[1],time:{hour:((ctx.state.time.hours+b.pos[0]/15)%24+24)%24,dayOfYear:Math.floor(ctx.state.time.hours/24)%365+1,clock:ctx.state.time.hours+Math.round(b.pos[0]/15)},weather:{cloud:w.precip,fog:w.fog,rain:w.precip},battle:{strategicBattleId:id,player:0,attacker:defender?1:0,seed:ctx.state.meta.seed,sides}};
 }
 export async function beginNativeBattle(game:Game,id:string):Promise<NativeSession> {
   if(!await nativeAvailable())throw new Error('Abra o Meridiano pelo aplicativo instalado para usar a batalha detalhada.');

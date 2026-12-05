@@ -693,8 +693,29 @@ func _process(dt: float) -> void:
 	_banners.queue_redraw()
 
 
+var _lit_sel: Array = []
+
+
+## The units chosen get the outline around their models (blue: own, red: enemy); it goes when they are let go.
+func _outline_selection() -> void:
+	for u in _lit_sel:
+		if is_instance_valid(u) and not sel.has(u):
+			for n in CombatSim.group_nodes([u]):
+				CombatSim.set_outline(n, null)
+	for u in sel:
+		if not _lit_sel.has(u):
+			for n in CombatSim.group_nodes([u]):
+				CombatSim.set_outline(n, sim.side_outline(u.side))
+		elif u is Squad:
+			for m in u.members:
+				if not m.alive():
+					CombatSim.set_outline(m, null)
+	_lit_sel = sel.duplicate()
+
+
 func _draw_rings() -> void:
 	sel = sel.filter(func(u): return _ok(u))
+	_outline_selection()
 	while _rings.size() < sel.size():
 		var r := Decal.new()
 		r.texture_albedo = CombatSim.ring_texture()

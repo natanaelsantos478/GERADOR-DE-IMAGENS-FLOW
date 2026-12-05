@@ -69,7 +69,7 @@ const dict: Record<string, string> = {
   'ui.mil.strength': 'Força', 'ui.mil.org': 'Organização', 'ui.mil.morale': 'Moral', 'ui.mil.supply': 'Suprimento', 'ui.mil.order': 'Ordem', 'ui.mil.xp': 'Experiência', 'ui.mil.entrench': 'Entrincheiramento',
   'ui.mil.eta': 'Chegada em', 'ui.mil.composition': 'Composição', 'ui.mil.carrying': 'Transporta {n} formação(ões).', 'ui.mil.nSelected': '{n} formações selecionadas', 'ui.mil.orders': 'Ordens',
   'ui.mil.move': 'Mover', 'ui.mil.attackMove': 'Atacar-mover', 'ui.mil.defend': 'Defender', 'ui.mil.retreat': 'Recuar', 'ui.mil.stop': 'Parar', 'ui.mil.blockade': 'Bloquear porto',
-  'ui.mil.embark': 'Embarcar', 'ui.mil.disembark': 'Desembarcar', 'ui.mil.merge': 'Fundir', 'ui.mil.split': 'Dividir', 'ui.mil.rename': 'Renomear', 'ui.mil.noPort': 'Nenhum porto próximo ao ponto.',
+  'ui.mil.embark': 'Embarcar', 'ui.mil.disembark': 'Desembarcar', 'ui.mil.parachute': 'Saltar de paraquedas', 'ui.mil.merge': 'Fundir', 'ui.mil.split': 'Dividir', 'ui.mil.rename': 'Renomear', 'ui.mil.noPort': 'Nenhum porto próximo ao ponto.',
   'ui.mil.pickDest': 'Clique no globo para escolher o destino', 'ui.mil.pickPort': 'Clique perto do porto a bloquear', 'ui.mil.pickTarget': 'Clique no globo perto do alvo',
   'ui.mil.splitHelp': 'Marque as unidades que formarão a nova formação.', 'ui.mil.mergeHelp': 'Escolha a formação que será incorporada a esta.', 'ui.mil.embarkHelp': 'Escolha o transporte.',
   'ui.mil.noNearby': 'Nenhuma formação sua por perto.',

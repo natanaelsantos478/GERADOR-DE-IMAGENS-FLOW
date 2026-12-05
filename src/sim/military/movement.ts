@@ -34,11 +34,17 @@ export function orderMove(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, opts: { 
   if (!(Number.isFinite(to[0]) && Number.isFinite(to[1]))) return fail('err.command.badArgs');
   let dest = to;
   if (f.d === 'air') {
-    const ai = nearestAirfield(ctx, A, f, to, 120);
-    if (ai === null) return fail('err.mil.noAirbase');
-    const a = ctx.world.airports[ai];
-    dest = [a.lon, a.lat];
-    if (dist(f.p, dest) > 2 * airRadius(A, f)) return fail('err.mil.outOfRange');
+    const cargo = cargoOf(ctx, f);
+    if (cargo.length && !cargo.some(isHeavy) && !ctx.world.isSea(to[0], to[1])) {
+      // a drop flight: planes with light troops fly straight to the jump zone and must still make it back
+      if (dist(f.p, to) > airRadius(A, f)) return fail('err.mil.outOfRange');
+    } else {
+      const ai = nearestAirfield(ctx, A, f, to, 120);
+      if (ai === null) return fail('err.mil.noAirbase');
+      const a = ctx.world.airports[ai];
+      dest = [a.lon, a.lat];
+      if (dist(f.p, dest) > 2 * airRadius(A, f)) return fail('err.mil.outOfRange');
+    }
   }
   f.od = { k: 'move', to: [r4(dest[0]), r4(dest[1])] };
   if (opts.attack) f.od.attack = true;
@@ -211,6 +217,14 @@ function arrive(ctx: Ctx, A: Apis3, f: Formation, end: LonLat): void {
 // ------------------------------------------------------------------ embark / disembark
 
 const HEAVY = new Set(['armor', 'artillery', 'mlrs', 'air_defense', 'mech_infantry', 'logistics']);
+/** By air a heavy battalion (tanks, guns, vehicles) takes the room of this many light ones: a tank battalion needs
+ * two transport-plane groups. Helicopters carry no heavy load; heavy loads only unload with the plane on an airfield. */
+const HEAVY_AIR_LOAD = 4;
+
+const isHeavy = (f: Formation) => f.u.some((s) => HEAVY.has(s.t));
+const hasPlanes = (carrier: Formation) => carrier.u.some((s) => s.t === 'air_transport' && s.s > 0.04);
+const cargoOf = (ctx: Ctx, carrier: Formation) => Object.values(S(ctx).forms).filter((o) => o.cr === carrier.id);
+const loadOf = (f: Formation, carrier: Formation) => f.u.reduce((a, s) => a + s.k * (carrier.d === 'air' && HEAVY.has(s.t) ? HEAVY_AIR_LOAD : 1), 0);
 
 export function carryCapacity(f: Formation): number {
   let c = 0;
@@ -221,7 +235,7 @@ export function carriedLoad(ctx: Ctx, carrier: Formation): number {
   let l = 0;
   for (const id in S(ctx).forms) {
     const o = S(ctx).forms[id];
-    if (o.cr === carrier.id) l += o.u.reduce((a, s) => a + s.k, 0);
+    if (o.cr === carrier.id) l += loadOf(o, carrier);
   }
   return l;
 }
@@ -229,8 +243,8 @@ export function carriedLoad(ctx: Ctx, carrier: Formation): number {
 export function embark(ctx: Ctx, f: Formation, carrier: Formation): CommandResult {
   if (f.d !== 'land' || f.c !== carrier.c || f.bt || f.cr || carrier.d === 'land') return fail('err.mil.cannotEmbark');
   if (dist(f.p, carrier.p) > 30) return fail('err.mil.tooFar');
-  if (carrier.d === 'air' && f.u.some((s) => HEAVY.has(s.t))) return fail('err.mil.tooHeavy');
-  const need = f.u.reduce((a, s) => a + s.k, 0);
+  if (carrier.d === 'air' && isHeavy(f) && !hasPlanes(carrier)) return fail('err.mil.tooHeavy');
+  const need = loadOf(f, carrier);
   if (carriedLoad(ctx, carrier) + need > carryCapacity(carrier)) return fail('err.mil.noCapacity');
   f.cr = carrier.id;
   f.rt = null;
@@ -243,8 +257,23 @@ export function disembark(ctx: Ctx, A: Apis3, f: Formation): CommandResult {
   const carrier = f.cr ? S(ctx).forms[f.cr] : null;
   if (!carrier) return fail('err.mil.notEmbarked');
   if (carrier.d === 'air') {
-    if (carrier.rt || carrier.od.k !== 'idle') return fail('err.mil.carrierMoving');
+    const p = carrier.p;
+    const landed = !carrier.rt && carrier.od.k === 'idle' && nearestAirfield(ctx, A, carrier, p, 8) !== null;
+    // tanks and guns come off a plane standing on an airfield; light troops may jump anywhere, even in flight
+    if (isHeavy(f) && !landed) return fail('err.mil.heavyNeedsAirfield');
+    if (ctx.world.isSea(p[0], p[1])) return fail('err.mil.noLanding');
+    const pr = ctx.world.locateProvince(p[0], p[1]);
+    if (pr && !f.reb && !mayEnter(A, f.c, ctx.state.world.controller[pr] ?? f.c)) return fail('err.mil.noAccess');
     delete f.cr;
+    f.p = [r4(p[0]), r4(p[1])];
+    f.pr = pr;
+    if (!landed) {
+      // the jump scatters the men: organisation drops, and the detailed battle opens with them under parachutes
+      f.pd = ctx.state.time.hours;
+      f.o = r3(f.o * 0.85);
+      // once empty, the planes head back to the nearest airfield
+      if (!cargoOf(ctx, carrier).length && !carrier.bt) orderMove(ctx, A, carrier, carrier.p);
+    }
     return { ok: true };
   }
   for (let r = 5; r <= 60; r += 5)

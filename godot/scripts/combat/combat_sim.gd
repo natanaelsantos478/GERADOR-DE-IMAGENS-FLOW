@@ -215,6 +215,7 @@ func spawn_group(side: int, entry: Dictionary, n: int, at: Vector3, facing: Vect
 				sq.mission = mission
 				sq.intelligence = float(entry.get("intelligence", 0.3))
 				sq.recon = kind in ["recon", "special"] or mission == "recon"
+				sq.set_meta("airdrop", bool(entry.get("airdrop", false)))     # came by plane: starts the battle jumping
 				for man in sq.members:
 					man.morale = float(entry.get("morale", 1.0))
 					man.courage = man.morale
@@ -394,10 +395,11 @@ func start() -> void:
 		for k in 2:
 			if n[k] > 0:
 				c[k] = acc[k] / n[k]
-		# the infantry jumps: every man comes down by parachute on his place, a platoon after the other
+		# the infantry that came by plane jumps (or all of it, --airdrop / battle.airdrop): every man comes down by
+		# parachute on his place, a platoon after the other
 		var order_k := 0
 		for sq in squads:
-			if not airdrop: continue
+			if not (airdrop or bool(sq.get_meta("airdrop", false))): continue
 			var wave := float(order_k % 40) * 4.0
 			order_k += 1
 			for m in sq.members:
@@ -611,9 +613,11 @@ func blast(p: Vector3, radius: float, power: float) -> void:
 					k *= 0.4
 				var dir := (m.global_position - p + Vector3(0.0, 0.6, 0.0)).normalized()
 				m.hit(power * k, dir * (k * 400.0), true)
-	if power >= 100.0:
-		# shells, mortar rounds and bombs dig a real hole and bring down the houses they land on
+	if power >= 80.0:
+		# tank shells, artillery, mortar rounds, rockets and bombs dig a real hole (bigger the stronger the blast)
 		crater(p, radius * 0.3, pow(power / 110.0, 2.0) * 0.9)
+	if power >= 100.0:
+		# and the heavier ones bring down the houses they land on
 		if buildings:
 			for heap in buildings.destroy_near(p, radius * 0.25):
 				destroyed_buildings += 1
@@ -644,7 +648,8 @@ func crater(p: Vector3, r: float, depth: float) -> void:
 				terrain.data.set_height(q, h - depth * k)
 			elif d < r * 1.5:
 				terrain.data.set_height(q, h + depth * 0.18 * (1.0 - (d - r) / (r * 0.5)))
-	terrain.data.update_maps(Terrain3DRegion.TYPE_HEIGHT, false)
+	# the ground is sent to the GPU once a frame however many shells land in it (a barrage stays smooth)
+	_craters_dirty = true
 
 
 ## Tank cannon: against armour a direct hit or miss, against men a high-explosive burst.
@@ -903,7 +908,87 @@ func _build_hud() -> void:
 func _update_hud() -> void:
 	if _hud == null:
 		return
-	_hud.text = commander.hud_text() if commander else ""
+	var t := commander.hud_text() if commander else ""
+	if clock_start >= 0.0:
+		t = clock_text(clock_start + time / 3600.0) + "\n" + t
+	_hud.text = t
+
+
+# ---------------------------------------------------------------------------------------------- clock
+## Campaign clock at the battle's place (hours since 2026-01-01 00:00, already in local time), as the campaign shows it.
+var clock_start := -1.0
+const MONTHS := ["jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."]
+static func clock_text(hours: float) -> String:
+	var d := Time.get_datetime_dict_from_unix_time(1767225600 + int(floor(hours * 60.0)) * 60)
+	return "%d de %s de %d, %02d:%02d" % [d.day, MONTHS[d.month - 1], d.year, d.hour, d.minute]
+
+
+# ---------------------------------------------------------------------------------------------- outline
+## A thin line around the 3D model itself, only while it is being chosen: the group held in the deployment and the
+## units selected in the battle (blue: the player's, red: the enemy's). One extra pass of each model's meshes, pushed
+## out a fixed number of pixels, so it stays visible far away and costs little.
+const OUTLINE_FRIEND := Color(0.25, 0.62, 1.0)
+const OUTLINE_ENEMY := Color(1.0, 0.22, 0.18)
+const OUTLINE_SHADER := "shader_type spatial;
+render_mode unshaded, cull_front, shadows_disabled, fog_disabled, depth_draw_opaque;
+uniform vec4 color : source_color = vec4(0.25, 0.62, 1.0, 1.0);
+uniform float width = 1.6;
+void vertex() {
+	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	vec2 dir = (PROJECTION_MATRIX * vec4((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, 0.0)).xy;
+	float l = length(dir);
+	if (l > 1e-5) { clip.xy += dir / l * width * 2.0 / VIEWPORT_SIZE * clip.w; }
+	POSITION = clip;
+}
+void fragment() { ALBEDO = color.rgb; }"
+static var _outline_shader: Shader
+static var _outline_mats := {}
+
+
+static func outline_mat(c: Color) -> ShaderMaterial:
+	var key := c.to_html()
+	if not _outline_mats.has(key):
+		if _outline_shader == null:
+			_outline_shader = Shader.new()
+			_outline_shader.code = OUTLINE_SHADER
+		var m := ShaderMaterial.new()
+		m.shader = _outline_shader
+		m.set_shader_parameter("color", c)
+		_outline_mats[key] = m
+	return _outline_mats[key]
+
+
+func side_outline(side: int) -> ShaderMaterial:
+	return outline_mat(OUTLINE_FRIEND if side == player_side else OUTLINE_ENEMY)
+
+
+## Sets (or with null clears) the outline on a unit's meshes; see-through parts (rotor discs, glass) are skipped.
+static func set_outline(node: Node, mat: Material) -> void:
+	for mi in node.find_children("*", "MeshInstance3D", true, false):
+		var o := (mi as MeshInstance3D).material_override
+		if o is BaseMaterial3D and (o as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			continue
+		(mi as MeshInstance3D).material_overlay = mat
+
+
+## Units of a placed group as nodes that carry models (a squad's men; a wing has no model on the ground).
+static func group_nodes(made: Array) -> Array:
+	var out := []
+	for u in made:
+		if u is Squad:
+			out.append_array(u.members)
+		elif u is Node3D:
+			out.append(u)
+	return out
+
+
+var _craters_dirty := false
+
+
+func _process(_dt: float) -> void:
+	if _craters_dirty:
+		_craters_dirty = false
+		terrain.data.update_maps(Terrain3DRegion.TYPE_HEIGHT, false)
 
 
 ## Thin soft ring for the selection decal.

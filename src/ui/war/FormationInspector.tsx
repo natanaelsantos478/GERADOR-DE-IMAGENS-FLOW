@@ -30,7 +30,10 @@ export function FormationInspector({ sel }: InspectorProps) {
     if (!f) return null;
     const near = visibleFormations(ctx, me()).filter((o) => o.country === me() && o.id !== id).map((o) => ({ o, km: kmBetween(o.pos, f.pos) })).sort((a, b) => a.km - b.km).slice(0, 8);
     const raw = ctx.state.military.forms[id];
-    return { f, near: near.map((n) => ({ id: n.o.id, name: n.o.name, domain: n.o.domain, km: Math.round(n.km) })), embarked: !!raw?.cr, carrierCap: f.slots.some((s) => UNITS[s.template].cap > 0) };
+    // light troops in a plane that is in the air (or away from any airfield) jump by parachute
+    const cr = raw?.cr ? ctx.state.military.forms[raw.cr] : undefined;
+    const aloft = cr?.d === 'air' && (cr.od.k !== 'idle' || !theWorld().airports.some((a) => kmBetween([a.lon, a.lat], cr.p) < 8));
+    return { jump: aloft, f, near: near.map((n) => ({ id: n.o.id, name: n.o.name, domain: n.o.domain, km: Math.round(n.km) })), embarked: !!raw?.cr, carrierCap: f.slots.some((s) => UNITS[s.template].cap > 0) };
   });
   if (!d) return <InspectorHead title="—" />;
   const { f } = d;
@@ -78,7 +81,7 @@ export function FormationInspector({ sel }: InspectorProps) {
                 if (bi >= 0) dispatch(milCmd.blockade(me(), ids, bi)); else ui().toast(t('ui.mil.noPort'), 'error');
               })}>{t('ui.mil.blockade')}</button>
             )}
-            {d.embarked && <button className="btn sm" onClick={() => dispatch(milCmd.disembark(me(), id))}>{t('ui.mil.disembark')}</button>}
+            {d.embarked && <button className="btn sm" onClick={() => dispatch(milCmd.disembark(me(), id))}>{t(d.jump ? 'ui.mil.parachute' : 'ui.mil.disembark')}</button>}
             {!d.embarked && f.domain === 'land' && <button className="btn sm" onClick={() => setOpen(open === 'embark' ? null : 'embark')}>{t('ui.mil.embark')}</button>}
             <button className="btn sm" onClick={() => setOpen(open === 'merge' ? null : 'merge')}>{t('ui.mil.merge')}</button>
             {f.slots.length > 1 && <button className="btn sm" onClick={() => { setOpen(open === 'split' ? null : 'split'); setSplit([]); }}>{t('ui.mil.split')}</button>}
