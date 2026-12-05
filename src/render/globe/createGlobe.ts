@@ -247,7 +247,8 @@ export function createGlobe(container: HTMLElement, world: WorldStatic, opts: Gl
     syncTerritory();
     // imagery added later (the satellite photo arrives after the first paint) must stay under the front line
     const L = viewer.imageryLayers;
-    if (territoryLayer?.isShown() && L.indexOf(territoryLayer.layer) < L.length - 1) L.raiseToTop(territoryLayer.layer);
+    const at = territoryLayer?.isShown() ? L.indexOf(territoryLayer.layer) : -1;
+    if (at >= 0 && at < L.length - 1) L.raiseToTop(territoryLayer!.layer);
   }, 1500);
 
   function ensureRoads() {

@@ -423,7 +423,7 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
       const hAt = (p: LonLat) => (nearTerrain ? gh(p[0], p[1]) : 0) + lift;
       const flat: number[] = [];
       for (const p of rest) flat.push(p[0], p[1], hAt(p));
-      const color = fs.v.order === 'attack' ? Cesium.Color.fromCssColorString('#ff6a4d') : yellow;
+      const color = fs.v.order === 'attack' || fs.v.attack ? Cesium.Color.fromCssColorString('#ff6a4d') : yellow;
       routes.add({ positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat), width: on ? 4 : 2.5, material: Cesium.Material.fromType('Color', { color: color.withAlpha(on ? 0.95 : 0.7) }) });
       // arrowhead: the last stretch of the route (about 4 % of the view height long), drawn as an arrow
       const want = Math.max(0.3, (camH / 1000) * 0.04);

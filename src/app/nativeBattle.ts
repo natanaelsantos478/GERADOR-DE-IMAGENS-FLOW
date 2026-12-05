@@ -26,10 +26,22 @@ export async function nativeAvailable():Promise<boolean> {
 }
 const TYPES:Record<string,string>={infantry:'inf',special_forces:'special',engineer:'engineer',mech_infantry:'mech',armor:'mbt',recon:'recon',artillery:'artillery',mlrs:'mlrs',air_defense:'sam',logistics:'logistics',radar:'radar',drone:'drone_recon',kamikaze_drone:'drone_kamikaze',attack_heli:'heli',transport_heli:'transport_heli',fighter:'jet',bomber:'bomber',air_transport:'air_transport'};
 function distance(a:number[],b:number[]):number {const lat=(a[1]+b[1])*Math.PI/360;return Math.hypot((a[0]-b[0])*Math.cos(lat),a[1]-b[1])*111.2;}
+/** Side the player commands: their own; in a battle of their war fought by others (an ally against their enemy), the
+ * side against their enemy; null when the battle is not part of the player's war. */
+export function nativeSideOf(ctx:Ctx,id:string):'attackers'|'defenders'|null {
+  const b=ctx.api.military.battle(id); if(!b)return null;
+  const me=ctx.state.meta.playerCountryId;
+  if(b.attackerCountries.includes(me))return 'attackers';
+  if(b.defenderCountries.includes(me))return 'defenders';
+  const enemies=new Set(ctx.api.diplomacy?.enemies(me)??[]);
+  if(b.attackerCountries.some(c=>enemies.has(c)))return 'defenders';
+  if(b.defenderCountries.some(c=>enemies.has(c)))return 'attackers';
+  return null;
+}
 export function nativePacket(ctx:Ctx,id:string):NativePacket {
   const b=ctx.api.military.battle(id); if(!b)throw new Error('A batalha já terminou');
-  const me=ctx.state.meta.playerCountryId, defender=b.defenderCountries.includes(me);
-  if(!defender&&!b.attackerCountries.includes(me))throw new Error('Seu país não participa desta batalha');
+  const side=nativeSideOf(ctx,id); if(!side)throw new Error('Esta batalha não faz parte da sua guerra');
+  const defender=side==='defenders';
   const order=defender?['defenders','attackers'] as const:['attackers','defenders'] as const;
   const sides=order.map(key=>{
     const countries=key==='attackers'?b.attackerCountries:b.defenderCountries;

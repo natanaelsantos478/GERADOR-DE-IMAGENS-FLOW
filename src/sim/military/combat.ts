@@ -360,7 +360,8 @@ export function detectContacts(ctx: Ctx, A: Apis3): void {
   const act: Formation[] = [];
   if (!env.warring.cands.length) return;
   for (const f of env.warring.cands) {
-    if (st.forms[f.id] !== f || f.d === 'air' || f.cr || f.o < 0.03) continue;
+    // an exhausted formation (organisation ~0) cannot start a fight but can still be caught: it stays in the index
+    if (st.forms[f.id] !== f || f.d === 'air' || f.cr) continue;
     act.push(f);
     const k = cell(f.p[0], f.p[1]);
     const l = hash.get(k);
@@ -383,6 +384,8 @@ export function detectContacts(ctx: Ctx, A: Apis3): void {
         if (g.c === f.c && !f.reb && !g.reb) continue;
         if (g.id <= f.id || g.d !== f.d || (g.od.k === 'move' && g.od.retreat)) continue;
         if (f.bt && f.bt === g.bt) continue;
+        const fSpent = f.o < 0.03, gSpent = g.o < 0.03;
+        if (fSpent && gSpent) continue;
         if (!hostile(A, f, g) || dist(f.p, g.p) > CONTACT_KM[f.d as 'land' | 'naval']) continue;
         const kind = f.d === 'naval' ? 'naval' : 'land';
         if (f.bt && !g.bt) {
@@ -392,7 +395,8 @@ export function detectContacts(ctx: Ctx, A: Apis3): void {
           const b = st.battles[g.bt];
           if (b) join(b, f, b.a.includes(g.id) ? 'd' : 'a');
         } else if (!f.bt && !g.bt) {
-          const fa = f.od.k === 'move' || g.od.k !== 'move';
+          // the side still able to fight attacks an exhausted one
+          const fa = gSpent || (!fSpent && (f.od.k === 'move' || g.od.k !== 'move'));
           if (fa) newBattle(ctx, A, f, g, kind);
           else newBattle(ctx, A, g, f, kind);
         }

@@ -69,11 +69,13 @@ export function planPending(ctx: Ctx, A: Apis3, budget: Budget): void {
     const r = f.d === 'land' ? planLand(ctx, A, f, to, budget) : f.d === 'naval' ? planSea(ctx, A, f, to, budget) : planAir(A, f, to);
     if (r.ok) f.rt = r.route;
     else {
+      const attack = f.od.k === 'move' && !!f.od.attack;
       f.rt = null;
       f.od = { k: 'idle' };
       const pr = r.reason === 'err.mil.noAccess' ? ctx.world.locateProvince(to[0], to[1]) : null;
       const target = pr ? ctx.state.world.controller[pr] : undefined;
-      ctx.news('military', 'mil.news.noPath', { name: f.n, reason: r.reason, ...(target ? { target } : {}) }, { formation: f.id }, { countries: [f.c], importance: 1 });
+      // with a closed border, the order (destination, attack) goes with the news so it can be given again after war
+      ctx.news('military', 'mil.news.noPath', { name: f.n, reason: r.reason, ...(target ? { target, lon: to[0], lat: to[1], attack } : {}) }, { formation: f.id }, { countries: [f.c], importance: 1 });
     }
   }
 }
@@ -178,9 +180,11 @@ export function stepMovers(ctx: Ctx, A: Apis3, dt: number): void {
       if (pr !== f.pr) {
         f.pr = pr;
         if (pr && f.d === 'land' && !f.reb && !mayEnter(A, f.c, ctx.state.world.controller[pr] ?? f.c) && f.rt) {
+          const od = f.od;
+          const order: Record<string, number | boolean> = od.k === 'move' ? { lon: od.to[0], lat: od.to[1], attack: !!od.attack } : {};
           f.rt = null;
           f.od = { k: 'idle' };
-          ctx.news('military', 'mil.news.halted', { name: f.n, target: ctx.state.world.controller[pr] ?? '' }, { formation: f.id }, { countries: [f.c], importance: 1 });
+          ctx.news('military', 'mil.news.halted', { name: f.n, target: ctx.state.world.controller[pr] ?? '', ...order }, { formation: f.id }, { countries: [f.c], importance: 1 });
         }
       }
     }

@@ -37,4 +37,22 @@ describe.skipIf(missing.length > 0)('território tomado por área', () => {
     expect(after).toBeGreaterThanOrEqual(sizes[3]);
     expect(JSON.parse(JSON.stringify(g.state.military.zone))).toEqual(g.state.military.zone);
   }, 600_000);
+
+  it('uma tropa inimiga exausta (organização 0) ainda pode ser atacada', async () => {
+    const world = await loadWorldStatic(nodeFetchJson());
+    const g = createGame(world, { systems: [researchSystem, economySystem, diplomacySystem, militarySystem], playerCountryId: 'BRA', difficulty: 'sandbox' });
+    expect(g.dispatch({ type: 'dip.declareWar', country: 'BRA', target: 'PRY', force: true }).ok).toBe(true);
+    const m = g.ctx.api.military;
+    const enemy = m.spawn('PRY', 'infantry', { lon: -47.92, lat: -15.78 })!;
+    g.state.military.forms[enemy].o = 0;
+    const mine = m.spawn('BRA', 'infantry', { lon: -47.6, lat: -16.0 })!;
+    const started: string[] = [], ended: string[] = [];
+    g.bus.on('mil.battleStarted', (e) => { if (e.attackerCountries.includes('BRA')) started.push(e.battle); });
+    g.bus.on('mil.battleEnded', (e) => { if (started.includes(e.battle)) ended.push(e.winner); });
+    g.dispatch(milCmd.move('BRA', [mine], [-47.92, -15.78], true));
+    for (let h = 0; h < 24 * 6 && !ended.length; h += 6) g.advanceHours(6);
+    console.log('batalhas', started, 'resultado', ended, 'inimigo', g.state.military.forms[enemy] ? 'vivo' : 'destruído');
+    expect(started.length).toBeGreaterThan(0);
+    expect(ended.length).toBeGreaterThan(0);
+  }, 600_000);
 });

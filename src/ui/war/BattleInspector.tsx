@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { prepareArea } from '../../render/tactical';
-import { beginNativeBattle } from '../../app/nativeBattle';
+import { beginNativeBattle, nativeSideOf } from '../../app/nativeBattle';
 import { appHost } from '../../app/host';
 import { battlePreviews } from '../../sim/military';
 import { fmtDec, fmtPct } from '../fmt';
@@ -24,7 +24,7 @@ export function BattleInspector({ sel }: InspectorProps) {
     if (!b) return null;
     const fm = (ids: string[]) => ids.map((f) => ctx.api.military.formation(f)).filter(Boolean).map((f) => ({ id: f!.id, name: f!.name, country: f!.country, strength: f!.strength, morale: f!.morale, domain: f!.domain }));
     const tac = g.state.tactical?.battle;
-    return { b, A: fm(b.attackers), D: fm(b.defenders), tacBusy: !!tac && !tac.result, mine: b.attackerCountries.includes(me()) || b.defenderCountries.includes(me()), paused: g.state.time.paused };
+    return { b, A: fm(b.attackers), D: fm(b.defenders), tacBusy: !!tac && !tac.result, mine: b.attackerCountries.includes(me()) || b.defenderCountries.includes(me()), side: nativeSideOf(ctx, id), paused: g.state.time.paused };
   });
   if (!d) return <InspectorHead title={t('ui.mil.battleOver')} />;
   const { b } = d;
@@ -47,7 +47,15 @@ export function BattleInspector({ sel }: InspectorProps) {
       <div className="col" style={{ marginTop: 10 }}>
         {b.tactical ? <div className="chip warn">{t('ui.mil.inTactical')}</div> : (
           <>
-            <button className="btn primary" data-testid="btn-tac-start" disabled={d.tacBusy || preparing || b.tactical} onClick={() => { setPreparing(true); void (desktop ? beginNativeBattle(appHost.getState().game!, id) : prepareArea(b.pos[0], b.pos[1]).then(() => dispatch({type:'tac.start', country:me(), battleId:id} as never))).catch((e: unknown) => ui().toast(e instanceof Error ? e.message : String(e), 'error')).finally(() => setPreparing(false)); }}><Icon name="attack" />{preparing ? t('ui.tac.loading') : (desktop ? 'DETALHADO — comandar no campo' : t('ui.mil.commandBattle'))}</button>
+            {d.mine ? (
+              <button className="btn primary" data-testid="btn-tac-start" disabled={d.tacBusy || preparing || b.tactical} onClick={() => { setPreparing(true); void (desktop ? beginNativeBattle(appHost.getState().game!, id) : prepareArea(b.pos[0], b.pos[1]).then(() => dispatch({type:'tac.start', country:me(), battleId:id} as never))).catch((e: unknown) => ui().toast(e instanceof Error ? e.message : String(e), 'error')).finally(() => setPreparing(false)); }}><Icon name="attack" />{preparing ? t('ui.tac.loading') : (desktop ? 'DETALHADO — comandar no campo' : t('ui.mil.commandBattle'))}</button>
+            ) : desktop && d.side && (
+              // a battle of the player's war fought by an ally: the player commands the ally's side in the detailed battle
+              <button className="btn primary" data-testid="btn-tac-start-ally" disabled={d.tacBusy || preparing || b.tactical} onClick={() => { setPreparing(true); void beginNativeBattle(appHost.getState().game!, id).catch((e: unknown) => ui().toast(e instanceof Error ? e.message : String(e), 'error')).finally(() => setPreparing(false)); }}>
+                <Flag id={(d.side === 'attackers' ? b.attackerCountries : b.defenderCountries)[0]} width={18} />
+                {preparing ? t('ui.tac.loading') : `DETALHADO — comandar ${countryName((d.side === 'attackers' ? b.attackerCountries : b.defenderCountries)[0])} (sua guerra)`}
+              </button>
+            )}
             <button className="btn" data-testid="btn-tac-auto" onClick={() => { if (d.paused) dispatch({ type: 'game.resume', country: me() }); ui().toast(t('ui.mil.autoResolving')); ui().select(null); }}>{t('ui.mil.autoResolve')}</button>
           </>
         )}

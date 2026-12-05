@@ -3,7 +3,7 @@ import {loadWorldStatic} from '../data/loadWorld';
 import {nodeFetchJson} from '../data/fetchNode';
 import type {WorldStatic} from '../core/world-types';
 import {createCombinedArmsScenario,SCENARIO_TYPES} from './combinedArmsScenario';
-import {nativePacket} from './nativeBattle';
+import {nativePacket,nativeSideOf} from './nativeBattle';
 describe('campanha para batalha nativa com dados reais',()=>{
  let world:WorldStatic;
  beforeAll(async()=>{world=await loadWorldStatic(nodeFetchJson());},120000);
@@ -27,6 +27,20 @@ describe('campanha para batalha nativa com dados reais',()=>{
   expect(packet.battle.sides[0].country).toBe(game.state.meta.playerCountryId);
   expect(packet.battle.sides[0].strategicSide).toBe('defenders');
   expect(packet.battle.attacker).toBe(1);
+ },30000);
+ it('batalha da guerra do jogador travada por outros: comanda o lado contra o inimigo; fora da sua guerra, não',()=>{
+  const {game,battleId}=createCombinedArmsScenario(world);
+  const battle=game.ctx.api.military.battle(battleId)!;
+  const outsider=['JPN','NZL','ISL'].find(c=>!battle.attackerCountries.includes(c)&&!battle.defenderCountries.includes(c))!;
+  game.state.meta.playerCountryId=outsider;
+  expect(nativeSideOf(game.ctx,battleId)).toBe(null);
+  expect(()=>nativePacket(game.ctx,battleId)).toThrow();
+  expect(game.dispatch({type:'dip.declareWar',country:outsider,target:battle.attackerCountries[0],force:true}).ok).toBe(true);
+  expect(nativeSideOf(game.ctx,battleId)).toBe('defenders');
+  const p=nativePacket(game.ctx,battleId);
+  expect(p.battle.sides[0].strategicSide).toBe('defenders');
+  expect(p.battle.sides[0].country).toBe(battle.defenderCountries[0]);
+  expect(p.battle.attacker).toBe(1);
  },30000);
  it('mantém quantidades de unidades agrupadas e o contrato de perdas relativas',()=>{
   const {game,battleId}=createCombinedArmsScenario(world);

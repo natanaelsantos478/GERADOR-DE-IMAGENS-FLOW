@@ -274,6 +274,8 @@ declare module '../../core/contracts' {
     mods: { attack: number; defense: number; speed: number; morale: number };
   }
   interface FormationView {
+    /** Moving with an attack order. */
+    attack?: boolean;
     /** 0..1 fraction of the route covered, when moving. */
     routeProgress?: number;
     carriedBy?: FormationId | null;

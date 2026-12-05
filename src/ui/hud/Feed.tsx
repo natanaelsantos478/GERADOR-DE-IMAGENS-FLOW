@@ -6,17 +6,31 @@ import { fmtDate } from '../fmt';
 import { goToWhere, locateWhere } from '../goto';
 import { t } from '../i18n';
 import { Icon } from '../kit/Icon';
-import { useUi } from '../store';
+import { ui, useUi } from '../store';
 import { me, useGame } from '../useGame';
 
 const KIND_ICON: Record<NewsKind, string> = { economy: 'economy', diplomacy: 'diplomacy', research: 'research', military: 'forces', tactical: 'attack', politics: 'stability', world: 'news', disaster: 'warning', game: 'news' };
 
-/** News text with country ids replaced by their names. */
+/** A parameter that is itself a text key (a reason, a casus belli), translated, without its final period. */
+const keyText = (v: string) => {
+  if (!/^[a-z]+\.[\w.]+$/i.test(v)) return v;
+  const s = t(v);
+  return s === v ? v : s.replace(/\.$/, '');
+};
+
+/** News text with country and province ids replaced by their names and text keys by their text. */
 export function newsText(n: NewsItem): string {
   const w = appHost.getState().world;
   const params: Record<string, string | number | boolean> = {};
-  for (const [k, v] of Object.entries(n.params ?? {})) params[k] = typeof v === 'string' && w?.countryById.has(v) ? w.countryById.get(v)!.namePt : v;
+  for (const [k, v] of Object.entries(n.params ?? {})) {
+    params[k] = typeof v !== 'string' ? v : w?.countryById.has(v) ? w.countryById.get(v)!.namePt : w?.provinceById.has(v) ? w.provinceById.get(v)!.name : keyText(v);
+  }
   return t(n.textKey, params);
+}
+/** Fly to the news place; a battle still being fought also opens its panel (detailed battle, any war). */
+function openWhere(n: NewsItem) {
+  goToWhere(n.where, n.where && 'battle' in n.where ? 60_000 : undefined);
+  if (n.where && 'battle' in n.where && appHost.getState().game?.ctx.api.military.battle(n.where.battle)) ui().select({ kind: 'battle', id: n.where.battle });
 }
 const isMine = (n: NewsItem, c: string) => !!n.countries?.includes(c) || (!!n.where && 'country' in n.where && n.where.country === c);
 
@@ -44,7 +58,7 @@ export function Feed() {
             {shown.map((n) => {
               const go = !!locateWhere(n.where);
               return (
-                <div key={n.id} className={`feed-item imp${n.importance} ${go ? 'go' : ''}`} onClick={() => go && goToWhere(n.where)}>
+                <div key={n.id} className={`feed-item imp${n.importance} ${go ? 'go' : ''}`} onClick={() => go && openWhere(n)}>
                   <span className="d">{fmtDate(n.hours)}</span><span className="grow">{newsText(n)}</span>{go && <Icon name="locate" />}
                 </div>
               );

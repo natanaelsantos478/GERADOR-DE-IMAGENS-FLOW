@@ -20,8 +20,11 @@ const readAsk = () => { try { return localStorage.getItem(ASK_KEY) !== '0'; } ca
 const saveAsk = (v: boolean) => { try { localStorage.setItem(ASK_KEY, v ? '1' : '0'); } catch { /* sem armazenamento */ } };
 
 interface Result { id: number; battle: string; where: [number, number]; won: boolean | null; mine: number; theirs: number; lost: string[] }
-interface WarNote { id: number; text: string; enemy: string }
+interface WarNote { id: number; text: string; enemy: string; at?: [number, number] }
 let seq = 1;
+/** Enemy formations already announced inside the player's land (formation → province), kept per game so that
+ * reopening the map (after a detailed battle) does not announce them again. */
+const insideByGame = new WeakMap<object, Map<string, string>>();
 
 export function WarAlerts() {
   const game = useAppHost((s) => s.game);
@@ -29,8 +32,11 @@ export function WarAlerts() {
   const [results, setResults] = useState<Result[]>([]);
   const [wars, setWars] = useState<WarNote[]>([]);
   const [needWar, setNeedWar] = useState<string | null>(null);
+  /** Orders stopped at the closed border, given again once war is declared. */
+  const stopped = useRef<{ f: string; to: [number, number]; attack: boolean }[]>([]);
   const [ask, setAsk] = useState(readAsk);
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
   const askRef = useRef(ask);
   askRef.current = ask;
   const lost = useRef(new Map<string, string[]>());
@@ -72,11 +78,40 @@ export function WarAlerts() {
         } else if (item.textKey === 'dip.news.joined' && p.country !== me() && game.ctx.api.diplomacy.atWar(me(), p.country)) {
           setWars((w) => [...w, { id: seq++, enemy: p.country, text: `${countryName(p.country)} entrou na guerra contra você.` }]);
         } else if ((item.textKey === 'mil.news.noPath' || item.textKey === 'mil.news.halted') && p.target && item.countries?.includes(me()) && !game.ctx.api.diplomacy.atWar(me(), p.target)) {
-          setNeedWar(p.target);
+          const q = item.params as Record<string, unknown>;
+          const fid = item.where && 'formation' in item.where ? item.where.formation : null;
+          setNeedWar((cur) => {
+            if (cur !== p.target) stopped.current = [];
+            return p.target;
+          });
+          if (fid && typeof q.lon === 'number' && typeof q.lat === 'number') {
+            stopped.current = [...stopped.current.filter((o) => o.f !== fid), { f: fid, to: [q.lon, q.lat], attack: q.attack === true }];
+          }
         }
       }),
     ];
-    return () => offs.forEach((f) => f());
+    // enemy troops inside the player's land: one note per province they enter (again only after they leave it)
+    const inside = insideByGame.get(game) ?? new Map<string, string>();
+    insideByGame.set(game, inside);
+    const scan = setInterval(() => {
+      const c0 = me(), enemies = game.ctx.api.diplomacy.enemies(c0);
+      const owner = game.state.world.owner, now = new Map<string, string>(), fresh = new Map<string, { c: string; at: [number, number] }>();
+      for (const c of enemies) {
+        for (const f of game.ctx.api.military.formations({ country: c })) {
+          if (f.domain !== 'land' || !f.province || owner[f.province] !== c0 || !game.ctx.api.military.visibleTo(c0, f.id)) continue;
+          now.set(f.id, f.province);
+          if (inside.get(f.id) !== f.province && !fresh.has(f.province)) fresh.set(f.province, { c, at: [f.pos[0], f.pos[1]] });
+        }
+      }
+      inside.clear();
+      for (const [k, v] of now) inside.set(k, v);
+      if (!fresh.size) return;
+      playSound('notify_alert');
+      setWars((w) => [...w, ...[...fresh].map(([pr, x]) => ({
+        id: seq++, enemy: x.c, at: x.at, text: `Tropas de ${countryName(x.c)} entraram em ${game.world.provinceById.get(pr)?.name ?? 'seu território'}!`,
+      }))].slice(-4));
+    }, 1500);
+    return () => { offs.forEach((f) => f()); clearInterval(scan); };
   }, [game]);
 
   // the player's live battles; the dialog shows the first queued one still being fought (ended ones leave the queue
@@ -87,12 +122,15 @@ export function WarAlerts() {
   const desktop = ['localhost', '127.0.0.1'].includes(location.hostname);
   if (!game) return null;
 
-  const next = () => setQueue((q) => q.filter((x) => x !== battleId));
+  const next = () => { setErr(null); setQueue((q) => q.filter((x) => x !== battleId)); };
   const auto = () => { next(); if (queue.length <= 1 && game.state.time.paused) dispatch({ type: 'game.resume', country: me() }); };
   const detailed = () => {
     if (!battleId) return;
     setBusy(true);
-    void beginNativeBattle(appHost.getState().game!, battleId).then(next).catch((e: unknown) => ui().toast(e instanceof Error ? e.message : String(e), 'error')).finally(() => setBusy(false));
+    setErr(null);
+    void beginNativeBattle(appHost.getState().game!, battleId).then(next)
+      .catch((e: unknown) => setErr(`Não foi possível abrir a batalha detalhada: ${e instanceof Error ? e.message : String(e)}`))
+      .finally(() => setBusy(false));
   };
   const enemyOf = (x: NonNullable<typeof b>) => (x.attackerCountries.includes(me()) ? x.defenderCountries : x.attackerCountries);
 
@@ -102,7 +140,7 @@ export function WarAlerts() {
         {wars.map((w) => (
           <div key={w.id} className="war-note">
             <Flag id={w.enemy} width={30} /><b className="grow">{w.text}</b>
-            <button className="btn sm" onClick={() => { goToWhere({ country: w.enemy }, 2_500_000); setWars((l) => l.filter((x) => x.id !== w.id)); }}><Icon name="locate" />Ver</button>
+            <button className="btn sm" onClick={() => { goToWhere(w.at ? { lon: w.at[0], lat: w.at[1] } : { country: w.enemy }, w.at ? 150_000 : 2_500_000); setWars((l) => l.filter((x) => x.id !== w.id)); }}><Icon name="locate" />Ver</button>
             <button className="btn ghost sm" aria-label="Fechar" onClick={() => setWars((l) => l.filter((x) => x.id !== w.id))}><Icon name="close" /></button>
           </div>
         ))}
@@ -132,6 +170,7 @@ export function WarAlerts() {
             <button className={desktop ? 'btn' : 'btn primary'} disabled={busy} data-testid="prompt-auto" onClick={auto}>Resolver automaticamente</button>
             <button className="btn ghost" onClick={() => goToWhere({ battle: b.id }, 60_000)}><Icon name="locate" />Ver no mapa</button>
           </div>
+          {err && <p className="bad">{err}</p>}
           {queue.length > 1 && <p className="dim">Mais {queue.length - 1} batalha{queue.length > 2 ? 's' : ''} aguardando.</p>}
           <label className="row gap4 dim"><input type="checkbox" checked={ask} onChange={(e) => { setAsk(e.target.checked); saveAsk(e.target.checked); if (!e.target.checked) setQueue([]); }} />Perguntar a cada batalha</label>
         </section></div>
@@ -140,10 +179,17 @@ export function WarAlerts() {
         <div className="native-battle-shade"><section className="native-battle-dialog" role="dialog" aria-modal="true" aria-label="Fronteira fechada">
           <h2>Fronteira fechada</h2>
           <div className="row gap8"><Flag id={needWar} width={30} /><b>{countryName(needWar)}</b></div>
-          <p>Suas tropas pararam na fronteira: você não está em guerra com {countryName(needWar)} nem tem acesso militar. Para entrar, é preciso declarar guerra.</p>
+          <p>Suas tropas pararam na fronteira: você não está em guerra com {countryName(needWar)} nem tem acesso militar. Para entrar, é preciso declarar guerra.{stopped.current.length > 0 && ' Com a guerra declarada, elas seguem para o destino.'}</p>
           <div className="row gap8">
-            <button className="btn danger" onClick={() => { const cb = selectWarDeclaration(game.ctx, me(), needWar).options[0]?.id; const r = dispatch(dipCommands.declareWar(me(), needWar, cb)); if (r.ok) setNeedWar(null); }}>Declarar guerra a {countryName(needWar)}</button>
-            <button className="btn" onClick={() => setNeedWar(null)}>Não</button>
+            <button className="btn danger" onClick={() => {
+              const cb = selectWarDeclaration(game.ctx, me(), needWar).options[0]?.id;
+              const r = dispatch(dipCommands.declareWar(me(), needWar, cb));
+              if (!r.ok) return;
+              for (const o of stopped.current) if (game.state.military.forms[o.f]) dispatch({ type: 'mil.move', country: me(), formations: [o.f], to: o.to, attack: o.attack });
+              stopped.current = [];
+              setNeedWar(null);
+            }}>Declarar guerra a {countryName(needWar)}</button>
+            <button className="btn" onClick={() => { stopped.current = []; setNeedWar(null); }}>Não</button>
           </div>
         </section></div>
       )}
