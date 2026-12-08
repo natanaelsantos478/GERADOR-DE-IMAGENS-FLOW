@@ -91,7 +91,7 @@ static class Meridiano {
   if(args.Length==2 && args[0]=="--embed") {Embed.Run(int.Parse(args[1]));return;}
   Application.EnableVisualStyles();
   if(args.Length==2 && args[0]=="--remove") {Remove(args[1]);return;}
-  if(args.Length==4 && args[0]=="--make-manifest") {Updater.MakeManifest(args[1],args[2],int.Parse(args[3]));return;}
+  if(args.Length>=4 && args[0]=="--make-manifest") {Updater.MakeManifest(args[1],args[2],int.Parse(args[3]),args.Length>4?args[4]:null);return;}
   string root=AppDomain.CurrentDomain.BaseDirectory;
   try {
    if(args.Length>0 && args[0]=="--uninstall") { Uninstall(root); return; }

@@ -1,5 +1,7 @@
-// Atualização automática: compara o app instalado com update.json e baixa só os pedaços que mudaram.
+// Atualização automática: compara o app instalado com update2.json e baixa só os pedaços que mudaram.
 // O mesmo código gera o manifesto na publicação (--make-manifest), então os cortes sempre coincidem.
+// Cada pedaço fica guardado uma vez só nos pacotes da Release: uma versão nova sobe apenas os pedaços inéditos
+// e aponta os demais para os pacotes já publicados ("at": pedaço -> [pacote, posição]).
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -11,7 +13,10 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-public class Manifest { public int build { get; set; } public List<string> blobs { get; set; } public List<Entry> files { get; set; } }
+public class Manifest {
+ public int build { get; set; } public List<string> blobs { get; set; } public List<Entry> files { get; set; }
+ public Dictionary<string, long[]> at { get; set; }
+}
 public class Entry {
  public string path { get; set; } public long size { get; set; } public string sha256 { get; set; }
  public int blob { get; set; } public long offset { get; set; }
@@ -20,6 +25,7 @@ public class Entry {
 
 static class Updater {
  const string Feed = "https://github.com/natanaelsantos478/GERADOR-DE-IMAGENS-FLOW/releases/download/meridiano/";
+ const string Index = "update2.json"; // update.json é o formato antigo (arquivo inteiro contíguo por pacote)
  const long BlobLimit = 1900L * 1024 * 1024; // GitHub aceita até 2 GB por arquivo
  const int MinChunk = 64 * 1024, MaxChunk = 1024 * 1024;
  const ulong Mask = (1UL << 18) - 1; // pedaços de ~256 KB
@@ -49,26 +55,55 @@ static class Updater {
   }
  }
 
- public static void MakeManifest(string payload, string output, int build) {
+ // Onde cada pedaço já publicado está guardado. Aceita o índice novo ou o update.json antigo.
+ static Dictionary<string, KeyValuePair<string, long>> Stored(string previous) {
+  var stored = new Dictionary<string, KeyValuePair<string, long>>();
+  if (previous == null || !File.Exists(previous)) return stored;
+  var m = Json().Deserialize<Manifest>(File.ReadAllText(previous, Encoding.UTF8));
+  if (m.at != null) { foreach (var kv in m.at) stored[kv.Key] = new KeyValuePair<string, long>(m.blobs[(int)kv.Value[0]], kv.Value[1]); return stored; }
+  foreach (var e in m.files) {
+   long at = e.offset;
+   foreach (var c in e.chunks) { if (!stored.ContainsKey(c)) stored[c] = new KeyValuePair<string, long>(m.blobs[e.blob], at); at += long.Parse(c.Substring(0, c.IndexOf(':'))); }
+  }
+  return stored;
+ }
+
+ public static void MakeManifest(string payload, string output, int build, string previous) {
   payload = Path.GetFullPath(payload).TrimEnd('\\'); Directory.CreateDirectory(output);
-  var manifest = new Manifest { build = build, blobs = new List<string>(), files = new List<Entry>() };
-  FileStream blob = null;
+  var stored = Stored(previous);
+  var manifest = new Manifest { build = build, blobs = new List<string>(), files = new List<Entry>(), at = new Dictionary<string, long[]>() };
+  var blobIndex = new Dictionary<string, int>();
+  Func<string, int> blobOf = name => { int i; if (!blobIndex.TryGetValue(name, out i)) { i = manifest.blobs.Count; manifest.blobs.Add(name); blobIndex[name] = i; } return i; };
+  FileStream blob = null; string blobName = null; int fresh = 0; long uploaded = 0;
   var files = Directory.GetFiles(payload, "*", SearchOption.AllDirectories); Array.Sort(files, StringComparer.Ordinal);
   foreach (var file in files) {
-   var entry = new Entry { path = file.Substring(payload.Length + 1).Replace('\\', '/'), size = new FileInfo(file).Length, sha256 = FileHash(file), chunks = new List<string>() };
+   var entry = new Entry { path = file.Substring(payload.Length + 1).Replace('\\', '/'), size = new FileInfo(file).Length, chunks = new List<string>() };
    if (entry.path == "install-manifest.json" || entry.path == "installed.json") continue;
-   if (blob == null || blob.Length + entry.size > BlobLimit) {
-    if (blob != null) blob.Dispose();
-    var name = "meridiano-" + build + "-" + (manifest.blobs.Count + 1) + ".bin"; manifest.blobs.Add(name);
-    blob = File.Create(Path.Combine(output, name));
-   }
-   entry.blob = manifest.blobs.Count - 1; entry.offset = blob.Length;
-   Split(file, (at, len, hash) => entry.chunks.Add(len + ":" + hash));
-   using (var s = File.OpenRead(file)) s.CopyTo(blob);
+   entry.sha256 = FileHash(file);
+   var cuts = new List<long[]>();
+   Split(file, (at, len, hash) => { entry.chunks.Add(len + ":" + hash); cuts.Add(new long[] { at, len }); });
+   using (var source = File.OpenRead(file))
+    for (int i = 0; i < cuts.Count; i++) {
+     var key = entry.chunks[i];
+     if (manifest.at.ContainsKey(key)) continue;
+     KeyValuePair<string, long> old;
+     if (stored.TryGetValue(key, out old)) { manifest.at[key] = new long[] { blobOf(old.Key), old.Value }; continue; }
+     int len = (int)cuts[i][1];
+     if (blob == null || blob.Length + len > BlobLimit) {
+      if (blob != null) blob.Dispose();
+      blobName = "meridiano-" + build + "-" + (++fresh) + ".bin";
+      blob = File.Create(Path.Combine(output, blobName));
+     }
+     var data = new byte[len]; source.Position = cuts[i][0]; int done = 0;
+     while (done < len) { int n = source.Read(data, done, len - done); if (n <= 0) throw new Exception("Leitura incompleta de " + entry.path); done += n; }
+     manifest.at[key] = new long[] { blobOf(blobName), blob.Length };
+     blob.Write(data, 0, len); uploaded += len;
+    }
    manifest.files.Add(entry);
   }
   if (blob != null) blob.Dispose();
-  File.WriteAllText(Path.Combine(output, "update.json"), Json().Serialize(manifest), new UTF8Encoding(false));
+  File.WriteAllText(Path.Combine(output, Index), Json().Serialize(manifest), new UTF8Encoding(false));
+  Console.WriteLine("NOVOS " + fresh + " pacotes, " + (uploaded / 1048576) + " MB para enviar");
  }
 
  static string Safe(string root, string relative) {
@@ -98,23 +133,29 @@ static class Updater {
   }
  }
 
- // Monta o arquivo novo reaproveitando os pedaços que já existem no arquivo instalado.
+ // Monta o arquivo novo reaproveitando os pedaços que já existem no arquivo instalado;
+ // os que faltam vêm da Release, juntando pedaços vizinhos do mesmo pacote num só pedido.
  static void Rebuild(string feed, Manifest m, Entry e, string current, string target, Action<long> progress) {
   var local = new Dictionary<string, long>();
   if (File.Exists(current)) Split(current, (at, len, hash) => local[len + ":" + hash] = at);
   Directory.CreateDirectory(Path.GetDirectoryName(target));
   using (var output = File.Create(target))
   using (var old = File.Exists(current) ? File.OpenRead(current) : null) {
-   long position = 0, from = 0, pending = 0;
-   Action flush = () => { if (pending > 0) Fetch(feed + m.blobs[e.blob], e.offset + from, pending, output, progress); pending = 0; };
+   int blob = -1; long from = 0, pending = 0;
+   Action flush = () => { if (pending > 0) Fetch(feed + m.blobs[blob], from, pending, output, progress); pending = 0; };
    foreach (var chunk in e.chunks) {
     int len = int.Parse(chunk.Substring(0, chunk.IndexOf(':'))); long at;
     if (local.TryGetValue(chunk, out at)) {
      flush(); var data = new byte[len]; old.Position = at; int done = 0;
      while (done < len) { int n = old.Read(data, done, len - done); if (n <= 0) throw new Exception("Arquivo local incompleto"); done += n; }
      output.Write(data, 0, len); progress(len);
-    } else { if (pending == 0) from = position; pending += len; }
-    position += len;
+    } else {
+     long[] where;
+     if (!m.at.TryGetValue(chunk, out where)) throw new Exception("Pedaço ausente no índice: " + e.path);
+     if (pending > 0 && (where[0] != blob || where[1] != from + pending)) flush();
+     if (pending == 0) { blob = (int)where[0]; from = where[1]; }
+     pending += len;
+    }
    }
    flush();
   }
@@ -175,6 +216,7 @@ static class Updater {
   foreach (var path in known.Keys) if (!wanted.Contains(path)) removed.Add(path);
   Swap(root, staging, changed, removed);
   if (Directory.Exists(staging)) Directory.Delete(staging, true);
+  remote.at = null; // o mapa de pedaços só serve para baixar; o instalado guarda os arquivos e seus hashes
   File.WriteAllText(Path.Combine(root, "installed.json"), Json().Serialize(remote), new UTF8Encoding(false));
  }
 
@@ -185,11 +227,11 @@ static class Updater {
   Manifest remote, installed = null;
   try {
    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; // TLS 1.2
-   remote = Json().Deserialize<Manifest>(Download(feed + "update.json", 5000));
+   remote = Json().Deserialize<Manifest>(Download(feed + Index, 8000));
    var local = Path.Combine(root, "installed.json");
    if (File.Exists(local)) installed = Json().Deserialize<Manifest>(File.ReadAllText(local, Encoding.UTF8));
   } catch (Exception) { return; }
-  if (remote == null || remote.files == null || (installed != null && remote.build <= installed.build)) return;
+  if (remote == null || remote.files == null || remote.at == null || (installed != null && remote.build <= installed.build)) return;
   if (!StopService(root)) return;
 
   Exception failure = null;
