@@ -24,7 +24,8 @@ class InstallForm:Form {
  void BeginInstall(){
   install.Enabled=false;
   var worker=new BackgroundWorker();worker.WorkerReportsProgress=true;
-  worker.ProgressChanged+=(s,e)=>{progress.Value=e.ProgressPercentage;info.Text="Instalando Meridiano… "+e.ProgressPercentage+"%\r\n"+target;};
+  worker.ProgressChanged+=(s,e)=>{progress.Value=e.ProgressPercentage;info.Text=(e.UserState as string??"Instalando Meridiano… "+e.ProgressPercentage+"%")+"\r\n"+target;};
+  info.Text="Preparando a instalação…\r\n"+target;
   worker.DoWork+=(s,e)=>Extract(worker);
   worker.RunWorkerCompleted+=(s,e)=>{
    if(e.Error!=null){info.Text="Não foi possível instalar: "+e.Error.Message;install.Enabled=true;if(silent)Environment.Exit(1);return;}
@@ -45,25 +46,32 @@ class InstallForm:Form {
    using(var zip=new ZipArchive(section,ZipArchiveMode.Read)){
     Directory.CreateDirectory(target);
     string marker=Path.Combine(target,".meridiano-install");
-    if(Directory.GetFileSystemEntries(target).Length>0&&!File.Exists(marker))throw new Exception("O destino contém arquivos de outro projeto. Escolha outra instalação.");
-    // Keep one fixed backup of the source/configuration files replaced by an update.
+    // A half-finished earlier attempt leaves Meridiano files without the marker; that folder is still ours.
+    bool ours=File.Exists(marker)||File.Exists(Path.Combine(target,"Meridiano.exe"))||Directory.Exists(Path.Combine(target,"runtime"))||Directory.Exists(Path.Combine(target,"dist"));
+    if(Directory.GetFileSystemEntries(target).Length>0&&!ours)throw new Exception("O destino contém arquivos de outro projeto. Escolha outra instalação.");
+    // The game (or its server/battle) holds its files open: close the copies running from this folder.
+    worker.ReportProgress(0,"Fechando o Meridiano aberto…");
+    CloseRunning();
+    // Keep one fixed backup of the small source/configuration files replaced by an update.
+    // Runtimes, packs and map data are reinstallable and would take minutes to compress.
     string backup=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Meridiano_BACKUP.zip");
     if(File.Exists(marker)){
+     worker.ReportProgress(0,"Guardando a configuração atual…");
      using(var backupFile=File.Open(backup,FileMode.Create,FileAccess.ReadWrite))
      using(var previous=new ZipArchive(backupFile,ZipArchiveMode.Create)){
       foreach(var entry in zip.Entries){
        string existing=SafePath(entry.FullName);
-       if(File.Exists(existing))
-        previous.CreateEntryFromFile(existing,entry.FullName,CompressionLevel.Optimal);
+       if(File.Exists(existing)&&new FileInfo(existing).Length<=1048576)
+        previous.CreateEntryFromFile(existing,entry.FullName,CompressionLevel.Fastest);
       }
      }
     }
-    int done=0;
+    int done=0,total=zip.Entries.Count;
     foreach(var entry in zip.Entries){
      string destination=SafePath(entry.FullName);
      Directory.CreateDirectory(Path.GetDirectoryName(destination));
-     if(!entry.FullName.EndsWith("/")){using(var source=entry.Open())using(var output=File.Create(destination))source.CopyTo(output);}
-     done++;if(done%10==0)worker.ReportProgress(done*100/zip.Entries.Count);
+     if(!entry.FullName.EndsWith("/")&&!Same(entry,destination))Write(entry,destination);
+     done++;if(done%10==0)worker.ReportProgress(done*100/total);
     }
     File.WriteAllText(marker,"Meridiano 0.2.0 — revisão 001",Encoding.UTF8);
     MakeShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),"Meridiano.lnk"));
@@ -75,6 +83,33 @@ class InstallForm:Form {
      key.SetValue("UninstallString","\""+Path.Combine(target,"Meridiano.exe")+"\" --uninstall");
     }
     worker.ReportProgress(100);
+   }
+  }
+ }
+ void CloseRunning(){
+  string root=Path.GetFullPath(target)+Path.DirectorySeparatorChar;
+  foreach(var p in Process.GetProcesses()){
+   try{
+    if(p.Id==Process.GetCurrentProcess().Id)continue;
+    string exe=p.MainModule.FileName;
+    if(exe.StartsWith(root,StringComparison.OrdinalIgnoreCase)){p.Kill();p.WaitForExit(10000);}
+   }catch{}  // system processes deny MainModule
+  }
+ }
+ // An update rewrites only what changed: same size and timestamp means the file is already there.
+ static bool Same(ZipArchiveEntry entry,string destination){
+  var f=new FileInfo(destination);
+  return f.Exists&&f.Length==entry.Length&&Math.Abs((f.LastWriteTime-entry.LastWriteTime.DateTime).TotalSeconds)<=2;
+ }
+ static void Write(ZipArchiveEntry entry,string destination){
+  for(int attempt=0;;attempt++){
+   try{
+    using(var source=entry.Open())using(var output=File.Create(destination))source.CopyTo(output);
+    File.SetLastWriteTime(destination,entry.LastWriteTime.DateTime);
+    return;
+   }catch(IOException){
+    if(attempt>=5)throw new IOException("O arquivo "+Path.GetFileName(destination)+" está em uso. Feche o Meridiano e tente de novo.");
+    System.Threading.Thread.Sleep(1000);
    }
   }
  }
