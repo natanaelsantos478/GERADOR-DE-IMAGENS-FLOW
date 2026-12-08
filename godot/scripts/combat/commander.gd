@@ -34,6 +34,8 @@ var command_mode := "move"
 var _selection_start := Vector2.INF
 var _selection_end := Vector2.INF
 var walk := false                   # orders are given walking instead of running
+var _chase := {}                    # own unit -> [enemy unit it was sent after, where it was last sent]
+var _chase_t := 0.0
 # direct control
 var _tank: Tank
 var _man: Soldier
@@ -227,7 +229,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		_rmb = e.pressed
 		if not e.pressed:
 			var hit = sim._ground_under_mouse(e.position)
-			if hit != null:
+			var foe = _enemy_at(e.position, hit)
+			if foe != null:
+				attack_unit(foe, not (walk or Input.is_key_pressed(KEY_SHIFT)))
+			elif hit != null:
 				order(hit, not (walk or Input.is_key_pressed(KEY_SHIFT)))
 		return
 	if e.button_index == MOUSE_BUTTON_LEFT and e.pressed:
@@ -261,11 +266,93 @@ func _pick(u, add: bool) -> void:
 		sel = [u]
 
 
+## The enemy unit (one the player can see marked) under the mouse: its mark on screen or within 35 m of the click.
+func _enemy_at(screen: Vector2, hit):
+	var best = null
+	var bd := 40.0
+	for contact in known_contacts():
+		var p: Vector3 = contact[1]
+		if rig.cam.is_position_behind(p):
+			continue
+		var d := minf(rig.cam.unproject_position(p).distance_to(screen), rig.cam.unproject_position(p + Vector3(0, 9, 0)).distance_to(screen))
+		if hit != null:
+			d = minf(d, (hit as Vector3).distance_to(p) * 1.15)
+		if d < bd:
+			bd = d
+			best = contact[0]
+	return best
+
+
+## Range at which a unit sent after an enemy stops closing in and fights it.
+static func _reach(u) -> float:
+	return 450.0 if u is Tank else 120.0
+
+
+## Right click on an enemy: the ground units selected go after that unit (wherever it moves) and fight it once in
+## range, instead of walking to the spot where it stood; aircraft and support attack it where it is.
+func attack_unit(foe, run := true) -> void:
+	sel = sel.filter(func(u): return _ok(u))
+	if sel.is_empty():
+		return
+	var at := _pos(foe)
+	for u in sel:
+		if u is Squad or u is Tank:
+			_chase[u] = [foe, Vector3.INF, run]
+		elif u is Aircraft:
+			u.ai = false
+			u.order_to(at)
+		elif u is SupportUnit:
+			u.ai = false
+			u.order_attack(at)
+		elif u is AirWing:
+			if u.strike(at):
+				sim.log_event("ataque aéreo pedido (%s)" % u.name)
+	sim.log_event("atacar %s" % _name(foe))
+	_follow_chases(true)
+
+
+## Keeps each chase going: re-aims at where the enemy is now, stops at fighting range (squads then fight on their
+## own, tanks fire at it), and ends when either side of it is gone.
+func _follow_chases(now := false) -> void:
+	if _chase.is_empty():
+		return
+	for u in _chase.keys():
+		var c: Array = _chase[u]
+		var foe = c[0]
+		if not _ok(u) or not is_instance_valid(foe) or health(foe) <= 0.0:
+			_chase.erase(u)
+			if _ok(u) and u is Squad:
+				u.release()              # the target is gone: the squad looks for the next fight by itself
+			continue
+		var me := _pos(u)
+		var at := _pos(foe)
+		sim.spot(u.side, foe, at, 8.0)  # the unit keeps it in sight while it goes after it
+		var flat := Vector3(at.x - me.x, 0, at.z - me.z)
+		if flat.length() <= _reach(u):
+			if u is Squad and u.mode == Squad.Mode.PLAYER:
+				u.release()              # in range: fight it (cover, fire, flank) instead of standing in the open
+			elif u is Tank:
+				u.goal_override = Vector3.INF
+			c[1] = Vector3.INF
+			continue
+		# out of range: close in to just inside it, re-ordered only when the enemy has moved
+		var stop := at - flat.normalized() * _reach(u) * 0.7
+		stop.y = sim.terrain.data.get_height(stop)
+		if now or c[1] == Vector3.INF or (c[1] as Vector3).distance_to(stop) > 20.0:
+			c[1] = stop
+			if u is Squad:
+				u.order_move(stop, c[2])
+			else:
+				u.order_move(stop)
+
+
 ## Move the selection to p, in a line across the way (35 m between units).
 func order(p: Vector3, run := true) -> void:
 	sel = sel.filter(func(u): return _ok(u))
 	if sel.is_empty():
 		return
+	for u in sel:
+		_chase.erase(u)                 # a plain move order ends a chase
 	# aircraft go to the point itself: a helicopter attacks there, a fighter flight sends one jet to bomb it
 	for u in sel:
 		if u is Aircraft:
@@ -687,6 +774,10 @@ func _process(dt: float) -> void:
 		if _man and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): _man_shoot()
 	elif mode == Mode.CINEMA:
 		_cinema(dt)
+	_chase_t -= dt
+	if _chase_t <= 0.0:
+		_chase_t = 0.5
+		_follow_chases()
 	_draw_rings()
 	_draw_arrows()
 	_map.queue_redraw()
@@ -742,6 +833,11 @@ func _draw_arrows() -> void:
 	var drew := false
 	for u in units():
 		var to := Vector3.INF
+		if _chase.has(u) and is_instance_valid(_chase[u][0]):
+			# sent after an enemy: a red arrow to that enemy, wherever it is now
+			_arrow(_pos(u), _pos(_chase[u][0]), width, Color(1.0, 0.2, 0.15, 0.9 if sel.has(u) else 0.6))
+			drew = true
+			continue
 		if u is Squad and u.mode == Squad.Mode.PLAYER:
 			to = u.objective
 		elif u is Tank and u.goal_override != Vector3.INF:
@@ -850,6 +946,7 @@ func _ok(u) -> bool:
 
 func give_back() -> void:
 	for u in sel:
+		_chase.erase(u)
 		if u is Squad:
 			u.release()
 		elif u is Tank:
@@ -1041,6 +1138,7 @@ func issue_action(action: String) -> void:
 			_layout_map()
 		"hold":
 			for unit in sel:
+				_chase.erase(unit)
 				if unit is Squad:
 					unit.player_order = true
 					unit.mode = Squad.Mode.HOLD

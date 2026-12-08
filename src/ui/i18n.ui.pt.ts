@@ -46,7 +46,7 @@ export const uiPt: Record<string, string> = {
   'ui.credits.title': 'Créditos e atribuições', 'ui.credits.data': 'Dados', 'ui.credits.imagery': 'Imagens de satélite e relevo', 'ui.credits.models': 'Modelos 3D', 'ui.credits.audio': 'Áudio',
   'ui.credits.icons': 'Ícones', 'ui.credits.software': 'Software', 'ui.credits.original': 'Obra original',
   // top bar
-  'ui.top.gotoCapital': 'Ir para a capital', 'ui.top.pause': 'Pausar / continuar', 'ui.top.speed': 'Velocidade {n}', 'ui.top.money': 'Finanças', 'ui.top.treasury': 'Tesouro', 'ui.top.balance': 'Saldo',
+  'ui.top.gotoCapital': 'Ir para a capital', 'ui.top.pause': 'Pausar / continuar', 'ui.top.speed': 'Velocidade {n}', 'ui.top.rate.1': '1 hora por segundo', 'ui.top.rate.2': '4 horas por segundo', 'ui.top.rate.3': '12 horas por segundo', 'ui.top.rate.4': '1 dia por segundo', 'ui.top.rate.5': '4 dias por segundo', 'ui.top.money': 'Finanças', 'ui.top.treasury': 'Tesouro', 'ui.top.balance': 'Saldo',
   'ui.top.debt': 'Dívida', 'ui.top.energy': 'Energia', 'ui.top.supply': 'Oferta', 'ui.top.demand': 'Demanda', 'ui.top.coverage': 'Cobertura', 'ui.top.stability': 'Estabilidade',
   'ui.top.approval': 'Aprovação do governo', 'ui.top.manpowerTip': 'Mão de obra disponível para recrutamento',
   // sidebar panels

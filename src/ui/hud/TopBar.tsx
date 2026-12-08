@@ -22,7 +22,8 @@ export function TopBar() {
     const c = g.state.meta.playerCountryId;
     const s = countrySummary(ctx, c);
     return {
-      c, s, time: g.state.time,
+      // a copy: the clock object is changed in place, so passing it as is made the bar miss speed / pause changes
+      c, s, time: { ...g.state.time },
       ledger: ledgerOf(ctx, c).sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)).slice(0, 6),
       causes: countryCauses(ctx, c),
     };
@@ -46,7 +47,7 @@ export function TopBar() {
           <button className={`btn sm ${time.paused ? 'on' : ''}`} data-testid="btn-pause" onClick={() => dispatch({ type: 'game.togglePause', country: me() })}><Icon name={time.paused ? 'play' : 'pause'} /></button>
         </Tip>
         {[1, 2, 3, 4, 5].map((n) => (
-          <Tip key={n} tip={`${t('ui.top.speed', { n })} (${n})`}>
+          <Tip key={n} tip={`${t('ui.top.speed', { n })} — ${t(`ui.top.rate.${n}`)} (${n})`}>
             <button className={`btn sm ${!time.paused && time.speed === n ? 'on' : ''}`} data-testid={`btn-speed-${n}`} onClick={() => setSpeed(n as Speed)}><Icon name={`speed_${n}`} /></button>
           </Tip>
         ))}
