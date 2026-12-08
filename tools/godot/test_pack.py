@@ -34,6 +34,19 @@ def cache_root():
 URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'
 
 
+def fetch(url, tries=5):
+    """One map tile, retried with growing pauses: the tile servers drop or stall some requests under load (a single
+    stalled tile used to abort the whole battle). None when it never comes."""
+    req = urllib.request.Request(url, headers={'User-Agent': 'meridiano-tools'})
+    for k in range(tries):
+        try:
+            return urllib.request.urlopen(req, timeout=20).read()
+        except Exception:
+            if k < tries - 1:
+                time.sleep(min(8.0, 1.0 * 2 ** k))
+    return None
+
+
 def tile_xy(lat, lon):
     n = 2 ** Z
     x = (lon + 180) / 360 * n
@@ -56,12 +69,27 @@ def color(dst, lat0, lon0, span, m_lat, m_lon, n=4096, z=15):
     mos = np.zeros(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256, 3), np.uint8)
     def get(k):
         tx, ty = k
-        req = urllib.request.Request(url.format(z=z, x=tx, y=ty), headers={'User-Agent': 'meridiano-tools'})
-        return k, np.asarray(Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=30).read())).convert('RGB'))
+        data = fetch(url.format(z=z, x=tx, y=ty))
+        try:
+            return k, np.asarray(Image.open(io.BytesIO(data)).convert('RGB')) if data else None
+        except Exception:
+            return k, None
     keys = [(tx, ty) for ty in range(y0, y1 + 1) for tx in range(x0, x1 + 1)]
-    with ThreadPoolExecutor(24) as ex:          # ~225 tiles: in parallel, a few seconds
+    missing = []
+    with ThreadPoolExecutor(12) as ex:          # ~225 tiles: in parallel, a few seconds
         for (tx, ty), img in ex.map(get, keys):
+            if img is None:
+                missing.append((tx, ty))
+                continue
             mos[(ty - y0) * 256:(ty - y0 + 1) * 256, (tx - x0) * 256:(tx - x0 + 1) * 256] = img
+    # the photo only tints the ground: a tile that never came takes the average colour of the rest (or a neutral
+    # field colour when the server is down), and the battle is built anyway
+    if missing:
+        got = len(keys) - len(missing)
+        mean = (mos.reshape(-1, 3).sum(0) / max(1, got * 256 * 256)).astype(np.uint8) if got else np.array([96, 104, 72], np.uint8)
+        for tx, ty in missing:
+            mos[(ty - y0) * 256:(ty - y0 + 1) * 256, (tx - x0) * 256:(tx - x0 + 1) * 256] = mean
+        print('SATELLITE missing', len(missing), 'of', len(keys), 'tiles: filled with the average colour', flush=True)
     u = np.clip(px - x0 * 256, 0, mos.shape[1] - 1.001)
     v = np.clip(py - y0 * 256, 0, mos.shape[0] - 1.001)
     iu, iv = u.astype(int), v.astype(int)
@@ -400,11 +428,25 @@ def terrarium(lat, lon):
     mosaic = np.zeros((y1 - y0, x1 - x0), np.float32)
     def get_dem(k):
         tx_, ty_ = k
-        req = urllib.request.Request(URL.format(z=Z, x=tx_, y=ty_), headers={'User-Agent': 'meridiano-tools'})
-        return k, np.asarray(Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=30).read())).convert('RGB'), np.float32)
+        data = fetch(URL.format(z=Z, x=tx_, y=ty_), tries=6)
+        if data is None:
+            return k, None
+        return k, np.asarray(Image.open(io.BytesIO(data)).convert('RGB'), np.float32)
     dem_keys = [(tx_, ty_) for ty_ in range(y0 // 256, y1 // 256 + 1) for tx_ in range(x0 // 256, x1 // 256 + 1)]
-    with ThreadPoolExecutor(16) as ex:
+    with ThreadPoolExecutor(8) as ex:
         dem = list(ex.map(get_dem, dem_keys))
+    lost = [k for k, a in dem if a is None]
+    if len(lost) == len(dem):
+        raise RuntimeError('Sem conexão com o servidor de relevo (elevation-tiles-prod): verifique a internet e tente de novo')
+    if lost:
+        # a missing relief tile is filled flat at the average height of the rest instead of aborting the battle
+        print('RELIEF missing', len(lost), 'of', len(dem), 'tiles: filled flat', flush=True)
+        ok = [a for _, a in dem if a is not None]
+        flat = float(np.mean([np.median(a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768) for a in ok]))
+        v = flat + 32768
+        tile = np.zeros((256, 256, 3), np.float32)
+        tile[..., 0], tile[..., 1], tile[..., 2] = v // 256, np.floor(v % 256), (v % 1) * 256
+        dem = [(k, tile if a is None else a) for k, a in dem]
     for (tx_, ty_), a in dem:
         h = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
         sx, sy = tx_ * 256 - x0, ty_ * 256 - y0
