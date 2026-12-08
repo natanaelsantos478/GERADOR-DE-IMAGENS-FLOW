@@ -488,6 +488,7 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
   });
   const idsOf = (f?: { kind: string; data?: unknown }) => (f?.kind === 'formation' ? ((f.data as { ids: string[] }).ids ?? []) : []);
   const unClick = globe.on('click', (e) => {
+    if (mode.picking) return; // the click answers "choose a target", it does not select
     const ids = idsOf(e.pick.feature);
     const s = useUnitSelection.getState();
     if (ids.length) { if (e.shift) s.toggle(ids[0]); else s.select(ids); } else if (!e.shift) s.clear();

@@ -27,7 +27,8 @@ export const renderEvents = {
 };
 
 /** Set by the tactical layer: strategic glb formations step aside while a battle is on screen. */
-export const mode = { tactical: false };
+/** `picking`: a UI flow is waiting for a click on the globe (destination/target), so clicks must not change the selection. */
+export const mode = { tactical: false, picking: false };
 
 // ------------------------------------------------------------------ continuous render lock
 const locks = new Set<string>();

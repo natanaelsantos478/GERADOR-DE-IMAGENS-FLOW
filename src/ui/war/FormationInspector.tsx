@@ -8,11 +8,19 @@ import { InspectorHead } from '../inspect/common';
 import { KV, Progress } from '../kit/controls';
 import { Icon } from '../kit/Icon';
 import { ui } from '../store';
-import { dispatch, me, theWorld, useGame } from '../useGame';
+import { dispatch, me, theGame, theWorld, useGame } from '../useGame';
 import { StrikeBlock } from './StrikePanel';
 import { kmBetween, orderLabel, pickPoint } from './common';
 import type { InspectorProps } from '../registry';
 
+/** Attack order from the inspector: clicking an enemy troop chases it (ground) or strikes it (air), like a right click. */
+function attack(ids: string[], p: [number, number], fid?: string) {
+  const g = theGame(), forms = g.state.military.forms, foe = fid ? forms[fid] : undefined;
+  if (!foe || !g.ctx.api.diplomacy.atWar(me(), foe.c)) { dispatch(milCmd.move(me(), ids, p, true)); return; }
+  const air = ids.filter((i) => forms[i]?.d === 'air'), rest = ids.filter((i) => !air.includes(i));
+  for (const i of air) dispatch(milCmd.strike(me(), i, { kind: 'formation', id: foe.id }));
+  if (rest.length) dispatch(milCmd.move(me(), rest, foe.p, true, foe.id));
+}
 const tone = (v: number) => (v >= 0.6 ? 'good' : v >= 0.3 ? 'warn' : 'bad');
 function Meter({ label, v }: { label: string; v: number }) {
   return <div className="row" style={{ gap: 6 }}><span className="dim" style={{ width: 84, fontSize: 12 }}>{label}</span><div className="grow"><Progress value={v} tone={tone(v)} /></div><span style={{ width: 38, textAlign: 'right', fontSize: 12 }}>{fmtPct(v)}</span></div>;
@@ -69,7 +77,7 @@ export function FormationInspector({ sel }: InspectorProps) {
           <div className="sect-title">{t('ui.mil.orders')}</div>
           <div className="row wrap gap4">
             <button className="btn sm primary" data-testid="fm-move" onClick={() => pickPoint('ui.mil.pickDest', (p) => dispatch(milCmd.move(me(), ids, p, false)))}><Icon name="move" />{t('ui.mil.move')}</button>
-            <button className="btn sm" onClick={() => pickPoint('ui.mil.pickDest', (p) => dispatch(milCmd.move(me(), ids, p, true)))}><Icon name="attack_move" />{t('ui.mil.attackMove')}</button>
+            <button className="btn sm" onClick={() => pickPoint('ui.mil.pickDest', (p, fid) => attack(ids, p, fid))}><Icon name="attack_move" />{t('ui.mil.attackMove')}</button>
             <button className="btn sm" onClick={() => cmd(milCmd.defend(me(), ids))}><Icon name="hold" />{t('ui.mil.defend')}</button>
             <button className="btn sm" onClick={() => cmd(milCmd.retreat(me(), ids))}><Icon name="retreat" />{t('ui.mil.retreat')}</button>
             <button className="btn sm" onClick={() => cmd(milCmd.stop(me(), ids))}><Icon name="pause" />{t('ui.mil.stop')}</button>

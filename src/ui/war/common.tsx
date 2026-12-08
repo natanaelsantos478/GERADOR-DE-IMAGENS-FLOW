@@ -11,8 +11,8 @@ export const kmBetween = (a: LonLat, b: LonLat) => {
   return 2 * R * Math.asin(Math.sqrt(h));
 };
 /** Asks for a point on the globe, then calls back with it (shared by every "choose destination/target" flow). */
-export function pickPoint(labelKey: TextKey, cb: (p: LonLat) => void) {
-  ui().setPick({ labelKey, onPick: ({ lonLat }) => cb(lonLat) });
+export function pickPoint(labelKey: TextKey, cb: (p: LonLat, formation?: string) => void) {
+  ui().setPick({ labelKey, onPick: ({ lonLat, feature }) => cb(lonLat, feature?.kind === 'formation' ? String(feature.id) : undefined) });
 }
 export const orderLabel = (o: string) => t(`ui.mil.order.${o}`);
 

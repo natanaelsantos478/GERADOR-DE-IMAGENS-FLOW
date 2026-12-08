@@ -5,6 +5,7 @@ import { onGlobe } from '../../render/globe/registry';
 import { playSound } from '../../audio';
 import { getInspector, useRegistry } from '../registry';
 import { useUi, ui, type Selection } from '../store';
+import { mode } from '../../render/units/common';
 import { t } from '../i18n';
 
 const POINT_KINDS = ['city', 'plant', 'airport', 'port'];
@@ -29,7 +30,8 @@ export function SelectionController() {
         const p = e.pick;
         const pm = ui().pickMode;
         if (pm) {
-          if (p.lonLat) { ui().setPick(null); pm.onPick({ lonLat: p.lonLat, province: p.provinceId }); }
+          // answered after this click reaches every listener, so the units layer still sees the pick and leaves the selection alone
+          if (p.lonLat) { const at = { lonLat: p.lonLat, province: p.provinceId, feature: p.feature }; setTimeout(() => { if (ui().pickMode !== pm) return; ui().setPick(null); pm.onPick(at); }, 0); }
           return;
         }
         playSound('ui_click');
@@ -54,6 +56,7 @@ export function SelectionController() {
     return () => { un(); offs.forEach((f) => f()); };
   }, []);
 
+  useEffect(() => { mode.picking = !!pick; }, [pick]);
   useEffect(() => onGlobe((g) => g?.highlightProvince(selection?.province ?? null, 'select')), [selection]);
   useEffect(() => () => onGlobe((g) => g?.highlightProvince(null, 'select'))(), []);
   return pick ? <div className="banner pe" data-testid="pick-banner">{t(pick.labelKey)} <button className="btn sm" onClick={() => ui().setPick(null)}>{t('ui.cancel')}</button></div> : null;

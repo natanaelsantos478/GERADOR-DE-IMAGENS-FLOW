@@ -17,7 +17,7 @@ export interface Selection {
 }
 export interface WinState { x: number; y: number; z: number }
 export interface Toast { id: number; text: string; kind: 'info' | 'error' | 'ok' }
-export interface PickMode { labelKey: string; onPick(p: { lonLat: LonLat; province: string | null }): void }
+export interface PickMode { labelKey: string; onPick(p: { lonLat: LonLat; province: string | null; feature?: { kind: string; id?: string | number; data?: unknown } }): void }
 
 interface UiState {
   screen: Screen;
