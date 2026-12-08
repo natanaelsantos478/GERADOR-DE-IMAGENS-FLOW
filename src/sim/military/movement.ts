@@ -214,8 +214,18 @@ function arrive(ctx: Ctx, A: Apis3, f: Formation, end: LonLat): void {
   }
   // reached the spot but the enemy being chased has moved on: keep after it
   const prey = f.od.k === 'move' && f.od.chase ? chaseTarget(ctx, A, f) : null;
-  if (prey && f.od.k === 'move' && dist(prey.p, f.p) > 3 && orderMove(ctx, A, f, prey.p, { attack: true, chase: f.od.chase }).ok) return;
+  if (prey && f.od.k === 'move' && dist(prey.p, f.p) > 3 && orderMove(ctx, A, f, leadPoint(f, prey), { attack: true, chase: f.od.chase }).ok) return;
   if (f.od.k !== 'blockade') f.od = { k: 'idle' };
+}
+
+/** Where to head to catch `prey`: ahead of it along its own march, as far ahead as the hunter is behind (an interception),
+ * or where it stands when it is not moving. */
+function leadPoint(f: Formation, prey: Formation): LonLat {
+  if (prey.od.k !== 'move' || !prey.rt) return [r4(prey.p[0]), r4(prey.p[1])];
+  const to = prey.od.to, left = dist(prey.p, to);
+  if (left < 1) return [r4(to[0]), r4(to[1])];
+  const k = Math.min(1, dist(f.p, prey.p) / left);
+  return [r4(prey.p[0] + (to[0] - prey.p[0]) * k), r4(prey.p[1] + (to[1] - prey.p[1]) * k)];
 }
 
 /** The enemy formation `f` is chasing, while the chase still makes sense (it exists, is on the map and is an enemy). */
@@ -234,8 +244,11 @@ export function followTargets(ctx: Ctx, A: Apis3): void {
     if (od.k === 'move' && od.chase) {
       const t = chaseTarget(ctx, A, f);
       if (!t) { delete od.chase; continue; }
-      if (f.bt || f.pend || dist(t.p, od.to) < 3) continue;
-      od.to = [r4(t.p[0]), r4(t.p[1])];
+      // re-plan only when the prey has strayed far from the route's end compared with the way left: a fresh road route
+      // starts by going back to the nearest road node, so re-planning every hour would keep the hunter from ever advancing
+      const aim = leadPoint(f, t);
+      if (f.bt || f.pend || dist(aim, od.to) < Math.max(5, 0.4 * dist(f.p, aim))) continue;
+      od.to = aim;
       f.rt = null;
       f.pend = true;
     } else if (od.k === 'strike' && od.phase === 'out' && f.rt) {

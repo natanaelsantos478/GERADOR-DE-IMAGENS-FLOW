@@ -107,9 +107,31 @@ describe.skipIf(missing.length > 0)('military (dados reais + sistemas reais)', (
     expect(od.k).toBe('move');
     if (od.k !== 'move') return;
     expect(od.chase).toBe(prey);
-    expect(Math.hypot(od.to[0] - st[prey].p[0], od.to[1] - st[prey].p[1])).toBeLessThan(0.05);
+    // it heads for an interception point: ahead of the prey on its way, no farther from it than the hunter is
+    const gap = Math.hypot(st[hunter].p[0] - st[prey].p[0], st[hunter].p[1] - st[prey].p[1]);
+    expect(Math.hypot(od.to[0] - st[prey].p[0], od.to[1] - st[prey].p[1])).toBeLessThan(gap + 0.05);
+    expect(Math.hypot(od.to[0] - 24.6, od.to[1] - 53.1)).toBeLessThan(Math.hypot(st[prey].p[0] - 24.6, st[prey].p[1] - 53.1) + 0.05);
     expect(Math.hypot(od.to[0] - first![0], od.to[1] - first![1])).toBeGreaterThan(0.03);
     expect(m.formation(hunter)!.target).toBe(prey);
+  });
+
+  it('perseguir uma tropa que foge: ao alcançá-la, entra em batalha', () => {
+    const g = createGame(world, { systems: [researchSystem, economySystem, diplomacySystem, militarySystem], playerCountryId: 'POL', difficulty: 'sandbox' });
+    expect(g.dispatch({ type: 'dip.declareWar', country: 'POL', target: 'BLR', force: true }).ok).toBe(true);
+    const m = g.ctx.api.military, st = g.state.military.forms;
+    const hunter = m.spawn('POL', 'mech_infantry', { lon: 23.2, lat: 52.1 })!;
+    const prey = m.spawn('BLR', 'infantry', { lon: 23.7, lat: 52.1 })!;
+    // the enemy runs away (retreat order) and is chased
+    expect(g.dispatch(milCmd.move('BLR', [prey], [26.0, 52.6], false)).ok).toBe(true);
+    const od = st[prey].od;
+    if (od.k === 'move') od.retreat = true;
+    expect(g.dispatch(milCmd.move('POL', [hunter], st[prey].p, true, prey)).ok).toBe(true);
+    let fought = false;
+    for (let h = 0; h < 72 && !fought; h++) {
+      g.advanceHours(1);
+      fought = Object.values(g.state.military.battles).some((b) => b.a.includes(hunter) && b.d.includes(prey));
+    }
+    expect(fought).toBe(true);
   });
 
   it('Lisboa -> Nova York: impossível por terra, possível por mar', () => {

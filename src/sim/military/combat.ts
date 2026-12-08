@@ -368,8 +368,9 @@ export function detectContacts(ctx: Ctx, A: Apis3): void {
     if (l) l.push(f);
     else hash.set(k, [f]);
   }
+  const fleeing = (f: Formation) => f.od.k === 'move' && !!f.od.retreat;
+  const chases = (f: Formation, g: Formation) => f.od.k === 'move' && f.od.chase === g.id;
   for (const f of act) {
-    if (f.od.k === 'move' && f.od.retreat) continue;
     const fx = (f.p[0] + 180) / CELL, fy = (f.p[1] + 90) / CELL;
     const cx = Math.floor(fx), cy = Math.floor(fy);
     // Only neighbour cells within the contact range of this formation can matter (range ≪ cell for land).
@@ -382,7 +383,9 @@ export function detectContacts(ctx: Ctx, A: Apis3): void {
       if (!l) continue;
       for (const g of l) {
         if (g.c === f.c && !f.reb && !g.reb) continue;
-        if (g.id <= f.id || g.d !== f.d || (g.od.k === 'move' && g.od.retreat)) continue;
+        if (g.id <= f.id || g.d !== f.d) continue;
+        // a retreating formation starts no fight and is left alone, except by the enemy hunting it down
+        if ((fleeing(f) && !chases(g, f)) || (fleeing(g) && !chases(f, g))) continue;
         if (f.bt && f.bt === g.bt) continue;
         const fSpent = f.o < 0.03, gSpent = g.o < 0.03;
         if (fSpent && gSpent) continue;
@@ -396,7 +399,7 @@ export function detectContacts(ctx: Ctx, A: Apis3): void {
           if (b) join(b, f, b.a.includes(g.id) ? 'd' : 'a');
         } else if (!f.bt && !g.bt) {
           // the side still able to fight attacks an exhausted one
-          const fa = gSpent || (!fSpent && (f.od.k === 'move' || g.od.k !== 'move'));
+          const fa = chases(f, g) || (!chases(g, f) && (gSpent || (!fSpent && (f.od.k === 'move' || g.od.k !== 'move'))));
           if (fa) newBattle(ctx, A, f, g, kind);
           else newBattle(ctx, A, g, f, kind);
         }
