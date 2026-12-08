@@ -7,7 +7,6 @@ var session := ""
 var result_path := ""
 var finished := false
 var _clock := 0.0
-var _score := [0.0, 0.0]
 var _status: Label
 var _panel: CanvasLayer
 var _return: Button
@@ -55,29 +54,20 @@ func _process(dt: float) -> void:
  if session == "" or not sim.started or get_tree().paused or finished: return
  _clock += dt
  if _clock < 1.0: return
- var elapsed := _clock
  _clock = 0.0
  var forces := [0.0, 0.0]
- var original := [0.0, 0.0]
+ var men := [0, 0]
  for group in sim.native_groups:
-  var size: int = group.made.size()
   for unit in group.made:
    forces[int(group.side)] += _health(unit)
-  original[int(group.side)] += float(size)
- var centre: Vector3 = sim.homes[0].lerp(sim.homes[1], 0.5)
- var holding := [false, false]
- for squad in sim.squads:
-  if not squad.alive().is_empty() and squad.centre().distance_to(centre) < 240.0: holding[squad.side] = true
- for tank in sim.tanks:
-  if tank.alive() and tank.global_position.distance_to(centre) < 240.0: holding[tank.side] = true
- for side in 2:
-  if holding[side] and not holding[1-side]: _score[side] += elapsed
- _status.text = "COMANDO  •  %02d:%02d  •  Objetivo %d / %d" % [int(sim.time) / 60, int(sim.time) % 60, int(_score[0]), int(_score[1])]
+   if is_instance_valid(unit) and unit is Squad: men[int(group.side)] += unit.alive().size()
+ _status.text = "COMANDO  •  %02d:%02d  •  Seus soldados %d  •  Inimigos %d" % [int(sim.time) / 60, int(sim.time) % 60, men[0], men[1]]
+ # A detailed battle is fought to the end: it is only decided when one side has nobody left (soldiers, vehicles
+ # and aircraft). Casualties, time or ground held never end it early; the player may still withdraw.
  if sim.time > 20.0:
-  if original[0] > 0.0 and forces[0] / original[0] < 0.08: _finish(1, "Força do jogador neutralizada")
-  elif original[1] > 0.0 and forces[1] / original[1] < 0.08: _finish(0, "Força inimiga neutralizada")
-  elif absf(_score[0] - _score[1]) >= 100.0: _finish(0 if _score[0] > _score[1] else 1, "Controle do objetivo")
-  elif sim.time >= 1800.0: _finish(0 if forces[0] > forces[1] * 1.1 else (1 if forces[1] > forces[0] * 1.1 else -1), "Limite de tempo")
+  if forces[0] <= 0.0 and forces[1] <= 0.0: _finish(-1, "As duas forças foram destruídas")
+  elif forces[0] <= 0.0: _finish(1, "Força do jogador destruída")
+  elif forces[1] <= 0.0: _finish(0, "Força inimiga destruída")
 
 func _health(unit) -> float:
  if not is_instance_valid(unit): return 0.0

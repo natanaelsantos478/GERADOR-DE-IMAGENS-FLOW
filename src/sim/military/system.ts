@@ -7,7 +7,7 @@ import {
   emptyState, formationsOf, initForces, listFormations, mergeFormations, S, spawnUnit, splitFormation, stockOf, touch, viewOf,
 } from './forces';
 import { blockadeRatio, logisticsDay, powerOfCountry, rebelsDay, spawnRebels, upkeepPerDay, visibleTo } from './logistics';
-import { disembark, embark, orderMove, orderStop, planPending, stepMovers } from './movement';
+import { disembark, embark, followTargets, orderMove, orderStop, planPending, stepMovers } from './movement';
 import { previewOf } from './pathing';
 import { autoProduce, cancel, enqueue, productionDay } from './production';
 import { launch, orderStrike, processFlights } from './strikes';
@@ -67,7 +67,8 @@ function handle(ctx: Ctx, cmd: { type: string; country: CountryId; [k: string]: 
     case 'mil.move': {
       const to = cmd.to as [number, number];
       if (!Array.isArray(to) || to.length !== 2) return fail('err.command.badArgs');
-      return forEach(ctx, cmd, (f) => orderMove(ctx, A, f, to, { attack: !!cmd.attack }));
+      const chase = typeof cmd.chase === 'string' && st.forms[cmd.chase] ? cmd.chase : undefined;
+      return forEach(ctx, cmd, (f) => orderMove(ctx, A, f, to, { attack: !!cmd.attack || !!chase, chase }));
     }
     case 'mil.stop': return forEach(ctx, cmd, (f) => (orderStop(f), { ok: true }));
     case 'mil.defend':
@@ -169,6 +170,7 @@ export const militarySystem = defineSystem({
     // Slow processes run on a clock-derived cadence (never on an accumulator, so save→load replays identically): battle rounds every 2 h, occupation every 3 h.
     const end = ctx.state.time.hours + dt, hr = Math.round(end);
     if (Math.abs(end - hr) < 1e-6) {
+      followTargets(ctx, A);
       if (hr % 2 === 0) runBattles(ctx, A, 2);
       if (hr % 3 === 0) occupationTick(ctx, A, 3);
     }

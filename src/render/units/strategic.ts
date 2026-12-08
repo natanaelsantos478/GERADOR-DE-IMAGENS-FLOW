@@ -196,7 +196,7 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
 
   // ------------------------------------------------------------ positions & models
   const cart = new Cesium.Cartesian3();
-  const airborne = (fs: FS) => fs.v.domain === 'air' && (fs.v.order === 'move' || fs.v.order === 'attack' || fs.v.order === 'patrol');
+  const airborne = (fs: FS) => fs.v.domain === 'air' && (fs.v.order === 'move' || fs.v.order === 'attack' || fs.v.order === 'patrol' || fs.v.order === 'strike');
   const liftOf = (fs: FS, near: boolean) => (near ? (airborne(fs) ? 1500 + mul * 30 : fs.v.domain === 'naval' ? 0 : gh(fs.lon, fs.lat)) + mul * 22 : 0);
   function applyPos(fs: FS) {
     const near = fs.handles.some((h) => h.model);
@@ -232,7 +232,7 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
     const naval = fs.v.domain === 'naval', m = naval ? navalMul : mul;
     const sp = (naval ? 260 : fs.v.domain === 'air' ? 160 : 70) * m;
     const h = rad(fs.hdg), fx = Math.sin(h), fy = Math.cos(h);
-    const air = fs.v.domain === 'air', moving = fs.v.order === 'move' || fs.v.order === 'attack' || fs.v.order === 'patrol';
+    const air = fs.v.domain === 'air', moving = fs.v.order === 'move' || fs.v.order === 'attack' || fs.v.order === 'patrol' || fs.v.order === 'strike';
     const parked = air && !moving, flying = air && !parked;
     // standing still at real scale inside the 3D city: on the streets / military grounds (land) or the taxiways and aprons
     // (aircraft), never inside a building; elsewhere a loose, irregular spread instead of a perfect grid
@@ -412,7 +412,11 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
       const moving = fs.v.order === 'move' || fs.v.order === 'attack' || !!fs.v.destination;
       if (!on && !moving) continue;
       let pts: LonLat[] = formationRoute(g.ctx, fs.id);
-      const dest = fs.v.destination;
+      // chasing or striking an enemy: the line ends on that enemy where it is now
+      const prey = fs.v.target ? states.get(fs.v.target) : undefined;
+      const strike = fs.v.order === 'strike';
+      const dest: LonLat | null = prey ? [prey.lon, prey.lat] : fs.v.destination;
+      if (prey && pts.length) pts = [...pts.slice(0, -1), dest!];
       if (!pts.length && dest) pts = [dest];
       if (!pts.length) continue;
       let bi = 0, bd = Infinity;
@@ -423,8 +427,11 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
       const hAt = (p: LonLat) => (nearTerrain ? gh(p[0], p[1]) : 0) + lift;
       const flat: number[] = [];
       for (const p of rest) flat.push(p[0], p[1], hAt(p));
-      const color = fs.v.order === 'attack' || fs.v.attack ? Cesium.Color.fromCssColorString('#ff6a4d') : yellow;
-      routes.add({ positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat), width: on ? 4 : 2.5, material: Cesium.Material.fromType('Color', { color: color.withAlpha(on ? 0.95 : 0.7) }) });
+      const hot = fs.v.order === 'attack' || fs.v.attack || strike;
+      const color = hot ? Cesium.Color.fromCssColorString('#ff3b30') : yellow;
+      // an air strike is a dashed red line, a ground attack a solid red one, a plain move yellow
+      const mat = strike ? Cesium.Material.fromType('PolylineDash', { color: color.withAlpha(0.95), dashLength: 18 }) : Cesium.Material.fromType('Color', { color: color.withAlpha(on || hot ? 0.95 : 0.7) });
+      routes.add({ positions: Cesium.Cartesian3.fromDegreesArrayHeights(flat), width: on ? 4 : hot ? 3.5 : 2.5, material: mat });
       // arrowhead: the last stretch of the route (about 4 % of the view height long), drawn as an arrow
       const want = Math.max(0.3, (camH / 1000) * 0.04);
       const tail: LonLat[] = [rest[rest.length - 1]];
@@ -438,16 +445,20 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
       const af: number[] = [];
       for (const p of tail) af.push(p[0], p[1], hAt(p));
       if (tail.length >= 2) routes.add({ positions: Cesium.Cartesian3.fromDegreesArrayHeights(af), width: on ? 22 : 16, material: Cesium.Material.fromType('PolylineArrow', { color }) });
-      if (on) {
+      if (on || hot) {
         const end = rest[rest.length - 1];
-        const d = dests.add({ position: Cesium.Cartesian3.fromDegrees(end[0], end[1], hAt(end)), width: 22, height: 22, disableDepthTestDistance: FAR, pixelOffset: V(0, -18) });
-        setImg(d, 'dest', () => badgeCanvas(glyphs.get('move') ?? null, '#ffe14d', 32));
+        // the target of an attack gets a red attack badge (always shown, so a strike in progress is never missed)
+        const d = dests.add({ position: Cesium.Cartesian3.fromDegrees(end[0], end[1], hAt(end)), width: hot ? 30 : 22, height: hot ? 30 : 22, disableDepthTestDistance: FAR, pixelOffset: V(0, -18) });
+        if (hot) setImg(d, (strike ? 'destStrike' : 'destAttack') + (glyphs.has(strike ? 'strike' : 'attack') ? '' : '0'), () => badgeCanvas(glyphs.get(strike ? 'strike' : 'attack') ?? null, '#ff3b30', 40));
+        else setImg(d, 'dest', () => badgeCanvas(glyphs.get('move') ?? null, '#ffe14d', 32));
       }
     }
     scene.requestRender();
   }
   let routeCamTimer = 0;
   void svgImage('move', '#ffe14d').then((i) => { glyphs.set('move', i); });
+  void svgImage('attack', '#ffffff').then((i) => { glyphs.set('attack', i); });
+  void svgImage('bomber', '#ffffff').then((i) => { glyphs.set('strike', i); });
   const unsubSel = useUnitSelection.subscribe(() => { lastRegroup = 0; layout(); updateSelectionVisuals(); });
 
   // ------------------------------------------------------------ per-frame smoothing
@@ -511,7 +522,8 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
       const air = own.filter((id) => states.get(id)!.v.domain === 'air');
       if (tgtFs.rel === 'enemy') for (const id of air) report(g.dispatch(milCmd.strike(me, id, { kind: 'formation', id: tgtFs.id })));
       const rest = tgtFs.rel === 'enemy' ? own.filter((id) => !air.includes(id)) : own;
-      if (rest.length) report(g.dispatch(milCmd.move(me, rest, pos, tgtFs.rel === 'enemy')));
+      // ground units sent at an enemy formation chase it, not the spot where it stood
+      if (rest.length) report(g.dispatch(milCmd.move(me, rest, pos, tgtFs.rel === 'enemy', tgtFs.rel === 'enemy' ? tgtFs.id : undefined)));
     } else if (e.pick.lonLat) report(g.dispatch(milCmd.move(me, own, e.pick.lonLat, enemyHere)));
     dirty = true;
     setTimeout(() => refresh(true), 60);

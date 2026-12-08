@@ -92,6 +92,26 @@ describe.skipIf(missing.length > 0)('military (dados reais + sistemas reais)', (
     expect(st[plane].od.k).toBe('move');
   });
 
+  it('atacar uma tropa inimiga: persegue a posição atual, não o último lugar visto', () => {
+    const g = createGame(world, { systems: [researchSystem, economySystem, diplomacySystem, militarySystem], playerCountryId: 'POL', difficulty: 'sandbox' });
+    expect(g.dispatch({ type: 'dip.declareWar', country: 'POL', target: 'BLR', force: true }).ok).toBe(true);
+    const m = g.ctx.api.military, st = g.state.military.forms;
+    const hunter = m.spawn('POL', 'mech_infantry', { lon: 21.0, lat: 52.23 })!;
+    const prey = m.spawn('BLR', 'infantry', { lon: 23.7, lat: 52.1 })!;
+    expect(g.dispatch(milCmd.move('POL', [hunter], st[prey].p, true, prey)).ok).toBe(true);
+    const first = st[hunter].od.k === 'move' ? st[hunter].od.to : null;
+    // the enemy walks away to the north-east
+    expect(g.dispatch(milCmd.move('BLR', [prey], [24.6, 53.1], false)).ok).toBe(true);
+    g.advanceHours(12);
+    const od = st[hunter].od;
+    expect(od.k).toBe('move');
+    if (od.k !== 'move') return;
+    expect(od.chase).toBe(prey);
+    expect(Math.hypot(od.to[0] - st[prey].p[0], od.to[1] - st[prey].p[1])).toBeLessThan(0.05);
+    expect(Math.hypot(od.to[0] - first![0], od.to[1] - first![1])).toBeGreaterThan(0.03);
+    expect(m.formation(hunter)!.target).toBe(prey);
+  });
+
   it('Lisboa -> Nova York: impossível por terra, possível por mar', () => {
     const m = game.ctx.api.military;
     const land = m.spawn('PRT', 'armor', { lon: -9.14, lat: 38.72 })!;

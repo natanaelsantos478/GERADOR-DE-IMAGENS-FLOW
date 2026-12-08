@@ -228,6 +228,7 @@ export function viewOf(ctx: Ctx, f: Formation): FormationView {
     units: f.u.map((s) => ({ template: s.t, strength: s.s, modelId: UNITS[s.t].modelId })),
     strength: strengthOf(f), organization: f.o, morale: f.m, experience: f.x, supply: f.s,
     order: f.od.k, destination: dest, battleId: f.bt, ...(f.od.k === 'move' && f.od.attack ? { attack: true } : {}),
+    ...(f.od.k === 'move' && f.od.chase ? { target: f.od.chase } : f.od.k === 'strike' && f.od.phase === 'out' && f.od.target.kind === 'formation' ? { target: f.od.target.id } : {}),
     routeProgress: f.rt ? Math.min(1, f.rt.dn / Math.max(1, f.rt.tot)) : 0, carriedBy: f.cr ?? null, rebel: !!f.reb,
     commander: (() => {
       const o = officerOf(ctx, f);

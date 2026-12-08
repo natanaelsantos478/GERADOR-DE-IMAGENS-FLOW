@@ -21,7 +21,7 @@ export type { BattleForces, BattleForceUnit, BattleSideForces } from './tactical
 // ------------------------------------------------------------------ command creators (player and AI use the same ones)
 
 export const milCmd = {
-  move: (country: CountryId, formations: FormationId[], to: LonLat, attack = false) => ({ type: 'mil.move' as const, country, formations, to, attack }),
+  move: (country: CountryId, formations: FormationId[], to: LonLat, attack = false, chase?: FormationId) => ({ type: 'mil.move' as const, country, formations, to, attack, ...(chase ? { chase } : {}) }),
   stop: (country: CountryId, formations: FormationId[]) => ({ type: 'mil.stop' as const, country, formations }),
   defend: (country: CountryId, formations: FormationId[]) => ({ type: 'mil.defend' as const, country, formations }),
   retreat: (country: CountryId, formations: FormationId[]) => ({ type: 'mil.retreat' as const, country, formations }),

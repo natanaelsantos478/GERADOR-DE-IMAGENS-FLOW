@@ -21,7 +21,7 @@ export type TargetRef =
 
 export type Order =
   | { k: 'idle' }
-  | { k: 'move'; to: LonLat; attack?: boolean; retreat?: boolean }
+  | { k: 'move'; to: LonLat; attack?: boolean; retreat?: boolean; /** enemy formation being chased: the destination follows it */ chase?: FormationId }
   | { k: 'defend' }
   | { k: 'blockade'; port: number }
   | { k: 'strike'; target: TargetRef; phase: 'out' | 'back' };
@@ -278,6 +278,8 @@ declare module '../../core/contracts' {
   interface FormationView {
     /** Moving with an attack order. */
     attack?: boolean;
+    /** Enemy formation being chased (ground) or struck (aircraft). */
+    target?: FormationId;
     /** 0..1 fraction of the route covered, when moving. */
     routeProgress?: number;
     carriedBy?: FormationId | null;

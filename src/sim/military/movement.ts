@@ -28,7 +28,7 @@ export function nearestAirfield(ctx: Ctx, A: Apis3, f: Formation, p: LonLat, max
 }
 
 /** Validates an order and queues path planning (done by `planPending` under the A* budget). */
-export function orderMove(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, opts: { attack?: boolean; retreat?: boolean } = {}): CommandResult {
+export function orderMove(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, opts: { attack?: boolean; retreat?: boolean; chase?: string } = {}): CommandResult {
   if (f.cr) return fail('err.mil.embarked');
   if (f.bt && !opts.retreat) return fail('err.mil.inBattle');
   if (!(Number.isFinite(to[0]) && Number.isFinite(to[1]))) return fail('err.command.badArgs');
@@ -49,6 +49,7 @@ export function orderMove(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, opts: { 
   f.od = { k: 'move', to: [r4(dest[0]), r4(dest[1])] };
   if (opts.attack) f.od.attack = true;
   if (opts.retreat) f.od.retreat = true;
+  if (opts.chase) f.od.chase = opts.chase;
   f.rt = null;
   f.pend = true;
   f.e = 0;
@@ -211,7 +212,40 @@ function arrive(ctx: Ctx, A: Apis3, f: Formation, end: LonLat): void {
     if (ai !== null) f.home = { kind: 'airport', index: ai };
     f.pr = null;
   }
+  // reached the spot but the enemy being chased has moved on: keep after it
+  const prey = f.od.k === 'move' && f.od.chase ? chaseTarget(ctx, A, f) : null;
+  if (prey && f.od.k === 'move' && dist(prey.p, f.p) > 3 && orderMove(ctx, A, f, prey.p, { attack: true, chase: f.od.chase }).ok) return;
   if (f.od.k !== 'blockade') f.od = { k: 'idle' };
+}
+
+/** The enemy formation `f` is chasing, while the chase still makes sense (it exists, is on the map and is an enemy). */
+function chaseTarget(ctx: Ctx, A: Apis3, f: Formation): Formation | null {
+  const id = f.od.k === 'move' ? f.od.chase : f.od.k === 'strike' && f.od.phase === 'out' && f.od.target.kind === 'formation' ? f.od.target.id : undefined;
+  const t = id ? S(ctx).forms[id] : undefined;
+  if (!t || t.cr || !A.dip?.atWar(f.c, t.c)) return null;
+  return t;
+}
+
+/** Hourly: units sent after an enemy formation (and aircraft striking one) re-aim at where it is now, not where it was
+ * when the order was given. A chase that no longer makes sense becomes a plain move to the last known spot. */
+export function followTargets(ctx: Ctx, A: Apis3): void {
+  for (const f of allForms(ctx)) {
+    const od = f.od;
+    if (od.k === 'move' && od.chase) {
+      const t = chaseTarget(ctx, A, f);
+      if (!t) { delete od.chase; continue; }
+      if (f.bt || f.pend || dist(t.p, od.to) < 3) continue;
+      od.to = [r4(t.p[0]), r4(t.p[1])];
+      f.rt = null;
+      f.pend = true;
+    } else if (od.k === 'strike' && od.phase === 'out' && f.rt) {
+      const t = chaseTarget(ctx, A, f);
+      const end: LonLat = [f.rt.w[f.rt.w.length - 2], f.rt.w[f.rt.w.length - 1]];
+      if (!t || dist(t.p, end) < 5) continue;
+      const r = planAir(A, f, t.p);
+      if (r.ok) f.rt = r.route;
+    }
+  }
 }
 
 // ------------------------------------------------------------------ embark / disembark
