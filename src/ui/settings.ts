@@ -14,9 +14,11 @@ export interface Settings {
   /** Graphics profile; defaults to the one detected for this device. */
   quality: QualityId;
   showFps: boolean;
+  /** Detailed battle controls: easy (flight assist, every enemy marked in red, missiles pick a target) or hard. */
+  controls: 'easy' | 'hard';
 }
 const KEY = 'meridiano.settings.v1';
-const DEFAULTS: Settings = { resolutionScale: 1, dayNight: false, layers: {}, volMaster: 0.8, volMusic: 0.5, volSfx: 0.8, autosave: true, quality: 'high', showFps: false };
+const DEFAULTS: Settings = { resolutionScale: 1, dayNight: false, layers: {}, volMaster: 0.8, volMusic: 0.5, volSfx: 0.8, autosave: true, quality: 'high', showFps: false, controls: 'easy' };
 
 function read(): Settings {
   try {

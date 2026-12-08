@@ -416,6 +416,7 @@ func _man_shoot() -> void:
 	if best:
 		_man.enemy = best
 		_man._fire(1.4)
+		sim.mark_struck(best)
 	else:
 		sim.fx._flash(_man.eye() + d)
 		_man._cool = 0.4
@@ -506,7 +507,7 @@ func _fly(dt: float) -> void:
 		var eng := "PÓS-COMBUSTÃO" if a.burner else ("FREIO AERODINÂMICO" if a.brake else "motor %d%%" % (a.throttle * 100))
 		_info.text = "%s  ·  %d km/h  ·  altura %d m  ·  %s\ncanhão %d  ·  mísseis %d  ·  bombas %d  ·  %s\n" % [Aircraft.NAMES.get(a.model_key, "Caça"), a.speed * 3.6, alt, eng, maxi(a.rounds, 0), a.missiles, a.bombs, locked] \
 			+ "Mouse: para onde o avião vai   W/S ou roda: motor   Shift: pós-combustão   Ctrl: freio   A/D: rolar   Q/E: leme\n" \
-			+ "Clique esq.: canhão   Clique dir. ou F: míssil (trava no tanque perto do +)   Espaço: bomba (cai no [ ])   V: cabine   T/Esc: sair"
+			+ "Clique esq.: canhão   Clique dir. ou F: míssil (trava no inimigo perto do +)   Espaço: bomba (cai no [ ])   V: cabine   T/Esc: sair"
 	else:
 		_info.text = "%s  ·  %d km/h  ·  altura %d m  ·  casco %d%%\ncanhão %d  ·  foguetes %d  ·  mísseis %d  ·  %s\n" % [a.label, a.speed * 3.6, alt, maxi(int(a.hp), 0), maxi(a.rounds, 0), a._shots, a.missiles, locked] \
 			+ "WASD: mover   Espaço/Ctrl: subir/descer   Mouse: virar e mirar\n" \
@@ -604,7 +605,7 @@ func _set_mode(m: Mode) -> void:
 	_cross.visible = m == Mode.DIRECT
 	_map.visible = m != Mode.CINEMA
 	_bar.visible = m == Mode.COMMAND
-	_banners.visible = m == Mode.COMMAND
+	_banners.visible = m != Mode.CINEMA          # at the controls too: enemy marks and the health of what was hit
 	sim._hud.visible = m != Mode.CINEMA
 	if m == Mode.CINEMA:
 		_shot_t = 0.0
@@ -941,6 +942,21 @@ class Banners:
 			draw_rect(rect, Color(0.4, 0.8, 1.0, 0.85), false, 1.5)
 		var cam := commander.rig.cam
 		var f := ThemeDB.fallback_font
+		var sim := commander.sim
+		var marked := {}
+		# enemies: a red mark; the ones hit by what the player fired also show their health (and those not otherwise
+		# marked, e.g. with hard controls, get the mark while their health shows)
+		for contact in commander.known_contacts():
+			marked[contact[0]] = true
+			var hit: bool = sim.struck.has(contact[0]) and float(sim.struck[contact[0]]) > sim.time
+			_enemy(cam, f, contact[1], commander.health(contact[0]) if hit else -1.0)
+		for u in sim.struck.keys():
+			if not is_instance_valid(u) or float(sim.struck[u]) <= sim.time or commander.health(u) <= 0.0:
+				sim.struck.erase(u)
+			elif not marked.has(u):
+				_enemy(cam, f, commander._pos(u), commander.health(u))
+		if commander.mode != Commander.Mode.COMMAND:
+			return
 		var own := commander.units()
 		var eyes := []
 		for i in own.size():
@@ -951,8 +967,32 @@ class Banners:
 			var r = _flag(cam, f, commander._pos(u) + Vector3(0, 9.0 if u is Squad else 6.0, 0), str(i + 1) if i < 9 else "", col, commander.health(u))
 			if r != null:
 				commander._banner_hits.append([r, u])
-		for contact in commander.known_contacts():
-			_flag(cam, f, contact[1] + Vector3(0, 9, 0), "", Color(0.9, 0.2, 0.15), -1.0)
+
+	## A red mark over an enemy unit (a down-pointing triangle); with hp >= 0 its health bar and percentage above it.
+	func _enemy(cam: Camera3D, f: Font, p: Vector3, hp: float) -> void:
+		p += Vector3(0, 9, 0)
+		if cam.is_position_behind(p):
+			return
+		var d := cam.global_position.distance_to(p)
+		if d > 9000.0:
+			return
+		var s := cam.unproject_position(p)
+		if not Rect2(Vector2.ZERO, size).has_point(s):
+			return
+		var k := clampf(1.3 - d / 3000.0, 0.7, 1.0)
+		var w := 9.0 * k
+		var tri := PackedVector2Array([s, s + Vector2(-w, -w * 1.6), s + Vector2(w, -w * 1.6)])
+		draw_colored_polygon(tri, Color(1.0, 0.15, 0.1, 0.95))
+		draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), Color(0, 0, 0, 0.85), 1.5)
+		if hp < 0.0:
+			return
+		var bw := 46.0 * k
+		var r := Rect2(s + Vector2(-bw * 0.5, -w * 1.6 - 9.0), Vector2(bw, 5.0))
+		draw_rect(r.grow(1.0), Color(0, 0, 0, 0.85))
+		draw_rect(Rect2(r.position, Vector2(bw * clampf(hp, 0.0, 1.0), 5.0)), Color(0.35, 0.9, 0.4).lerp(Color(0.95, 0.2, 0.15), 1.0 - hp))
+		var txt := "%d%%" % roundi(hp * 100.0)
+		draw_string_outline(f, r.position + Vector2(bw + 4.0, 6.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * k), 4, Color.BLACK)
+		draw_string(f, r.position + Vector2(bw + 4.0, 6.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, int(13 * k), Color(1, 0.85, 0.8))
 
 	func _flag(cam: Camera3D, f: Font, p: Vector3, txt: String, col: Color, hp: float):
 		if cam.is_position_behind(p):
@@ -1016,6 +1056,10 @@ func issue_action(action: String) -> void:
 
 func known_contacts() -> Array:
 	var contacts := []
+	if sim.easy_controls:                # easy controls: every enemy unit is marked, seen or not
+		for unit in sim.enemy_units(sim.player_side):
+			contacts.append([unit, _pos(unit)])
+		return contacts
 	for unit in sim.intel[sim.player_side]:
 		if not is_instance_valid(unit): continue
 		var report: Array = sim.intel[sim.player_side][unit]

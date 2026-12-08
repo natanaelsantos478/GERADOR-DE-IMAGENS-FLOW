@@ -32,6 +32,7 @@ var turn := 0.0
 var power := 100.0
 var radius := 8.0
 var _life := 0.0
+var by_player := false              # fired by the player's own aircraft: what it hits shows its health
 var _trail: GPUParticles3D
 
 
@@ -152,6 +153,9 @@ func _physics_process(dt: float) -> void:
 
 
 func _hit(p: Vector3) -> void:
+	if by_player:
+		if is_instance_valid(target): sim.mark_struck(target)
+		sim.mark_struck_near(p, radius, side)
 	if is_instance_valid(target) and (target is Aircraft or target is SupportUnit): target.damage(power, global_position)
 	sim.fx.explosion(p, 0.8 + power / 120.0)
 	for t in sim.tanks:

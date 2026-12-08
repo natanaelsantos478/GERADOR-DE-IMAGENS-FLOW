@@ -7,11 +7,13 @@ import { saveToSlot } from './save';
 /** airdrop: the formation came down by parachute in the last day, so in the detailed battle it starts jumping. */
 export interface NativeUnit { ref:string; name:string; kind:string; count:number; modelId:string; country:string; morale:number; ammo:number; intelligence:number; strength:number; airdrop?:boolean; }
 const AIRDROP_HOURS=24;
+/** Detailed battle controls chosen in Settings (read from the saved settings without loading the UI store). */
+const controls=():'easy'|'hard'=>{try{return JSON.parse(localStorage.getItem('meridiano.settings.v1')??'{}').controls==='hard'?'hard':'easy';}catch{return 'easy';}};
 export interface NativePacket {
   version:1; name:string; lon:number; lat:number;
   /** hour: local solar hour (sun); clock: campaign hours in the place's local time (the clock the battle shows) */
   time:{hour:number;dayOfYear:number;clock:number}; weather:Record<string,number>;
-  battle:{strategicBattleId:string; player:number; attacker:number; seed:number; sides:{country:string; countries:string[]; strategicSide:'attackers'|'defenders'; position:number[]; intel:number; squads:NativeUnit[]; support:Record<string,number>}[]};
+  battle:{strategicBattleId:string; player:number; attacker:number; seed:number; controls?:'easy'|'hard'; sides:{country:string; countries:string[]; strategicSide:'attackers'|'defenders'; position:number[]; intel:number; squads:NativeUnit[]; support:Record<string,number>}[]};
 }
 export interface NativeResult {session:string;strategicBattleId:string;outcome:string;winner:number;reason:string;squads:{ref:string;strength:number;morale:number;fatigue:number}[];collateral:number;}
 export interface NativeSession {id:string;state:string;stage:string;progress:number;error:string|null;result:NativeResult|null;battleId:string;}
@@ -68,7 +70,7 @@ export function nativePacket(ctx:Ctx,id:string):NativePacket {
     return {country:countries[0],countries,strategicSide:key,position,intel:Math.max(...squads.map(s=>s.intelligence)),squads,support:{artillery:0,airstrike:0,drone:0}};
   });
   const w=ctx.api.military.weather(b.pos[0],b.pos[1]);
-  return {version:1,name:'Batalha '+id,lon:b.pos[0],lat:b.pos[1],time:{hour:((ctx.state.time.hours+b.pos[0]/15)%24+24)%24,dayOfYear:Math.floor(ctx.state.time.hours/24)%365+1,clock:ctx.state.time.hours+Math.round(b.pos[0]/15)},weather:{cloud:w.precip,fog:w.fog,rain:w.precip},battle:{strategicBattleId:id,player:0,attacker:defender?1:0,seed:ctx.state.meta.seed,sides}};
+  return {version:1,name:'Batalha '+id,lon:b.pos[0],lat:b.pos[1],time:{hour:((ctx.state.time.hours+b.pos[0]/15)%24+24)%24,dayOfYear:Math.floor(ctx.state.time.hours/24)%365+1,clock:ctx.state.time.hours+Math.round(b.pos[0]/15)},weather:{cloud:w.precip,fog:w.fog,rain:w.precip},battle:{strategicBattleId:id,player:0,attacker:defender?1:0,seed:ctx.state.meta.seed,controls:controls(),sides}};
 }
 export async function beginNativeBattle(game:Game,id:string):Promise<NativeSession> {
   if(!await nativeAvailable())throw new Error('Abra o Meridiano pelo aplicativo instalado para usar a batalha detalhada.');

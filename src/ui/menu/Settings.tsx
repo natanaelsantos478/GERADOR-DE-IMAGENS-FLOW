@@ -79,6 +79,15 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
       {tab === 'game' && (
         <div className="col">
           <Toggle on={s.autosave} onChange={(v) => s.set({ autosave: v })} label={t('ui.settings.autosave')} />
+          <div className="col gap4">
+            <div className="dim">{t('ui.settings.controls')}</div>
+            <div className="row gap4">
+              {(['easy', 'hard'] as const).map((c) => (
+                <button key={c} data-testid={`controls-${c}`} className={`btn grow ${s.controls === c ? 'on' : ''}`} onClick={() => s.set({ controls: c })}>{t(`ui.settings.controls.${c}`)}</button>
+              ))}
+            </div>
+            <span className="dim" style={{ fontSize: 12 }}>{t(`ui.settings.controlsHelp.${s.controls}`)}</span>
+          </div>
           {canInstall && <div className="col gap4"><button className="btn primary" data-testid="btn-install" onClick={() => void promptInstall()}>{t('ui.mobile.install')}</button><span className="dim" style={{ fontSize: 12 }}>{t('ui.mobile.installHelp')}</span></div>}
           <p className="dim">{t('ui.settings.shortcuts')}</p>
         </div>

@@ -25,6 +25,9 @@ var _hud_t := 0.0
 var _hud: Label
 var native_campaign := false
 var airdrop := false
+var easy_controls := true              # settings: every enemy marked, flight assist, missiles pick a target
+var struck := {}                      # enemy unit -> sim time its health stays shown (hit by what the player fired)
+const STRUCK_SECONDS := 10.0
 var started := false
 var commander: Commander             # the player's controls (selection, orders, map, direct control, cameras)
 var many := false                    # several squads and tanks per side, armies far apart
@@ -662,9 +665,61 @@ func shell(from: Tank, muzzle: Vector3, aim: Vector3, foe: Tank) -> void:
 	fx._tracer(muzzle, p + Vector3(0, 1.0, 0))
 	get_tree().create_timer(muzzle.distance_to(p) / 500.0 + 0.15).timeout.connect(func():
 		fx.explosion(p + Vector3(0, 1.2 if hit_armour else 0.0, 0), 1.2)
+		if is_instance_valid(from) and from.driver:
+			mark_struck_near(p, 8.0, from.side)
+			if hit_armour: mark_struck(foe)
 		if hit_armour:
 			foe.damage(randf_range(35.0, 55.0))
 		blast(p, 8.0, 110.0))
+
+
+## A unit (or the squad of a soldier) hit by something the player fired himself: its health shows for a while.
+func mark_struck(u) -> void:
+	if u is Soldier:
+		u = u.squad
+	if u != null and is_instance_valid(u):
+		struck[u] = time + STRUCK_SECONDS
+
+
+## Everything of the other side within r of p, hit by a shot the player fired.
+func mark_struck_near(p: Vector3, r: float, by_side: int) -> void:
+	for u in enemy_units(by_side):
+		if u is Squad:
+			for m in u.alive():
+				if m.global_position.distance_to(p) < r + 2.0:
+					mark_struck(u)
+					break
+		elif u.global_position.distance_to(p) < r + 4.0:
+			mark_struck(u)
+
+
+## The other side's units still fighting: squads, tanks, vehicles and aircraft in the air.
+func enemy_units(of_side: int) -> Array:
+	var out := []
+	for s in squads:
+		if s.side != of_side and not s.alive().is_empty(): out.append(s)
+	for t in tanks:
+		if t.side != of_side and t.alive(): out.append(t)
+	for u in support_units:
+		if u.side != of_side and u.alive(): out.append(u)
+	for a in air + helis:
+		if is_instance_valid(a) and a.side != of_side and a.hp > 0.0 and a.flying(): out.append(a)
+	return out
+
+
+## What a missile can home on: each enemy unit as one node (a squad by its soldier nearest the middle).
+func lock_candidates(of_side: int) -> Array:
+	var out := []
+	for u in enemy_units(of_side):
+		if u is Squad:
+			var c: Vector3 = u.centre()
+			var best: Soldier = null
+			for m in u.alive():
+				if best == null or m.global_position.distance_squared_to(c) < best.global_position.distance_squared_to(c): best = m
+			if best: out.append(best)
+		else:
+			out.append(u)
+	return out
 
 
 ## The anti-tank man fires at enemy armour or a hovering helicopter in range and in sight.
@@ -748,7 +803,9 @@ func air_rocket(from: Aircraft, muzzle: Vector3, aim: Vector3) -> void:
 	AirMissile.fire(self, from.side, "rocket", muzzle, p - muzzle, 120.0, null, p)
 
 
-func bomb(p: Vector3) -> void:
+func bomb(p: Vector3, by_player := false, by_side := 0) -> void:
+	if by_player:
+		mark_struck_near(p, 20.0, by_side)
 	fx.explosion(p, 3.0)
 	for t in tanks:
 		if t.alive() and t.global_position.distance_to(p) < 14.0:

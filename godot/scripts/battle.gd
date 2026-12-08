@@ -152,6 +152,7 @@ func _ready() -> void:
 	# the campaign clock at this place, shown at the top and running with the battle
 	combat.clock_start = float(pack.meta.get("time", {}).get("clock", -1.0))
 	combat.airdrop = bool(pack.meta.get("battle", {}).get("airdrop", false))
+	combat.easy_controls = String(pack.meta.get("battle", {}).get("controls", "easy")) != "hard"
 	combat.air_rate = float(_args().get("air", "1"))
 	# intelligence of each side, 0 .. 1 (--intel "0.3,0.8", else battle.json sides[i].intel, else 0.3)
 	var bsides: Array = pack.meta.get("battle", {}).get("sides", [])

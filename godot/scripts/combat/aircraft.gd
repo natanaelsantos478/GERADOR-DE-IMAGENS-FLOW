@@ -77,6 +77,7 @@ var pick_key := ""                    # set before setup to force a model (tests
 var eye := Vector3.INF               # the pilot's eye (cockpit view), local
 # flown by the player
 var piloted := false
+var _lock_t := 0.0
 var pilot_aim := Vector3.FORWARD     # world direction the mouse points to
 var pilot_yaw := 0.0                 # helicopter: heading wanted
 var pilot_in := Vector3.ZERO         # jet: roll, throttle, rudder keys; helicopter: right, up, forward
@@ -538,20 +539,22 @@ func _pilot_jet(dt: float) -> void:
 	if absf(bank) > 1.35:
 		roll_err = -signf(bank) * 0.6
 	var roll := clampf(roll_err * 2.5 + pilot_in.x, -1.0, 1.0)
-	var pitch := clampf(atan2(loc.y, maxf(loc.z, 0.05)) * 4.0, -0.6, 1.0)
+	var pitch := clampf(atan2(loc.y, maxf(loc.z, 0.05)) * 4.0, -1.0, 1.0)
 	var yaw := clampf(atan2(-loc.x, maxf(loc.z, 0.05)) * 3.0 + pilot_in.z, -1.0, 1.0)
-	# ground avoidance: where the jet will be in the next 4 s; too close to the ground there, it levels the wings
-	# and pulls up hard, whatever the mouse says
+	# ground avoidance (easy controls only): it lets the jet dive at the ground to aim, and only when the ground is
+	# about 1.5 s ahead along the nose does it level the wings and pull up hard, whatever the mouse says. With hard
+	# controls there is no assist: a dive held too long ends in the ground.
 	var pull := false
-	for i in range(0, 0 if gear_down else 9):      # not on the climb-out
-		var q := global_position + b.z * speed * (i * 0.5)
-		if q.y < _ground(q) + 45.0 + i * 6.0:
+	var look := 0 if gear_down or not sim.easy_controls else 7      # not on the climb-out
+	for i in range(0, look):
+		var q := global_position + b.z * speed * (i * 0.25)
+		if q.y < _ground(q) + 18.0 + i * 3.0:
 			pull = true
 			break
 	if gear_down:
 		pitch = maxf(pitch, 0.25 if b.z.y < 0.12 else 0.0)
 		roll = clampf(-bank * 2.0, -1.0, 1.0)
-	if pull and (b.z.y < 0.35 or global_position.y < _ground(global_position) + 45.0):
+	if pull and (b.z.y < 0.35 or global_position.y < _ground(global_position) + 18.0):
 		roll = clampf(-bank * 3.0, -1.0, 1.0)
 		pitch = 1.0 if absf(bank) < 0.9 else 0.2
 	_ctl = _ctl.lerp(Vector3(pitch, roll, yaw), 1.0 - exp(-6.0 * dt))
@@ -635,7 +638,8 @@ func fire_rocket(aim: Vector3) -> void:
 	var side_off := global_basis.x * (1.6 if _shots % 2 == 0 else -1.6)
 	var muzzle := global_position + side_off + (aim - global_position).normalized() * 4.0
 	sim.fx._flash(muzzle)
-	AirMissile.fire(sim, side, "rocket", muzzle, aim - muzzle, 120.0, null, aim + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4)))
+	var r := AirMissile.fire(sim, side, "rocket", muzzle, aim - muzzle, 120.0, null, aim + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4)))
+	r.by_player = piloted
 
 
 ## A guided missile (jet: right click; helicopter: F) at the locked tank, or at the ground where the mouse aims.
@@ -644,33 +648,44 @@ func fire_missile() -> bool:
 		return false
 	var dir := global_basis.z if jet else pilot_aim.normalized()
 	var aim := Vector3.INF
-	if lock == null or not is_instance_valid(lock):
+	var tgt: Node3D = lock if lock and is_instance_valid(lock) else null
+	if tgt == null and piloted and sim.easy_controls:
+		tgt = _pick_target(pilot_aim.normalized(), 0.45)       # easy: the enemy nearest the aim, even off the cross
+	if tgt == null:
 		aim = _ray_ground(global_position, pilot_aim.normalized(), 8000.0)
 		if aim == Vector3.INF:
 			return false
 	missiles -= 1
 	_mcool = 0.8
 	var side_off := global_basis.x * (2.0 if missiles % 2 == 0 else -2.0) - global_basis.y * 0.6
-	AirMissile.fire(sim, side, missile_kind, global_position + side_off, dir, speed if jet else 40.0, lock, aim)
+	var m := AirMissile.fire(sim, side, missile_kind, global_position + side_off, dir, speed if jet else 40.0, tgt, aim)
+	m.by_player = piloted
 	return true
 
 
-## The enemy tank closest to where the mouse aims (within 10 degrees, 7 km): what a missile will home on.
+## The enemy (soldiers, tank, vehicle or aircraft) closest to where the mouse aims (within 10 degrees, 7 km): what a
+## missile will home on.
 func _update_lock() -> void:
-	var d := pilot_aim.normalized()
+	_lock_t -= get_physics_process_delta_time()
+	if _lock_t > 0.0 and (lock == null or is_instance_valid(lock)):
+		return
+	_lock_t = 0.1
+	lock = _pick_target(pilot_aim.normalized(), 0.18)
+
+
+func _pick_target(d: Vector3, cone: float) -> Node3D:
 	var best: Node3D = null
-	var best_a := 0.18
-	for t in sim.tanks:
-		if t.side == side or not t.alive():
+	var best_a := cone
+	for n in sim.lock_candidates(side):
+		var to: Vector3 = n.global_position - global_position
+		var l := to.length()
+		if l > 7000.0 or l < 150.0:
 			continue
-		var to: Vector3 = t.global_position - global_position
-		if to.length() > 7000.0 or to.length() < 150.0:
-			continue
-		var a := d.angle_to(to.normalized())
+		var a := d.angle_to(to / l)
 		if a < best_a:
 			best_a = a
-			best = t
-	lock = best
+			best = n
+	return best
 
 
 func _ray_ground(from: Vector3, dir: Vector3, far: float) -> Vector3:
@@ -707,7 +722,7 @@ func drop_bomb() -> void:
 	if bp[0] == Vector3.INF:
 		return
 	bombs -= 1
-	get_tree().create_timer(bp[1]).timeout.connect(sim.bomb.bind(bp[0]))
+	get_tree().create_timer(bp[1]).timeout.connect(sim.bomb.bind(bp[0], piloted, side))
 
 
 ## Cannon: a burst along dir while the button is held; rounds hitting the ground hurt men and light vehicles near.
@@ -736,7 +751,9 @@ func _gun(dt: float, dir: Vector3) -> void:
 	hit += spread
 	AirMissile.tracer(sim, muzzle, hit)
 	var late := muzzle.distance_to(hit) / 1000.0
+	var mine := piloted
 	get_tree().create_timer(late).timeout.connect(func():
+		if mine: sim.mark_struck_near(hit, 6.0, side)
 		sim.fx._dust(hit, 1.4)
 		sim.fx._flash(hit + Vector3(0, 0.5, 0))
 		sim.blast(hit, 5.0, 30.0))
