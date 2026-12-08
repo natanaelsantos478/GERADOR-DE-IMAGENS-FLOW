@@ -1,7 +1,7 @@
 """Build the Windows installer using existing Node, Python, Godot and .NET runtimes.
 Intermediate bundles stay in the system temporary directory, never in Documents/Codex.
 """
-import argparse, importlib.metadata as metadata, importlib.util, json, os, shutil, struct, subprocess, sys, tempfile, zipfile
+import argparse, importlib.metadata as metadata, importlib.util, json, os, shutil, struct, subprocess, sys, tempfile, time, zipfile
 from pathlib import Path
 from packaging.requirements import Requirement
 
@@ -83,6 +83,9 @@ def main():
     for dll in (ROOT/"godot"/"addons"/"terrain_3d"/"bin").glob("*windows*x86_64.dll"):
         copy(dll,PAYLOAD/"runtime"/"addons"/"terrain_3d"/"bin"/dll.name)
     compile_csharp(ROOT/"desktop"/"Launcher.cs",PAYLOAD/"Meridiano.exe",extra=(ROOT/"desktop"/"Updater.cs",))
+    # A fresh install knows which build it is: without this the first launch would "update" it to whatever older build
+    # the release feed still has. Same numbering as publish_update.py (minutes since 1970).
+    (PAYLOAD/"installed.json").write_text(json.dumps({"build":int(time.time()//60),"blobs":[],"files":[]}),encoding="utf-8")
     manifest={"product":"Meridiano","version":"0.2.0","revision":"001","node":subprocess.check_output([node,"--version"],text=True).strip(),"python":sys.version.split()[0],"godot":"4.7.2-stable","files":[]}
     manifest["files"]=[str(p.relative_to(PAYLOAD)).replace(os.sep,"/") for p in PAYLOAD.rglob("*") if p.is_file()]
     (PAYLOAD/"install-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=1),encoding="utf-8")

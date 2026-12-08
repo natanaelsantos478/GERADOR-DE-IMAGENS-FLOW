@@ -56,7 +56,7 @@ static class Updater {
   var files = Directory.GetFiles(payload, "*", SearchOption.AllDirectories); Array.Sort(files, StringComparer.Ordinal);
   foreach (var file in files) {
    var entry = new Entry { path = file.Substring(payload.Length + 1).Replace('\\', '/'), size = new FileInfo(file).Length, sha256 = FileHash(file), chunks = new List<string>() };
-   if (entry.path == "install-manifest.json") continue;
+   if (entry.path == "install-manifest.json" || entry.path == "installed.json") continue;
    if (blob == null || blob.Length + entry.size > BlobLimit) {
     if (blob != null) blob.Dispose();
     var name = "meridiano-" + build + "-" + (manifest.blobs.Count + 1) + ".bin"; manifest.blobs.Add(name);
