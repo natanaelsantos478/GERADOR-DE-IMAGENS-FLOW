@@ -6,7 +6,7 @@ import {
   DAY, YEAR, addRep, allied, atWar, clamp, flagOn, invalidateWars, isLive, modRelation, nukeStigma, nukes, relation, setFlag, sharedBlocs, sidx,
   sideOf, st, optApi, treasury, warById, warsOf, rivalryLevel, getPair,
 } from './relations';
-import type { Conference, PeaceOption, WarState } from './types';
+import { PEACE_EXTRAS, type Conference, type PeaceExtra, type PeaceOption, type PeaceTerms, type WarState } from './types';
 
 const SIDE_CAP = 8;
 
@@ -345,6 +345,13 @@ export function aiChoosePeace(ctx: Ctx, conf: Conference): PeaceOption {
   return i < 0 ? 'white' : opts[i];
 }
 
+/** Once at peace, each side's land troops left in the other's territory (without the access a treaty may grant) go home. */
+function withdrawArmies(ctx: Ctx, a: CountryId[], b: CountryId[]): void {
+  const mil = optApi(ctx, 'military');
+  if (!mil) return;
+  for (const x of a) for (const y of b) { mil.withdraw(x, y); mil.withdraw(y, x); }
+}
+
 function releaseAll(ctx: Ctx, a: CountryId[], b: CountryId[]): void {
   const wd = ctx.api.worldDyn;
   for (const [x, y] of [[a, b], [b, a]]) {
@@ -423,6 +430,7 @@ function removeFromWar(ctx: Ctx, w: WarState, c: CountryId): void {
   releaseAll(ctx, [c], enemies);
   list.splice(list.indexOf(c), 1);
   invalidateWars();
+  withdrawArmies(ctx, [c], enemies);
   if (list.length === 0 || c === (side === 'attackers' ? w.attackerLeader : w.defenderLeader)) endWar(ctx, w, side === 'attackers' ? 'defenders' : 'attackers', 'separate');
 }
 
@@ -432,6 +440,8 @@ export function endWar(ctx: Ctx, w: WarState, winner: WarSide | null, option: st
   const i = s.wars.indexOf(w);
   if (i >= 0) s.wars.splice(i, 1);
   invalidateWars();
+  // after the war is gone: still listed, both sides would count as at war and keep the right to stay
+  withdrawArmies(ctx, w.attackers, w.defenders);
   s.stats.warsEnded++;
   setFlag(ctx, w.attackerLeader, w.defenderLeader, 'truce', ctx.state.time.hours + YEAR);
   s.conferences = s.conferences.filter((c) => c.war !== w.id);
@@ -447,12 +457,13 @@ export function endWar(ctx: Ctx, w: WarState, winner: WarSide | null, option: st
 // ---- peace proposals
 
 /** Acceptance score from the point of view of `target` for a peace offered by `from`. */
-export function peaceEval(ctx: Ctx, w: WarState, from: CountryId, target: CountryId, terms: string): { score: number; chance: number } {
+export function peaceEval(ctx: Ctx, w: WarState, from: CountryId, target: CountryId, terms: string | PeaceTerms): { score: number; chance: number } {
   const side = sideOf(w, target)!;
   const sTarget = side === 'attackers' ? w.score : -w.score;
   const days = (ctx.state.time.hours - w.startedHours) / DAY;
-  let score = -sTarget * 0.6 + Math.min(40, days / 12) - 5;
-  if (terms === 'annexOccupied') score = -sTarget - 40 + Math.min(20, days / 20);
+  const T = toTerms(terms);
+  let score = T.land === 'return' ? -sTarget * 0.6 + Math.min(40, days / 12) - 5 : -sTarget - 40 + Math.min(20, days / 20);
+  score -= demandCost(T);
   const stab = optApi(ctx, 'economy')?.stability(target) ?? null;
   if (stab !== null && stab < 35) score += 15;
   void from;
@@ -466,8 +477,10 @@ export function proposePeace(ctx: Ctx, cmd: Command): CommandResult {
   const side = sideOf(w, from);
   if (!side) return fail('dip.err.notInWar');
   const target = side === 'attackers' ? w.defenderLeader : w.attackerLeader;
-  const terms = cmd.terms === 'annexOccupied' ? 'annexOccupied' : 'white';
-  if (terms === 'annexOccupied' && (side === 'attackers' ? w.score : -w.score) < 35) return fail('dip.err.scoreTooLow');
+  const isLeader = from === w.attackerLeader || from === w.defenderLeader;
+  // a full treaty is negotiated by the war leaders; a member leaving the war makes a plain separate peace
+  const terms: string | PeaceTerms = cmd.terms && typeof cmd.terms === 'object' && isLeader ? cleanTerms(cmd.terms) : cmd.terms === 'annexOccupied' ? 'annexOccupied' : 'white';
+  if ((side === 'attackers' ? w.score : -w.score) < scoreNeeded(toTerms(terms))) return fail('dip.err.scoreTooLow', { need: scoreNeeded(toTerms(terms)) });
   const ev = peaceEval(ctx, w, from, target, terms);
   const player = ctx.state.meta.playerCountryId;
   if (target === player && from !== player) {
@@ -482,8 +495,14 @@ export function proposePeace(ctx: Ctx, cmd: Command): CommandResult {
 }
 
 /** Applies an agreed peace between `from` and the enemy leader `target`. */
-export function makePeace(ctx: Ctx, w: WarState, from: CountryId, target: CountryId, terms: string): void {
+export function makePeace(ctx: Ctx, w: WarState, from: CountryId, target: CountryId, terms: string | PeaceTerms): void {
   const isLeader = from === w.attackerLeader || from === w.defenderLeader;
+  if (typeof terms === 'object') {
+    const winnerSide = sideOf(w, from)!;
+    const winners = winnerSide === 'attackers' ? w.attackers : w.defenders;
+    settle(ctx, { id: -1, war: w.id, loser: target, winners: [...winners], receiver: from, warEnds: isLeader, occupied: winnerSide === 'attackers' ? w.occD : w.occA, until: 0 }, terms);
+    return;
+  }
   if (terms === 'annexOccupied') {
     const winnerSide = sideOf(w, from)!;
     const winners = winnerSide === 'attackers' ? w.attackers : w.defenders;
@@ -501,6 +520,23 @@ export function peaceChoose(ctx: Ctx, cmd: Command): CommandResult {
   if (!peaceOptionsFor(conf).includes(opt)) return fail('dip.err.badOption');
   applyPeace(ctx, conf, opt);
   return { ok: true };
+}
+
+/** The winner of a capitulation dictates the whole treaty: no acceptance needed. */
+export function peaceTermsCmd(ctx: Ctx, cmd: Command): CommandResult {
+  const conf = st(ctx).conferences.find((c) => c.id === Number(cmd.conference));
+  if (!conf || conf.receiver !== cmd.country) return fail('dip.err.noConference');
+  if (!cmd.terms || typeof cmd.terms !== 'object') return fail('dip.err.badOption');
+  settle(ctx, conf, cleanTerms(cmd.terms as PeaceTerms));
+  return { ok: true };
+}
+
+/** Brings the country's own land troops home from `target`'s territory once they have no business there. */
+export function withdrawTroopsCmd(ctx: Ctx, cmd: Command): CommandResult {
+  const target = String(cmd.target ?? '');
+  if (atWar(ctx, cmd.country, target)) return fail('dip.err.atWar');
+  const n = optApi(ctx, 'military')?.withdraw(cmd.country, target) ?? 0;
+  return n > 0 ? { ok: true, count: n } : fail('dip.err.noTroopsThere');
 }
 
 export function dailyConferences(ctx: Ctx): void {
@@ -534,4 +570,143 @@ export function onBattleResult(ctx: Ctx, attackers: CountryId[], defenders: Coun
   const winCountry = winner === 'attackers' ? attackers[0] : defenders[0];
   if (sideOf(w, winCountry) === 'attackers') w.tallyA += 3;
   else w.tallyD += 3;
+}
+
+// ------------------------------------------------------------------ full peace treaty
+
+export const WHITE_TERMS: PeaceTerms = { land: 'return', troops: 'withdraw', gov: 'keep', prisoners: 'return', extra: [] };
+
+/** The legacy one-word peace kinds as treaties ('white', 'annexOccupied'), or the treaty itself. */
+export function toTerms(t: string | PeaceTerms): PeaceTerms {
+  if (typeof t === 'object') return t;
+  return t === 'annexOccupied' ? { ...WHITE_TERMS, land: 'keep' } : WHITE_TERMS;
+}
+
+/** A treaty from outside (UI, saved command) with every field valid. */
+export function cleanTerms(t: Partial<PeaceTerms>): PeaceTerms {
+  const pick = <T extends string>(v: unknown, ok: readonly T[], d: T): T => (ok.includes(v as T) ? (v as T) : d);
+  return {
+    land: pick(t.land, ['return', 'keep', 'all'] as const, 'return'),
+    troops: pick(t.troops, ['withdraw', 'stay', 'permanent'] as const, 'withdraw'),
+    gov: pick(t.gov, ['keep', 'regime', 'puppet', 'purge'] as const, 'keep'),
+    prisoners: pick(t.prisoners, ['return', 'keep', 'execute', 'mass'] as const, 'return'),
+    extra: [...new Set((Array.isArray(t.extra) ? t.extra : []).filter((x): x is PeaceExtra => PEACE_EXTRAS.includes(x as PeaceExtra)))]
+      // heavy reparations already include the ordinary ones
+      .filter((x, _i, all) => !(x === 'reparations' && all.includes('heavyReparations'))),
+  };
+}
+
+const COST = {
+  troops: { withdraw: 0, stay: 10, permanent: 20 },
+  gov: { keep: 0, regime: 25, puppet: 35, purge: 50 },
+  prisoners: { return: -3, keep: 3, execute: 12, mass: 60 },
+  extra: { reparations: 12, heavyReparations: 25, disarm: 15, access: 8, trade: 3 } as Record<PeaceExtra, number>,
+};
+/** How much harder each demand (beyond the territory) makes the other side accept a negotiated peace. */
+export function demandCost(t: PeaceTerms): number {
+  return (t.land === 'all' ? 35 : 0) + COST.troops[t.troops] + COST.gov[t.gov] + COST.prisoners[t.prisoners] + t.extra.reduce((a, x) => a + COST.extra[x], 0);
+}
+/** War score the proposer needs before it may even ask for these terms. */
+export function scoreNeeded(t: PeaceTerms): number {
+  const need = [t.land === 'keep' ? 35 : t.land === 'all' ? 80 : 0, t.troops === 'permanent' ? 50 : 0,
+    t.gov === 'regime' ? 50 : t.gov === 'puppet' ? 60 : t.gov === 'purge' ? 70 : 0, t.extra.includes('heavyReparations') ? 50 : 0,
+    t.prisoners === 'mass' ? 70 : 0];
+  return Math.max(...need);
+}
+
+/** Applies a full treaty: `conf.receiver` dictates to `conf.loser`. */
+export function settle(ctx: Ctx, conf: Conference, terms: PeaceTerms): void {
+  const w = warById(ctx, conf.war);
+  const wd = ctx.api.worldDyn;
+  const { loser, receiver } = conf;
+  const winners = new Set(conf.winners);
+  winners.add(receiver);
+  const player = ctx.state.meta.playerCountryId;
+  const now = ctx.state.time.hours;
+  const eco = optApi(ctx, 'economy'), mil = optApi(ctx, 'military');
+  const owned = [...wd.provincesOwnedBy(loser)];
+  const occupier = (p: ProvinceId): CountryId => {
+    const c = wd.controllerOf(p);
+    return winners.has(c) ? c : receiver;
+  };
+  let repDelta = 0, relDelta = 0;
+  if (terms.land === 'all') {
+    for (const p of owned) wd.setOwner(p, occupier(p), { cause: 'dip.annex' });
+    (repDelta -= 6), (relDelta -= 30);
+  } else if (terms.land === 'keep') {
+    for (const p of owned) if (winners.has(wd.controllerOf(p))) wd.setOwner(p, wd.controllerOf(p), { cause: 'dip.annex' });
+    (repDelta -= 1), (relDelta -= 15);
+  } else {
+    for (const p of owned) if (winners.has(wd.controllerOf(p))) wd.setController(p, loser, 'dip.peace');
+  }
+  const alive = wd.provincesOwnedBy(loser).length > 0 && wd.isAlive(loser);
+  if (alive) {
+    if (terms.troops !== 'withdraw') {
+      setFlag(ctx, receiver, loser, `acc.${receiver}`, terms.troops === 'stay' ? now + 2 * YEAR : null);
+      relDelta -= terms.troops === 'stay' ? 5 : 12;
+    }
+    if (terms.gov === 'puppet') {
+      wd.setOverlord(loser, receiver);
+      repDelta -= 3;
+    } else if (terms.gov === 'regime' || terms.gov === 'purge') {
+      const purge = terms.gov === 'purge';
+      eco?.addUnrest({ country: loser }, purge ? 14 : 6, purge ? 'dip.unrest.purge' : 'dip.unrest.regimeChange', purge ? 365 : 180);
+      optApi(ctx, 'research')?.addModifier(loser, 'eco.stability', purge ? 0.85 : 0.92, now + 2 * YEAR, purge ? 'dip.purge' : 'dip.regimeChange');
+      setFlag(ctx, receiver, loser, `acc.${receiver}`, null);
+      setFlag(ctx, receiver, loser, 'trade', null);
+      if (purge) {
+        const n = mil?.executeLeaders(loser, 5) ?? 0;
+        repDelta -= 10;
+        ctx.news('diplomacy', 'dip.news.purge', { loser, winner: receiver, n }, { country: loser }, { countries: [loser, receiver], importance: 2 });
+      } else repDelta -= 2;
+    }
+    for (const x of terms.extra) {
+      if (x === 'reparations' || x === 'heavyReparations') {
+        const amount = Math.round(Math.max(0, treasury(ctx, loser) ?? 0) * (x === 'heavyReparations' ? 0.5 : 0.25));
+        if (amount > 0 && eco?.charge(loser, { money: amount }, 'dip.cost.reparations')) eco.credit(receiver, amount, 'dip.income.reparations');
+        relDelta -= x === 'heavyReparations' ? 10 : 5;
+      } else if (x === 'disarm') {
+        mil?.disarm(loser, 0.3);
+        relDelta -= 5;
+      } else if (x === 'access') setFlag(ctx, receiver, loser, `acc.${receiver}`, null);
+      else if (x === 'trade') setFlag(ctx, receiver, loser, 'trade', null);
+    }
+  }
+  // prisoners: the winners always get theirs back; the loser's are dealt with as the treaty says
+  for (const c of winners) mil?.prisoners(c, 'return');
+  if (terms.prisoners === 'mass') {
+    // every prisoner of war: officers, the regime's leaders and the soldiers taken prisoner
+    const officers = (mil?.prisoners(loser, 'execute') ?? 0) + (alive ? mil?.executeLeaders(loser, 10) ?? 0 : 0);
+    const army = alive ? Math.round((mil?.disarm(loser, 0.6) ?? 0) * 100) : 0;
+    repDelta -= 30;
+    relDelta -= 40;
+    if (alive) {
+      eco?.addUnrest({ country: loser }, 20, 'dip.unrest.massExecutions', 730);
+      optApi(ctx, 'research')?.addModifier(loser, 'eco.stability', 0.8, now + 3 * YEAR, 'dip.massExecutions');
+    }
+    // the world turns on the perpetrator
+    for (const c of ctx.world.countries) if (c.id !== receiver && c.id !== loser && isLive(ctx, c.id)) modRelation(ctx, c.id, receiver, -20, 'dip.cause.massExecutions');
+    proposeSanction(ctx, receiver, loser, 'dip.reason.massExecutions');
+    ctx.news('diplomacy', 'dip.news.massExecutions', { loser, winner: receiver, n: officers, army }, { country: loser }, { countries: [loser, receiver], importance: 2 });
+  }
+  const held = terms.prisoners === 'mass' ? 0 : mil?.prisoners(loser, terms.prisoners) ?? 0;
+  if (terms.prisoners === 'execute' && held > 0) {
+    repDelta -= 5;
+    ctx.news('diplomacy', 'dip.news.executions', { loser, winner: receiver, n: held }, { country: loser }, { countries: [loser, receiver], importance: 2 });
+  }
+  const lenient = terms.land === 'return' && terms.gov === 'keep' && terms.troops === 'withdraw' && terms.prisoners !== 'execute' && !terms.extra.some((x) => x !== 'trade');
+  if (lenient) (repDelta += 2), (relDelta += 5);
+  if (wd.provincesOwnedBy(loser).length === 0 && wd.isAlive(loser)) wd.killCountry(loser, receiver);
+  else if (terms.gov !== 'puppet') modRelation(ctx, loser, receiver, relDelta, 'dip.cause.peace');
+  addRep(ctx, receiver, repDelta);
+  setFlag(ctx, loser, receiver, 'truce', now + 2 * YEAR);
+  const confs = st(ctx).conferences;
+  const ci = confs.findIndex((c) => c.id === conf.id);
+  if (ci >= 0) confs.splice(ci, 1);
+  ctx.news('diplomacy', 'dip.news.treaty', { loser, winner: receiver }, { country: loser }, {
+    countries: [loser, receiver], importance: loser === player || receiver === player ? 2 : 1,
+  });
+  if (!w) return;
+  if (conf.warEnds) endWar(ctx, w, sideOf(w, receiver), lenient ? 'white' : 'treaty');
+  else removeFromWar(ctx, w, loser);
 }

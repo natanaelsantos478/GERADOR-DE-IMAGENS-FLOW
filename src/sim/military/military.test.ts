@@ -115,24 +115,80 @@ describe.skipIf(missing.length > 0)('military (dados reais + sistemas reais)', (
     expect(m.formation(hunter)!.target).toBe(prey);
   });
 
-  it('perseguir uma tropa que foge: ao alcançá-la, entra em batalha', () => {
+  it.each([[26.0, 52.6], [24.6, 51.4], [25.6, 53.4]])('perseguir uma tropa que foge (para %f, %f): ao alcançá-la, entra em batalha', (lon, lat) => {
     const g = createGame(world, { systems: [researchSystem, economySystem, diplomacySystem, militarySystem], playerCountryId: 'POL', difficulty: 'sandbox' });
     expect(g.dispatch({ type: 'dip.declareWar', country: 'POL', target: 'BLR', force: true }).ok).toBe(true);
     const m = g.ctx.api.military, st = g.state.military.forms;
     const hunter = m.spawn('POL', 'mech_infantry', { lon: 23.2, lat: 52.1 })!;
     const prey = m.spawn('BLR', 'infantry', { lon: 23.7, lat: 52.1 })!;
     // the enemy runs away (retreat order) and is chased
-    expect(g.dispatch(milCmd.move('BLR', [prey], [26.0, 52.6], false)).ok).toBe(true);
+    expect(g.dispatch(milCmd.move('BLR', [prey], [lon, lat], false)).ok).toBe(true);
     const od = st[prey].od;
     if (od.k === 'move') od.retreat = true;
     expect(g.dispatch(milCmd.move('POL', [hunter], st[prey].p, true, prey)).ok).toBe(true);
     let fought = false;
-    for (let h = 0; h < 72 && !fought; h++) {
+    for (let h = 0; h < 96 && !fought; h++) {
       g.advanceHours(1);
       fought = Object.values(g.state.military.battles).some((b) => b.a.includes(hunter) && b.d.includes(prey));
     }
     expect(fought).toBe(true);
   });
+
+  it('fim de guerra: as tropas que ficaram no território do outro voltam para casa', () => {
+    const g = createGame(world, { systems: [researchSystem, economySystem, diplomacySystem, militarySystem], playerCountryId: 'POL', difficulty: 'sandbox' });
+    expect(g.dispatch({ type: 'dip.declareWar', country: 'POL', target: 'BLR', force: true }).ok).toBe(true);
+    const m = g.ctx.api.military, st = g.state.military.forms, ctl = g.state.world.controller;
+    const mine = m.spawn('POL', 'infantry', { lon: 25.0, lat: 53.0 })!; // deep in Belarus
+    const theirs = m.spawn('BLR', 'infantry', { lon: 21.5, lat: 52.6 })!; // in Poland
+    const w = (g.state as unknown as { diplomacy: { wars: { id: string; attackers: string[]; defenders: string[] }[] } }).diplomacy.wars.find((x) => x.attackers.includes('POL') && x.defenders.includes('BLR'))!;
+    expect(g.dispatch({ type: 'dip.peaceTerms', country: 'POL', conference: -5, terms: {} } as never).ok).toBe(false);
+    (g.state as unknown as { diplomacy: { conferences: unknown[] } }).diplomacy.conferences.push({ id: 900, war: w.id, loser: 'BLR', winners: ['POL'], receiver: 'POL', warEnds: true, occupied: 0, until: g.state.time.hours + 999 });
+    expect(g.dispatch({ type: 'dip.peaceTerms', country: 'POL', conference: 900, terms: { land: 'return', troops: 'withdraw', gov: 'keep', prisoners: 'return', extra: [] } } as never).ok).toBe(true);
+    expect(g.ctx.api.diplomacy.atWar('POL', 'BLR')).toBe(false);
+    // both are sent home through the other's land (safe-conduct), and get there
+    expect(st[mine].ps).toBe('BLR');
+    expect(st[theirs].ps).toBe('POL');
+    g.advanceHours(24 * 20);
+    expect(ctl[st[mine].pr!]).toBe('POL');
+    expect(ctl[st[theirs].pr!]).toBe('BLR');
+  }, 60_000);
+
+  it('tratado imposto: ocupação, julgamento dos líderes, execução em massa, reparações e desarmamento', () => {
+    const g = createGame(world, { systems: [researchSystem, economySystem, diplomacySystem, militarySystem], playerCountryId: 'POL', difficulty: 'sandbox' });
+    expect(g.dispatch({ type: 'dip.declareWar', country: 'POL', target: 'BLR', force: true }).ok).toBe(true);
+    const m = g.ctx.api.military, st = g.state.military.forms, dip = g.ctx.api.diplomacy;
+    const occupier = m.spawn('POL', 'infantry', { lon: 25.0, lat: 53.0 })!;
+    const blrArmy = () => Object.values(st).filter((f) => f.c === 'BLR' && f.d === 'land').reduce((a, f) => a + f.u.reduce((b, s) => b + s.k * s.s, 0), 0);
+    const before = { army: blrArmy(), rep: dip.reputation('POL'), cash: g.ctx.api.economy.treasury('BLR'), alive: m.officers('BLR').filter((o) => o.status !== 'dead').length };
+    const w = (g.state as unknown as { diplomacy: { wars: { id: string; attackers: string[]; defenders: string[] }[] } }).diplomacy.wars.find((x) => x.attackers.includes('POL') && x.defenders.includes('BLR'))!;
+    const D = g.state as unknown as { diplomacy: { conferences: unknown[]; vote: { target: string } | null } };
+    D.diplomacy.conferences.push({ id: 901, war: w.id, loser: 'BLR', winners: ['POL'], receiver: 'POL', warEnds: true, occupied: 0, until: g.state.time.hours + 999 });
+    const r = g.dispatch({ type: 'dip.peaceTerms', country: 'POL', conference: 901, terms: { land: 'return', troops: 'stay', gov: 'purge', prisoners: 'mass', extra: ['heavyReparations', 'disarm'] } } as never);
+    expect(r.ok).toBe(true);
+    expect(dip.atWar('POL', 'BLR')).toBe(false);
+    // the occupation keeps Polish troops in Belarus: not sent home
+    expect(st[occupier].ps).toBeUndefined();
+    expect(dip.access('POL', 'BLR')).toBe(true);
+    expect(blrArmy()).toBeLessThan(before.army * 0.5);
+    expect(m.officers('BLR').filter((o) => o.status !== 'dead').length).toBeLessThan(before.alive);
+    expect(dip.reputation('POL')).toBeLessThan(before.rep - 30);
+    if (before.cash && before.cash > 0) expect(g.ctx.api.economy.treasury('BLR')!).toBeLessThan(before.cash * 0.6);
+    expect(D.diplomacy.vote?.target).toBe('POL');
+  }, 60_000);
+
+  it('em paz: tropa estrangeira parada no seu território volta sozinha; a sua volta com o botão', () => {
+    const g = createGame(world, { systems: [researchSystem, economySystem, diplomacySystem, militarySystem], playerCountryId: 'POL', difficulty: 'sandbox' });
+    const m = g.ctx.api.military, st = g.state.military.forms, ctl = g.state.world.controller;
+    const stray = m.spawn('BLR', 'infantry', { lon: 21.5, lat: 52.6 })!; // left in Poland after a truce
+    const mine = m.spawn('POL', 'infantry', { lon: 25.0, lat: 53.0 })!; // left in Belarus
+    g.advanceHours(24 * 2);
+    expect(st[stray].ps).toBe('POL');
+    expect(st[mine].ps).toBeUndefined(); // the player's troops wait for the player's order
+    expect(g.dispatch({ type: 'dip.withdrawTroops', country: 'POL', target: 'BLR' } as never).ok).toBe(true);
+    g.advanceHours(24 * 20);
+    expect(ctl[st[stray].pr!]).toBe('BLR');
+    expect(ctl[st[mine].pr!]).toBe('POL');
+  }, 60_000);
 
   it('Lisboa -> Nova York: impossível por terra, possível por mar', () => {
     const m = game.ctx.api.military;

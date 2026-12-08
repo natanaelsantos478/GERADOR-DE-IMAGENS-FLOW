@@ -11,6 +11,7 @@ import { ui, useUi } from '../store';
 import { countryName, dispatch, me, theWorld, useGame } from '../useGame';
 import { CountryFile } from './CountryFile';
 import { eventHidden, setEventHidden } from './EventModal';
+import { PeaceTreaty } from './PeaceTreaty';
 
 type Tab = 'countries' | 'wars' | 'pending' | 'assembly';
 type Row = { id: string; name: string; rel: number; war: boolean; ally: boolean; trade: boolean; power: number; nb: boolean };
@@ -53,7 +54,8 @@ function Countries({ onOpen }: { onOpen(id: string): void }) {
 
 function Wars() {
   const d = useGame((_g, ctx) => ({ mine: selectWars(ctx, me()), all: selectWars(ctx).length, now: ctx.state.time.hours }));
-  const peace = useGame((_g, ctx) => Object.fromEntries(selectWars(ctx, me()).map((w) => [w.war.id, { white: selectPeaceChance(ctx, me(), w.war.id, 'white'), annex: selectPeaceChance(ctx, me(), w.war.id, 'annexOccupied') }])));
+  const peace = useGame((_g, ctx) => Object.fromEntries(selectWars(ctx, me()).map((w) => [w.war.id, { white: selectPeaceChance(ctx, me(), w.war.id, 'white') }])));
+  const [treaty, setTreaty] = useState<string | null>(null);
   if (!d) return null;
   return (
     <div className="col" data-testid="dip-wars">
@@ -74,10 +76,11 @@ function Wars() {
             {w.side && leader === me() && (
               <div className="row wrap gap4">
                 <button className="btn sm" onClick={() => dispatch(dipCommands.proposePeace(me(), w.war.id, 'white'))}>{t('dip.peace.white')}{p?.white ? ` (${fmtPct(p.white.chance)})` : ''}</button>
-                <button className="btn sm" onClick={() => dispatch(dipCommands.proposePeace(me(), w.war.id, 'annexOccupied'))}>{t('dip.peace.annexOccupied')}{p?.annex ? ` (${fmtPct(p.annex.chance)})` : ''}</button>
+                <button className={`btn sm ${treaty === w.war.id ? 'on' : ''}`} data-testid="peace-negotiate" onClick={() => setTreaty(treaty === w.war.id ? null : w.war.id)}><Icon name="treaty" />{t('ui.peace.negotiate')}</button>
                 <button className="btn sm" onClick={() => dispatch(dipCommands.callAllies(me(), w.war.id))}><Icon name="alliance" />{t('dip.action.callAllies')}</button>
               </div>
             )}
+            {w.side && leader === me() && treaty === w.war.id && <PeaceTreaty war={w.war.id} score={w.score} onDone={() => setTreaty(null)} />}
           </div>
         );
       })}
@@ -111,9 +114,13 @@ function Pending() {
         <div key={c.id} className="card col" data-testid="dip-conference">
           <div className="row"><Icon name="peace" /><b>{t('ui.dip.conference')}: {countryName(c.loser)}</b></div>
           <div className="dim" style={{ fontSize: 12 }}>{t('ui.dip.confHelp', { occ: fmtPct(c.occupied) })}</div>
-          <div className="row wrap gap4">
-            {c.options.map((o) => <button key={o} className="btn sm" data-testid={`peace-${o}`} onClick={() => dispatch(dipCommands.peaceChoose(me(), c.id, o))}><Icon name={OPT_ICON[o]} />{t(`dip.peace.${o}`)}</button>)}
-          </div>
+          <PeaceTreaty conference={c.id} />
+          <details>
+            <summary className="dim" style={{ fontSize: 12 }}>{t('ui.peace.quick')}</summary>
+            <div className="row wrap gap4">
+              {c.options.map((o) => <button key={o} className="btn sm" data-testid={`peace-${o}`} onClick={() => dispatch(dipCommands.peaceChoose(me(), c.id, o))}><Icon name={OPT_ICON[o]} />{t(`dip.peace.${o}`)}</button>)}
+            </div>
+          </details>
         </div>
       ))}
     </div>

@@ -126,6 +126,9 @@ export function hostile(A: Apis3, a: Formation, b: Formation): boolean {
 }
 
 /** May country `c` move through territory controlled by `ctl`? */
+/** Whether formation `f` may be in territory controlled by `ctl`: its country's access, or its safe-conduct home. */
+export const canEnter = (A: Apis3, f: { c: CountryId; ps?: CountryId }, ctl: CountryId): boolean => f.ps === ctl || mayEnter(A, f.c, ctl);
+
 export function mayEnter(A: Apis3, c: CountryId, ctl: CountryId): boolean {
   if (c === ctl) return true;
   if (!A.dip) return false;

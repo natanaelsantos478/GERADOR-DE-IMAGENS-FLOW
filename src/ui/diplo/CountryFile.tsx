@@ -17,6 +17,20 @@ const CMD: Record<Exclude<ActionId, 'territory'>, (c: string, to: string) => Ret
 };
 const TREATIES = ['trade', 'nap', 'alliance'] as const;
 
+type MilForms = { military: { forms: Record<string, { c: string; d: string; pr: string | null; cr?: string }> } };
+/** Land formations of `a` standing in `b`'s territory, and of `b` in `a`'s. */
+function troopsAcross(ctx: { state: unknown }, a: string, b: string): { mine: number; theirs: number } {
+  const s = ctx.state as MilForms & { world: { controller: Record<string, string> } };
+  let mine = 0, theirs = 0;
+  for (const f of Object.values(s.military.forms)) {
+    if (f.d !== 'land' || f.cr || !f.pr) continue;
+    const ctl = s.world.controller[f.pr];
+    if (f.c === a && ctl === b) mine++;
+    else if (f.c === b && ctl === a) theirs++;
+  }
+  return { mine, theirs };
+}
+
 export function CountryFile({ id, onBack }: { id: string; onBack(): void }) {
   const [prov, setProv] = useState<string | null>(null);
   const [cb, setCb] = useState<string>('');
@@ -32,6 +46,8 @@ export function CountryFile({ id, onBack }: { id: string; onBack(): void }) {
       treaty: Object.fromEntries(TREATIES.map((k) => [k, dip.treaty(M, id, k)])) as Record<(typeof TREATIES)[number], boolean>,
       power: ctx.api.military.power(id), mine: ctx.api.military.power(M), gdp: ctx.api.economy.gdp(id), pop: ctx.api.economy.population(id),
       overlord: ctx.api.worldDyn.overlordOf(id), alive: ctx.api.worldDyn.isAlive(id),
+      // land troops each side keeps in the other's territory (after a war, or with a military access)
+      troops: troopsAcross(ctx, M, id),
     };
   });
   if (!c || !d) return null;
@@ -77,6 +93,14 @@ export function CountryFile({ id, onBack }: { id: string; onBack(): void }) {
         ))}
       </div>
 
+      {!d.atWar && (d.troops.mine > 0 || d.troops.theirs > 0) && <>
+        <div className="sect-title">{t('ui.dip.troops')}</div>
+        {d.troops.mine > 0 && (
+          <div className="row sp"><span>{t('ui.dip.myTroopsThere', { n: d.troops.mine })}</span>
+            <button className="btn sm" data-testid="dip-bring-home" onClick={() => dispatch(dipCommands.withdrawTroops(me(), id))}><Icon name="retreat" />{t('ui.dip.bringHome')}</button></div>
+        )}
+        {d.troops.theirs > 0 && <div className="dim" style={{ fontSize: 12 }}>{t('ui.dip.theirTroopsHere', { n: d.troops.theirs })}</div>}
+      </>}
       <div className="sect-title">{t('ui.dip.actions')}</div>
       <table className="tbl" data-testid="dip-actions">
         <tbody>

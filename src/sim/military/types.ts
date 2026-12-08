@@ -65,6 +65,8 @@ export interface Formation {
   cr?: FormationId;
   /** Game hour it came down by parachute (a battle soon after starts with the jump in the detailed battle). */
   pd?: number;
+  /** Safe-conduct: going home through this country's territory after a peace (cleared on arrival or on a new order). */
+  ps?: CountryId;
   /** Rebel formation hostile to this country. */
   reb?: CountryId;
   /** Fatigue 0..1 (absent = rested), equipment readiness 0..1 (absent = 1), commander id. */
@@ -260,6 +262,14 @@ declare module '../../core/contracts' {
     commanderOf(f: FormationId): OfficerView | null;
     /** 0..100 population support for the war effort. */
     warSupport(c: CountryId): number;
+    /** Sends `c`'s land troops out of `host`'s territory (where they have no access) back home; returns how many left. */
+    withdraw(c: CountryId, host: CountryId): number;
+    /** Peace term on `c`'s captured officers: freed, left in prison or executed. Returns how many. */
+    prisoners(c: CountryId, fate: 'return' | 'keep' | 'execute'): number;
+    /** Peace term (purge): `c`'s top `n` active officers are tried and executed. Returns how many. */
+    executeLeaders(c: CountryId, n: number): number;
+    /** Peace term: demobilises about `frac` of `c`'s land army; returns the share removed. */
+    disarm(c: CountryId, frac: number): number;
     /** Local weather (fronts + season); `hours` defaults to now. */
     weather(lon: number, lat: number, hours?: number): import('./weather').Weather;
   }

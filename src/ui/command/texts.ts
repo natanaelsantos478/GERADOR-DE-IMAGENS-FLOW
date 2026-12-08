@@ -18,7 +18,7 @@ const d: Record<string, string> = {
   'ui.cmd.record': 'Batalhas {b} · vitórias {w}', 'ui.cmd.history': 'Histórico', 'ui.cmd.noHistory': 'Sem registros.',
   'ui.cmd.assign': 'Designar', 'ui.cmd.unassign': 'Dispensar', 'ui.cmd.assignTo': 'Designar a uma formação', 'ui.cmd.pickFormation': 'Escolha a formação',
   'ui.cmd.commander': 'Comandante', 'ui.cmd.noCommander': 'Sem comandante (-7% ataque, -5% defesa)', 'ui.cmd.change': 'Trocar comandante', 'ui.cmd.fatigue': 'Fadiga', 'ui.cmd.readiness': 'Prontidão do material', 'ui.cmd.weather': 'Clima local',
-  'ui.cmd.hist.promoted': 'Promovido', 'ui.cmd.hist.wounded': 'Ferido em combate', 'ui.cmd.hist.captured': 'Capturado', 'ui.cmd.hist.killed': 'Morto em combate', 'ui.cmd.hist.recovered': 'Recuperado', 'ui.cmd.hist.plot': 'Conspirou contra o governo', 'ui.cmd.hist.purged': 'Afastado após o golpe',
+  'ui.cmd.hist.promoted': 'Promovido', 'ui.cmd.hist.wounded': 'Ferido em combate', 'ui.cmd.hist.captured': 'Capturado', 'ui.cmd.hist.killed': 'Morto em combate', 'ui.cmd.hist.recovered': 'Recuperado', 'ui.cmd.hist.plot': 'Conspirou contra o governo', 'ui.cmd.hist.purged': 'Afastado após o golpe', 'ui.cmd.hist.freed': 'Libertado no tratado de paz', 'ui.cmd.hist.executed': 'Executado após a guerra',
   'ui.cmd.fatigue.tip': 'Marcha, combate contínuo, frio/calor, lama e falta de suprimento aumentam a fadiga; descanso com suprimento recupera.',
   'ui.cmd.fatigue.eff': 'Velocidade {s}% · Poder de combate {p}%', 'ui.cmd.fatigue.mor': 'Acima de 60%: moral cai e recuperação de organização diminui.',
   'ui.cmd.ready.tip': 'O uso e o combate desgastam o material; manutenção em território amigo repõe (gasta dinheiro, aço e eletrônicos). Embargos e sanções pioram a manutenção.',

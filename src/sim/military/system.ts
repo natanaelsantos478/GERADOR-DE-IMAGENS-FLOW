@@ -7,13 +7,13 @@ import {
   emptyState, formationsOf, initForces, listFormations, mergeFormations, S, spawnUnit, splitFormation, stockOf, touch, viewOf,
 } from './forces';
 import { blockadeRatio, logisticsDay, powerOfCountry, rebelsDay, spawnRebels, upkeepPerDay, visibleTo } from './logistics';
-import { disembark, embark, followTargets, orderMove, orderStop, planPending, stepMovers } from './movement';
+import { disarm, disembark, embark, followTargets, orderMove, orderStop, planPending, stepMovers, strayDay, withdrawFrom } from './movement';
 import { previewOf } from './pathing';
 import { autoProduce, cancel, enqueue, productionDay } from './production';
 import { launch, orderStrike, processFlights } from './strikes';
 import { applyTacticalOutcome, battleForces, setTacticalActive } from './tactical';
 import { UNITS } from './catalog';
-import { assignCommander, cmdState, commandersDay, initCommanders, onCoup, officerView, officersOf } from './commanders';
+import { assignCommander, cmdState, commandersDay, executeLeaders, initCommanders, onCoup, officerView, officersOf, prisonersFate } from './commanders';
 import { localWeather, warSupportOf } from './effects';
 import { onWarEvent, warSupportDay } from './wear';
 import type { Formation, MilitaryState, TacticalOutcome } from './types';
@@ -182,6 +182,7 @@ export const militarySystem = defineSystem({
     rebelsDay(ctx, A);
     commandersDay(ctx, A);
     warSupportDay(ctx, A);
+    strayDay(ctx, A);
     const pc = ctx.state.meta.playerCountryId;
     if (ctx.state.meta.automation['mil.production']) autoProduce(ctx, A, pc);
   },
@@ -234,6 +235,10 @@ export const militarySystem = defineSystem({
         return o && o.s === 0 ? officerView(ctx, o) : null;
       },
       warSupport: (c) => warSupportOf(ctx, c),
+      withdraw: (c, host) => withdrawFrom(ctx, apisOf(ctx), c, host),
+      disarm: (c, frac) => disarm(ctx, c, frac),
+      prisoners: (c, fate) => prisonersFate(ctx, c, fate),
+      executeLeaders: (c, n) => executeLeaders(ctx, c, n),
       weather: (lon, lat, hours) => localWeather(ctx, [lon, lat], ctx.world.locateProvince(lon, lat), hours),
     };
   },

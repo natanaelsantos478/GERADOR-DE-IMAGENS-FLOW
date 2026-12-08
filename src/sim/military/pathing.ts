@@ -3,7 +3,7 @@ import { aStar } from '../../core/astar';
 import type { Ctx, LonLat, PathPreview } from '../../core/contracts';
 import { EARTH_RADIUS_KM, greatCirclePoints, interpolateGreatCircle } from '../../core/geo';
 import { UNITS } from './catalog';
-import { type Apis3, clamp, dist, envOf, mayEnter, mod, nearestRoadNode200, nodeProvArr, nodeProvince, roadComponents } from './env';
+import { type Apis3, canEnter, clamp, dist, envOf, mod, nearestRoadNode200, nodeProvArr, nodeProvince, roadComponents } from './env';
 import type { Formation, Route } from './types';
 
 const RAD = Math.PI / 180;
@@ -61,7 +61,7 @@ function straightLand(ctx: Ctx, A: Apis3, f: Formation, a: LonLat, b: LonLat): {
     if (ctx.world.isSea(p[0], p[1])) return { ok: false, relief: 0 };
     const pid = ctx.world.nearestProvince(p[0], p[1], 20);
     if (pid && !f.reb) {
-      if (!mayEnter(A, f.c, ctx.state.world.controller[pid] ?? f.c)) return { ok: false, relief: 0 };
+      if (!canEnter(A, f, ctx.state.world.controller[pid] ?? f.c)) return { ok: false, relief: 0 };
     }
     relief += reliefFactor(ctx, pid);
   }
@@ -88,7 +88,7 @@ export function planLand(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, budget: B
   if (vOff <= 0) return { ok: false, reason: 'err.mil.cannotMove' };
   const total = dist(f.p, to);
   const dest = w.nearestProvince(to[0], to[1], 30);
-  if (dest && !f.reb && !mayEnter(A, f.c, ctx.state.world.controller[dest] ?? f.c)) return { ok: false, reason: 'err.mil.noAccess' };
+  if (dest && !f.reb && !canEnter(A, f, ctx.state.world.controller[dest] ?? f.c)) return { ok: false, reason: 'err.mil.noAccess' };
   if (w.isSea(to[0], to[1])) return { ok: false, reason: 'err.mil.destSea' };
 
   let offHours = Infinity;
@@ -113,7 +113,7 @@ export function planLand(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, budget: B
         if (pi < 0) return true;
         if (accSt[pi] !== stamp) {
           accSt[pi] = stamp;
-          accVal[pi] = mayEnter(A, f.c, ctlMap[provs[pi].id] ?? f.c) ? 1 : 0;
+          accVal[pi] = canEnter(A, f, ctlMap[provs[pi].id] ?? f.c) ? 1 : 0;
         }
         return accVal[pi] === 1;
       };

@@ -1,11 +1,11 @@
 /** Orders and hourly movement along planned routes; embarking / disembarking. */
-import type { CommandResult, Ctx, LonLat } from '../../core/contracts';
+import type { CommandResult, CountryId, Ctx, LonLat } from '../../core/contracts';
 import { bearingDeg, destination, interpolateGreatCircle } from '../../core/geo';
 import { UNITS } from './catalog';
-import { type Apis3, clamp, dist, envOf, type LegGeo, locateMoving, mayEnter, r3, r4 } from './env';
-import { allForms, S } from './forces';
+import { type Apis3, canEnter, clamp, dist, envOf, type LegGeo, locateMoving, mayEnter, r3, r4 } from './env';
+import { allForms, formationsOf, removeFormation, S } from './forces';
 import {
-  airRadius, edgeSpeedFactor, legCount, legPoints, planAir, planLand, planSea, reliefFactor, speedOf, type Budget,
+  airRadius, edgeSpeedFactor, legCount, legPoints, planAir, planLand, planSea, reliefFactor, routePolyline, speedOf, type Budget,
 } from './pathing';
 import { onStrikeArrival } from './strikes';
 import { type MoveFx, marchWear, moveFx } from './effects';
@@ -28,8 +28,11 @@ export function nearestAirfield(ctx: Ctx, A: Apis3, f: Formation, p: LonLat, max
 }
 
 /** Validates an order and queues path planning (done by `planPending` under the A* budget). */
-export function orderMove(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, opts: { attack?: boolean; retreat?: boolean; chase?: string } = {}): CommandResult {
+export function orderMove(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, opts: { attack?: boolean; retreat?: boolean; chase?: string; pass?: CountryId } = {}): CommandResult {
   if (f.cr) return fail('err.mil.embarked');
+  // a safe-conduct covers only the way home it was given for
+  if (opts.pass) f.ps = opts.pass;
+  else delete f.ps;
   if (f.bt && !opts.retreat) return fail('err.mil.inBattle');
   if (!(Number.isFinite(to[0]) && Number.isFinite(to[1]))) return fail('err.command.badArgs');
   let dest = to;
@@ -186,7 +189,7 @@ export function stepMovers(ctx: Ctx, A: Apis3, dt: number): void {
       const pr = locateMoving(ctx.world, f.pr, f.p[0], f.p[1]);
       if (pr !== f.pr) {
         f.pr = pr;
-        if (pr && f.d === 'land' && !f.reb && !mayEnter(A, f.c, ctx.state.world.controller[pr] ?? f.c) && f.rt) {
+        if (pr && f.d === 'land' && !f.reb && !canEnter(A, f, ctx.state.world.controller[pr] ?? f.c) && f.rt) {
           const od = f.od;
           const order: Record<string, number | boolean> = od.k === 'move' ? { lon: od.to[0], lat: od.to[1], attack: !!od.attack } : {};
           f.rt = null;
@@ -201,6 +204,7 @@ export function stepMovers(ctx: Ctx, A: Apis3, dt: number): void {
 function arrive(ctx: Ctx, A: Apis3, f: Formation, end: LonLat): void {
   f.p = [r4(end[0]), r4(end[1])];
   f.rt = null;
+  delete f.ps;
   envOf(ctx.world).legs.delete(f.id);
   if (f.d !== 'air') f.pr = ctx.world.locateProvince(f.p[0], f.p[1]);
   if (f.od.k === 'strike') {
@@ -214,18 +218,33 @@ function arrive(ctx: Ctx, A: Apis3, f: Formation, end: LonLat): void {
   }
   // reached the spot but the enemy being chased has moved on: keep after it
   const prey = f.od.k === 'move' && f.od.chase ? chaseTarget(ctx, A, f) : null;
-  if (prey && f.od.k === 'move' && dist(prey.p, f.p) > 3 && orderMove(ctx, A, f, leadPoint(f, prey), { attack: true, chase: f.od.chase }).ok) return;
+  if (prey && f.od.k === 'move' && dist(prey.p, f.p) > 3 && orderMove(ctx, A, f, leadPoint(ctx, A, f, prey), { attack: true, chase: f.od.chase }).ok) return;
   if (f.od.k !== 'blockade') f.od = { k: 'idle' };
 }
 
-/** Where to head to catch `prey`: ahead of it along its own march, as far ahead as the hunter is behind (an interception),
- * or where it stands when it is not moving. */
-function leadPoint(f: Formation, prey: Formation): LonLat {
-  if (prey.od.k !== 'move' || !prey.rt) return [r4(prey.p[0]), r4(prey.p[1])];
-  const to = prey.od.to, left = dist(prey.p, to);
-  if (left < 1) return [r4(to[0]), r4(to[1])];
-  const k = Math.min(1, dist(f.p, prey.p) / left);
-  return [r4(prey.p[0] + (to[0] - prey.p[0]) * k), r4(prey.p[1] + (to[1] - prey.p[1]) * k)];
+/** Where to head to catch `prey`: a point ahead of it on its own route (the roads it really takes), as far ahead as it
+ * will have marched by the time the hunter gets there given both speeds; where it stands when it is not moving. */
+function leadPoint(ctx: Ctx, A: Apis3, f: Formation, prey: Formation): LonLat {
+  const here: LonLat = [r4(prey.p[0]), r4(prey.p[1])];
+  if (prey.od.k !== 'move' || !prey.rt) return here;
+  const pts = routePolyline(ctx, prey.rt, 400);
+  if (pts.length < 2) return here;
+  const r = clamp(speedOf(A, prey, 'road') / Math.max(0.1, speedOf(A, f, 'road')), 0.2, 0.8);
+  let ahead = (dist(f.p, prey.p) * r) / (1 - r);
+  // continue from the route point nearest to the prey
+  let k = 0, bd = Infinity;
+  for (let i = 0; i < pts.length; i++) { const d = dist(pts[i], prey.p); if (d < bd) (bd = d), (k = i); }
+  let at: LonLat = prey.p;
+  for (let i = k + 1; i < pts.length; i++) {
+    const step = dist(at, pts[i]);
+    if (step >= ahead) {
+      const t = step > 0 ? ahead / step : 0;
+      return [r4(at[0] + (pts[i][0] - at[0]) * t), r4(at[1] + (pts[i][1] - at[1]) * t)];
+    }
+    ahead -= step;
+    at = pts[i];
+  }
+  return [r4(at[0]), r4(at[1])];
 }
 
 /** The enemy formation `f` is chasing, while the chase still makes sense (it exists, is on the map and is an enemy). */
@@ -246,7 +265,7 @@ export function followTargets(ctx: Ctx, A: Apis3): void {
       if (!t) { delete od.chase; continue; }
       // re-plan only when the prey has strayed far from the route's end compared with the way left: a fresh road route
       // starts by going back to the nearest road node, so re-planning every hour would keep the hunter from ever advancing
-      const aim = leadPoint(f, t);
+      const aim = leadPoint(ctx, A, f, t);
       if (f.bt || f.pend || dist(aim, od.to) < Math.max(5, 0.4 * dist(f.p, aim))) continue;
       od.to = aim;
       f.rt = null;
@@ -336,4 +355,63 @@ export function disembark(ctx: Ctx, A: Apis3, f: Formation): CommandResult {
       return { ok: true };
     }
   return fail('err.mil.noLanding');
+}
+
+// ------------------------------------------------------------------ after a peace: going home, disarmament
+
+/** The nearest city of `c` that `c` controls (where a withdrawing formation heads), or null without any. */
+function homePoint(ctx: Ctx, c: CountryId, from: LonLat): LonLat | null {
+  const w = ctx.world, ctl = ctx.state.world.controller;
+  let best: LonLat | null = null, bd = Infinity;
+  for (const i of w.citiesByCountry.get(c) ?? []) {
+    const city = w.cities[i];
+    if (city.provinceId && (ctl[city.provinceId] ?? c) !== c) continue;
+    const d = dist(from, [city.lon, city.lat]);
+    if (d < bd) (bd = d), (best = [city.lon, city.lat]);
+  }
+  return best;
+}
+
+/** Sends `c`'s land formations standing in territory controlled by `host`, where they have no access, back home with a
+ * safe-conduct through it. Returns how many were sent. */
+export function withdrawFrom(ctx: Ctx, A: Apis3, c: CountryId, host: CountryId): number {
+  const ctl = ctx.state.world.controller;
+  let n = 0;
+  for (const f of formationsOf(ctx, c)) {
+    if (f.d !== 'land' || f.cr || f.bt || f.reb || !f.pr || (ctl[f.pr] ?? c) !== host || mayEnter(A, c, host)) continue;
+    const home = homePoint(ctx, c, f.p);
+    if (home && orderMove(ctx, A, f, home, { pass: host }).ok) n++;
+  }
+  return n;
+}
+
+/** Peace term: `c` demobilises about `frac` of its land army (weakest formations first). Returns the share removed. */
+export function disarm(ctx: Ctx, c: CountryId, frac: number): number {
+  const land = formationsOf(ctx, c).filter((f) => f.d === 'land' && !f.reb && !f.bt);
+  const size = (f: Formation) => f.u.reduce((a, s) => a + s.k * s.s, 0);
+  const total = land.reduce((a, f) => a + size(f), 0);
+  if (total <= 0) return 0;
+  let cut = 0;
+  for (const f of land.sort((a, b) => size(a) - size(b))) {
+    if (cut >= frac * total) break;
+    cut += size(f);
+    removeFormation(ctx, f, false);
+  }
+  return cut / total;
+}
+
+/** Daily: computer-run armies do not linger where they have no right to be (after a peace, a lost access...): they go home.
+ * The player's are left to the player, who sends them home from the diplomacy panel. */
+export function strayDay(ctx: Ctx, A: Apis3): void {
+  const player = ctx.state.meta.playerCountryId, ctl = ctx.state.world.controller;
+  const hosts = new Map<CountryId, Set<CountryId>>();
+  for (const f of allForms(ctx)) {
+    if (f.c === player || f.d !== 'land' || f.cr || f.bt || f.reb || f.ps || !f.pr) continue;
+    const host = ctl[f.pr] ?? f.c;
+    if (host === f.c || mayEnter(A, f.c, host)) continue;
+    let set = hosts.get(f.c);
+    if (!set) hosts.set(f.c, (set = new Set()));
+    set.add(host);
+  }
+  for (const [c, set] of hosts) for (const host of set) withdrawFrom(ctx, A, c, host);
 }

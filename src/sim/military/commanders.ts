@@ -363,3 +363,28 @@ export function onCoup(ctx: Ctx, c: CountryId): void {
     } else o.ly = r3(Math.max(o.ly, 0.6));
   }
 }
+
+// ------------------------------------------------------------------ peace terms on officers
+
+/** `c`'s captured officers (held by the enemy it made peace with): freed back to service, kept in prison or executed. */
+export function prisonersFate(ctx: Ctx, c: CountryId, fate: 'return' | 'keep' | 'execute'): number {
+  let n = 0;
+  for (const o of officerList(cmdState(ctx))) {
+    if (o.c !== c || o.s !== 2) continue;
+    n++;
+    if (fate === 'return') { o.s = 0; note(ctx, o, 'freed'); }
+    else if (fate === 'execute') { o.s = 3; note(ctx, o, 'executed'); }
+  }
+  return n;
+}
+
+/** Purge: `c`'s highest-ranking active (or wounded) officers are tried and executed. */
+export function executeLeaders(ctx: Ctx, c: CountryId, n: number): number {
+  const top = officerList(cmdState(ctx)).filter((o) => o.c === c && o.s <= 1).sort((a, b) => b.rk - a.rk || b.x - a.x).slice(0, n);
+  for (const o of top) {
+    detach(ctx, o);
+    o.s = 3;
+    note(ctx, o, 'executed');
+  }
+  return top.length;
+}

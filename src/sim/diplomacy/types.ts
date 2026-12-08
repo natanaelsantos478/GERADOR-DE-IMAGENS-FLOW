@@ -41,6 +41,24 @@ export interface Proposal {
 
 export type PeaceOption = 'annexAll' | 'annexOccupied' | 'puppet' | 'regime' | 'reparations' | 'white';
 export const PEACE_OPTIONS: readonly PeaceOption[] = ['annexAll', 'annexOccupied', 'puppet', 'regime', 'reparations', 'white'];
+/** Everything an end of war settles, written by the side that dictates (or proposes) it about the other side.
+ * land: 'return' gives every occupied province back, 'keep' keeps what is occupied, 'all' annexes the whole country.
+ * troops: 'withdraw' sends both armies home, 'stay' keeps the dictating side's troops there for 2 years, 'permanent' for good.
+ * gov: 'keep' leaves the government, 'regime' imposes a new one, 'puppet' makes it a vassal,
+ *      'purge' puts its leaders on trial and executes them (heavy reputation cost, unrest).
+ * prisoners: its captured officers are 'return'ed, 'keep't in prison or 'execute'd; 'mass' executes every prisoner of war
+ *      (captured officers, regime leaders and the 60% of its army taken prisoner): a war crime the whole world answers.
+ * extra: reparations (25% of its treasury), heavyReparations (50%), disarm (30% of its army), access (permanent
+ * military access), trade (trade deal). */
+export type PeaceExtra = 'reparations' | 'heavyReparations' | 'disarm' | 'access' | 'trade';
+export const PEACE_EXTRAS: readonly PeaceExtra[] = ['reparations', 'heavyReparations', 'disarm', 'access', 'trade'];
+export interface PeaceTerms {
+  land: 'return' | 'keep' | 'all';
+  troops: 'withdraw' | 'stay' | 'permanent';
+  gov: 'keep' | 'regime' | 'puppet' | 'purge';
+  prisoners: 'return' | 'keep' | 'execute' | 'mass';
+  extra: PeaceExtra[];
+}
 export interface Conference {
   id: number;
   war: WarId;
@@ -139,8 +157,12 @@ declare module '../../core/contracts' {
     'dip.declareWar': { target: CountryId; casusBelli?: string; force?: boolean };
     'dip.callAllies': { war: WarId };
     'dip.joinWar': { war: WarId; side: WarSide };
-    'dip.proposePeace': { war: WarId; terms?: 'white' | 'annexOccupied' };
+    'dip.proposePeace': { war: WarId; terms?: 'white' | 'annexOccupied' | PeaceTerms };
+    /** Brings the country's own troops home from `target`'s territory (where they no longer have access). */
+    'dip.withdrawTroops': { target: CountryId };
     'dip.peaceChoose': { conference: number; option: PeaceOption };
+    /** The winner of a capitulation dictates the full treaty. */
+    'dip.peaceTerms': { conference: number; terms: PeaceTerms };
     'dip.respond': { proposal: number; accept: boolean };
     'dip.proposeSanction': { target: CountryId };
     'dip.vote': { yes: boolean };

@@ -3,7 +3,7 @@ import { ACTION_COMMAND, evaluate, type ActionId } from './actions';
 import { currentEvent, EVENTS } from './events';
 import { casusBelliOptions, joinChance, peaceEval, peaceOptionsFor, type CbOption } from './wars';
 import { atWar, getPair, relation, sideOf, st, warsOf, baseRelation } from './relations';
-import type { ActionEval, Conference, PeaceOption, Proposal, Vote, WarState, WorldEventView } from './types';
+import type { ActionEval, Conference, PeaceOption, PeaceTerms, Proposal, Vote, WarState, WorldEventView } from './types';
 
 export { diplomacySystem } from './system';
 export { diplomacyPt } from './i18n.pt';
@@ -11,7 +11,9 @@ export { EVENTS } from './events';
 export { evaluate } from './actions';
 export { GM_COOLDOWN_DAYS, GM_FIELDS, sanitizeProposal, type GmProposal, type GmTone } from './gm';
 export type { ActionId } from './actions';
-export type { Cause, Conference, DiplomacyState, PeaceOption, Proposal, Vote, WarState, WorldEventView } from './types';
+export type { Cause, Conference, DiplomacyState, PeaceExtra, PeaceOption, PeaceTerms, Proposal, Vote, WarState, WorldEventView } from './types';
+export { PEACE_EXTRAS } from './types';
+export { WHITE_TERMS, scoreNeeded } from './wars';
 
 // ---- command creators
 const t = (type: Command['type'], country: CountryId, extra: Record<string, unknown> = {}): Command => ({ type, country, ...extra });
@@ -31,7 +33,9 @@ export const dipCommands = {
   declareWar: (c: CountryId, target: CountryId, casusBelli?: string, force?: boolean) => t('dip.declareWar', c, { target, ...(casusBelli ? { casusBelli } : {}), ...(force ? { force } : {}) }),
   callAllies: (c: CountryId, war: WarId) => t('dip.callAllies', c, { war }),
   joinWar: (c: CountryId, war: WarId, side: WarSide) => t('dip.joinWar', c, { war, side }),
-  proposePeace: (c: CountryId, war: WarId, terms: 'white' | 'annexOccupied' = 'white') => t('dip.proposePeace', c, { war, terms }),
+  proposePeace: (c: CountryId, war: WarId, terms: 'white' | 'annexOccupied' | PeaceTerms = 'white') => t('dip.proposePeace', c, { war, terms }),
+  peaceTerms: (c: CountryId, conference: number, terms: PeaceTerms) => t('dip.peaceTerms', c, { conference, terms }),
+  withdrawTroops: (c: CountryId, target: CountryId) => t('dip.withdrawTroops', c, { target }),
   peaceChoose: (c: CountryId, conference: number, option: PeaceOption) => t('dip.peaceChoose', c, { conference, option }),
   respond: (c: CountryId, proposal: number, accept: boolean) => t('dip.respond', c, { proposal, accept }),
   proposeSanction: (c: CountryId, target: CountryId) => t('dip.proposeSanction', c, { target }),
@@ -72,7 +76,7 @@ export function selectWars(ctx: Ctx, viewer?: CountryId): WarSummary[] {
   });
 }
 /** Peace offer evaluation (what the enemy leader would answer). */
-export function selectPeaceChance(ctx: Ctx, from: CountryId, war: WarId, terms: 'white' | 'annexOccupied' = 'white') {
+export function selectPeaceChance(ctx: Ctx, from: CountryId, war: WarId, terms: 'white' | 'annexOccupied' | PeaceTerms = 'white') {
   const w = st(ctx).wars.find((x) => x.id === war);
   if (!w) return null;
   const side = sideOf(w, from);
