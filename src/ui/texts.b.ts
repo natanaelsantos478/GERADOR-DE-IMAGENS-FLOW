@@ -43,7 +43,7 @@ const dict: Record<string, string> = {
   'ui.dip.filter.nb': 'Vizinhos', 'ui.dip.filter.all': 'Todos', 'ui.dip.filter.war': 'Em guerra', 'ui.dip.filter.ally': 'Aliados',
   'ui.dip.embargoed': 'Embargo seu', 'ui.dip.cancelTreaty': 'Cancelar tratado', 'ui.dip.reputation': 'Reputação', 'ui.dip.relBase': 'Disposição estrutural', 'ui.dip.relDynamic': 'Eventos recentes',
   'ui.dip.actions': 'Ações diplomáticas', 'ui.dip.do': 'Executar', 'ui.dip.liftEmbargo': 'Suspender', 'ui.dip.chooseProvince': 'Escolher província', 'ui.dip.pickProvince': 'Clique na província a exigir',
-  'ui.dip.territoryOf': 'Província escolhida: {p}', 'ui.dip.repHelp': 'Custo de reputação internacional por declarar a guerra com este casus belli.',
+  'ui.dip.territoryOf': 'Província escolhida: {p}', 'ui.dip.noBorderProvince': 'Nenhuma na fronteira', 'ui.dip.territoryHelp': 'Exigir território: só províncias que fazem fronteira com você. Escolha na lista ou no mapa.', 'ui.dip.pickOnMap': 'No mapa', 'ui.dip.repHelp': 'Custo de reputação internacional por declarar a guerra com este casus belli.',
   'ui.dip.cbStrength.0': 'sem base', 'ui.dip.cbStrength.1': 'fraco', 'ui.dip.cbStrength.2': 'médio', 'ui.dip.cbStrength.3': 'forte', 'ui.dip.confirmWar': 'Confirmar guerra contra {c}',
   'ui.dip.tr.trade': 'Acordo comercial', 'ui.dip.tr.nap': 'Não agressão', 'ui.dip.tr.alliance': 'Aliança', 'ui.dip.tr.acc': 'Acesso militar', 'ui.dip.tr.guar': 'Garantia',
   'ui.dip.noWars': 'Seu país não está em guerra.', 'ui.dip.score': 'Placar de guerra', 'ui.dip.occupation': 'ocupação', 'ui.dip.worldWars': 'Guerras em curso no mundo: {n}',

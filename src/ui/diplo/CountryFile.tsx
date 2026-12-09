@@ -32,6 +32,11 @@ export function CountryFile({ id, onBack }: { id: string; onBack(): void }) {
       treaty: Object.fromEntries(TREATIES.map((k) => [k, dip.treaty(M, id, k)])) as Record<(typeof TREATIES)[number], boolean>,
       power: ctx.api.military.power(id), mine: ctx.api.military.power(M), gdp: ctx.api.economy.gdp(id), pop: ctx.api.economy.population(id),
       overlord: ctx.api.worldDyn.overlordOf(id), alive: ctx.api.worldDyn.isAlive(id),
+      // Provinces of the target that border one of ours: the only ones that can be demanded.
+      border: ctx.api.worldDyn.provincesOwnedBy(id)
+        .filter((p) => ctx.world.provinceById.get(p)?.neighbors.some((n) => ctx.api.worldDyn.ownerOf(n) === M))
+        .map((p) => ({ id: p, name: ctx.world.provinceById.get(p)?.name ?? p }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'pt')),
     };
   });
   if (!c || !d) return null;
@@ -39,7 +44,13 @@ export function CountryFile({ id, onBack }: { id: string; onBack(): void }) {
   const cbId = cb || best?.id || '';
   const cbOpt = d.war.options.find((o) => o.id === cbId);
   const repCost = [-18, -6, -3, 0][cbOpt?.strength ?? 0];
-  const pickProvince = () => ui().setPick({ labelKey: 'ui.dip.pickProvince', onPick: ({ province }) => { if (province) setProv(province); else ui().toast(t('dip.err.badProvince'), 'error'); } });
+  const pickProvince = () => (goToWhere({ country: id }, 2_500_000), ui().setPick({ labelKey: 'ui.dip.pickProvince', onPick: ({ province }) => { if (province) setProv(province); else ui().toast(t('dip.err.badProvince'), 'error'); } }));
+  const provSelect = (
+    <select className="select" style={{ maxWidth: 150 }} value={prov ?? ''} data-testid="dip-territory-pick" onChange={(e) => setProv(e.target.value || null)}>
+      <option value="">{d.border.length ? t('ui.dip.chooseProvince') : t('ui.dip.noBorderProvince')}</option>
+      {d.border.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+    </select>
+  );
 
   return (
     <div className="col" data-testid="country-file">
@@ -100,18 +111,19 @@ export function CountryFile({ id, onBack }: { id: string; onBack(): void }) {
                 </td>
                 <td className="r" style={{ width: 118 }}>
                   {lift ? <button className="btn sm" onClick={() => dispatch(dipCommands.liftEmbargo(me(), id))}>{t('ui.dip.liftEmbargo')}</button>
-                    : a.id === 'territory' && !prov ? <button className="btn sm" onClick={pickProvince}>{t('ui.dip.chooseProvince')}</button>
+                    : a.id === 'territory' && !prov ? provSelect
                     : <button className="btn sm primary" data-testid={`dip-act-${a.id}`} disabled={!!a.blocked} onClick={run}>{a.cost > 0 && a.id === 'improve' ? fmtMoney(a.cost) : t('ui.dip.do')}</button>}
                 </td>
               </tr>
             );
           })}
           {!d.actions.some((a) => a.id === 'territory') && (
-            <tr><td>{t('dip.action.territory')}</td><td className="r dim">—</td><td className="r"><button className="btn sm" onClick={pickProvince}>{t('ui.dip.chooseProvince')}</button></td></tr>
+            <tr><td>{t('dip.action.territory')}</td><td className="r dim">—</td><td className="r">{provSelect}</td></tr>
           )}
         </tbody>
       </table>
-      {prov && <div className="dim" style={{ fontSize: 12 }}>{t('ui.dip.territoryOf', { p: theWorld().provinceById.get(prov)?.name ?? prov })} <button className="btn ghost sm" onClick={() => setProv(null)}>×</button></div>}
+      {prov ? <div className="dim" style={{ fontSize: 12 }}>{t('ui.dip.territoryOf', { p: theWorld().provinceById.get(prov)?.name ?? prov })} <button className="btn ghost sm" onClick={() => setProv(null)}>×</button></div>
+        : <div className="row dim" style={{ fontSize: 12 }}><span className="grow">{t('ui.dip.territoryHelp')}</span><button className="btn ghost sm" onClick={pickProvince}><Icon name="locate" />{t('ui.dip.pickOnMap')}</button></div>}
 
       <div className="sect-title">{t('dip.action.declareWar')}</div>
       {d.war.blocked ? <span className="dim">{t(d.war.blocked)}</span> : (
