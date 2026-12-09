@@ -8,6 +8,7 @@ import { t } from '../i18n';
 import { Progress, Tabs, Toggle } from '../kit/controls';
 import { Icon } from '../kit/Icon';
 import { Tip, TipLines } from '../kit/Tooltip';
+import { ui } from '../store';
 import { dispatch, me, useGame } from '../useGame';
 
 const DOMAINS = ['land', 'air', 'naval', 'missile'] as const;
@@ -53,7 +54,7 @@ export function ProductionPanel() {
               <td className="dim" style={{ fontSize: 11.5 }}>{costText(u.cost)}<br />{fmtDec(u.pts, 0)} {t('ui.prod.pts')}</td>
               <td className="r" style={{ width: 150 }}>
                 {block ? <span className="dim" style={{ fontSize: 11.5, whiteSpace: 'normal' }}>{block}</span>
-                  : <button className="btn sm primary" data-testid={`produce-${u.id}`} onClick={() => dispatch(milCmd.produce(me(), u.id, qty))}>{t('ui.prod.produce')} ×{qty}</button>}
+                  : <button className="btn sm primary" data-testid={`produce-${u.id}`} onClick={() => { if (dispatch(milCmd.produce(me(), u.id, qty)).ok) ui().toast(t('ui.prod.ordered', { qty, unit: t(`mil.unit.${u.id}`) }), 'info'); }}>{t('ui.prod.produce')} ×{qty}</button>}
               </td>
             </tr>
           );

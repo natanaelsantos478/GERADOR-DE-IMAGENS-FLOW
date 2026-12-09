@@ -60,7 +60,14 @@ function spawnFor(ctx: Ctx, c: CountryId, it: QueueItem): string | null {
   const t = UNITS[it.t];
   const where = it.at ? { kind: it.at.kind, index: it.at.index } : defaultBase(ctx, c, t.domain);
   if (!where) return null;
-  return spawnUnit(ctx, c, it.t, where);
+  const fid = spawnUnit(ctx, c, it.t, where);
+  if (c === ctx.state.meta.playerCountryId) {
+    const w = ctx.world;
+    const o = 'kind' in where ? (where.kind === 'city' ? w.cities : where.kind === 'airport' ? w.airports : w.ports)[where.index] : null;
+    const lon = o ? o.lon : (where as { lon: number }).lon, lat = o ? o.lat : (where as { lat: number }).lat;
+    ctx.news('military', 'mil.news.unitReady', { unit: `mil.unit.${it.t}`, place: o?.name ?? w.countryById.get(c)?.capital.name ?? '' }, { lon, lat }, { countries: [c], importance: 1 });
+  }
+  return fid;
 }
 
 export function productionDay(ctx: Ctx, A: Apis3): void {

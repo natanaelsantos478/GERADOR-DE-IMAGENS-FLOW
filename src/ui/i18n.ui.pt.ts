@@ -40,7 +40,7 @@ export const uiPt: Record<string, string> = {
   'ui.top.approval': 'Aprovação do governo', 'ui.top.manpowerTip': 'Mão de obra disponível para recrutamento',
   // sidebar panels
   'ui.panel.economy': 'Economia', 'ui.panel.budget': 'Orçamento', 'ui.panel.energy': 'Energia', 'ui.panel.construction': 'Construção', 'ui.panel.population': 'População', 'ui.panel.trade': 'Comércio',
-  'ui.panel.diplomacy': 'Diplomacia', 'ui.panel.research': 'Pesquisa', 'ui.panel.forces': 'Forças Armadas', 'ui.panel.production': 'Produção', 'ui.panel.intelligence': 'Inteligência',
+  'ui.panel.diplomacy': 'Diplomacia', 'ui.panel.research': 'Pesquisa', 'ui.panel.forces': 'Forças Armadas', 'ui.panel.production': 'Comprar tropas', 'ui.panel.production.short': 'Comprar', 'ui.prod.ordered': 'Encomendado: {qty}× {unit}. Fica pronto na cidade-base e aparece nas notícias.', 'ui.mil.buyTroops': 'Comprar tropas', 'ui.panel.intelligence': 'Inteligência',
   // feed
   'ui.feed.title': 'Notícias', 'ui.feed.mine': 'Meu país', 'ui.feed.all': 'Mundo', 'ui.feed.empty': 'Sem notícias por enquanto.',
   'ui.news.economy': 'Economia', 'ui.news.diplomacy': 'Diplomacia', 'ui.news.research': 'Pesquisa', 'ui.news.military': 'Militar', 'ui.news.tactical': 'Batalhas', 'ui.news.politics': 'Política', 'ui.news.world': 'Mundo', 'ui.news.disaster': 'Desastres', 'ui.news.game': 'Jogo',

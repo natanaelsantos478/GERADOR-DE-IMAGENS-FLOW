@@ -86,7 +86,10 @@ export function ForcesPanel() {
   const [tab, setTab] = useState<'list' | 'strikes'>('list');
   return (
     <div className="col" data-testid="forces-panel">
-      <Tabs value={tab} onChange={setTab} tabs={[['list', t('ui.mil.tab.forces')], ['strikes', t('ui.mil.tab.strikes')]]} />
+      <div className="row">
+        <div className="grow"><Tabs value={tab} onChange={setTab} tabs={[['list', t('ui.mil.tab.forces')], ['strikes', t('ui.mil.tab.strikes')]]} /></div>
+        <button className="btn sm primary" data-testid="btn-buy-troops" onClick={() => ui().openWin('production')}><Icon name="production" />{t('ui.mil.buyTroops')}</button>
+      </div>
       {tab === 'list' ? <FormationList /> : <StrikesTab />}
     </div>
   );
