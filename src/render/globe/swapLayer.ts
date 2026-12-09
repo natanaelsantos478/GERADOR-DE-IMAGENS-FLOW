@@ -45,14 +45,15 @@ export class SwapLayer {
     if (!this.show) {
       const old = this.layer;
       const idx = layers.indexOf(old);
-      this.layer = layers.addImageryProvider(this.make(), idx);
+      this.layer = layers.addImageryProvider(this.make(), idx < 0 ? undefined : idx);
       this.layer.alpha = this.alpha;
       this.layer.show = false;
-      layers.remove(old, true);
+      if (layers.contains(old)) layers.remove(old, true);
       return;
     }
     const old = this.layer;
-    const fresh = layers.addImageryProvider(this.make(), layers.indexOf(old) + 1);
+    const at = layers.indexOf(old);
+    const fresh = layers.addImageryProvider(this.make(), at < 0 ? undefined : at + 1);
     fresh.alpha = 0;
     this.pending = fresh;
     const scene = this.viewer.scene;
@@ -64,7 +65,8 @@ export class SwapLayer {
       fresh.alpha = this.alpha;
       this.layer = fresh;
       this.pending = null;
-      layers.remove(old, true);
+      this.cancel = null; // a stale cancel would later remove the live layer
+      if (layers.contains(old)) layers.remove(old, true);
       scene.requestRender();
     };
     const ev = scene.globe.tileLoadProgressEvent;
@@ -78,9 +80,10 @@ export class SwapLayer {
       clearTimeout(timer);
     };
     this.cancel = () => {
+      if (done) return;
       done = true;
       cleanup();
-      layers.remove(fresh, true);
+      if (fresh !== this.layer && layers.contains(fresh)) layers.remove(fresh, true);
       this.pending = null;
     };
     scene.requestRender();
