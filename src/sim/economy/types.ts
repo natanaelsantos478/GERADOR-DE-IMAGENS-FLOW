@@ -110,6 +110,8 @@ export interface StructRec {
   mw?: number;
   nodes?: [number, number];
   startedHours: number;
+  /** Site quality multiplier fixed at the start of the works (sim/economy/site.ts); absent = 1 (older saves). */
+  site?: number;
 }
 
 export interface RepairJob {
@@ -222,6 +224,9 @@ export interface BuildOption {
   /** i18n key explaining why it cannot be built now. */
   blocked?: TextKey;
   nameKey: TextKey;
+  /** Site quality at the chosen point (1 = average) and its main reason. */
+  site?: number;
+  siteWhy?: TextKey;
 }
 
 declare module '../../core/contracts' {

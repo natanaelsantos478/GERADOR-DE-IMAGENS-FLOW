@@ -58,7 +58,7 @@ export function updateEnergy(ctx: Ctx, c: CountryId, e: CountryEco, dmg?: Float6
   const built = cache(ctx).built.get(c);
   if (built) {
     for (const s of built) {
-      if (s.kind === 'powerPlant' && s.fuel && s.mw) gen[FI(s.fuel)] += s.mw * CF[s.fuel] * (1 - s.damage);
+      if (s.kind === 'powerPlant' && s.fuel && s.mw) gen[FI(s.fuel)] += s.mw * CF[s.fuel] * (1 - s.damage) * (s.site ?? 1);
     }
   }
   gen[I_SOLAR] *= solar; gen[I_WIND] *= wind; gen[I_NUC] *= nuc;

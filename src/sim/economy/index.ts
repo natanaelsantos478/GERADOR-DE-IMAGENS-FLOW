@@ -1,5 +1,5 @@
 /** Public surface of the economy module: types, command creators and UI selectors. */
-import type { Command, CountryId, Ctx, Fuel, LedgerLine, ProvinceId, StockResource, StructureId, StructureKind } from '../../core/contracts';
+import type { Command, CountryId, Ctx, Fuel, LedgerLine, LonLat, ProvinceId, StockResource, StructureId, StructureKind } from '../../core/contracts';
 import { FUELS } from '../../core/contracts';
 import { budgetLines, interestRate, ratingName, taxIndex } from './budget';
 import { buildOptions, repairQuote } from './build';
@@ -68,5 +68,6 @@ export const constructionCatalog = (): ConstructionCatalogEntry[] =>
   CATALOG.map((d) => ({ kind: d.kind, variant: d.variant, nameKey: d.nameKey, unlock: d.unlock }));
 
 /** What can be built in a province, with cost, duration and block reasons. */
-export const constructionOptions = (ctx: Ctx, c: CountryId, province: ProvinceId | null): BuildOption[] => buildOptions(ctx, c, province);
+export const constructionOptions = (ctx: Ctx, c: CountryId, province: ProvinceId | null, at?: LonLat | null): BuildOption[] => buildOptions(ctx, c, province, at);
+export { siteQuality, riverNear } from './site';
 export const repairCost = repairQuote;

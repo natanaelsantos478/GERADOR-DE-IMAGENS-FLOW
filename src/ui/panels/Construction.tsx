@@ -50,7 +50,7 @@ export function ConstructionPanel() {
       }
     }
     return {
-      options: loc ? constructionOptions(ctx, c, loc.province) : [],
+      options: loc ? constructionOptions(ctx, c, loc.province, loc.lonLat) : [],
       queue: owned.filter((s) => s.progress < 1).map((s) => ({ id: s.id, kind: s.kind, fuel: s.fuel, mw: s.mw, progress: s.progress, province: s.province, lon: s.lon, lat: s.lat, days: ctx.state.economy.structures[s.id]?.days ?? 0 })),
       damaged,
       repairs: ctx.state.economy.repairs.filter((r) => r.country === c),
@@ -71,16 +71,21 @@ export function ConstructionPanel() {
         <>
           <div className="card row">
             <Icon name="locate" />
-            <div className="grow"><div className="dim" style={{ fontSize: 11 }}>{t('ui.con.location')}</div><b>{prov ? `${prov.name} · ${w.countryById.get(prov.countryId)?.namePt}` : '—'}</b></div>
+            <div className="grow"><div className="dim" style={{ fontSize: 11 }}>{t('ui.con.location')}</div><b>{prov ? `${prov.name} · ${w.countryById.get(prov.countryId)?.namePt}` : '—'}</b>{loc?.lonLat && <span className="dim" style={{ fontSize: 11 }}> · {t('ui.con.pointSet')}</span>}</div>
             <button className="btn sm" onClick={useSelection} disabled={!useUi.getState().selection?.province}>{t('ui.con.useSelection')}</button>
             <button className={`btn sm primary ${pickMode ? 'on' : ''}`} data-testid="btn-pick-loc" onClick={choose}>{t('ui.con.pick')}</button>
           </div>
+          <div className="faint" style={{ fontSize: 11 }}>{t('ui.con.siteHelp')}</div>
           {groups.map((kind) => (
             <div key={kind}>
               <div className="sect-title">{t(`ui.kind.${kind}`)}</div>
               <Table rowKey={(o) => o.id} rows={d.options.filter((o) => o.kind === kind)}
                 columns={[
                   { key: 'n', label: t('ui.con.name'), render: (o) => <span title={o.blocked ? t(o.blocked) : undefined}>{t(o.nameKey)}{o.mw ? <span className="dim"> · {fmtMw(o.mw)}</span> : null}</span> },
+                  { key: 's', label: t('ui.con.site'), right: true, render: (o) => (o.site === undefined ? null : (
+                    <span title={o.siteWhy ? t(o.siteWhy) : undefined} className={o.blocked && o.site === 0 ? 'bad' : o.site >= 1.1 ? 'good' : o.site < 0.9 ? 'bad' : 'warn'}>
+                      {o.site === 0 ? '✕' : `${o.site >= 1 ? '+' : ''}${Math.round((o.site - 1) * 100)}%`}{o.siteWhy && <span className="dim" style={{ fontSize: 11 }}> · {t(o.siteWhy)}</span>}
+                    </span>)) },
                   { key: 'c', label: t('ui.con.cost'), render: (o) => <Cost o={o} /> },
                   { key: 'd', label: t('ui.days'), right: true, render: (o) => fmtInt(o.days) },
                   { key: 'b', label: '', right: true, render: (o) => (

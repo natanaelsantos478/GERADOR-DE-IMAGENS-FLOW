@@ -71,7 +71,7 @@ export const uiPt: Record<string, string> = {
   'ui.en.contracts': 'Contratos de energia', 'ui.en.noContracts': 'Nenhum contrato.', 'ui.en.direction': 'Contrato', 'ui.en.exportTo': 'Fornece a', 'ui.en.importFrom': 'Compra de', 'ui.en.chooseCountry': 'Escolha um país…',
   'ui.en.sell': 'Fornecer energia', 'ui.en.build': 'Construir usinas',
   // construction
-  'ui.con.new': 'Nova obra', 'ui.con.queue': 'Fila', 'ui.con.repair': 'Reparos', 'ui.con.location': 'Local da obra', 'ui.con.useSelection': 'Usar seleção', 'ui.con.pick': 'Escolher no globo',
+  'ui.con.new': 'Nova obra', 'ui.con.queue': 'Fila', 'ui.con.repair': 'Reparos', 'ui.con.location': 'Local da obra', 'ui.con.useSelection': 'Usar seleção', 'ui.con.pick': 'Escolher no globo', 'ui.con.site': 'Local', 'ui.con.siteHelp': 'O ponto escolhido muda o resultado: rios, mar, sol, vento e relevo.', 'ui.con.pointSet': 'ponto escolhido no mapa',
   'ui.con.pickBanner': 'Clique no globo para escolher o local da obra.', 'ui.con.name': 'Obra', 'ui.con.cost': 'Custo', 'ui.con.build': 'Construir', 'ui.con.noOptions': 'Nada pode ser construído neste local.',
   'ui.con.blockedHint': 'Bloqueio', 'ui.con.emptyQueue': 'Nenhuma obra em andamento.', 'ui.con.eta': 'Prazo', 'ui.con.noDamage': 'Nenhuma infraestrutura danificada.',
   // population

@@ -1,10 +1,11 @@
 /** Construction catalog/queue, structure effects, infrastructure repair and builder automation. */
-import type { CountryId, Ctx, Fuel, InfraKind, ProvinceId, StockResource, StructureId, StructureKind } from '../../core/contracts';
+import type { CountryId, Ctx, Fuel, InfraKind, LonLat, ProvinceId, StockResource, StructureId, StructureKind } from '../../core/contracts';
 import { FUELS } from '../../core/contracts';
 import { haversineKm } from '../../core/geo';
 import {
   BASE_CONCURRENT, BUILDABLE_FUELS, CAPEX_PER_MW, CATALOG, CF, FUEL_UNLOCK, MAINT_RATE, PLANT_DAYS, PLANT_SIZES, PRICE0, STEEL_PER_MW, type CatalogDef,
 } from './balance';
+import { siteQuality } from './site';
 import type { BuildOption, CountryEco, InfraTarget, StructRec } from './types';
 import { RES_LIST } from './types';
 import { type Agg, cache, clamp, completeStructure, isAuto, isPlayer, rebuildStructures, structId, tryMod, tryUnlocked, warEnemies } from './util';
@@ -65,22 +66,45 @@ function blockedReason(ctx: Ctx, c: CountryId, def: CatalogDef, province: Provin
   return undefined;
 }
 
-/** Everything the player can build in a province (with costs, durations and block reasons) for the UI. */
-export function buildOptions(ctx: Ctx, c: CountryId, province: ProvinceId | null): BuildOption[] {
+/** Where a structure goes when no exact point is given: the province's main city, else its centroid. */
+export function defaultPoint(ctx: Ctx, province: ProvinceId): LonLat {
+  const m = ctx.world.mainCityOf(province);
+  if (m !== null) return [ctx.world.cities[m].lon, ctx.world.cities[m].lat];
+  return ctx.world.provinceById.get(province)?.centroid ?? [0, 0];
+}
+
+/** A point inside the province: the given one when it lies there, else the default point. */
+function pointIn(ctx: Ctx, province: ProvinceId, at?: LonLat | null): LonLat {
+  if (at && ctx.world.locateProvince(at[0], at[1]) === province) return at;
+  return defaultPoint(ctx, province);
+}
+
+/** Everything the player can build in a province (with costs, durations, block reasons and site quality) for the UI. */
+export function buildOptions(ctx: Ctx, c: CountryId, province: ProvinceId | null, at?: LonLat | null): BuildOption[] {
   const out: BuildOption[] = [];
+  const pt = province ? pointIn(ctx, province, at) : null;
+  const site = (kind: StructureKind, variant: string) => (pt && kind !== 'road' && kind !== 'railway' ? siteQuality(ctx.world, kind, variant, pt[0], pt[1]) : null);
   for (const def of CATALOG) {
     if (def.kind === 'powerPlant') {
       for (const fuel of BUILDABLE_FUELS) {
+        const sq = site('powerPlant', fuel);
         for (const mw of PLANT_SIZES) {
           if (fuel === 'nuclear' && mw < 500) continue;
           const q = quote(ctx, c, def, { fuel, mw });
-          out.push({ id: `powerPlant:${fuel}:${mw}`, kind: 'powerPlant', variant: fuel, fuel, mw, cost: q.cost, days: q.days, nameKey: `eco.build.plant.${fuel}`, blocked: blockedReason(ctx, c, def, province, fuel) });
+          out.push({
+            id: `powerPlant:${fuel}:${mw}`, kind: 'powerPlant', variant: fuel, fuel, mw, cost: q.cost, days: q.days, nameKey: `eco.build.plant.${fuel}`,
+            blocked: blockedReason(ctx, c, def, province, fuel) ?? sq?.blocked, ...(sq ? { site: sq.factor, siteWhy: sq.why } : {}),
+          });
         }
       }
       continue;
     }
     const q = quote(ctx, c, def, {});
-    out.push({ id: def.variant === def.kind ? def.kind : `${def.kind}:${def.variant}`, kind: def.kind, variant: def.variant, cost: q.cost, days: q.days, nameKey: def.nameKey, blocked: blockedReason(ctx, c, def, province) });
+    const sq = site(def.kind, def.variant);
+    out.push({
+      id: def.variant === def.kind ? def.kind : `${def.kind}:${def.variant}`, kind: def.kind, variant: def.variant, cost: q.cost, days: q.days, nameKey: def.nameKey,
+      blocked: blockedReason(ctx, c, def, province) ?? sq?.blocked, ...(sq ? { site: sq.factor, siteWhy: sq.why } : {}),
+    });
   }
   return out;
 }
@@ -101,7 +125,6 @@ export function startBuild(
   const bad = blockedReason(ctx, c, def, a.province, fuel);
   if (bad) return { ok: false, reason: bad };
   let lon: number, lat: number, km: number | undefined, nodes: [number, number] | undefined;
-  const prov = ctx.world.provinceById.get(a.province)!;
   if (a.kind === 'road' || a.kind === 'railway') {
     const r = ctx.world.roads;
     if (!a.nodes || a.nodes[0] === a.nodes[1] || a.nodes.some((n) => !Number.isInteger(n) || n < 0 || n >= r.nodeCount)) return { ok: false, reason: 'eco.err.badNodes' };
@@ -117,9 +140,13 @@ export function startBuild(
     if (ctx.world.locateProvince(a.lon, a.lat) !== a.province) return { ok: false, reason: 'eco.err.badLocation' };
     lon = a.lon; lat = a.lat;
   } else {
-    const m = ctx.world.mainCityOf(a.province);
-    if (m !== null) { lon = ctx.world.cities[m].lon; lat = ctx.world.cities[m].lat; }
-    else [lon, lat] = prov.centroid;
+    [lon, lat] = defaultPoint(ctx, a.province);
+  }
+  let site: number | undefined;
+  if (a.kind !== 'road' && a.kind !== 'railway') {
+    const sq = siteQuality(ctx.world, a.kind, variant, lon, lat);
+    if (sq.blocked) return { ok: false, reason: sq.blocked };
+    site = sq.factor;
   }
   const q = quote(ctx, c, def, { fuel, mw, km });
   // Missing steel / electronics is bought on the spot at 150 % of the reference price.
@@ -139,6 +166,7 @@ export function startBuild(
   };
   if (fuel) { rec.fuel = fuel; rec.mw = mw; }
   if (nodes) rec.nodes = nodes;
+  if (site !== undefined) rec.site = site;
   s.structures[id] = rec;
   const b = cache(ctx).building;
   (b.get(c) ?? b.set(c, []).get(c)!).push(rec);
@@ -180,7 +208,7 @@ export function getAgg(ctx: Ctx, c: CountryId): Agg {
   if (a) return a;
   a = { gdpAdd: 0, milFactories: 0, hospitals: 0, universities: 0, ports: 0, airports: 0, bases: 0, roads: 0, prodAdd: new Array<number>(RES_LIST.length).fill(0), maint: 0, n: 0 };
   for (const s of ch.built.get(c) ?? []) {
-    const h = 1 - s.damage;
+    const h = (1 - s.damage) * (s.site ?? 1);
     const def = defOf(s.kind, s.kind === 'powerPlant' ? 'plant' : s.variant);
     a.n++;
     a.maint += (s.paid * MAINT_RATE) / 12;
@@ -338,6 +366,19 @@ function pickProvince(ctx: Ctx, c: CountryId, pred?: (p: ProvinceId) => boolean)
   return owned[i < 0 ? 0 : i];
 }
 
+/** Builder AI: of a few candidate provinces, the one whose default point is the best site for this structure. */
+function bestSiteProvince(ctx: Ctx, c: CountryId, kind: StructureKind, variant: string, tries = 6): ProvinceId | null {
+  let best: ProvinceId | null = null, bf = -1;
+  for (let i = 0; i < tries; i++) {
+    const p = pickProvince(ctx, c);
+    if (!p) break;
+    const [lon, lat] = defaultPoint(ctx, p);
+    const q = siteQuality(ctx.world, kind, variant, lon, lat);
+    if (!q.blocked && q.factor > bf) { bf = q.factor; best = p; }
+  }
+  return best;
+}
+
 const roundMw = (mw: number): number => { const step = mw > 500 ? 50 : mw > 50 ? 10 : 1; return Math.ceil(mw / step) * step; };
 
 export function maxConcurrent(e: CountryEco): number {
@@ -366,9 +407,9 @@ export function autoBuild(ctx: Ctx, c: CountryId, e: CountryEco): void {
       return locked ? 0 : (FUEL_WEIGHT[f] * 0.6 + have) * big * (f === 'oil' ? (e.stock[0] > 20 * e.cons[0] ? 1 : 0.1) : 1);
     });
     const wi = ctx.rng.weightedIndex(weights);
-    const p = wi >= 0 ? pickProvince(ctx, c) : null;
-    if (wi < 0 || !p) break;
-    const fuel = BUILDABLE_FUELS[wi];
+    const fuel = wi >= 0 ? BUILDABLE_FUELS[wi] : null;
+    const p = fuel ? bestSiteProvince(ctx, c, 'powerPlant', fuel) : null;
+    if (!fuel || !p) break;
     const nameplate = clamp(roundMw((need * 1.25) / CF[fuel]), fuel === 'nuclear' ? 500 : 1, 5000);
     const q = quote(ctx, c, CATALOG[0], { fuel, mw: nameplate });
     const money = q.cost.money ?? 0;
@@ -382,7 +423,7 @@ export function autoBuild(ctx: Ctx, c: CountryId, e: CountryEco): void {
   // 2) Food shortages.
   const food = RES_LIST.indexOf('food');
   if (e.short[food] > 0.02 || (e.cons[food] > 0 && e.stock[food] < 10 * e.cons[food])) {
-    const p = pickProvince(ctx, c);
+    const p = bestSiteProvince(ctx, c, 'farm', 'farm');
     const def = defOf('farm', 'farm')!;
     if (p && afford(quote(ctx, c, def, {}).cost, 1.5) && startBuild(ctx, c, { kind: 'farm', province: p }).ok) return;
   }
