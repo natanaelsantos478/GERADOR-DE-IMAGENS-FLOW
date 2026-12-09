@@ -62,3 +62,16 @@ public/models/LICENSES.md, GLB de até 1,5 MB, testar antes de commitar e mostra
 - battle-flow.test: a batalha passa de 25 min desde a mudança das guarnições.
 - O benchmark do nav.test (A*) passa do limite nesta máquina.
 - Teste visual sem janela: Playwright com channel 'msedge' (já instalado), sem precisar do painel do navegador do app.
+
+## Sessão de 09/12/2026 (feita só pelo GitHub, SEM compilar nem testar: rodar `npm run build` e `npm test` primeiro)
+- Mapas: `render/globe/swapLayer.ts` apagava a camada atual ao trocar de modo (cancelamento antigo). Depois do
+  modo Terreno os mapas coloridos ficavam sem cor. Corrigido; conferir todos os modos em sequência.
+- Comprar tropas: painel "Produção" virou "Comprar tropas"; botão no painel Forças Armadas; aviso ao encomendar;
+  notícia `mil.news.unitReady` quando a unidade fica pronta. `newsText` (ui/hud/Feed.tsx) traduz ids de província e
+  chaves de texto nos parâmetros.
+- Exigir território (`ui/diplo/CountryFile.tsx`): lista das províncias do alvo que fazem fronteira com o jogador.
+- Local das obras (`sim/economy/site.ts`, rios em `sim/economy/rivers.data.ts`, gerado por `tools/rivers/rasterize.py`):
+  fator gravado em `StructRec.site`, usado em `energy.ts` e `getAgg`; bloqueios `eco.err.needsRiver/needsWater/
+  needsSea/tooSteep`. Testes de economia que constroem hidrelétrica ou porto no mundo de teste podem precisar de
+  coordenadas com rio/mar.
+- Nada disso foi publicado no workers.dev.
