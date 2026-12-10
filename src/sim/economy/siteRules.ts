@@ -71,16 +71,36 @@ function nearHydroNow(ctx: Ctx, lon: number, lat: number, km: number): { mw: num
   return best;
 }
 
-/** A river held by a reservoir near the point: the strength it has (MW it can give) and where it comes from. */
-export function riverAt(ctx: Ctx, lon: number, lat: number): { capMw: number; strong: boolean } | null {
-  const dam = ctx.world.nearestDam(lon, lat, 12);
-  const hydro = nearHydro(ctx, lon, lat, 12);
-  if (!dam && !hydro) return null;
-  // a dam 1 km or more across holds a large river; a smaller one a modest river
-  const fromDam = dam ? (ctx.world.dams[dam[0]].size === 2 ? 3000 : 400) : 0;
-  const fromPlant = hydro ? Math.max(200, hydro.mw * 1.5) : 0;
-  const capMw = Math.max(fromDam, fromPlant);
-  return { capMw, strong: capMw >= 1000 };
+/** Head (m) a dam can build here: more in rugged valleys and on big rivers, little on plains. */
+export function damHead(ctx: Ctx, lon: number, lat: number): number {
+  // big rivers cut deep valleys: the Paraná at Itaipu stands a dam far higher than a stream on the same plateau
+  const q = ctx.world.nearestRiver(lon, lat, 5)?.q ?? 0;
+  const valley = q > 50 ? 8 * Math.log10(q / 50) : 0;
+  return Math.max(20, Math.min(150, 25 + ruggedness(ctx, lon, lat) * 0.12 + valley));
+}
+
+/** The river at a point and the power it can give: P = 9.81 · Q · H · 0.9 (MW, Q in m³/s, H in m) with the real mean
+ * discharge (HydroRIVERS) and the head of the place. Small streams below the map's rivers count when a real hydro
+ * plant or dam already uses them nearby. */
+export function riverAt(ctx: Ctx, lon: number, lat: number): { capMw: number; strong: boolean; q: number; head: number } | null {
+  return remember(pkey('riv', lon, lat), () => {
+    const head = damHead(ctx, lon, lat);
+    const hit = ctx.world.nearestRiver(lon, lat, 5);
+    let q = hit ? hit.q : 0;
+    if (!q) {
+      const hydro = nearHydro(ctx, lon, lat, 12), dam = ctx.world.nearestDam(lon, lat, 8);
+      if (!hydro && !dam) return null;
+      // a stream too small for the map, already dammed or turning turbines: its flow from what it gives
+      q = hydro ? Math.max(15, (hydro.mw * 1000) / (9.81 * head * 0.9)) : 20;
+    }
+    const capMw = Math.round((9.81 * q * head * 0.9) / 1000);
+    return { capMw, strong: capMw >= 1000, q: Math.round(q), head: Math.round(head) };
+  });
+}
+
+/** Water to cool a thermal or nuclear plant: the sea, a river, or a river held by a dam / used by a hydro plant. */
+function hasWater(ctx: Ctx, lon: number, lat: number, coastal: boolean): boolean {
+  return coastal || !!ctx.world.nearestRiver(lon, lat, 15) || !!ctx.world.nearestDam(lon, lat, 25) || !!nearHydro(ctx, lon, lat, 25);
 }
 
 /** Sea within `km` of the point (a province flagged coastal can reach hundreds of km inland). */
@@ -96,11 +116,6 @@ export function nearSea(ctx: Ctx, lon: number, lat: number, km = 30): boolean {
     }
     return false;
   });
-}
-
-/** Water to cool a thermal or nuclear plant: the sea, or a river held by a dam / used by a hydro plant. */
-function hasWater(ctx: Ctx, lon: number, lat: number, coastal: boolean): boolean {
-  return coastal || !!ctx.world.nearestDam(lon, lat, 25) || !!nearHydro(ctx, lon, lat, 25);
 }
 
 export function siteQuality(ctx: Ctx, kind: StructureKind, fuel: Fuel | undefined, mw: number | undefined, lon: number, lat: number): SiteQuality {

@@ -13,6 +13,7 @@ import { autoProduce, cancel, enqueue, productionDay } from './production';
 import { launch, orderStrike, processFlights } from './strikes';
 import { applyTacticalOutcome, battleForces, setTacticalActive } from './tactical';
 import { UNITS } from './catalog';
+import { floodTroops } from './logistics';
 import { assignCommander, cmdState, commandersDay, executeLeaders, initCommanders, onCoup, officerView, officersOf, prisonersFate } from './commanders';
 import { localWeather, warSupportOf } from './effects';
 import { onWarEvent, warSupportDay } from './wear';
@@ -147,6 +148,7 @@ export const militarySystem = defineSystem({
     ctx.bus.onPrefix('mil', (e: GameEvent) => onWarEvent(ctx, e));
     ctx.bus.onPrefix('eco', (e: GameEvent) => {
       if (e.type === 'eco.coup') onCoup(ctx, (e as unknown as { country: string }).country);
+      if (e.type === 'eco.flood') floodTroops(ctx, e as unknown as { pts: [number, number][]; w: number[] });
       if (e.type === 'eco.revolt') {
         const r = e as unknown as { country: string; province: string; lon: number; lat: number; strength: number };
         spawnRebels(ctx, r.country, r.province, r.lon, r.lat, r.strength);

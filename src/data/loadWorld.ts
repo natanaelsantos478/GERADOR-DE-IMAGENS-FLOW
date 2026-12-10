@@ -12,6 +12,7 @@ import { hashSeed } from '../core/rng';
 import { DataFormatError, decodeTable, num, str, type Row } from './decode';
 import { buildElevGrid, buildNavGrid } from './grids';
 import { buildRoadGraph, createNearestRoadNode } from './roads';
+import { buildRivers, createRiverIndex } from './rivers';
 import { buildPolygonIndex } from './spatial';
 
 /** Fetches and parses one file of public/data by name; must throw when it does not exist. */
@@ -28,9 +29,9 @@ export interface LoadProgress {
 
 export const DATA_FILES = [
   'countries.json', 'countries.geo.json', 'provinces.json', 'provinces.geo.json', 'cities.json', 'powerplants.json',
-  'airports.json', 'ports.json', 'dams.json', 'roads.json', 'navgrid.json', 'elev.json', 'stats.json', 'military.json', 'alliances.json',
+  'airports.json', 'ports.json', 'dams.json', 'rivers.json', 'roads.json', 'navgrid.json', 'elev.json', 'stats.json', 'military.json', 'alliances.json',
 ] as const;
-const HEAVY: DataFile[] = ['roads.json', 'provinces.geo.json', 'elev.json', 'countries.geo.json'];
+const HEAVY: DataFile[] = ['rivers.json', 'roads.json', 'provinces.geo.json', 'elev.json', 'countries.geo.json'];
 export type DataFile = (typeof DATA_FILES)[number];
 
 export class MissingDataError extends Error {
@@ -274,6 +275,8 @@ export function buildWorldStatic(raw: Record<DataFile, unknown>): WorldStatic {
   const [airportsByProvince, airportsByCountry] = index(airports);
   const [portsByProvince, portsByCountry] = index(ports);
 
+  const rivers = buildRivers(raw['rivers.json']);
+  const nearestRiver = createRiverIndex(rivers);
   const roads = buildRoadGraph(raw['roads.json']);
   const nearestRoadNode = createNearestRoadNode(roads);
   const navGrid = buildNavGrid(raw['navgrid.json']);
@@ -309,7 +312,7 @@ export function buildWorldStatic(raw: Record<DataFile, unknown>): WorldStatic {
   const dataHash = computeDataHash(countries, provinces, [cities, plants, airports, ports], roads.nodeCount, roads.edgeCount, navGrid.w, elev.w);
 
   return {
-    dataHash, countries, provinces, cities, plants, airports, ports, dams, nearestDam, roads, navGrid, elev, stats, military, alliances,
+    dataHash, countries, provinces, cities, plants, airports, ports, dams, nearestDam, rivers, nearestRiver, roads, navGrid, elev, stats, military, alliances,
     countriesGeo, provincesGeo, countryById, provinceById, provincesByCountry,
     citiesByProvince, citiesByCountry, plantsByProvince, plantsByCountry, airportsByProvince, airportsByCountry, portsByProvince, portsByCountry,
     locateProvince: (lon, lat) => provIndex.locate(lon, lat),

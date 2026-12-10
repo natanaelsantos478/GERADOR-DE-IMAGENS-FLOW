@@ -70,6 +70,7 @@ def main():
         if "SCRIPT ERROR:" in log or "Failed to" in log:raise RuntimeError("Godot export contains script or resource errors")
     copytree(BUILD/"web-dist",PAYLOAD/"dist")
     copy(ROOT/"desktop"/"server.mjs",PAYLOAD/"desktop"/"server.mjs")
+    copy(ROOT/"desktop"/"LICENCA.txt",PAYLOAD/"LICENCA.txt")  # end user licence, accepted at first launch (Launcher.cs)
     for pattern in ("*.py", "*.mjs"):
         for p in (ROOT/"tools"/"godot").glob(pattern):copy(p,PAYLOAD/"tools"/"godot"/p.name)
     # O gerador de mapas lê as cores do chão direto destes PNG (fora do PCK).

@@ -97,6 +97,7 @@ static class Meridiano {
    if(args.Length>0 && args[0]=="--uninstall") { Uninstall(root); return; }
    if(args.Length>0 && args[0]=="--update-only") { Updater.CheckAndApply(root); return; }
    Updater.CheckAndApply(root);
+   if(!Eula.Accepted(root)) return;
    bool ready=false;
    try { var request=(HttpWebRequest)WebRequest.Create("http://127.0.0.1:8766/status"); request.Timeout=1200; using(var response=request.GetResponse()) ready=true; } catch {}
    if(!ready) {
@@ -148,3 +149,30 @@ static class Meridiano {
 
 }
 
+// End user licence: shown once (and again whenever its text changes) before the game opens; declining closes it.
+static class Eula {
+ public static bool Accepted(string root){
+  string text=Path.Combine(root,"LICENCA.txt");
+  if(!File.Exists(text))return true;
+  string body=File.ReadAllText(text,Encoding.UTF8);
+  string hash;
+  using(var sha=System.Security.Cryptography.SHA256.Create())hash=BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(body))).Replace("-","");
+  string mark=Path.Combine(root,"licenca-aceita.txt");
+  if(File.Exists(mark)&&File.ReadAllText(mark).Trim()==hash)return true;
+  bool ok=false;
+  using(var form=new Form()){
+   form.Text="Meridiano — Contrato de licença";form.ClientSize=new System.Drawing.Size(720,560);form.StartPosition=FormStartPosition.CenterScreen;
+   form.FormBorderStyle=FormBorderStyle.FixedDialog;form.MaximizeBox=false;form.MinimizeBox=false;
+   var intro=new Label();intro.SetBounds(16,12,688,22);intro.Text="Leia o contrato de licença. Para jogar, é preciso aceitá-lo.";form.Controls.Add(intro);
+   var box=new TextBox();box.Multiline=true;box.ReadOnly=true;box.ScrollBars=ScrollBars.Vertical;box.WordWrap=true;box.SetBounds(16,40,688,460);
+   box.Font=new System.Drawing.Font("Segoe UI",9.5f);box.Text=body.Replace("\r\n","\n").Replace("\n","\r\n");form.Controls.Add(box);
+   var yes=new Button();yes.Text="Aceito";yes.SetBounds(496,514,100,32);yes.Click+=(a,b)=>{ok=true;form.Close();};form.Controls.Add(yes);
+   var no=new Button();no.Text="Recusar";no.SetBounds(604,514,100,32);no.Click+=(a,b)=>form.Close();form.Controls.Add(no);
+   form.AcceptButton=yes;form.CancelButton=no;
+   form.Shown+=(a,b)=>{box.SelectionStart=0;box.SelectionLength=0;yes.Focus();};
+   Application.Run(form);
+  }
+  if(ok){try{File.WriteAllText(mark,hash);}catch{}}
+  return ok;
+ }
+}

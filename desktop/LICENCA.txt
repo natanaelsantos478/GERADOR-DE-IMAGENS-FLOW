@@ -1,0 +1,41 @@
+MERIDIANO — COMANDO GLOBAL
+CONTRATO DE LICENÇA DE USUÁRIO FINAL
+
+Ao instalar ou usar o Meridiano — Comando Global ("o Jogo"), você concorda com este contrato. Se não concordar, não instale nem use o Jogo.
+
+1. LICENÇA
+Você recebe uma licença pessoal, não exclusiva e intransferível para instalar e jogar o Jogo nos seus computadores. O Jogo é licenciado, não vendido. Todos os direitos não concedidos expressamente aqui ficam reservados aos seus autores e aos titulares dos dados de terceiros.
+
+2. RESTRIÇÕES
+Você não pode:
+a) extrair, copiar, separar ou redistribuir, no todo ou em parte, os dados geográficos e demais dados de terceiros incluídos no Jogo (entre eles os rios derivados do banco de dados HydroSHEDS), nem distribuí-los como um produto separado;
+b) vender, alugar, sublicenciar ou distribuir o Jogo, salvo autorização por escrito dos seus autores;
+c) remover ou alterar avisos de direitos autorais, créditos e atribuições.
+
+3. DADOS DE TERCEIROS
+O Jogo incorpora dados de terceiros, cada um usado conforme a sua licença. As fontes e licenças estão listadas nos arquivos SOURCES.*.md da pasta de dados do Jogo. Os titulares desses dados não avaliaram o Jogo nem respondem por ele.
+
+4. SEM GARANTIAS
+O Jogo e todos os dados nele incluídos são fornecidos "como estão", sem garantia de qualquer tipo, expressa ou implícita, inclusive quanto a exatidão, completude, atualidade ou adequação a qualquer finalidade. Os mapas, rios, infraestruturas e números do Jogo servem ao jogo e não devem ser usados para navegação, engenharia, decisões de segurança ou qualquer finalidade real.
+
+5. LIMITAÇÃO DE RESPONSABILIDADE
+Na máxima extensão permitida pela lei, nem os autores do Jogo nem os titulares dos dados de terceiros respondem por danos diretos, indiretos, incidentais ou consequentes decorrentes do uso ou da impossibilidade de uso do Jogo.
+
+6. ATUALIZAÇÕES
+O Jogo pode baixar atualizações automaticamente. Este contrato vale também para elas.
+
+7. TÉRMINO
+Esta licença termina automaticamente se você descumprir qualquer cláusula. Nesse caso, você deve desinstalar o Jogo. As cláusulas 2 a 5 continuam valendo após o término.
+
+8. TERCEIROS BENEFICIÁRIOS
+Os titulares dos dados de terceiros incluídos no Jogo, entre eles o World Wildlife Fund, Inc. (WWF), são beneficiários deste contrato e podem fazer valer diretamente as cláusulas que protegem os seus dados.
+
+
+ATRIBUIÇÃO OBRIGATÓRIA — HydroSHEDS
+
+This product Meridiano — Comando Global incorporates data from the HydroSHEDS version 1 database which is © World Wildlife Fund, Inc. (2006-2022) and has been used herein under license. WWF has not evaluated the data as altered and incorporated within Meridiano — Comando Global, and therefore gives no warranty regarding its accuracy, completeness, currency or suitability for any particular purpose. Portions of the HydroSHEDS v1 database incorporate data which are the intellectual property rights of © USGS (2006-2008), NASA (2000-2005), ESRI (1992-1998), CIAT (2004-2006), UNEP-WCMC (1993), WWF (2004), Commonwealth of Australia (2007), and Her Royal Majesty and the British Crown and are used under license. The HydroSHEDS v1 database and more information are available at https://www.hydrosheds.org.
+
+The scientific citation for the HydroSHEDS version 1 database is:
+Lehner, B., Verdin, K., Jarvis, A. (2008): New global hydrography derived from spaceborne elevation data. Eos, Transactions, AGU, 89(10): 93-94.
+
+HydroRIVERS: Lehner, B., Grill G. (2013). Global river hydrography and network routing: baseline data and new approaches to study the world's large river systems. Hydrological Processes, 27(15): 2171–2186. https://doi.org/10.1002/hyp.9740

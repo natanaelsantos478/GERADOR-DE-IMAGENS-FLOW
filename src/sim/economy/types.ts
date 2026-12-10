@@ -205,6 +205,8 @@ export interface EconomyState {
   tacAgg?: Record<string, TacAgg>;
   ruins?: Ruin[];
   nextRuin?: number;
+  /** Reservoirs and floods on the rivers (absent in old saves). */
+  water?: import('./water').WaterState;
 }
 
 export interface CityCause {
@@ -257,6 +259,8 @@ declare module '../../core/contracts' {
     'eco.protest': { country: CountryId; province: ProvinceId | null; lon: number; lat: number };
     'eco.revolt': { country: CountryId; province: ProvinceId; lon: number; lat: number; strength: number };
     'eco.coup': { country: CountryId };
+    /** A dam burst: the flood band down the river (points and widths in km). */
+    'eco.flood': { pts: [number, number][]; w: number[]; cause: string };
     'eco.election': { country: CountryId; approval: number; reelected: boolean };
     'eco.insolvent': { country: CountryId };
     'eco.refugees': { from: CountryId; to: CountryId; people: number };

@@ -289,3 +289,21 @@ export function rebelsDay(ctx: Ctx, A: Apis3): void {
   }
   void A;
 }
+
+/** A flood wave down a river: land troops caught in it lose men and gear, more near its start. */
+export function floodTroops(ctx: Ctx, f: { pts: [number, number][]; w: number[] }): void {
+  const n = f.pts.length;
+  if (n < 2) return;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of f.pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  for (const fm of allForms(ctx)) {
+    if (fm.d !== 'land' || fm.cr || fm.p[0] < x0 - 0.2 || fm.p[0] > x1 + 0.2 || fm.p[1] < y0 - 0.2 || fm.p[1] > y1 + 0.2) continue;
+    let best = Infinity, k = 0;
+    for (let i = 0; i < n; i++) { const d = dist(fm.p, f.pts[i]); if (d < best) (best = d), (k = i); }
+    const half = f.w[k] / 2 + 0.5;
+    if (best > half) continue;
+    const blow = 0.6 * (1 - k / (n - 1)) * (0.4 + 0.6 * (1 - best / half));
+    for (const s of fm.u) s.s = r3(Math.max(0, s.s * (1 - blow)));
+    fm.o = r3(Math.max(0, fm.o * (1 - blow)));
+  }
+}

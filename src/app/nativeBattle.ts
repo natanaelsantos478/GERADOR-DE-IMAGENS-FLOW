@@ -2,6 +2,8 @@ import type { Ctx, GameMeta } from '../core/contracts';
 import type { Game } from '../core/game';
 import { UNITS } from '../sim/military/catalog';
 import { damageSite, sitesNear, type Site } from '../sim/sites';
+import { waterBands, type WaterBand } from '../sim/economy/water';
+import { haversineKm } from '../core/geo';
 import { appHost } from './host';
 import { saveToSlot } from './save';
 
@@ -16,6 +18,8 @@ export interface NativePacket {
   time:{hour:number;dayOfYear:number;clock:number}; weather:Record<string,number>;
   /** Power plants, ports and built structures standing in the battle area: real, destructible buildings there. */
   sites?:Site[];
+  /** Reservoirs and floods of the game crossing the area: the battle raises its water there. */
+  water?:WaterBand[];
   battle:{strategicBattleId:string; player:number; attacker:number; seed:number; controls?:'easy'|'hard'; sides:{country:string; countries:string[]; strategicSide:'attackers'|'defenders'; position:number[]; intel:number; squads:NativeUnit[]; support:Record<string,number>}[]};
 }
 export interface NativeResult {session:string;strategicBattleId:string;outcome:string;winner:number;reason:string;squads:{ref:string;strength:number;morale:number;fatigue:number}[];collateral:number;
@@ -75,7 +79,7 @@ export function nativePacket(ctx:Ctx,id:string):NativePacket {
     return {country:countries[0],countries,strategicSide:key,position,intel:Math.max(...squads.map(s=>s.intelligence)),squads,support:{artillery:0,airstrike:0,drone:0}};
   });
   const w=ctx.api.military.weather(b.pos[0],b.pos[1]);
-  return {version:1,name:'Batalha '+id,lon:b.pos[0],lat:b.pos[1],time:{hour:((ctx.state.time.hours+b.pos[0]/15)%24+24)%24,dayOfYear:Math.floor(ctx.state.time.hours/24)%365+1,clock:ctx.state.time.hours+Math.round(b.pos[0]/15)},weather:{cloud:w.precip,fog:w.fog,rain:w.precip},sites:sitesNear(ctx,b.pos[0],b.pos[1],5.6,{plants:true,ports:true,airports:false}),battle:{strategicBattleId:id,player:0,attacker:defender?1:0,seed:ctx.state.meta.seed,controls:controls(),sides}};
+  return {version:1,name:'Batalha '+id,lon:b.pos[0],lat:b.pos[1],time:{hour:((ctx.state.time.hours+b.pos[0]/15)%24+24)%24,dayOfYear:Math.floor(ctx.state.time.hours/24)%365+1,clock:ctx.state.time.hours+Math.round(b.pos[0]/15)},weather:{cloud:w.precip,fog:w.fog,rain:w.precip},sites:sitesNear(ctx,b.pos[0],b.pos[1],5.6,{plants:true,ports:true,airports:false}),water:waterBands(ctx).filter(w=>w.pts.some(p=>haversineKm(b.pos[0],b.pos[1],p[0],p[1])<12)),battle:{strategicBattleId:id,player:0,attacker:defender?1:0,seed:ctx.state.meta.seed,controls:controls(),sides}};
 }
 export async function beginNativeBattle(game:Game,id:string):Promise<NativeSession> {
   if(!await nativeAvailable())throw new Error('Abra o Meridiano pelo aplicativo instalado para usar a batalha detalhada.');

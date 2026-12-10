@@ -14,6 +14,7 @@ import type { CountryEco, EconomyState, StructRec } from './types';
 import { RES_LIST, resIndex } from './types';
 import { cache, clamp, hash01, invalidateTerritory, isAuto, isPlayer, isSandboxPlayer, sys, tryMod } from './util';
 import { PRICE0 } from './balance';
+import { startReservoir, waterDay } from './water';
 
 
 function view(ctx: Ctx, s: StructRec): StructureView {
@@ -75,6 +76,8 @@ export const economySystem = defineSystem({
     ctx.bus.on('world.ownerChanged', terr);
     ctx.bus.on('tac.buildingDestroyed', (e) => onBuildingDestroyed(ctx, e));
     ctx.bus.on('tac.battleEnded', (e) => flushBattle(ctx, e.battleId));
+    // a finished dam closes its river: the reservoir starts to fill
+    ctx.bus.on('eco.structureCompleted', (e) => { if (e.kind === 'powerPlant') startReservoir(ctx, e.id); });
     ctx.bus.on('world.damaged', (e) => {
       if (e.kind !== 'city') return;
       const city = ctx.world.cities[e.index];
@@ -112,6 +115,7 @@ export const economySystem = defineSystem({
     }
     dailyRepairs(ctx);
     dailyRuins(ctx);
+    waterDay(ctx);
     marketStep(ctx, day % RES_LIST.length);
   },
 

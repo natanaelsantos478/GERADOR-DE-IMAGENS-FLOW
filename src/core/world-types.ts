@@ -94,6 +94,33 @@ export interface Port extends LocatedPoint {
   size: SiteSize;
 }
 
+/** Rivers with 50 m³/s or more (HydroRIVERS v1.0, HydroSHEDS © WWF): courses from confluence to confluence. */
+export interface Rivers {
+  n: number;
+  /** Mean discharge (m³/s) at the upstream and downstream ends of each course. */
+  q0: Float32Array;
+  q1: Float32Array;
+  /** Course downstream (-1: mouth or inland sink). */
+  next: Int32Array;
+  /** Courses flowing into each one. */
+  ups: Int32Array[];
+  start: Int32Array;
+  len: Int32Array;
+  lon: Float32Array;
+  lat: Float32Array;
+  /** Course of each vertex. */
+  vChain: Int32Array;
+}
+
+export interface RiverHit {
+  chain: number;
+  /** Vertex index (global) nearest to the point. */
+  vertex: number;
+  km: number;
+  /** Discharge there (m³/s), interpolated along the course. */
+  q: number;
+}
+
 /** A real dam (Overture/OSM infrastructure, `dams.json`): the sign of a river held by a reservoir.
  * size 2: 1 km or more across; 1: 0.3-1 km. */
 export interface Dam extends LocatedPoint {
@@ -246,6 +273,7 @@ export interface WorldStatic {
   airports: Airport[];
   ports: Port[];
   dams: Dam[];
+  rivers: Rivers;
   roads: RoadGraph;
   navGrid: NavGrid;
   elev: ElevGrid;
@@ -278,6 +306,8 @@ export interface WorldStatic {
   isSea(lon: number, lat: number): boolean;
   /** Nearest real dam within `maxKm`, as [index, km], or null. */
   nearestDam(lon: number, lat: number, maxKm: number): [number, number] | null;
+  /** Nearest river (50 m³/s or more) within `maxKm`, with its discharge there; null when none. */
+  nearestRiver(lon: number, lat: number, maxKm: number): RiverHit | null;
   /** Metres above sea level (bilinear on the 0.25° grid). */
   elevationAt(lon: number, lat: number): number;
   /** City index of the national capital (capital rank 2, else the most populous city), or null. */

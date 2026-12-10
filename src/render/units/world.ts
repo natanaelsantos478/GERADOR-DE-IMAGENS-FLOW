@@ -7,6 +7,7 @@ import type { Globe } from '../globe/types';
 import { mode, ModelPool, groundOf, badgeCanvas, clamp, renderEvents, renderLock, svgImage } from './common';
 import { createFx } from './fx';
 import { sitesNear, type Site } from '../../sim/sites';
+import { waterBands } from '../../sim/economy/water';
 
 const FAR = Number.POSITIVE_INFINITY;
 const V = (x: number, y: number) => new Cesium.Cartesian2(x, y);
@@ -147,6 +148,39 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
     for (const e of burning) fx.fire(`r${e.site.ref}`, [e.site.lon, e.site.lat], gh(e.site.lon, e.site.lat));
   }
 
+  // ------------------------------------------------------------ water: reservoirs filling, flood waves
+  // Each band follows its river: a polygon offset to both sides by half the width (scaled by how full / how fresh).
+  let waterPrim: Cesium.GroundPrimitive | null = null, waterKey = '';
+  function bandRing(pts: [number, number][], w: number[], level: number): number[] {
+    const left: number[] = [], right: number[] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      const k = Math.cos((pts[i][1] * Math.PI) / 180);
+      let dx = (b[0] - a[0]) * k, dy = b[1] - a[1];
+      const n = Math.hypot(dx, dy) || 1;
+      dx /= n; dy /= n;
+      const half = (w[i] * level) / 2 / 111;
+      left.push(pts[i][0] - (dy * half) / k, pts[i][1] + dx * half);
+      right.push(pts[i][0] + (dy * half) / k, pts[i][1] - dx * half);
+    }
+    const ring = [...left];
+    for (let i = right.length - 2; i >= 0; i -= 2) ring.push(right[i], right[i + 1]);
+    return ring;
+  }
+  function syncWater(g: Game) {
+    const bands = waterBands(g.ctx);
+    const key = bands.map((b) => `${b.kind}${b.pts.length}:${b.level.toFixed(2)}`).join('|');
+    if (key === waterKey) return;
+    waterKey = key;
+    if (waterPrim) { scene.groundPrimitives.remove(waterPrim); waterPrim = null; }
+    if (!bands.length) return;
+    const instances = bands.map((b) => new Cesium.GeometryInstance({
+      geometry: new Cesium.PolygonGeometry({ polygonHierarchy: new Cesium.PolygonHierarchy(Cesium.Cartesian3.fromDegreesArray(bandRing(b.pts as [number, number][], b.w, Math.max(0.15, b.level)))) }),
+      attributes: { color: Cesium.ColorGeometryInstanceAttribute.fromColor(b.kind === 'reservoir' ? Cesium.Color.fromCssColorString('#2f6f9a').withAlpha(0.78) : Cesium.Color.fromCssColorString('#7a6a4a').withAlpha(0.35 + 0.4 * b.level)) },
+    }));
+    waterPrim = scene.groundPrimitives.add(new Cesium.GroundPrimitive({ geometryInstances: instances, appearance: new Cesium.PerInstanceColorAppearance({ flat: true, translucent: true }), asynchronous: true }));
+  }
+
   // ------------------------------------------------------------ battles
   interface BB { b: Cesium.Billboard; l: Cesium.Label; pos: LonLat }
   const battles = new Map<string, BB>();
@@ -272,7 +306,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
     const h = g.state.time.hours;
     if (!force && h === lastH) return;
     lastH = h;
-    syncStructures(g); syncBattles(g); syncRadiation(g);
+    syncStructures(g); syncBattles(g); syncRadiation(g); syncWater(g);
     nearStructures();
     globe.minimap.redraw();
     globe.requestRender();
@@ -298,6 +332,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       for (const m of missiles.values()) if (m.h) pool.release(m.h);
       radEnts.forEach((e) => viewer.entities.remove(e));
       fx.destroy();
+      if (waterPrim) scene.groundPrimitives.remove(waterPrim);
       scene.primitives.remove(bills); scene.primitives.remove(labels); scene.primitives.remove(lines);
       renderLock(globe, 'missiles', false);
     },
