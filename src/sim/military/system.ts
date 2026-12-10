@@ -90,7 +90,7 @@ function handle(ctx: Ctx, cmd: { type: string; country: CountryId; [k: string]: 
         f.pend = true;
         return { ok: true };
       });
-    case 'mil.produce': return enqueue(ctx, A, c, String(cmd.template), Number(cmd.qty ?? 1), cmd.at as never);
+    case 'mil.produce': return enqueue(ctx, A, c, String(cmd.template), Number(cmd.qty ?? 1), cmd.at as never, { site: (cmd.site as string | null | undefined) ?? null, to: (cmd.to as never) ?? null });
     case 'mil.cancelProduction': return cancel(ctx, c, Number(cmd.id));
     case 'mil.merge': {
       const a = st.forms[String(cmd.a)], b = st.forms[String(cmd.b)];

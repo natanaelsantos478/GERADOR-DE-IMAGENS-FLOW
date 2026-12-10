@@ -6,7 +6,8 @@ import { formationsOf, S, viewOf } from './forces';
 import { visibleTo } from './logistics';
 import { routePolyline } from './pathing';
 import { validTargets } from './strikes';
-import type { BaseRef, QueueItem, StockState, TargetRef, TacticalOutcome } from './types';
+import type { BaseRef, ProdTarget, QueueItem, StockState, TargetRef, TacticalOutcome } from './types';
+import { industryOf, productionSites, queueEta, type ProdSite } from './production';
 
 export { militarySystem } from './system';
 export { weatherAt } from './weather';
@@ -14,7 +15,9 @@ export type { Weather, WeatherKind, WeatherMods } from './weather';
 export { milPt } from './i18n.pt';
 export { UNIT_IDS, UNIT_LIST, UNITS };
 export type { UnitTemplate };
-export type { BaseRef, Formation, MilitaryState, QueueItem, StockState, TacticalOutcome, TargetRef } from './types';
+export type { BaseRef, Formation, MilitaryState, ProdTarget, ProdWait, QueueItem, StockState, TacticalOutcome, TargetRef } from './types';
+export type { ProdSite } from './production';
+export { FOOT_DUTY, MARCH_DUTY } from './pathing';
 export { battleForces, applyTacticalOutcome, setTacticalActive, TAC_KIND } from './tactical';
 export type { BattleForces, BattleForceUnit, BattleSideForces } from './tactical';
 
@@ -26,7 +29,8 @@ export const milCmd = {
   defend: (country: CountryId, formations: FormationId[]) => ({ type: 'mil.defend' as const, country, formations }),
   retreat: (country: CountryId, formations: FormationId[]) => ({ type: 'mil.retreat' as const, country, formations }),
   blockade: (country: CountryId, formations: FormationId[], port: number) => ({ type: 'mil.blockade' as const, country, formations, port }),
-  produce: (country: CountryId, template: UnitTemplateId, qty = 1, at?: BaseRef) => ({ type: 'mil.produce' as const, country, template, qty, at }),
+  produce: (country: CountryId, template: UnitTemplateId, qty = 1, at?: BaseRef, opts: { site?: string | null; to?: ProdTarget | null } = {}) =>
+    ({ type: 'mil.produce' as const, country, template, qty, at, ...(opts.site ? { site: opts.site } : {}), ...(opts.to ? { to: opts.to } : {}) }),
   cancelProduction: (country: CountryId, id: number) => ({ type: 'mil.cancelProduction' as const, country, id }),
   merge: (country: CountryId, a: FormationId, b: FormationId) => ({ type: 'mil.merge' as const, country, a, b }),
   split: (country: CountryId, formation: FormationId, slots: number[]) => ({ type: 'mil.split' as const, country, formation, slots }),
@@ -80,9 +84,24 @@ export function formationDetail(ctx: Ctx, id: FormationId): FormationDetail | nu
 export interface QueueView extends QueueItem {
   name: string;
   progress: number;
+  /** Days until the whole order is done at the current pace. */
+  etaDays: number;
+  /** Name of the line working on it (or chosen for it). */
+  siteName: string | null;
 }
 export function productionQueue(ctx: Ctx, c: CountryId): QueueView[] {
-  return (S(ctx).queue[c] ?? []).map((q) => ({ ...q, name: q.t, progress: q.left > 0 ? 1 - q.left / UNITS[q.t].pts : 0 }));
+  const A = apisOf(ctx);
+  const eta = queueEta(ctx, A, c);
+  const sites = new Map(productionSites(ctx, A, c).map((s) => [s.key, s.name]));
+  return (S(ctx).queue[c] ?? []).map((q) => ({
+    ...q, name: q.t, progress: q.left > 0 ? 1 - q.left / UNITS[q.t].pts : 0, etaDays: eta.get(q.id) ?? 0,
+    siteName: sites.get(q.on ?? q.site ?? '') ?? null,
+  }));
+}
+/** Production capacity of a country: industry points per day and its lines (factories and arsenals). */
+export function productionInfo(ctx: Ctx, c: CountryId): { industry: number; sites: ProdSite[] } {
+  const A = apisOf(ctx);
+  return { industry: industryOf(A, c), sites: productionSites(ctx, A, c) };
 }
 
 /** Catalog with availability for a country (unlock via research when that system exists). */

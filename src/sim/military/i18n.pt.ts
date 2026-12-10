@@ -26,6 +26,8 @@ export const milPt: Record<string, string> = {
   'err.mil.outOfRange': 'Fora do alcance.', 'err.mil.notYours': 'Formação de outro país.', 'err.mil.noSuchFormation': 'Formação inexistente.',
   'err.mil.cannotDefend': 'Só tropas terrestres podem entrincheirar.', 'err.mil.badTarget': 'Alvo inválido.', 'err.mil.notAtWar': 'Não estamos em guerra com o alvo.',
   'err.mil.unknownUnit': 'Unidade desconhecida.', 'err.mil.locked': 'Unidade ainda não pesquisada.', 'err.mil.badBase': 'Base inválida para esta unidade.',
+  'err.mil.noPort': 'Seu país não tem porto: navios não têm onde ser lançados.', 'err.mil.noAirport': 'Seu país não tem aeroporto: aviões não têm de onde decolar.',
+  'err.mil.badSite': 'Linha de produção inválida.',
   'err.mil.queueFull': 'Fila de produção cheia.', 'err.mil.noSuchItem': 'Item inexistente.', 'err.mil.tooFar': 'Formações distantes demais.',
   'err.mil.cannotMerge': 'Não é possível fundir.', 'err.mil.cannotSplit': 'Não é possível dividir.', 'err.mil.cannotEmbark': 'Não pode embarcar.',
   'err.mil.tooHeavy': 'Carga pesada demais: tanques e veículos só vão em aviões de transporte, não em helicópteros.', 'err.mil.noCapacity': 'Sem capacidade de transporte (cada batalhão pesado ocupa o lugar de 4 leves).',

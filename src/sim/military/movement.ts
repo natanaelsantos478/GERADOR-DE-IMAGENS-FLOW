@@ -3,7 +3,7 @@ import type { CommandResult, CountryId, Ctx, LonLat } from '../../core/contracts
 import { bearingDeg, destination, interpolateGreatCircle } from '../../core/geo';
 import { UNITS } from './catalog';
 import { type Apis3, canEnter, clamp, dist, envOf, type LegGeo, locateMoving, mayEnter, r3, r4 } from './env';
-import { allForms, formationsOf, removeFormation, S } from './forces';
+import { allForms, formationsOf, mergeFormations, removeFormation, S } from './forces';
 import {
   airRadius, edgeSpeedFactor, legCount, legPoints, planAir, planLand, planSea, reliefFactor, routePolyline, speedOf, type Budget,
 } from './pathing';
@@ -28,7 +28,7 @@ export function nearestAirfield(ctx: Ctx, A: Apis3, f: Formation, p: LonLat, max
 }
 
 /** Validates an order and queues path planning (done by `planPending` under the A* budget). */
-export function orderMove(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, opts: { attack?: boolean; retreat?: boolean; chase?: string; pass?: CountryId } = {}): CommandResult {
+export function orderMove(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, opts: { attack?: boolean; retreat?: boolean; chase?: string; pass?: CountryId; join?: string } = {}): CommandResult {
   if (f.cr) return fail('err.mil.embarked');
   // a safe-conduct covers only the way home it was given for
   if (opts.pass) f.ps = opts.pass;
@@ -53,6 +53,7 @@ export function orderMove(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, opts: { 
   if (opts.attack) f.od.attack = true;
   if (opts.retreat) f.od.retreat = true;
   if (opts.chase) f.od.chase = opts.chase;
+  if (opts.join) f.od.join = opts.join;
   f.rt = null;
   f.pend = true;
   f.e = 0;
@@ -216,6 +217,14 @@ function arrive(ctx: Ctx, A: Apis3, f: Formation, end: LonLat): void {
     if (ai !== null) f.home = { kind: 'airport', index: ai };
     f.pr = null;
   }
+  // reinforcements: merge into the formation they were sent to, or keep after it if it moved on
+  if (f.od.k === 'move' && f.od.join) {
+    const host = S(ctx).forms[f.od.join];
+    if (host && host.c === f.c && host.d === f.d && !host.cr) {
+      if (dist(host.p, f.p) <= 8 && !host.bt) { f.od = { k: 'idle' }; mergeFormations(ctx, host, f); return; }
+      if (orderMove(ctx, A, f, host.p, { join: host.id }).ok) return;
+    }
+  }
   // reached the spot but the enemy being chased has moved on: keep after it
   const prey = f.od.k === 'move' && f.od.chase ? chaseTarget(ctx, A, f) : null;
   if (prey && f.od.k === 'move' && dist(prey.p, f.p) > 3 && orderMove(ctx, A, f, leadPoint(ctx, A, f, prey), { attack: true, chase: f.od.chase }).ok) return;
@@ -268,6 +277,13 @@ export function followTargets(ctx: Ctx, A: Apis3): void {
       const aim = leadPoint(ctx, A, f, t);
       if (f.bt || f.pend || dist(aim, od.to) < Math.max(5, 0.4 * dist(f.p, aim))) continue;
       od.to = aim;
+      f.rt = null;
+      f.pend = true;
+    } else if (od.k === 'move' && od.join) {
+      const host = S(ctx).forms[od.join];
+      if (!host || host.c !== f.c) { delete od.join; continue; }
+      if (f.bt || f.pend || dist(host.p, od.to) < Math.max(5, 0.3 * dist(f.p, host.p))) continue;
+      od.to = [r4(host.p[0]), r4(host.p[1])];
       f.rt = null;
       f.pend = true;
     } else if (od.k === 'strike' && od.phase === 'out' && f.rt) {

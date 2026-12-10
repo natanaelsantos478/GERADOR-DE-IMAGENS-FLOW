@@ -9,6 +9,8 @@ import { researchSystem } from '../research/system';
 import { economySystem } from '../economy/system';
 import { diplomacySystem } from '../diplomacy/system';
 import { militarySystem } from './system';
+import { completeStructure } from '../economy/util';
+import { productionInfo, productionQueue } from './index';
 import { spawnRebels } from './logistics';
 import { milCmd } from './index';
 
@@ -189,6 +191,78 @@ describe.skipIf(missing.length > 0)('military (dados reais + sistemas reais)', (
     expect(ctl[st[stray].pr!]).toBe('BLR');
     expect(ctl[st[mine].pr!]).toBe('POL');
   }, 60_000);
+
+  describe('produção de tropas', () => {
+    const newGame = (c: string) => createGame(world, { systems: [researchSystem, economySystem, diplomacySystem, militarySystem], playerCountryId: c, difficulty: 'normal' });
+    const born = (g: Game) => { const out: { t: string; f: string | null; day: number }[] = []; g.ctx.bus.on('mil.unitProduced', (e) => out.push({ t: e.template, f: e.formation, day: Math.floor(g.state.time.hours / 24) })); return out; };
+
+    it('linhas em paralelo: a infantaria não espera o tanque; cada pedido vira a própria formação, na linha', () => {
+      const g = newGame('POL'), st = g.state.military.forms;
+      const info = productionInfo(g.ctx, 'POL');
+      expect(info.sites.filter((s) => s.ok).length).toBeGreaterThanOrEqual(2);
+      const log = born(g), d0 = Math.floor(g.state.time.hours / 24);
+      expect(g.dispatch(milCmd.produce('POL', 'armor', 2)).ok).toBe(true);
+      expect(g.dispatch(milCmd.produce('POL', 'infantry', 3)).ok).toBe(true);
+      for (let d = 0; d < 60 && productionQueue(g.ctx, 'POL').length; d++) g.advanceHours(24);
+      expect(productionQueue(g.ctx, 'POL').length).toBe(0);
+      const firstInf = log.find((x) => x.t === 'infantry')!, firstArm = log.find((x) => x.t === 'armor')!;
+      expect(firstInf.day - d0).toBeLessThanOrEqual(5); // sequential, it would wait both tanks (~8 days)
+      // each order gathered into its own formation: 3 infantry together, 2 tanks together, nothing mixed
+      const inf = st[firstInf.f!], arm = st[firstArm.f!];
+      expect(inf.u).toEqual([{ t: 'infantry', k: 3, s: 1 }]);
+      expect(arm.u).toEqual([{ t: 'armor', k: 2, s: 1 }]);
+      // born at a production line (an arsenal city)
+      const linePos = info.sites.map((s) => s.pos);
+      expect(linePos.some((p) => Math.hypot(p[0] - arm.p[0], p[1] - arm.p[1]) < 0.05)).toBe(true);
+    }, 60_000);
+
+    it('fábrica construída vira linha: o tanque sai dela; destruída, a linha para', () => {
+      const g = newGame('POL'), st = g.state.military.forms;
+      const prov = g.ctx.world.locateProvince(19.94, 50.06)!; // Kraków
+      const r = g.dispatch({ type: 'eco.build', country: 'POL', kind: 'militaryFactory', province: prov, lon: 19.9, lat: 50.1 } as never) as { ok: boolean; id?: string };
+      expect(r.ok).toBe(true);
+      const rec = Object.values(g.state.economy.structures).find((s) => s.kind === 'militaryFactory' && s.country === 'POL')!;
+      rec.progress = 1;
+      completeStructure(g.ctx, rec);
+      const site = productionInfo(g.ctx, 'POL').sites.find((s) => s.kind === 'factory')!;
+      expect(site.ok).toBe(true);
+      const log = born(g);
+      expect(g.dispatch(milCmd.produce('POL', 'armor', 1, undefined, { site: site.key })).ok).toBe(true);
+      for (let d = 0; d < 30 && !log.length; d++) g.advanceHours(24);
+      const tank = st[log[0].f!];
+      expect(Math.hypot(tank.p[0] - 19.9, tank.p[1] - 50.1)).toBeLessThan(0.02);
+      // wrecked factory: its line stops; the order goes to another line instead of waiting
+      rec.damage = 0.8;
+      expect(productionInfo(g.ctx, 'POL').sites.find((s) => s.key === site.key)!.ok).toBe(false);
+      expect(g.dispatch(milCmd.produce('POL', 'armor', 1, undefined, { site: site.key })).ok).toBe(true);
+      for (let d = 0; d < 30 && log.length < 2; d++) g.advanceHours(24);
+      expect(log.length).toBe(2);
+      const other = st[log[1].f!];
+      expect(Math.hypot(other.p[0] - 19.9, other.p[1] - 50.1)).toBeGreaterThan(0.05);
+    }, 60_000);
+
+    it('reforço: a unidade nova marcha até a formação escolhida e se junta a ela', () => {
+      const g = newGame('POL'), st = g.state.military.forms;
+      const host = g.ctx.api.military.spawn('POL', 'infantry', { lon: 23.5, lat: 51.2 })!; // Lublin area, far from the arsenals
+      const before = st[host].u.reduce((a, s) => a + s.k, 0);
+      expect(g.dispatch(milCmd.produce('POL', 'mech_infantry', 1, undefined, { to: { kind: 'formation', id: host } })).ok).toBe(true);
+      g.advanceHours(24 * 25);
+      expect(st[host].u.reduce((a, s) => a + s.k, 0)).toBe(before + 1);
+      expect(st[host].u.some((s) => s.t === 'mech_infantry')).toBe(true);
+    }, 60_000);
+
+    it('país pequeno produz (piso mínimo) e país sem porto não pode pedir navio', () => {
+      const g = newGame('BOL');
+      const log = born(g), d0 = Math.floor(g.state.time.hours / 24);
+      expect(g.dispatch(milCmd.produce('BOL', 'infantry', 1)).ok).toBe(true);
+      for (let d = 0; d < 30 && !log.length; d++) g.advanceHours(24);
+      expect(log.length).toBe(1);
+      expect(log[0].day - d0).toBeLessThanOrEqual(10);
+      const r = g.dispatch(milCmd.produce('BOL', 'frigate', 1));
+      expect(r.ok).toBe(false);
+      expect(r.reason).toBe('err.mil.noPort');
+    }, 60_000);
+  });
 
   it('Lisboa -> Nova York: impossível por terra, possível por mar', () => {
     const m = game.ctx.api.military;

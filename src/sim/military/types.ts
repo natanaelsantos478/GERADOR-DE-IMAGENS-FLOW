@@ -21,7 +21,7 @@ export type TargetRef =
 
 export type Order =
   | { k: 'idle' }
-  | { k: 'move'; to: LonLat; attack?: boolean; retreat?: boolean; /** enemy formation being chased: the destination follows it */ chase?: FormationId }
+  | { k: 'move'; to: LonLat; attack?: boolean; retreat?: boolean; /** enemy formation being chased: the destination follows it */ chase?: FormationId; /** own formation to reinforce: merges into it on arrival */ join?: FormationId }
   | { k: 'defend' }
   | { k: 'blockade'; port: number }
   | { k: 'strike'; target: TargetRef; phase: 'out' | 'back' };
@@ -128,13 +128,29 @@ export interface Battle {
   cas: Record<CountryId, number>;
 }
 
+/** Where finished units go: a base (city/airport/port) or an existing formation they reinforce. */
+export type ProdTarget = BaseRef | { kind: 'formation'; id: FormationId };
+/** Why an order is not progressing (shown to the player). */
+export type ProdWait = 'money' | 'resources' | 'men' | 'line' | 'airport' | 'port';
+
 export interface QueueItem {
   id: number;
   t: UnitTemplateId;
   qty: number;
   /** Remaining industry points of the unit in progress (0 = not started). */
   left: number;
+  /** Legacy: base where units appear (older saves). */
   at: BaseRef | null;
+  /** Production line chosen for the order (see `productionSites`); null = any free line. */
+  site?: string | null;
+  /** Line working on the unit in progress. */
+  on?: string;
+  /** Destination of the finished units; null = they stay where they are produced. */
+  to?: ProdTarget | null;
+  /** Formation gathering the units of this order (a batch becomes one formation). */
+  fid?: FormationId;
+  /** Why it is waiting (cleared when it progresses). */
+  why?: ProdWait;
 }
 
 export interface Flight {
@@ -212,7 +228,7 @@ declare module '../../core/contracts' {
     'mil.defend': { formations: FormationId[] };
     'mil.retreat': { formations: FormationId[] };
     'mil.blockade': { formations: FormationId[]; port: number };
-    'mil.produce': { template: UnitTemplateId; qty?: number; at?: BaseRef };
+    'mil.produce': { template: UnitTemplateId; qty?: number; at?: BaseRef; /** production line key */ site?: string | null; /** where the units go */ to?: ProdTarget | null };
     'mil.cancelProduction': { id: number };
     'mil.merge': { a: FormationId; b: FormationId };
     'mil.split': { formation: FormationId; slots: number[] };
