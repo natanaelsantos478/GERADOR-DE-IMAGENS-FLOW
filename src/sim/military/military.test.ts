@@ -10,7 +10,9 @@ import { economySystem } from '../economy/system';
 import { diplomacySystem } from '../diplomacy/system';
 import { militarySystem } from './system';
 import { completeStructure } from '../economy/util';
-import { productionInfo, productionQueue } from './index';
+import { productionInfo, productionQueue, scarsNear } from './index';
+import { keepScars } from './tactical';
+import { scarsToWorld } from '../../app/nativeBattle';
 import { spawnRebels } from './logistics';
 import { milCmd } from './index';
 
@@ -262,6 +264,49 @@ describe.skipIf(missing.length > 0)('military (dados reais + sistemas reais)', (
       expect(r.ok).toBe(false);
       expect(r.reason).toBe('err.mil.noPort');
     }, 60_000);
+  });
+
+  it('usina nuclear destruída explode: zona de exclusão por anos, cidade evacuada, tropas dentro adoecem e só elas ficam lentas', () => {
+    const g = createGame(world, { systems: [researchSystem, economySystem, diplomacySystem, militarySystem], playerCountryId: 'BRA', difficulty: 'sandbox' });
+    const w = g.ctx.world, st = g.state.military;
+    const i = w.plants.findIndex((p) => p.fuel === 'nuclear' && p.name.toLowerCase().includes('angra'));
+    expect(i).toBeGreaterThanOrEqual(0);
+    const angra = w.cities.findIndex((c) => c.name.startsWith('Angra dos Reis'));
+    const inside = g.ctx.api.military.spawn('BRA', 'infantry', { lon: w.plants[i].lon + 0.05, lat: w.plants[i].lat })!;
+    g.state.world.plantDamage[i] = 0.9;
+    g.advanceHours(24);
+    const zone = st.rad.find((z) => Math.hypot(z.p[0] - w.plants[i].lon, z.p[1] - w.plants[i].lat) < 0.01)!;
+    expect(zone).toBeTruthy();
+    expect(zone.r!).toBeGreaterThanOrEqual(15);
+    expect(zone.until - g.state.time.hours).toBeGreaterThan(24 * 365 * 4);
+    if (angra >= 0) expect(g.state.world.cityDamage[angra] ?? 0).toBeGreaterThan(0.5);
+    const s0 = st.forms[inside].u[0].s;
+    g.advanceHours(24 * 5);
+    expect(st.forms[inside].u[0].s).toBeLessThan(s0);
+    // a column far away is not slowed by a zone on the other side of the country
+    const far = g.ctx.api.military.spawn('BRA', 'mech_infantry', { lon: -46.63, lat: -23.55 })!;
+    const p = g.ctx.api.military.pathPreview(far, [-47.88, -15.79])!;
+    expect(g.dispatch(milCmd.move('BRA', [far], [-47.88, -15.79], false)).ok).toBe(true);
+    const p0 = [...st.forms[far].p];
+    g.advanceHours(10);
+    const km = Math.hypot((st.forms[far].p[0] - p0[0]) * 102, (st.forms[far].p[1] - p0[1]) * 111);
+    expect(km).toBeGreaterThan(p.km / p.etaHours * 10 * 0.75);
+  }, 60_000);
+
+  it('marcas da batalha: voltam em lon/lat, ficam no mundo e a próxima batalha ali começa com elas', () => {
+    const g = createGame(world, { systems: [researchSystem, economySystem, diplomacySystem, militarySystem], playerCountryId: 'POL', difficulty: 'sandbox' });
+    const lon0 = 21.0, lat0 = 52.23;
+    const sc = scarsToWorld(lon0, lat0, { craters: [[1000, 0, 3, 1.2]], ruins: [[0, -200, 6]], burned: [[0, 500, 17.5]] });
+    expect(sc.craters[0][0]).toBeCloseTo(lon0 + 1000 / (111412.84 * Math.cos((lat0 * Math.PI) / 180)), 5);
+    expect(sc.burned[0][1]).toBeLessThan(lat0);
+    keepScars(g.ctx, sc);
+    const near = scarsNear(g.ctx, lon0, lat0, 6);
+    expect(near.craters.length).toBe(1);
+    expect(near.ruins.length).toBe(1);
+    expect(near.burned.length).toBe(1);
+    expect(scarsNear(g.ctx, lon0 + 2, lat0, 6).craters.length).toBe(0);
+    // they survive a save (plain JSON)
+    expect(JSON.parse(JSON.stringify(g.state.military.scars))).toEqual(g.state.military.scars);
   });
 
   it('Lisboa -> Nova York: impossível por terra, possível por mar', () => {

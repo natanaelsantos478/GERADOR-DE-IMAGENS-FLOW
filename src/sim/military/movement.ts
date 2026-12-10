@@ -142,7 +142,8 @@ function legSpeed(ctx: Ctx, A: Apis3, f: Formation, rt: Route, mf: MoveFx): numb
 /** Advances every moving formation by `dt` hours. */
 export function stepMovers(ctx: Ctx, A: Apis3, dt: number): void {
   const st = S(ctx);
-  const radiated = st.rad.length > 0;
+  // inside a radioactive zone troops move slowly (protective gear, decontamination); elsewhere they do not
+  const inRad = (p: LonLat) => st.rad.some((z) => dist(z.p, p) <= (z.r ?? 30));
   for (const f of allForms(ctx)) {
     if (f.cr) {
       const c = st.forms[f.cr];
@@ -161,7 +162,7 @@ export function stepMovers(ctx: Ctx, A: Apis3, dt: number): void {
       const g = legGeo(ctx, f, rt);
       const total = g.cum[g.cum.length - 1];
       let v = legSpeed(ctx, A, f, rt, mf) * mul;
-      if (radiated) v *= 0.7;
+      if (st.rad.length && inRad(f.p)) v *= 0.7;
       if (v <= 0) break;
       const room = total - rt.km;
       if (v * left < room) {

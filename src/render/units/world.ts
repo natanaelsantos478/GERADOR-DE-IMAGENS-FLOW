@@ -2,7 +2,7 @@
 import * as Cesium from 'cesium';
 import type { LonLat, StructureView } from '../../core/contracts';
 import type { Game } from '../../core/game';
-import { battlePreviews, missilesInFlight, radiationZones } from '../../sim/military';
+import { battlePreviews, missilesInFlight, radiationZones, scarsNear } from '../../sim/military';
 import type { Globe } from '../globe/types';
 import { mode, ModelPool, groundOf, badgeCanvas, clamp, renderEvents, renderLock, svgImage } from './common';
 import { createFx } from './fx';
@@ -181,6 +181,24 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
     waterPrim = scene.groundPrimitives.add(new Cesium.GroundPrimitive({ geometryInstances: instances, appearance: new Cesium.PerInstanceColorAppearance({ flat: true, translucent: true }), asynchronous: true }));
   }
 
+  // ------------------------------------------------------------ scars: burned woods left by battles (zoomed in)
+  let scarPrim: Cesium.GroundPrimitive | null = null, scarKey = '';
+  function syncScars() {
+    const g = getGame();
+    const cam = globe.cameraState();
+    const list = g && cam.height < 60_000 ? scarsNear(g.ctx, cam.lon, cam.lat, 40).burned.slice(-600) : [];
+    const key = list.length ? `${list.length}:${list[0][0].toFixed(3)}:${list[list.length - 1][1].toFixed(3)}` : '';
+    if (key === scarKey) return;
+    scarKey = key;
+    if (scarPrim) { scene.groundPrimitives.remove(scarPrim); scarPrim = null; }
+    if (!list.length) return;
+    const dark = Cesium.ColorGeometryInstanceAttribute.fromColor(Cesium.Color.fromCssColorString('#1d1813').withAlpha(0.7));
+    scarPrim = scene.groundPrimitives.add(new Cesium.GroundPrimitive({
+      geometryInstances: list.map((m) => new Cesium.GeometryInstance({ geometry: new Cesium.CircleGeometry({ center: Cesium.Cartesian3.fromDegrees(m[0], m[1]), radius: Math.max(10, m[2]) }), attributes: { color: dark } })),
+      appearance: new Cesium.PerInstanceColorAppearance({ flat: true, translucent: true }), asynchronous: true,
+    }));
+  }
+
   // ------------------------------------------------------------ battles
   interface BB { b: Cesium.Billboard; l: Cesium.Label; pos: LonLat }
   const battles = new Map<string, BB>();
@@ -260,7 +278,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       const k = `${z.pos[0].toFixed(3)},${z.pos[1].toFixed(3)}`;
       seen.add(k);
       if (radEnts.has(k)) continue;
-      radEnts.set(k, viewer.entities.add({ position: Cesium.Cartesian3.fromDegrees(z.pos[0], z.pos[1]), ellipse: { semiMajorAxis: 30_000, semiMinorAxis: 30_000, material: Cesium.Color.fromCssColorString('#c8ff2e').withAlpha(0.28), outline: true, outlineColor: Cesium.Color.fromCssColorString('#e6ff7a') } }));
+      radEnts.set(k, viewer.entities.add({ position: Cesium.Cartesian3.fromDegrees(z.pos[0], z.pos[1]), ellipse: { semiMajorAxis: z.radiusKm * 1000, semiMinorAxis: z.radiusKm * 1000, material: Cesium.Color.fromCssColorString('#c8ff2e').withAlpha(0.28), outline: true, outlineColor: Cesium.Color.fromCssColorString('#e6ff7a') } }));
     }
     for (const [k, e] of radEnts) if (!seen.has(k)) { viewer.entities.remove(e); radEnts.delete(k); }
   }
@@ -298,7 +316,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       g.beginPath(); g.arc(x, y, pulse ? 4.5 : 3, 0, Math.PI * 2); g.stroke();
     }
   });
-  const unCam = globe.onCamera(() => { nearStructures(); });
+  const unCam = globe.onCamera(() => { nearStructures(); syncScars(); });
 
   function refresh(force = false) {
     const g = getGame();
@@ -306,7 +324,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
     const h = g.state.time.hours;
     if (!force && h === lastH) return;
     lastH = h;
-    syncStructures(g); syncBattles(g); syncRadiation(g); syncWater(g);
+    syncStructures(g); syncBattles(g); syncRadiation(g); syncWater(g); syncScars();
     nearStructures();
     globe.minimap.redraw();
     globe.requestRender();
@@ -333,6 +351,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       radEnts.forEach((e) => viewer.entities.remove(e));
       fx.destroy();
       if (waterPrim) scene.groundPrimitives.remove(waterPrim);
+      if (scarPrim) scene.groundPrimitives.remove(scarPrim);
       scene.primitives.remove(bills); scene.primitives.remove(labels); scene.primitives.remove(lines);
       renderLock(globe, 'missiles', false);
     },

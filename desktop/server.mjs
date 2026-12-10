@@ -33,6 +33,13 @@ function validate(input) {
     }
   }
   if (count > 1500) throw new Error('A batalha excede o limite de 1500 grupos/veículos');
+  // marks of earlier battles: plain number lists, bounded
+  if (input.scars !== undefined) {
+    for (const k of ['craters', 'ruins', 'burned']) {
+      const list = input.scars?.[k];
+      if (list !== undefined && (!Array.isArray(list) || list.length > 20000 || !list.every((m) => Array.isArray(m) && m.length <= 4 && m.every(Number.isFinite)))) throw new Error('Marcas inválidas');
+    }
+  }
   // structures of the area: the model name becomes a file name in the pack, so only plain names pass
   if (input.sites !== undefined) {
     if (!Array.isArray(input.sites) || input.sites.length > 200) throw new Error('Estruturas inválidas');

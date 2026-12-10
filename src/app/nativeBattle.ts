@@ -4,6 +4,7 @@ import { UNITS } from '../sim/military/catalog';
 import { damageSite, sitesNear, type Site } from '../sim/sites';
 import { waterBands, type WaterBand } from '../sim/economy/water';
 import { haversineKm } from '../core/geo';
+import { scarsNear, type Scars } from '../sim/military';
 import { appHost } from './host';
 import { saveToSlot } from './save';
 
@@ -20,11 +21,15 @@ export interface NativePacket {
   sites?:Site[];
   /** Reservoirs and floods of the game crossing the area: the battle raises its water there. */
   water?:WaterBand[];
+  /** Marks earlier battles left here (lon/lat): the battle starts with them. */
+  scars?:Scars;
   battle:{strategicBattleId:string; player:number; attacker:number; seed:number; controls?:'easy'|'hard'; sides:{country:string; countries:string[]; strategicSide:'attackers'|'defenders'; position:number[]; intel:number; squads:NativeUnit[]; support:Record<string,number>}[]};
 }
 export interface NativeResult {session:string;strategicBattleId:string;outcome:string;winner:number;reason:string;squads:{ref:string;strength:number;morale:number;fatigue:number}[];collateral:number;
   /** Damage the sites of the area took (0..1 of their health), by `Site.ref`. */
-  sites?:{ref:string;damage:number}[];}
+  sites?:{ref:string;damage:number}[];
+  /** Marks left on the ground, in the battle's local metres (+X east, +Z south). */
+  scars?:{craters?:number[][];ruins?:number[][];burned?:number[][]};}
 export interface NativeSession {id:string;state:string;stage:string;progress:number;error:string|null;result:NativeResult|null;battleId:string;}
 export interface NativeCampaign {session:string;battleId:string;resume:boolean;applied:boolean;input:NativePacket;}
 declare module '../core/contracts' { interface GameMeta { nativeBattle?:NativeCampaign; } }
@@ -79,7 +84,7 @@ export function nativePacket(ctx:Ctx,id:string):NativePacket {
     return {country:countries[0],countries,strategicSide:key,position,intel:Math.max(...squads.map(s=>s.intelligence)),squads,support:{artillery:0,airstrike:0,drone:0}};
   });
   const w=ctx.api.military.weather(b.pos[0],b.pos[1]);
-  return {version:1,name:'Batalha '+id,lon:b.pos[0],lat:b.pos[1],time:{hour:((ctx.state.time.hours+b.pos[0]/15)%24+24)%24,dayOfYear:Math.floor(ctx.state.time.hours/24)%365+1,clock:ctx.state.time.hours+Math.round(b.pos[0]/15)},weather:{cloud:w.precip,fog:w.fog,rain:w.precip},sites:sitesNear(ctx,b.pos[0],b.pos[1],5.6,{plants:true,ports:true,airports:false}),water:waterBands(ctx).filter(w=>w.pts.some(p=>haversineKm(b.pos[0],b.pos[1],p[0],p[1])<12)),battle:{strategicBattleId:id,player:0,attacker:defender?1:0,seed:ctx.state.meta.seed,controls:controls(),sides}};
+  return {version:1,name:'Batalha '+id,lon:b.pos[0],lat:b.pos[1],time:{hour:((ctx.state.time.hours+b.pos[0]/15)%24+24)%24,dayOfYear:Math.floor(ctx.state.time.hours/24)%365+1,clock:ctx.state.time.hours+Math.round(b.pos[0]/15)},weather:{cloud:w.precip,fog:w.fog,rain:w.precip},sites:sitesNear(ctx,b.pos[0],b.pos[1],5.6,{plants:true,ports:true,airports:false}),water:waterBands(ctx).filter(w=>w.pts.some(p=>haversineKm(b.pos[0],b.pos[1],p[0],p[1])<12)),scars:scarsNear(ctx,b.pos[0],b.pos[1],6),battle:{strategicBattleId:id,player:0,attacker:defender?1:0,seed:ctx.state.meta.seed,controls:controls(),sides}};
 }
 export async function beginNativeBattle(game:Game,id:string):Promise<NativeSession> {
   if(!await nativeAvailable())throw new Error('Abra o Meridiano pelo aplicativo instalado para usar a batalha detalhada.');
@@ -97,6 +102,12 @@ export async function beginNativeBattle(game:Game,id:string):Promise<NativeSessi
 export const readNativeSession=(id:string)=>request<NativeSession>('/battle/'+id);
 export const launchNativeSession=(id:string)=>request<NativeSession>('/battle/'+id+'/launch',{});
 export const cancelNativeSession=(id:string)=>request<NativeSession>('/battle/'+id+'/cancel',{});
+/** The battle's marks (local metres around lon0/lat0, the pack's projection) as lon/lat. */
+export function scarsToWorld(lon0:number,lat0:number,s:NativeResult['scars']):Scars {
+  const mLat=111132.954-559.822*Math.cos(2*lat0*Math.PI/180), mLon=111412.84*Math.cos(lat0*Math.PI/180);
+  const conv=(list:number[][]|undefined)=>(Array.isArray(list)?list:[]).filter(m=>Array.isArray(m)&&m.every(Number.isFinite)).map(([x,z,...rest])=>[lon0+x/mLon,lat0-z/mLat,...rest]);
+  return {craters:conv(s?.craters),ruins:conv(s?.ruins),burned:conv(s?.burned)};
+}
 export async function finishNativeSession(game:Game,session:NativeSession):Promise<void> {
   const n=game.state.meta.nativeBattle;if(!n||n.session!==session.id)return;
   const country=game.state.meta.playerCountryId;
@@ -108,7 +119,7 @@ export async function finishNativeSession(game:Game,session:NativeSession):Promi
       const known=new Set<string>((n.input.sites??[]).map(s=>s.ref));
       const winner=r.winner===-1?'draw':n.input.battle.sides[r.winner]?.strategicSide;
       if(!winner)throw new Error('Vencedor inválido');
-      const result=game.dispatch({type:'mil.applyTacticalResult',country,result:{battle:n.battleId,winner,squads:r.squads,collateral:Math.max(0,Math.min(1,r.collateral||0)),sites:(Array.isArray(r.sites)?r.sites:[]).filter(s=>known.has(s.ref))}});
+      const result=game.dispatch({type:'mil.applyTacticalResult',country,result:{battle:n.battleId,winner,squads:r.squads,collateral:Math.max(0,Math.min(1,r.collateral||0)),sites:(Array.isArray(r.sites)?r.sites:[]).filter(s=>known.has(s.ref)),scars:scarsToWorld(n.input.lon,n.input.lat,r.scars)}});
       if(!result.ok)throw new Error(result.reason);
     } else game.dispatch({type:'mil.setTactical',country,battle:n.battleId,active:false});
     n.applied=true;await saveToSlot('autosave',game);

@@ -310,6 +310,58 @@ func _sort(c: Vector2i, p: Vector2, near: bool) -> void:
 		far.visible = pics.size() > 0
 
 
+## Positions of the trees within r of p (the fire spreads through them).
+func trees_near(p: Vector3, r: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var c0 := Vector2i(floori((p.x - r) / CELL), floori((p.z - r) / CELL))
+	var c1 := Vector2i(floori((p.x + r) / CELL), floori((p.z + r) / CELL))
+	for cx in range(c0.x, c1.x + 1):
+		for cz in range(c0.y, c1.y + 1):
+			var c := Vector2i(cx, cz)
+			if not cells.has(c):
+				continue
+			for xf in cells[c].xf:
+				var o: Vector3 = (xf as Transform3D).origin
+				if Vector2(o.x - p.x, o.z - p.z).length() <= r:
+					out.append(o)
+	return out
+
+
+## Removes the trees within r of p (burned, blown down) and redraws their cells; returns how many went.
+func remove_near(p: Vector3, r: float) -> int:
+	var gone := 0
+	var c0 := Vector2i(floori((p.x - r) / CELL), floori((p.z - r) / CELL))
+	var c1 := Vector2i(floori((p.x + r) / CELL), floori((p.z + r) / CELL))
+	for cx in range(c0.x, c1.x + 1):
+		for cz in range(c0.y, c1.y + 1):
+			var c := Vector2i(cx, cz)
+			if not cells.has(c):
+				continue
+			var cell: Dictionary = cells[c]
+			var idx := PackedInt32Array()
+			var xfs := []
+			for k in cell.idx.size():
+				var o: Vector3 = (cell.xf[k] as Transform3D).origin
+				if Vector2(o.x - p.x, o.z - p.z).length() <= r:
+					gone += 1
+					continue
+				idx.append(cell.idx[k])
+				xfs.append(cell.xf[k])
+			if idx.size() == cell.idx.size():
+				continue
+			count -= cell.idx.size() - idx.size()
+			cell.idx = idx
+			cell.xf = xfs
+			if _far.has(c):
+				(_far[c] as Node).queue_free()
+				_far.erase(c)
+			if idx.size() > 0:
+				_build_far(c)
+			if _near.has(c):
+				_sort(c, _near[c].at, true)
+	return gone
+
+
 func _build_far(c: Vector2i) -> void:
 	var cell: Dictionary = cells[c]
 	var mm := MultiMesh.new()

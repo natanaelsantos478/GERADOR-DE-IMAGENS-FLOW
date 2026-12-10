@@ -181,7 +181,10 @@ export interface MilitaryState {
   /** Fuel / ammo supply ratios by country (0..1). */
   sh: Record<CountryId, [number, number]>;
   /** Radiation zones. */
-  rad: { p: LonLat; until: number }[];
+  /** Radioactive zones: centre, until when, radius in km (30 when absent: a warhead's fallout). */
+  rad: { p: LonLat; until: number; r?: number }[];
+  /** Marks battles left on the ground (absent in old saves). */
+  scars?: Scars;
   /** Blockaded port indices → until hours (refreshed hourly). */
   blk: Record<number, number>;
   /** Per-country spending on tacticalSuspend etc. not needed; counters: */
@@ -218,7 +221,13 @@ export interface TacticalOutcome {
   collateral?: number;
   /** Damage (0..1 of health) the structures of the area took in the detailed battle, by site reference (sim/sites.ts). */
   sites?: { ref: string; damage: number }[];
+  /** Marks the battle left on the ground, in lon/lat: craters [lon, lat, radius m, depth m], houses brought down
+   * [lon, lat, radius m], burned woods [lon, lat, radius m]. */
+  scars?: Scars;
 }
+
+/** Physical marks of battles on the ground (the next battle there starts with them; the globe shows burned woods). */
+export interface Scars { craters: number[][]; ruins: number[][]; burned: number[][] }
 
 declare module '../../core/contracts' {
   interface SliceMap {

@@ -15,6 +15,7 @@ import { RES_LIST, resIndex } from './types';
 import { cache, clamp, hash01, invalidateTerritory, isAuto, isPlayer, isSandboxPlayer, sys, tryMod } from './util';
 import { PRICE0 } from './balance';
 import { startReservoir, waterDay } from './water';
+import { disastersDay } from './disasters';
 
 
 function view(ctx: Ctx, s: StructRec): StructureView {
@@ -116,6 +117,7 @@ export const economySystem = defineSystem({
     dailyRepairs(ctx);
     dailyRuins(ctx);
     waterDay(ctx);
+    disastersDay(ctx);
     marketStep(ctx, day % RES_LIST.length);
   },
 

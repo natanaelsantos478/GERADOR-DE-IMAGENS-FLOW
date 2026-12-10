@@ -307,3 +307,15 @@ export function floodTroops(ctx: Ctx, f: { pts: [number, number][]; w: number[] 
     fm.o = r3(Math.max(0, fm.o * (1 - blow)));
   }
 }
+
+/** Daily: troops inside a radioactive zone sicken: strength and morale drop while they stay. */
+export function radiationDay(ctx: Ctx): void {
+  const zones = S(ctx).rad;
+  if (!zones.length) return;
+  for (const f of allForms(ctx)) {
+    if (f.d === 'air' || f.cr) continue;
+    if (!zones.some((z) => dist(z.p, f.p) <= (z.r ?? 30))) continue;
+    for (const s of f.u) s.s = r3(Math.max(0, s.s * 0.98));
+    f.m = r3(Math.max(0, f.m - 0.02));
+  }
+}

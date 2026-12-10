@@ -261,6 +261,8 @@ declare module '../../core/contracts' {
     'eco.coup': { country: CountryId };
     /** A dam burst: the flood band down the river (points and widths in km). */
     'eco.flood': { pts: [number, number][]; w: number[]; cause: string };
+    /** A reactor blew open: exclusion zone centre, radius (km) and years. */
+    'eco.meltdown': { pos: [number, number]; r: number; years: number };
     'eco.election': { country: CountryId; approval: number; reelected: boolean };
     'eco.insolvent': { country: CountryId };
     'eco.refugees': { from: CountryId; to: CountryId; people: number };

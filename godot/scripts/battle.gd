@@ -186,6 +186,12 @@ func _ready() -> void:
 	add_child(site_field)
 	site_field.build(pack, terrain)
 	combat.sites = site_field
+	# wildfire in the woods, and the marks earlier battles left here (craters, ruins, burned ground)
+	var fire_field = preload("res://scripts/world/fire_field.gd").new()
+	add_child(fire_field)
+	fire_field.setup(pack, terrain, trees)
+	combat.fire = fire_field
+	_apply_scars(pack.meta.get("scars", {}), fire_field)
 	combat.airfield = airport.take_off(combat.homes[0], combat.homes[1] - combat.homes[0])
 
 	await _step(ls, "Preparando gráficos", 0.95)
@@ -1131,3 +1137,24 @@ func _takeoff_test(d: String, w: AirWing) -> void:
 	await get_tree().create_timer(14.0).timeout
 	print("CRATERA funda %.2f m" % [before - terrain.data.get_height(p)])
 	await view.call(p + Vector3(22, 20, 22), p, "71_cratera")
+
+
+## Marks earlier battles left on this place: the holes are dug again, the houses that fell are rubble, the burned
+## woods are bare and black.
+func _apply_scars(scars: Dictionary, fire_field) -> void:
+	if scars.is_empty():
+		return
+	combat.loading_scars = true
+	for c in scars.get("craters", []):
+		var p := Vector3(float(c[0]), 0.0, float(c[1]))
+		p.y = terrain.data.get_height(p)
+		if not is_nan(p.y):
+			combat.crater(p, float(c[2]), float(c[3]))
+	if _buildings:
+		for r in scars.get("ruins", []):
+			var q := Vector3(float(r[0]), 0.0, float(r[1]))
+			q.y = terrain.data.get_height(q)
+			_buildings.destroy_near(q, maxf(2.0, float(r[2]) * 0.5))
+	fire_field.apply_burned(scars.get("burned", []))
+	combat.loading_scars = false
+	print("SCARS craters %d ruins %d burned %d" % [scars.get("craters", []).size(), scars.get("ruins", []).size(), scars.get("burned", []).size()])

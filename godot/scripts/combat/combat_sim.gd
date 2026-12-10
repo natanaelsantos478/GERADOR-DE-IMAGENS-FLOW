@@ -34,6 +34,11 @@ var many := false                    # several squads and tanks per side, armies
 var player_side := 0
 var buildings: BuildingField         # houses that collapse under strong blasts
 var sites = null                     # SiteField: the campaign's structures in the area (plants, ports, factories)
+var fire = null                      # FireField: blasts among trees start fires that spread
+# marks this battle leaves on the place (back to the campaign; the next battle there starts with them)
+var scar_craters := []               # [x, z, radius, depth]
+var scar_ruins := []                 # [x, z, radius] of houses brought down
+var loading_scars := false           # true while re-applying earlier marks (they are not recorded again)
 var cover := CoverMap.new()
 var tanks: Array[Tank] = []
 var air: Array[Aircraft] = []
@@ -620,6 +625,9 @@ func blast(p: Vector3, radius: float, power: float) -> void:
 	if power >= 80.0:
 		# tank shells, artillery, mortar rounds, rockets and bombs dig a real hole (bigger the stronger the blast)
 		crater(p, radius * 0.3, pow(power / 110.0, 2.0) * 0.9)
+	if power >= 80.0 and fire:
+		# shells and bombs falling among trees set them alight
+		fire.ignite_near(p, radius * 0.35)
 	if power >= 80.0 and sites:
 		# plants, ports and factories wear down blast by blast; a wrecked one goes up in a big explosion
 		for ruin in sites.damage_near(p, radius, power):
@@ -630,6 +638,8 @@ func blast(p: Vector3, radius: float, power: float) -> void:
 		if buildings:
 			for heap in buildings.destroy_near(p, radius * 0.25):
 				destroyed_buildings += 1
+				if scar_ruins.size() < 600:
+					scar_ruins.append([snappedf(heap[0].x, 0.1), snappedf(heap[0].z, 0.1), snappedf(heap[1], 0.1)])
 				fx.explosion(heap[0] + Vector3(0, 3.0, 0), 1.6)
 				cover.remove_house_at(heap[0])
 				cover.add(heap[0], heap[1], 1.0)
@@ -639,7 +649,10 @@ func blast(p: Vector3, radius: float, power: float) -> void:
 ## Lowers the relief into a bowl of radius r and the given depth, with a raised rim of thrown earth.
 ## Units and vehicles stand on the new ground at once (they read the heights).
 func crater(p: Vector3, r: float, depth: float) -> void:
-	crater_count += 1
+	if not loading_scars:
+		crater_count += 1
+		if scar_craters.size() < 1200:
+			scar_craters.append([snappedf(p.x, 0.1), snappedf(p.z, 0.1), snappedf(r, 0.01), snappedf(depth, 0.01)])
 	var sp: float = terrain.vertex_spacing
 	r = maxf(r, sp * 1.6)
 	var n := int(ceil(r * 1.5 / sp)) + 1

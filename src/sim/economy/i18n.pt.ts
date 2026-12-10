@@ -31,6 +31,8 @@ export const economyPt: Record<string, string> = {
   'eco.err.noCountry': 'País inexistente ou eliminado.', 'eco.err.invalidValue': 'Valor inválido.', 'eco.err.invalidAmount': 'Quantidade inválida.',
   'eco.err.noMoney': 'Fundos insuficientes.', 'eco.err.noStock': 'Sem estoque.', 'eco.err.blockaded': 'Comércio bloqueado.', 'eco.err.debtLimit': 'Limite de endividamento atingido.',
   'eco.err.techLocked': 'Requer tecnologia ainda não pesquisada.', 'eco.err.needsBase': 'Requer uma base militar no país.', 'eco.err.queueFull': 'Fila de construção cheia.',
+  'eco.news.meltdown': 'Desastre nuclear em {plant}! O reator explodiu: zona de exclusão de {km} km. Evacuados: {towns} ({people} habitantes).',
+  'eco.cause.meltdown': 'Desastre nuclear', 'eco.meltdown': 'Desastre nuclear',
   'eco.news.flood': 'Barragem rompida! A enchente desceu {km} km de rio e atingiu {cities}. Cerca de {dead} mortos.',
   'eco.news.reservoirCovers': 'A represa está enchendo e cobriu parte de {cities}: os moradores foram desalojados.',
   'eco.news.reservoirFull': 'A represa encheu: a hidrelétrica opera com o lago completo.',

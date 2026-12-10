@@ -5,6 +5,7 @@
  *  - `setTacticalActive`: suspends/resumes the hourly auto-resolution of the strategic battle.
  */
 import type { BattleId, CommandResult, CountryId, Ctx, FormationId, LonLat } from '../../core/contracts';
+import type { Scars } from './types';
 import { UNITS } from './catalog';
 import { apisOf, dist } from './env';
 import { formationsOf, S } from './forces';
@@ -101,6 +102,7 @@ export function applyTacticalOutcome(ctx: Ctx, o: TacticalOutcome): CommandResul
   const b = S(ctx).battles[o.battle];
   if (!b) return { ok: false, reason: 'err.mil.noSuchBattle' };
   applyOutcome(ctx, apisOf(ctx), b, o.squads, o.winner, o.collateral);
+  if (o.scars) keepScars(ctx, o.scars);
   // what the battle wrecked stays wrecked: the plant, port or factory keeps the damage it took on the battlefield
   for (const s of Array.isArray(o.sites) ? o.sites : []) {
     if (typeof s?.ref === 'string' && Number.isFinite(s.damage)) damageSite(ctx, s.ref, Math.max(0, Math.min(1, s.damage)), 'tac.sites');
@@ -113,4 +115,31 @@ export function setTacticalActive(ctx: Ctx, id: BattleId, active: boolean): Comm
   if (!b) return { ok: false, reason: 'err.mil.noSuchBattle' };
   b.tac = active;
   return { ok: true };
+}
+
+// ------------------------------------------------------------------ marks on the ground
+
+/** Caps on what the world remembers (the oldest marks fade first). */
+const SCAR_CAP = { craters: 6000, ruins: 4000, burned: 8000 } as const;
+
+/** Keeps the marks of a battle (lon/lat), validated and capped. */
+export function keepScars(ctx: Ctx, s: Partial<Scars>): void {
+  const st = S(ctx);
+  const all = (st.scars ??= { craters: [], ruins: [], burned: [] });
+  for (const k of ['craters', 'ruins', 'burned'] as const) {
+    const add = (Array.isArray(s[k]) ? s[k]! : []).filter((m) => Array.isArray(m) && m.length >= 3 && m.every((v) => Number.isFinite(v)) && Math.abs(m[0]) <= 180 && Math.abs(m[1]) <= 90)
+      .map((m) => m.slice(0, k === 'craters' ? 4 : 3).map((v, i) => (i < 2 ? Math.round(v * 1e6) / 1e6 : Math.round(v * 100) / 100)));
+    all[k].push(...add);
+    if (all[k].length > SCAR_CAP[k]) all[k].splice(0, all[k].length - SCAR_CAP[k]);
+  }
+}
+
+/** The marks within `km` of a point (for the next battle there and the globe). */
+export function scarsNear(ctx: Ctx, lon: number, lat: number, km: number): Scars {
+  const all = S(ctx).scars;
+  const out: Scars = { craters: [], ruins: [], burned: [] };
+  if (!all) return out;
+  const dLat = km / 111, dLon = km / (111 * Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
+  for (const k of ['craters', 'ruins', 'burned'] as const) for (const m of all[k]) if (Math.abs(m[0] - lon) <= dLon && Math.abs(m[1] - lat) <= dLat) out[k].push(m);
+  return out;
 }

@@ -13,7 +13,7 @@ import { autoProduce, cancel, enqueue, productionDay } from './production';
 import { launch, orderStrike, processFlights } from './strikes';
 import { applyTacticalOutcome, battleForces, setTacticalActive } from './tactical';
 import { UNITS } from './catalog';
-import { floodTroops } from './logistics';
+import { floodTroops, radiationDay } from './logistics';
 import { assignCommander, cmdState, commandersDay, executeLeaders, initCommanders, onCoup, officerView, officersOf, prisonersFate } from './commanders';
 import { localWeather, warSupportOf } from './effects';
 import { onWarEvent, warSupportDay } from './wear';
@@ -149,6 +149,13 @@ export const militarySystem = defineSystem({
     ctx.bus.onPrefix('eco', (e: GameEvent) => {
       if (e.type === 'eco.coup') onCoup(ctx, (e as unknown as { country: string }).country);
       if (e.type === 'eco.flood') floodTroops(ctx, e as unknown as { pts: [number, number][]; w: number[] });
+      // a reactor blown open: a long-lived exclusion zone (its fallout handled like a warhead's, wider and for years)
+      if (e.type === 'eco.meltdown') {
+        const m = e as unknown as { pos: [number, number]; r: number; years: number };
+        const st = S(ctx);
+        st.rad.push({ p: [Math.round(m.pos[0] * 1e4) / 1e4, Math.round(m.pos[1] * 1e4) / 1e4], until: ctx.state.time.hours + m.years * 365 * 24, r: m.r });
+        if (st.rad.length > 40) st.rad.shift();
+      }
       if (e.type === 'eco.revolt') {
         const r = e as unknown as { country: string; province: string; lon: number; lat: number; strength: number };
         spawnRebels(ctx, r.country, r.province, r.lon, r.lat, r.strength);
@@ -185,6 +192,7 @@ export const militarySystem = defineSystem({
     commandersDay(ctx, A);
     warSupportDay(ctx, A);
     strayDay(ctx, A);
+    radiationDay(ctx);
     const pc = ctx.state.meta.playerCountryId;
     if (ctx.state.meta.automation['mil.production']) autoProduce(ctx, A, pc);
   },

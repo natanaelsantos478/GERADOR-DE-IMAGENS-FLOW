@@ -104,6 +104,25 @@ def game_water(out, meta, data):
     return wmeta or {"file": "water.bin", "n": n, "depth": 3.0}
 
 
+def local_scars(data):
+    """Marks earlier battles left here (lon/lat from the campaign) in this battle's local metres."""
+    s = data.get("scars") or {}
+    lat0, lon0 = data["lat"], data["lon"]
+    m_lat = 111132.954 - 559.822 * math.cos(2 * math.radians(lat0))
+    m_lon = 111412.84 * math.cos(math.radians(lat0))
+    out = {}
+    for k in ("craters", "ruins", "burned"):
+        rows = []
+        for m in s.get(k) or []:
+            if not isinstance(m, list) or len(m) < 3 or not all(isinstance(v, (int, float)) for v in m):
+                continue
+            x, z = (m[0] - lon0) * m_lon, (lat0 - m[1]) * m_lat
+            if abs(x) <= 5500 and abs(z) <= 5500:
+                rows.append([round(x, 1), round(z, 1)] + [float(v) for v in m[2:]])
+        out[k] = rows
+    return out
+
+
 def main():
     source, session = Path(sys.argv[1]), sys.argv[2]
     data = json.loads(source.read_text(encoding="utf-8"))
@@ -141,6 +160,7 @@ def main():
     meta["buildingCount"] = len(world.get("buildings", []))
     meta.update({"battle": data["battle"], "time": data["time"], "weather": data["weather"], "session":session, "sites": place_sites(out, data)})
     meta["water"] = game_water(out, meta, data)
+    meta["scars"] = local_scars(data)
     # All positions use local metres: +X east, +Z south. Preserve campaign references on every unit.
     metadata_path.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     (out / "keep").touch()

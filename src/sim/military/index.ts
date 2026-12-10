@@ -15,8 +15,9 @@ export type { Weather, WeatherKind, WeatherMods } from './weather';
 export { milPt } from './i18n.pt';
 export { UNIT_IDS, UNIT_LIST, UNITS };
 export type { UnitTemplate };
-export type { BaseRef, Formation, MilitaryState, ProdTarget, ProdWait, QueueItem, StockState, TacticalOutcome, TargetRef } from './types';
+export type { BaseRef, Formation, MilitaryState, ProdTarget, ProdWait, QueueItem, Scars, StockState, TacticalOutcome, TargetRef } from './types';
 export type { ProdSite } from './production';
+export { scarsNear } from './tactical';
 export { FOOT_DUTY, MARCH_DUTY } from './pathing';
 export { battleForces, applyTacticalOutcome, setTacticalActive, TAC_KIND } from './tactical';
 export type { BattleForces, BattleForceUnit, BattleSideForces } from './tactical';
@@ -138,8 +139,8 @@ export function missilesInFlight(ctx: Ctx): { id: number; country: CountryId; we
   return S(ctx).flights.map((f) => ({ id: f.id, country: f.c, weapon: f.w, from: f.from, to: f.to, progress: Math.min(1, Math.max(0, (now - f.t0) / Math.max(0.01, f.eta - f.t0))) }));
 }
 
-export function radiationZones(ctx: Ctx): { pos: LonLat; until: number }[] {
-  return S(ctx).rad.map((r) => ({ pos: r.p, until: r.until }));
+export function radiationZones(ctx: Ctx): { pos: LonLat; until: number; radiusKm: number }[] {
+  return S(ctx).rad.map((r) => ({ pos: r.p, until: r.until, radiusKm: r.r ?? 30 }));
 }
 
 export function formationRoute(ctx: Ctx, id: FormationId): LonLat[] {
