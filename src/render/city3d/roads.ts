@@ -5,6 +5,8 @@ import type { TileRef } from './geo';
 import type { Ground } from './ground';
 import { paintGround, roadPattern, type GroundTex } from './groundPaint';
 import { Mesh, PAT } from './mesh';
+import { TZ } from './geo';
+import { bandRing, bandTouches, gameWater, toTile } from './gameWater';
 
 const ORDER = ['path', 'steps', 'track', 'service', 'minor', 'tertiary', 'secondary', 'primary', 'trunk', 'motorway', 'taxiway', 'runway', 'rail'];
 const profile = (st: Styles, cls: string): RoadProfile => st.roads.classes[cls] ?? st.roads.default;
@@ -35,6 +37,7 @@ export function drawRoads(area: VectorArea, tile: TileRef, px: number, st: Style
     for (const r of p.rings) for (let i = 0; i < r.length / 2; i++) { const X = (r[i * 2] + half) * k, Y = (half - r[i * 2 + 1]) * k; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }
     g.fill('evenodd');
   }
+  paintGameWater(g, area, tile, k, half, st);
   for (const l of area.waterways) {
     const w = st.water.waterways[l.cls];
     if (!w || l.brunnel === 'tunnel' || l.pts.length < 4) continue;
@@ -103,4 +106,37 @@ export function buildBridges(lines: VLine[], tile: TileRef, ground: Ground, stat
     }
   }
   return m;
+}
+
+/** The game's water on this tile: a drained lake shows its mud bed over the map's water (only where the map had
+ * water), a new reservoir or a flood is the map's own water colour (a flood a little muddy). */
+function paintGameWater(g: CanvasRenderingContext2D, area: VectorArea, tile: TileRef, k: number, half: number, st: Styles): void {
+  const list = gameWater().bands.filter((b) => bandTouches(b, tile));
+  if (!list.length) return;
+  const outline = (ring: [number, number][]) => {
+    g.beginPath();
+    ring.forEach(([lo, la], i) => { const [x, y] = toTile(tile, lo, la, TZ); const X = (x + half) * k, Y = (half - y) * k; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); });
+    g.closePath();
+  };
+  const water = (st.water.areas.reservoir ?? st.water.areas.lake ?? st.water.areas.deep)?.color ?? '#3a6f8f';
+  for (const b of list) {
+    const ring = bandRing(b.pts, b.w, b.kind === 'drained' ? 1 : Math.max(0.15, b.level));
+    g.save();
+    if (b.kind === 'drained') {
+      // only over the water the map has: the lake bed comes out where the lake was
+      g.beginPath();
+      for (const p of area.water) for (const r of p.rings) for (let i = 0; i < r.length / 2; i++) { const X = (r[i * 2] + half) * k, Y = (half - r[i * 2 + 1]) * k; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }
+      g.clip('evenodd');
+      outline(ring);
+      g.globalAlpha = Math.min(1, b.level);
+      g.fillStyle = '#6b5a43';
+      g.fill();
+    } else {
+      outline(ring);
+      g.globalAlpha = b.kind === 'reservoir' ? 1 : 0.55 + 0.4 * b.level;
+      g.fillStyle = b.kind === 'reservoir' ? water : '#5d6a5a';
+      g.fill();
+    }
+    g.restore();
+  }
 }

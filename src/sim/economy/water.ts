@@ -41,7 +41,7 @@ export interface Flood {
   names?: string[];
   cause?: string;
 }
-export interface WaterState { res: Reservoir[]; floods: Flood[]; next: number; /** real hydro plants already burst */ burst: number[] }
+export interface WaterState { res: Reservoir[]; floods: Flood[]; next: number; /** real hydro plants already burst */ burst: number[]; /** hour each real dam burst (its lake drains) */ burstAt?: Record<number, number> }
 
 const FILL_DAYS = 120, FLOOD_DAYS = 15, BREAK = 0.8;
 
@@ -201,6 +201,7 @@ export function waterHour(ctx: Ctx): void {
     const i = +k, p = ctx.world.plants[i];
     if (p.fuel !== 'hydro' || ctx.state.world.plantDamage[i] < BREAK || st.burst.includes(i)) continue;
     st.burst.push(i);
+    (st.burstAt ??= {})[i] = ctx.state.time.hours;
     floodFrom(ctx, p.lon, p.lat, p.mw, 'eco.damBurst');
   }
   for (const f of st.floods) floodTick(ctx, f, 1);
@@ -231,10 +232,31 @@ export function waterDay(ctx: Ctx): void {
 }
 
 /** Reservoirs and recent floods to draw (globe, battle): their bands and how full / how fresh they are. */
-export interface WaterBand { kind: 'reservoir' | 'flood'; pts: LonLat[]; w: number[]; level: number; /** metres: how high the lake stands above the river at the dam, or how deep the flood is */ rise: number }
+export interface WaterBand { kind: 'reservoir' | 'flood' | 'drained'; pts: LonLat[]; w: number[]; level: number; /** metres: how high the lake stands above the river at the dam, or how deep the flood is */ rise: number }
+
+/** Real lakes behind burst dams: the valley upstream, generous enough to cover the lake, and how dry it is
+ * (empty in about a day). Cached per burst. */
+const drainedCache = new Map<number, { pts: LonLat[]; w: number[] }>();
+function drainedLakes(ctx: Ctx, st: WaterState): WaterBand[] {
+  const out: WaterBand[] = [];
+  for (const [k, at] of Object.entries(st.burstAt ?? {})) {
+    const i = +k;
+    let geo = drainedCache.get(i);
+    if (!geo) {
+      const p = ctx.world.plants[i], hit = p ? ctx.world.nearestRiver(p.lon, p.lat, 8) : null;
+      if (!hit) continue;
+      const path = riverPath(ctx.world.rivers, hit.vertex, 60, 'up');
+      geo = { pts: path.map((x) => x.p), w: path.map((x) => Math.round(Math.max(3, Math.min(25, 3 + Math.sqrt(x.q) / 6)) * 10) / 10) };
+      drainedCache.set(i, geo);
+    }
+    out.push({ kind: 'drained', pts: geo.pts, w: geo.w, level: Math.max(0, Math.min(1, (ctx.state.time.hours - at) / 24)), rise: 0 });
+  }
+  return out;
+}
 export function waterBands(ctx: Ctx): WaterBand[] {
   const st = waterOf(ctx), day = Math.floor(ctx.state.time.hours / 24);
   return [
+    ...drainedLakes(ctx, st),
     ...st.res.filter((r) => r.fill > 0.02).map((r) => ({ kind: 'reservoir' as const, pts: r.pts, w: r.w, level: r.fill, rise: Math.round((r.head ?? 40) * r.fill) })),
     ...st.floods.map((f) => {
       const level = Math.max(0.1, 1 - (day - f.day0) / f.days);

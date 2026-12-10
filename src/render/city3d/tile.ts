@@ -12,6 +12,7 @@ import { groundLevel, loadGround, type Ground } from './ground';
 import { buildInfra } from './infra';
 import type { Mesh } from './mesh';
 import { buildBridges, drawRoads } from './roads';
+import { bandTouches, gameWater } from './gameWater';
 import { styles as currentStyles, type Styles } from './styles';
 import { TileRubble } from './rubbleTile';
 import { placeTrees, TreeLayer, type TreePoint } from './trees';
@@ -100,6 +101,8 @@ export class CityTile {
   stats: TileStats = { buildings: 0, majorBuildings: 0, tris: 0, roads: 0, bridges: 0, infra: 0, trees: 0, loadMs: 0, genMs: 0, t: {}, source: '', styles: {}, cover: {}, treePts: 0, treeSp: {}, vegCover: -1 };
   lastSeen = 0;
   failedAt = 0;
+  /** Game water was painted on this tile (repaint it when that water goes). */
+  hadWater = false;
   atlas: Atlas | null = null;
   /** True while `generate` runs (the destruction sync waits for it). */
   generating = false;
@@ -204,6 +207,7 @@ export class CityTile {
     if (stale()) { this.clearGenerated(); return; }
     this.ownGround = !!own;
     const rd = drawRoads(area, r, this.roadPx, st, own); // same raster size as the normal view: the close-up detail comes from the 3D grass
+    this.hadWater = gameWater().bands.some((b) => bandTouches(b, r));
     this.stats.roads = rd.stats.segments;
     lap('roadRaster');
     const br = buildBridges(area.roads, r, ground, rd.stats, st), inf = buildInfra(area, r, ground, st);
@@ -222,6 +226,16 @@ export class CityTile {
     this.stats.genMs = Math.round(performance.now() - t0);
   }
   private infraPrim: Cesium.Primitive | null = null;
+  /** The game's water changed here (a lake filling or draining, a flood): repaint the ground raster only. */
+  async repaintWater(st: Styles): Promise<void> {
+    if (this.state !== 'ready' || this.generating || !this.area || !this.roadLayer) return;
+    const own = mode.tactical ? await loadGroundTextures() : null;
+    if (this.dead || !this.area || !this.roadLayer) return;
+    const r = this.ref, rd = drawRoads(this.area, r, this.roadPx, st, own);
+    const old = this.roadLayer;
+    this.roadLayer = this.viewer.imageryLayers.addImageryProvider(canvasTileProvider(rd.canvas, Cesium.Rectangle.fromDegrees(r.west, r.south, r.east, r.north)));
+    this.viewer.imageryLayers.remove(old, true);
+  }
   private clearGenerated() {
     const sc = this.viewer.scene;
     for (const p of [this.major, this.minor, this.bridges, this.infraPrim]) if (p) sc.primitives.remove(p);

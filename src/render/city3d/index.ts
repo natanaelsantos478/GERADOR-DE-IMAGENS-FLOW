@@ -9,6 +9,7 @@ import { landmarks, LandmarkLayer, loadLandmarks } from './landmarks';
 import { onRuins, pinRuins } from './ruins';
 import { loadStyles, onStylesChange, reloadStyles, styles } from './styles';
 import { opacityDebug } from './appearance';
+import { bandTouches, gameWater } from './gameWater';
 import { cachedTiles, CityTile, sharedAppearance, tallBuildings, nearBuildings } from './tile';
 import { forceTreeLod, inPolyEvenOdd, lastDiag } from './trees';
 import { setVegetationImagery } from './vegetation';
@@ -65,6 +66,7 @@ export function attachCity3D(globe: Globe): City3D {
   const grass = new GrassField(viewer, () => tiles.values());
   const credit = new Cesium.Credit(ATTRIBUTION, true);
   let ready = false, on = false, offSince = 0, destroyed = false, hidRoads = false, agl = Infinity, running = 0;
+  let waterSeen = -1;
   const loadMs: number[] = [];
   const queue: CityTile[] = [];
   const lm = new LandmarkLayer(viewer, (lo, la) => globe.heightAt(lo, la));
@@ -116,6 +118,12 @@ export function attachCity3D(globe: Globe): City3D {
     const limit = mode.tactical ? c.enableHTac : c.enableH, now = performance.now();
     if (ready) lm.update(15_000 * (getQuality().id === 'mobile' ? 0.5 : getQuality().id === 'low' ? 0.7 : 1));
     if (!styles() || !ready) return;
+    // the game's water changed (a lake filling or emptying, a flood): repaint the tiles it touches
+    const gw = gameWater();
+    if (gw.version !== waterSeen) {
+      waterSeen = gw.version;
+      for (const t of tiles.values()) if (t.state === 'ready' && gw.bands.some((b) => bandTouches(b, t.ref)) || t.state === 'ready' && t.hadWater) { t.hadWater = gw.bands.some((b) => bandTouches(b, t.ref)); void t.repaintWater(styles()!); }
+    }
     // entering / leaving the detailed battle view: the loaded tiles swap the satellite photo for the own ground (or back)
     for (const t of tiles.values()) if (t.state === 'ready' && !t.generating && t.ownGround !== mode.tactical) void t.regenerate(styles()!).then(applyLod);
     if (agl > limit) { if (!offSince) offSince = now; if (on && now - offSince > 2500) setActive(false); return; }

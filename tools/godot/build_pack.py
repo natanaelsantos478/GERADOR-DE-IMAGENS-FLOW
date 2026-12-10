@@ -86,6 +86,12 @@ def game_water(out, meta, data):
         inside = D <= W
         if not inside.any():
             continue
+        if b["kind"] == "drained":
+            # a lake whose dam broke: its water is gone from the valley (the river's own channel stays)
+            if float(b.get("level", 1)) >= 0.5:
+                grid = np.where(inside & ~(D <= 60.0), np.nan, grid).astype("<f4")
+                touched += int(inside.sum())
+            continue
         if b["kind"] == "reservoir":
             # the lake stands at the river's height at the dam plus its rise; it covers what lies below that
             dam = pts[0]

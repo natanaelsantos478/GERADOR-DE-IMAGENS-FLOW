@@ -8,6 +8,7 @@ import { mode, ModelPool, groundOf, badgeCanvas, clamp, renderEvents, renderLock
 import { createFx } from './fx';
 import { sitesNear, type Site } from '../../sim/sites';
 import { waterBands } from '../../sim/economy/water';
+import { setGameWater } from '../city3d/gameWater';
 
 const FAR = Number.POSITIVE_INFINITY;
 const V = (x: number, y: number) => new Cesium.Cartesian2(x, y);
@@ -156,36 +157,6 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
   // Each band follows its river: a polygon offset to both sides by half the width (scaled by how full / how fresh).
   let waterPrim: Cesium.GroundPrimitive | null = null, waterKey = '';
   const WATER = '#3a7ca5', FLOOD = '#5a7f86';
-  // the rivers themselves (HydroRIVERS), as water, wider where more flows; and a centre line for lakes and floods
-  // that stays visible from far away
-  const rivers = scene.primitives.add(new Cesium.PolylineCollection()) as Cesium.PolylineCollection;
-  const waterLines = scene.primitives.add(new Cesium.PolylineCollection()) as Cesium.PolylineCollection;
-  // Only close up (the imagery shows big rivers from afar): the stretches inside the view, a few hundred at most.
-  const RIVERS_NEAR_H = 80_000, MAX_RIVER_LINES = 400;
-  let riversKey = '';
-  function nearRivers(g: Game) {
-    const cam = globe.cameraState();
-    const view = cam.view;
-    if (cam.height > RIVERS_NEAR_H || !view) { if (riversKey) { rivers.removeAll(); riversKey = ''; } return; }
-    const key = view.map((v) => v.toFixed(2)).join(',');
-    if (key === riversKey) return;
-    riversKey = key;
-    rivers.removeAll();
-    const rv = g.ctx.world.rivers;
-    const col = Cesium.Material.fromType('Color', { color: Cesium.Color.fromCssColorString(WATER).withAlpha(0.9) });
-    let n = 0;
-    for (let c = 0; c < rv.n && n < MAX_RIVER_LINES; c++) {
-      const s0 = rv.start[c], len = rv.len[c];
-      let inside = false;
-      for (let k = s0; k < s0 + len; k += 4) if (rv.lon[k] > view[0] && rv.lon[k] < view[2] && rv.lat[k] > view[1] && rv.lat[k] < view[3]) { inside = true; break; }
-      if (!inside || len < 2) continue;
-      const deg: number[] = [];
-      for (let k = s0; k < s0 + len; k++) deg.push(rv.lon[k], rv.lat[k]);
-      const q = rv.q1[c];
-      rivers.add({ positions: Cesium.Cartesian3.fromDegreesArray(deg), width: q >= 5000 ? 3 : q >= 1000 ? 2 : 1.2, material: col });
-      n++;
-    }
-  }
   function bandRing(pts: [number, number][], w: number[], level: number): number[] {
     const left: number[] = [], right: number[] = [];
     for (let i = 0; i < pts.length; i++) {
@@ -203,26 +174,22 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
     return ring;
   }
   function syncWater(g: Game) {
-    const bands = waterBands(g.ctx);
+    const all = waterBands(g.ctx);
+    // close up, the map's own water changes (the city tiles paint these bands); from afar, a band of the same water
+    setGameWater(all.map((b) => ({ kind: b.kind, pts: b.pts as [number, number][], w: b.w, level: b.level })));
+    const bands = all.filter((b) => b.kind !== 'drained');
     // rebuilding ground-clamped polygons is costly: only when a level moved by 5 % or a band came or went
     const key = bands.map((b) => `${b.kind}${b.pts.length}:${Math.round(b.level * 20)}`).join('|');
     if (key === waterKey) return;
     waterKey = key;
     if (waterPrim) { scene.groundPrimitives.remove(waterPrim); waterPrim = null; }
-    waterLines.removeAll();
-    for (const b of bands) {
-      waterLines.add({
-        positions: Cesium.Cartesian3.fromDegreesArray(b.pts.flatMap((p) => [p[0], p[1]])),
-        width: 3 + 4 * b.level,
-        material: Cesium.Material.fromType('Color', { color: Cesium.Color.fromCssColorString(b.kind === 'reservoir' ? WATER : FLOOD).withAlpha(0.95) }),
-      });
-    }
     if (!bands.length) return;
     const instances = bands.map((b) => new Cesium.GeometryInstance({
       geometry: new Cesium.PolygonGeometry({ polygonHierarchy: new Cesium.PolygonHierarchy(Cesium.Cartesian3.fromDegreesArray(bandRing(b.pts as [number, number][], b.w, Math.max(0.15, b.level)))) }),
       attributes: { color: Cesium.ColorGeometryInstanceAttribute.fromColor(Cesium.Color.fromCssColorString(b.kind === 'reservoir' ? WATER : FLOOD).withAlpha(b.kind === 'reservoir' ? 0.85 : 0.5 + 0.4 * b.level)) },
     }));
     waterPrim = scene.groundPrimitives.add(new Cesium.GroundPrimitive({ geometryInstances: instances, appearance: new Cesium.PerInstanceColorAppearance({ flat: true, translucent: true }), asynchronous: true }));
+    waterPrim.show = globe.cameraState().height > 30_000;
   }
 
   // ------------------------------------------------------------ roads and railways built in the game
@@ -387,7 +354,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
   let camTimer = 0;
   const unCam = globe.onCamera(() => {
     clearTimeout(camTimer);
-    camTimer = window.setTimeout(() => { if (dead) return; nearStructures(); syncScars(); const g = getGame(); if (g) nearRivers(g); }, 180);
+    camTimer = window.setTimeout(() => { if (dead) return; nearStructures(); syncScars(); if (waterPrim) waterPrim.show = globe.cameraState().height > 30_000; }, 180);
   });
 
   function refresh(force = false) {
@@ -425,8 +392,6 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       if (waterPrim) scene.groundPrimitives.remove(waterPrim);
       if (scarPrim) scene.groundPrimitives.remove(scarPrim);
       scene.primitives.remove(ways);
-      scene.primitives.remove(rivers);
-      scene.primitives.remove(waterLines);
       scene.primitives.remove(bills); scene.primitives.remove(labels); scene.primitives.remove(lines);
       renderLock(globe, 'missiles', false);
     },
