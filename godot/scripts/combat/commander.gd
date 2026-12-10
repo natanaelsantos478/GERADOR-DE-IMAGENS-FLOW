@@ -441,6 +441,11 @@ func _direct_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and (e.keycode == KEY_T or e.keycode == KEY_ESCAPE):
 		_release_control()
 		return
+	# the map works at the controls too (bigger in the middle, or back in the corner)
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_M:
+		_map_big = not _map_big
+		_layout_map()
+		return
 	if _piloting:
 		if _dead > 0.0:
 			return
@@ -1015,8 +1020,23 @@ class MapView:
 				draw_circle(p, 4.0, c)
 		for contact in commander.known_contacts():
 			draw_circle(_to_map(contact[1]), 4.0, Color(1.0, 0.25, 0.2))
-		var cp := _to_map(commander.rig.position)
-		draw_arc(cp, 6.0, 0, TAU, 16, Color(1, 1, 1), 1.5)
+		# what the player drives (jet, helicopter, tank, soldier): a yellow arrow pointing where it heads
+		var me: Node3D = null
+		if commander._piloting and is_instance_valid(commander._air):
+			me = commander._air
+		elif commander._tank and is_instance_valid(commander._tank):
+			me = commander._tank
+		elif commander._man and is_instance_valid(commander._man):
+			me = commander._man
+		if me:
+			var mp := _to_map(me.global_position)
+			var f := me.global_basis.z
+			var d := Vector2(f.x, f.z).normalized() if Vector2(f.x, f.z).length() > 0.01 else Vector2(0, -1)
+			var side := Vector2(-d.y, d.x)
+			draw_colored_polygon(PackedVector2Array([mp + d * 10.0, mp - d * 6.0 + side * 6.0, mp - d * 3.0, mp - d * 6.0 - side * 6.0]), Color(1.0, 0.85, 0.2))
+		else:
+			var cp := _to_map(commander.rig.position)
+			draw_arc(cp, 6.0, 0, TAU, 16, Color(1, 1, 1), 1.5)
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.5), false, 1.0)
 
 

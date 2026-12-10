@@ -541,14 +541,13 @@ func _pilot_jet(dt: float) -> void:
 	var roll := clampf(roll_err * 2.5 + pilot_in.x, -1.0, 1.0)
 	var pitch := clampf(atan2(loc.y, maxf(loc.z, 0.05)) * 4.0, -1.0, 1.0)
 	var yaw := clampf(atan2(-loc.x, maxf(loc.z, 0.05)) * 3.0 + pilot_in.z, -1.0, 1.0)
-	# ground avoidance (easy controls only): it lets the jet dive at the ground to aim, and only when the ground is
-	# about 1.5 s ahead along the nose does it level the wings and pull up hard, whatever the mouse says. With hard
-	# controls there is no assist: a dive held too long ends in the ground.
+	# flight assist (its own setting, off by default): a last-moment rescue only — with the ground under a second
+	# ahead of the nose and the jet low, it levels the wings and pulls up. Dives to aim at the ground are the pilot's.
 	var pull := false
-	var look := 0 if gear_down or not sim.easy_controls else 7      # not on the climb-out
+	var look := 0 if gear_down or not sim.flight_assist else 5      # not on the climb-out
 	for i in range(0, look):
 		var q := global_position + b.z * speed * (i * 0.25)
-		if q.y < _ground(q) + 18.0 + i * 3.0:
+		if q.y < _ground(q) + 10.0 + i * 2.0 and global_position.y < _ground(global_position) + 80.0:
 			pull = true
 			break
 	if gear_down:

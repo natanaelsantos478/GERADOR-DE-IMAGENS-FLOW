@@ -35,6 +35,7 @@ var player_side := 0
 var buildings: BuildingField         # houses that collapse under strong blasts
 var sites = null                     # SiteField: the campaign's structures in the area (plants, ports, factories)
 var fire = null                      # FireField: blasts among trees start fires that spread
+var flight_assist := false           # jets pull up by themselves just before hitting the ground (setting)
 # marks this battle leaves on the place (back to the campaign; the next battle there starts with them)
 var scar_craters := []               # [x, z, radius, depth]
 var scar_ruins := []                 # [x, z, radius] of houses brought down

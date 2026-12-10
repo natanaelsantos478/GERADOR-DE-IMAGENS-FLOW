@@ -15,6 +15,9 @@ var _start := Vector3.ZERO
 var _bridge_spot := []
 var combat: CombatSim
 var _buildings: BuildingField
+var _env: Environment               # aerial fog thins as the camera climbs (a pilot must see the ground)
+var _fog0 := 0.0
+var _hfog0 := 0.0
 var _debug_flags: PackedStringArray = []  # --off grass,msaa,ssao,shadow,fog : profiling only
 
 
@@ -55,6 +58,9 @@ func _ready() -> void:
 	var env := eb.world_env.environment
 	env.ssao_enabled = env.ssao_enabled and not _debug_flags.has("ssao")
 	env.fog_enabled = env.fog_enabled and not _debug_flags.has("fog")
+	_env = env
+	_fog0 = env.fog_density
+	_hfog0 = env.fog_height_density
 	eb.sun.shadow_enabled = not _debug_flags.has("shadow")
 
 	await _step(ls, "Construindo o terreno", 0.25)
@@ -153,6 +159,7 @@ func _ready() -> void:
 	combat.clock_start = float(pack.meta.get("time", {}).get("clock", -1.0))
 	combat.airdrop = bool(pack.meta.get("battle", {}).get("airdrop", false))
 	combat.easy_controls = String(pack.meta.get("battle", {}).get("controls", "easy")) != "hard"
+	combat.flight_assist = bool(pack.meta.get("battle", {}).get("flightAssist", false))
 	combat.air_rate = float(_args().get("air", "1"))
 	# intelligence of each side, 0 .. 1 (--intel "0.3,0.8", else battle.json sides[i].intel, else 0.3)
 	var bsides: Array = pack.meta.get("battle", {}).get("sides", [])
@@ -1158,3 +1165,16 @@ func _apply_scars(scars: Dictionary, fire_field) -> void:
 	fire_field.apply_burned(scars.get("burned", []))
 	combat.loading_scars = false
 	print("SCARS craters %d ruins %d burned %d" % [scars.get("craters", []).size(), scars.get("ruins", []).size(), scars.get("burned", []).size()])
+
+
+## The ground stays visible from the air: the haze tuned for eyes on the ground thins out as the camera climbs
+## (to a third at 1.5 km above the ground), the low ground fog fades sooner.
+func _process(_dt: float) -> void:
+	if _env == null or rig == null or rig.cam == null or terrain == null:
+		return
+	var p := rig.cam.global_position
+	var g := terrain.data.get_height(p)
+	var h := p.y - (0.0 if is_nan(g) else g)
+	var k := clampf((h - 120.0) / 1400.0, 0.0, 1.0)
+	_env.fog_density = _fog0 * lerpf(1.0, 0.33, k)
+	_env.fog_height_density = _hfog0 * lerpf(1.0, 0.15, k)

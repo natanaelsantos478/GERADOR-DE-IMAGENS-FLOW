@@ -87,6 +87,8 @@ export function SettingsDialog({ onClose }: { onClose(): void }) {
               ))}
             </div>
             <span className="dim" style={{ fontSize: 12 }}>{t(`ui.settings.controlsHelp.${s.controls}`)}</span>
+            <Toggle on={s.flightAssist} onChange={(v) => s.set({ flightAssist: v })} label={<span>{t('ui.settings.flightAssist')}</span>} />
+            <span className="dim" style={{ fontSize: 12 }}>{t('ui.settings.flightAssistHelp')}</span>
           </div>
           {canInstall && <div className="col gap4"><button className="btn primary" data-testid="btn-install" onClick={() => void promptInstall()}>{t('ui.mobile.install')}</button><span className="dim" style={{ fontSize: 12 }}>{t('ui.mobile.installHelp')}</span></div>}
           <p className="dim">{t('ui.settings.shortcuts')}</p>

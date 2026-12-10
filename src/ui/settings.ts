@@ -14,11 +14,13 @@ export interface Settings {
   /** Graphics profile; defaults to the one detected for this device. */
   quality: QualityId;
   showFps: boolean;
-  /** Detailed battle controls: easy (flight assist, every enemy marked in red, missiles pick a target) or hard. */
+  /** Detailed battle controls: easy (every enemy marked in red, missiles pick a target) or hard. */
   controls: 'easy' | 'hard';
+  /** Jets pull up by themselves a moment before hitting the ground (off: the pilot flies freely). */
+  flightAssist: boolean;
 }
 const KEY = 'meridiano.settings.v1';
-const DEFAULTS: Settings = { resolutionScale: 1, dayNight: false, layers: {}, volMaster: 0.8, volMusic: 0.5, volSfx: 0.8, autosave: true, quality: 'high', showFps: false, controls: 'easy' };
+const DEFAULTS: Settings = { resolutionScale: 1, dayNight: false, layers: {}, volMaster: 0.8, volMusic: 0.5, volSfx: 0.8, autosave: true, quality: 'high', showFps: false, controls: 'easy', flightAssist: false };
 
 function read(): Settings {
   try {
