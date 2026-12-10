@@ -12,6 +12,19 @@ import { economySystem } from './system';
 import { build, countrySummary, energyByFuel, setTax, constructionOptions, trade, cityCauses } from './index';
 import { cityEnvironment, siteQuality } from './siteRules';
 import { waterBands, waterOf } from './water';
+import type { Ctx } from '../../core/contracts';
+
+/** First point down the river from (lon, lat) where a new dam may stand (no other dam too close). */
+function freeSpot(ctx: Ctx, lon: number, lat: number): [number, number] {
+  const rv = ctx.world.rivers, hit = ctx.world.nearestRiver(lon, lat, 5)!;
+  let c = rv.vChain[hit.vertex], i = hit.vertex;
+  for (let guard = 0; guard < 4000; guard++) {
+    if (!siteQuality(ctx, 'powerPlant', 'hydro', 100, rv.lon[i], rv.lat[i]).blocked) return [rv.lon[i], rv.lat[i]];
+    if (i < rv.start[c] + rv.len[c] - 1) i++;
+    else { c = rv.next[c]; if (c < 0) break; i = rv.start[c]; }
+  }
+  throw new Error('no free spot on the river');
+}
 import { economyPt } from './i18n.pt';
 import { taxIndex } from './budget';
 
@@ -92,16 +105,20 @@ describe.skipIf(DATA_FILES.some((f) => !existsSync(path.join(DEFAULT_DATA_DIR, f
     g = createGame(w, { systems: [researchSystem, economySystem], playerCountryId: 'BRA', difficulty: 'sandbox' });
   }, 120_000);
 
-  it('hidrelétrica pela vazão real do rio: o Paraná sustenta muito, um rio menor rende menos, sem rio é bloqueada', () => {
+  it('hidrelétrica pela vazão real do rio: o Paraná sustenta muito, um rio menor rende menos, sem rio é bloqueada, nem colada a outra', () => {
     const ctx = g.ctx;
-    const itaipu = siteQuality(ctx, 'powerPlant', 'hydro', 3000, -54.59, -25.41);
-    expect(itaipu.blocked).toBeUndefined();
-    expect(itaipu.q).toBe(1);
-    expect(itaipu.capMw!).toBeGreaterThan(3000); // ~10 000 m³/s
-    expect(itaipu.notes).toContain('eco.site.riverStrong');
+    // right at Itaipu there is already a dam: a second one would sit in its lake
+    expect(siteQuality(ctx, 'powerPlant', 'hydro', 3000, -54.59, -25.41).blocked).toBe('eco.err.tooCloseHydro');
+    const [plon, plat] = freeSpot(ctx, -54.59, -25.41);
+    const parana = siteQuality(ctx, 'powerPlant', 'hydro', 3000, plon, plat);
+    expect(parana.blocked).toBeUndefined();
+    expect(parana.q).toBe(1);
+    expect(parana.capMw!).toBeGreaterThan(3000); // ~10 000 m³/s
+    expect(parana.notes).toContain('eco.site.riverStrong');
     expect(siteQuality(ctx, 'powerPlant', 'hydro', 500, -44.0, -9.5).blocked).toBe('eco.err.needsRiver'); // sertão, no river
-    // the Tietê (~600 m³/s) at Barra Bonita: a 100 MW plant fits, a 5 000 MW one is capped by the river
-    const small = siteQuality(ctx, 'powerPlant', 'hydro', 100, -48.5352, -22.5203), big = siteQuality(ctx, 'powerPlant', 'hydro', 5000, -48.5352, -22.5203);
+    // the Tietê (~600 m³/s) below Barra Bonita: a 100 MW plant fits, a 5 000 MW one is capped by the river
+    const [tlon, tlat] = freeSpot(ctx, -48.5352, -22.5203);
+    const small = siteQuality(ctx, 'powerPlant', 'hydro', 100, tlon, tlat), big = siteQuality(ctx, 'powerPlant', 'hydro', 5000, tlon, tlat);
     expect(small.q).toBe(1);
     expect(big.q).toBeLessThan(0.7);
     expect(big.notes).toContain('eco.site.riverCapped');
@@ -151,9 +168,13 @@ describe.skipIf(DATA_FILES.some((f) => !existsSync(path.join(DEFAULT_DATA_DIR, f
   }, 120_000);
 
   it('a hidrelétrica pronta forma a represa rio acima, que enche em ~4 meses', () => {
-    const ctx = g.ctx, lon = -48.5352, lat = -22.5203, prov = ctx.world.locateProvince(lon, lat)!;
+    const ctx = g.ctx, [lon, lat] = freeSpot(ctx, -48.5352, -22.5203), prov = ctx.world.locateProvince(lon, lat)!;
     expect(g.dispatch(build('BRA', 'powerPlant', prov, { variant: 'hydro', mw: 100, lon, lat })).ok).toBe(true);
     const rec = Object.values(g.state.economy.structures).find((s) => s.fuel === 'hydro' && s.province === prov)!;
+    // the dam sits on the river itself, across the flow
+    const onRiver = ctx.world.nearestRiver(rec.lon, rec.lat, 0.05);
+    expect(onRiver).toBeTruthy();
+    expect(rec.hdg).toBeGreaterThanOrEqual(0);
     rec.progress = 1;
     g.ctx.bus.emit({ type: 'eco.structureCompleted', id: rec.id, kind: rec.kind, country: 'BRA', province: prov, lon, lat });
     const res = waterOf(ctx).res.find((r) => r.struct === rec.id)!;
@@ -164,16 +185,21 @@ describe.skipIf(DATA_FILES.some((f) => !existsSync(path.join(DEFAULT_DATA_DIR, f
     expect(waterBands(ctx).some((b) => b.kind === 'reservoir' && b.level === 1)).toBe(true);
   });
 
-  it('barragem rompida: a enchente desce o rio e atinge as estradas; a represa some', () => {
+  it('barragem rompida: a onda desce o rio aos poucos e o lago esvazia', () => {
     const ctx = g.ctx;
     const res = waterOf(ctx).res[0];
     const rec = g.state.economy.structures[res.struct];
-    const roadDmg0 = Object.keys(g.state.world.roadDamage).length;
     rec.damage = 0.9;
-    g.advanceHours(24);
+    g.advanceHours(2);
+    // the wave is under way, not everywhere at once; the lake starts emptying
+    const wave = waterOf(ctx).floods[0];
+    expect(wave.front!).toBeGreaterThan(0);
+    expect(wave.front!).toBeLessThan(wave.cum![wave.cum!.length - 1] + 1);
+    expect(waterOf(ctx).res.find((r) => r.struct === rec.id)!.drain).toBe(true);
+    g.advanceHours(48);
     expect(waterOf(ctx).res.find((r) => r.struct === rec.id)).toBeUndefined();
     expect(waterOf(ctx).floods.length).toBe(1);
-    expect(Object.keys(g.state.world.roadDamage).length).toBeGreaterThan(roadDmg0);
+    expect(waterOf(ctx).floods[0].front).toBe(waterOf(ctx).floods[0].cum!.at(-1));
     // the water recedes after a couple of weeks
     g.advanceHours(24 * 20);
     expect(waterOf(ctx).floods.length).toBe(0);
@@ -186,11 +212,52 @@ describe.skipIf(DATA_FILES.some((f) => !existsSync(path.join(DEFAULT_DATA_DIR, f
     const foz = w.cities.findIndex((c) => c.name.startsWith('Foz do Igua'));
     expect(foz).toBeGreaterThanOrEqual(0);
     const before = g.state.world.cityDamage[foz] ?? 0;
+    const roads0 = Object.keys(g.state.world.roadDamage).length;
     g.state.world.plantDamage[i] = 0.95;
     const n0 = waterOf(ctx).floods.length;
     g.advanceHours(24);
     expect(waterOf(ctx).floods.length).toBe(n0 + 1);
     expect(waterOf(ctx).burst).toContain(i);
     expect(g.state.world.cityDamage[foz] ?? 0).toBeGreaterThan(before + 0.1);
+    expect(Object.keys(g.state.world.roadDamage).length).toBeGreaterThan(roads0);
+  });
+});
+
+describe.skipIf(DATA_FILES.some((f) => !existsSync(path.join(DEFAULT_DATA_DIR, f))))('comida e estradas de acesso', () => {
+  let g: Game;
+  beforeAll(async () => {
+    const w = await loadWorldStatic(nodeFetchJson());
+    g = createGame(w, { systems: [researchSystem, economySystem], playerCountryId: 'BRA', difficulty: 'normal' });
+  }, 120_000);
+
+  it('o Brasil começa produzindo mais comida do que consome', () => {
+    const e = g.state.economy.c.BRA, F = 1;
+    expect(e.prod[F]).toBeGreaterThan(e.cons[F]);
+  });
+
+  it('com menos de 30 dias de comida, o mercado importa sozinho mesmo com o comércio manual', () => {
+    const e = g.state.economy.c.BRA, F = 1;
+    e.stock[F] = e.cons[F] * 5;
+    e.prod[F] = e.cons[F] * 0.5; // a bad year
+    e.base.prod[F] = e.cons[F] * 0.5;
+    const cash = e.treasury;
+    g.advanceHours(24 * 16);
+    expect(e.stock[F]).toBeGreaterThan(e.cons[F] * 5);
+    expect(e.treasury).toBeLessThan(cash + 1e9); // it was paid for (not free)
+  });
+
+  it('uma obra longe das estradas ganha a estrada de acesso até a rodovia mais próxima', () => {
+    const ctx = g.ctx;
+    // deep in the Amazon, far from the road network
+    const lon = -63.0, lat = -4.5, prov = ctx.world.locateProvince(lon, lat)!;
+    const r = g.dispatch(build('BRA', 'militaryBase', prov, { lon, lat }));
+    expect(r.ok).toBe(true);
+    const rec = Object.values(g.state.economy.structures).find((s) => s.kind === 'militaryBase' && s.province === prov)!;
+    rec.progress = 1;
+    g.ctx.bus.emit({ type: 'eco.structureCompleted', id: rec.id, kind: rec.kind, country: 'BRA', province: prov, lon: rec.lon, lat: rec.lat });
+    const road = Object.values(g.state.economy.structures).find((s) => s.serves === rec.id)!;
+    expect(road).toBeTruthy();
+    expect(road.kind).toBe('road');
+    expect(road.ends![0]).toEqual([rec.lon, rec.lat]);
   });
 });

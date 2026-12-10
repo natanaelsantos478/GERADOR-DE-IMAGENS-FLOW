@@ -25,7 +25,9 @@ func build(pack: BattlePack, t: Terrain3D) -> void:
 		add_child(root)
 		_fit(root, float(s.size))
 		root.position = pos
-		root.rotation.y = float(hash(s.ref) % 360) * PI / 180.0
+		# a dam lies across its river: the model's long axis (+Z) follows the flow (bearing clockwise from north;
+		# local +X east, +Z south)
+		root.rotation.y = deg_to_rad(180.0 - float(s.heading)) if s.has("heading") else float(hash(s.ref) % 360) * PI / 180.0
 		var e := {"ref": s.ref, "name": s.get("name", ""), "size": float(s.size), "health": float(s.health), "start": float(s.health),
 			"node": root, "pos": pos, "wrecked": false}
 		sites.append(e)

@@ -5,7 +5,7 @@ import { UNITS } from './catalog';
 import { type Apis3, canEnter, clamp, dist, envOf, type LegGeo, locateMoving, mayEnter, r3, r4 } from './env';
 import { allForms, formationsOf, mergeFormations, removeFormation, S } from './forces';
 import {
-  airRadius, edgeSpeedFactor, legCount, legPoints, planAir, planLand, planSea, reliefFactor, routePolyline, speedOf, type Budget,
+  airRadius, codeSpeedFactor, legCount, legPoints, planAir, planLand, planSea, reliefFactor, routePolyline, speedOf, type Budget,
 } from './pathing';
 import { onStrikeArrival } from './strikes';
 import { type MoveFx, marchWear, moveFx } from './effects';
@@ -136,7 +136,7 @@ function legSpeed(ctx: Ctx, A: Apis3, f: Formation, rt: Route, mf: MoveFx): numb
   if (rt.m === 'offroad') return baseSpeed(A, f, 'off') * reliefFactor(ctx, f.pr) * w.off;
   const i = rt.i;
   if (i === 0 || i > rt.ed.length) return baseSpeed(A, f, 'off') * reliefFactor(ctx, f.pr) * w.off;
-  return baseSpeed(A, f, 'road') * Math.max(0.04, edgeSpeedFactor(ctx, rt.ed[i - 1] >> 1)) * w.road;
+  return baseSpeed(A, f, 'road') * Math.max(0.04, codeSpeedFactor(ctx, rt.ed[i - 1])) * w.road;
 }
 
 /** Advances every moving formation by `dt` hours. */

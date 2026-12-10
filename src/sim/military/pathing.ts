@@ -45,6 +45,39 @@ export function reliefFactor(ctx: Ctx, provinceId: string | null): number {
 const roadDmgFac = (ctx: Ctx, e: number) => 1 - 0.95 * (ctx.state.world.roadDamage[e] ?? 0);
 export const edgeSpeedFactor = (ctx: Ctx, e: number) => CLS_FAC[ctx.world.roads.edgeCls[e]] * roadDmgFac(ctx, e);
 
+// ------------------------------------------------------------------ roads and railways built in the game
+// A highway or railway the player (or the computer) builds links two nodes of the road graph; routes take it like any
+// road. In a route it is a "virtual" edge: code -(2·j + dir) - 1 for link j (real edges are 2·e + dir, never negative).
+export interface Link { a: number; b: number; km: number; rail: boolean; pts: LonLat[] }
+/** Speed factor of a new highway (like a primary road) and of a railway (trains carry troops and supplies faster). */
+const LINK_FAC = { road: 0.95, rail: 1.4 };
+const linkCache = new WeakMap<object, { key: string; list: Link[]; adj: Map<number, number[]> }>();
+export function gameLinks(ctx: Ctx): { list: Link[]; adj: Map<number, number[]> } {
+  const recs = Object.values((ctx.state as { economy?: { structures?: Record<string, { kind: string; progress: number; damage: number; nodes?: [number, number] }> } }).economy?.structures ?? {})
+    .filter((s) => (s.kind === 'road' || s.kind === 'railway') && s.progress >= 1 && s.nodes && s.damage < 0.9);
+  const key = recs.map((s) => `${s.kind}${s.nodes![0]}-${s.nodes![1]}`).join(',');
+  const hit = linkCache.get(ctx.state);
+  if (hit && hit.key === key) return hit;
+  const g = ctx.world.roads, list: Link[] = [], adj = new Map<number, number[]>();
+  for (const s of recs) {
+    const [a, b] = s.nodes!;
+    const pa: LonLat = [g.nodeLon[a], g.nodeLat[a]], pb: LonLat = [g.nodeLon[b], g.nodeLat[b]];
+    const j = list.push({ a, b, km: dist(pa, pb) * 1.15, rail: s.kind === 'railway', pts: [pa, pb] }) - 1;
+    for (const n of [a, b]) { const l = adj.get(n); if (l) l.push(j); else adj.set(n, [j]); }
+  }
+  const v = { key, list, adj };
+  linkCache.set(ctx.state, v);
+  return v;
+}
+export const linkCode = (j: number, dir: 0 | 1) => -(2 * j + dir) - 1;
+const linkOf = (code: number) => { const x = -code - 1; return { j: x >> 1, dir: x & 1 }; };
+/** Speed factor of any route edge code (real road edge or built link). */
+export function codeSpeedFactor(ctx: Ctx, code: number): number {
+  if (code >= 0) return edgeSpeedFactor(ctx, code >> 1);
+  const L = gameLinks(ctx).list[linkOf(code).j];
+  return L ? (L.rail ? LINK_FAC.rail : LINK_FAC.road) : 0.6;
+}
+
 function makeRoute(m: Route['m'], w: number[], ed: number[], tot: number, eta: number): Route {
   return { m, w, ed, i: 0, km: 0, tot: Math.round(tot), dn: 0, eta: Math.round(eta * 10) / 10 };
 }
@@ -124,7 +157,9 @@ export function planLand(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, budget: B
       const cz = cosLat[nz], twoR = 2 * EARTH_RADIUS_KM, nLon = g.nodeLon, nLat = g.nodeLat;
       const day = ctx.state.time.hours;
       if (day !== pathDay || pathOwner !== ctx.state || pathCache.size > 600) (pathDay = day), (pathOwner = ctx.state), pathCache.clear();
-      const ck = `${f.c}|${na}|${nz}|${Math.round(vRoad)}|${f.reb ? 1 : 0}`;
+      const links = gameLinks(ctx);
+      const linkHours = (L: Link) => L.km / (vr * (L.rail ? LINK_FAC.rail : LINK_FAC.road));
+      const ck = `${f.c}|${na}|${nz}|${Math.round(vRoad)}|${f.reb ? 1 : 0}|${links.list.length}`;
       const hit = pathCache.get(ck);
       // Impossible/too-costly routes are remembered in the (serialized) state for NEG_TTL_H hours so the AI re-issuing the same order does not
       // repeat a 100k-node failed search every day; a per-search node cap and the per-tick budget bound the rest.
@@ -155,6 +190,11 @@ export function planLand(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, budget: B
                   const e = adjEdge[k], o = eA[e] === n ? eB[e] : eA[e];
                   if (okNode(o)) visit(o, edgeHours(e));
                 }
+                // highways and railways built in the game
+                for (const j of links.adj.get(n) ?? []) {
+                  const L = links.list[j], o = L.a === n ? L.b : L.a;
+                  if (okNode(o)) visit(o, linkHours(L));
+                }
               },
               heuristic: (n) => {
                 const dLat = (zLat - nLat[n]) * RAD, dLon = (zLon - nLon[n]) * RAD;
@@ -182,6 +222,16 @@ export function planLand(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, budget: B
           for (let k = g.adjStart[a]; k < g.adjStart[a + 1]; k++) {
             const e = g.adjEdge[k];
             if (g.otherEnd(e, a) === b && edgeHours(e) < bc) (bc = edgeHours(e)), (best = e);
+          }
+          let link = -1;
+          for (const j of links.adj.get(a) ?? []) {
+            const L = links.list[j];
+            if ((L.a === a ? L.b : L.a) === b && linkHours(L) < bc) (bc = linkHours(L)), (link = j);
+          }
+          if (link >= 0) {
+            ed.push(linkCode(link, links.list[link].a === a ? 0 : 1));
+            km += links.list[link].km;
+            continue;
           }
           ed.push(best * 2 + (g.edgeB[best] === a && g.edgeA[best] !== a ? 1 : 0));
           km += g.edgeKm[best];
@@ -313,6 +363,12 @@ export function legPoints(ctx: Ctx, rt: Route, i: number): LonLat[] {
     if (i === 0) return [[w[0], w[1]], [w[2], w[3]]];
     if (i > rt.ed.length) return [[w[4], w[5]], [w[6], w[7]]];
     const code = rt.ed[i - 1];
+    if (code < 0) {
+      const { j, dir } = linkOf(code);
+      const L = gameLinks(ctx).list[j];
+      if (!L) return [[w[2], w[3]], [w[4], w[5]]];
+      return dir ? L.pts.slice().reverse() : L.pts.slice();
+    }
     const pts = g.edgeGeometry(code >> 1);
     return code & 1 ? pts.slice().reverse() : pts;
   }

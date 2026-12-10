@@ -53,6 +53,18 @@ export function createRiverIndex(rv: Rivers): (lon: number, lat: number, maxKm: 
   };
 }
 
+/** Where a dam goes on the river near a point: the river's own point and the direction the water flows there
+ * (bearing, degrees clockwise from north), or null when no river is within `km`. */
+export function damSpot(rv: Rivers, nearest: (lon: number, lat: number, km: number) => RiverHit | null, lon: number, lat: number, km: number): { lon: number; lat: number; heading: number; q: number } | null {
+  const hit = nearest(lon, lat, km);
+  if (!hit) return null;
+  const c = hit.chain, i = hit.vertex, last = rv.start[c] + rv.len[c] - 1;
+  const a = i < last ? i : Math.max(rv.start[c], i - 1), b = i < last ? i + 1 : i;
+  const dx = (rv.lon[b] - rv.lon[a]) * Math.cos((rv.lat[i] * Math.PI) / 180), dy = rv.lat[b] - rv.lat[a];
+  const heading = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
+  return { lon: rv.lon[i], lat: rv.lat[i], heading: Math.round(heading), q: hit.q };
+}
+
 /** The river's path from a vertex for `km`, downstream (following the flow) or upstream (always up the course
  * with the most water), with the discharge at each point. */
 export function riverPath(rv: Rivers, vertex: number, km: number, dir: 'down' | 'up'): { p: LonLat; q: number }[] {

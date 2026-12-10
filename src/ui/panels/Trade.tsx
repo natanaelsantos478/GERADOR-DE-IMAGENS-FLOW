@@ -23,12 +23,14 @@ export function TradePanel() {
         columns={[
           { key: 'r', label: t('ui.trade.resource'), render: (r) => <span className="row gap4"><Icon name={resIcon(r.res)} />{t(`eco.res.${r.res}`)}</span> },
           { key: 's', label: t('ui.trade.stock'), right: true, render: (r) => fmtInt(r.stock) },
+          { key: 'days', label: t('ui.trade.days'), right: true, render: (r) => { if (!(r.consPerDay > 0)) return '—'; const d = r.stock / r.consPerDay; return <span className={d < 15 ? 'bad' : d < 45 ? 'warn' : ''}>{d > 999 ? '999+' : fmtInt(d)}</span>; } },
           { key: 'net', label: t('ui.trade.netDay'), right: true, render: (r) => { const n = r.prodPerDay - r.consPerDay; return <span className={n >= 0 ? 'good' : 'bad'}>{n > 0 ? '+' : ''}{fmtDec(n, 1)}</span>; } },
           { key: 'u', label: t('ui.trade.unmet'), right: true, render: (r) => (r.unmet > 0.01 ? <span className="bad">{fmtDec(r.unmet, 1)}</span> : '—') },
           { key: 'p', label: t('ui.trade.price'), right: true, render: (r) => fmtMoney(r.price) },
           { key: 'x', label: '', right: true, render: (r) => (
             <span className="row gap4" style={{ justifyContent: 'flex-end' }}>
               <button className="btn sm" data-testid={`buy-${r.res}`} onClick={() => dispatch(trade(me(), r.res as StockResource, qty))}>{t('ui.trade.buy')}</button>
+              {r.consPerDay > 0 && <button className="btn sm primary" data-testid={`buy30-${r.res}`} title={t('ui.trade.buy30Help')} onClick={() => dispatch(trade(me(), r.res as StockResource, Math.ceil(r.consPerDay * 30)))}>{t('ui.trade.buy30')}</button>}
               <button className="btn sm" onClick={() => dispatch(trade(me(), r.res as StockResource, -qty))}>{t('ui.trade.sell')}</button>
             </span>) },
         ]} />

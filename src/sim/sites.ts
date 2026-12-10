@@ -3,6 +3,7 @@
  * globe (3D models when zoomed in), the detailed battle (destructible buildings) and the damage that comes back. */
 import type { CountryId, Ctx, Fuel, StructureView } from '../core/contracts';
 import { haversineKm } from '../core/geo';
+import { damSpot } from '../data/rivers';
 
 export type SiteRef = `plant:${number}` | `port:${number}` | `airport:${number}` | `struct:${string}`;
 
@@ -21,6 +22,8 @@ export interface Site {
   health: number;
   /** Real (world data) or built during the game. */
   built: boolean;
+  /** Bearing it faces (degrees): a dam lies across its river, facing the flow. */
+  heading?: number;
 }
 
 const plantModel = (f: Fuel | undefined): string =>
@@ -56,7 +59,7 @@ function builtSite(s: StructureView, name: string): Site | null {
   const model = s.kind === 'powerPlant' ? plantModel(s.fuel) : STRUCT_MODEL[s.kind];
   if (!model || s.progress < 1) return null;
   const sizeM = s.kind === 'powerPlant' ? plantSize(s.fuel, s.mw ?? 200) : sized(model, STRUCT_SIZE[s.kind] ?? 100);
-  return { ref: `struct:${s.id}`, model, name, country: s.country, lon: s.lon, lat: s.lat, sizeM, health: s.health, built: true };
+  return { ref: `struct:${s.id}`, model, name, country: s.country, lon: s.lon, lat: s.lat, sizeM, health: s.health, built: true, ...(s.heading !== undefined ? { heading: s.heading } : {}) };
 }
 
 /** Sites within `km` of a point, nearest first. `kinds` limits the real-world sets (built structures always count). */
@@ -68,7 +71,10 @@ export function sitesNear(ctx: Ctx, lon: number, lat: number, km: number, kinds:
   const inBox = (o: { lon: number; lat: number }) => Math.abs(o.lat - lat) <= dLat && Math.abs(o.lon - lon) <= dLon;
   const push = (s: Site) => { const d = haversineKm(lon, lat, s.lon, s.lat); if (d <= km) out.push({ ...s, d }); };
   if (kinds.plants) w.plants.forEach((p, i) => {
-    if (inBox(p)) push({ ref: `plant:${i}`, model: plantModel(p.fuel), name: p.name, country: p.countryId ?? null, lon: p.lon, lat: p.lat, sizeM: plantSize(p.fuel, p.mw), health: 1 - (dyn.plantDamage[i] ?? 0), built: false });
+    if (!inBox(p)) return;
+    // a real dam: on its river (the database point can sit on the power house a little off the water), facing the flow
+    const dam = p.fuel === 'hydro' ? damSpot(w.rivers, w.nearestRiver, p.lon, p.lat, 3) : null;
+    push({ ref: `plant:${i}`, model: plantModel(p.fuel), name: p.name, country: p.countryId ?? null, lon: dam?.lon ?? p.lon, lat: dam?.lat ?? p.lat, sizeM: plantSize(p.fuel, p.mw), health: 1 - (dyn.plantDamage[i] ?? 0), built: false, ...(dam ? { heading: dam.heading } : {}) });
   });
   if (kinds.ports) w.ports.forEach((p, i) => {
     if (inBox(p)) push({ ref: `port:${i}`, model: 'port', name: p.name, country: p.countryId ?? null, lon: p.lon, lat: p.lat, sizeM: sized('port', [300, 500, 800][p.size]), health: 1 - (dyn.portDamage[i] ?? 0), built: false });

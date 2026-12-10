@@ -109,7 +109,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       keep.add(e);
       const building = e.s.progress < 1;
       pool.setTint(e.h, building ? 2 : e.s.health < 0.5 ? 1 : 0);
-      pool.place(e.h, e.s.lon, e.s.lat, gh(e.s.lon, e.s.lat), 0, mul * (building ? 0.35 + 0.65 * e.s.progress : 1));
+      pool.place(e.h, e.s.lon, e.s.lat, gh(e.s.lon, e.s.lat), e.s.heading ?? 0, mul * (building ? 0.35 + 0.65 * e.s.progress : 1));
     }
     for (const e of structs.values()) if (!keep.has(e) && e.h) { pool.release(e.h); e.h = null; }
     nearRealSites(near ? cam : null, mul);
@@ -138,7 +138,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
         const info = pool.info(site.model);
         const trueMul = info ? site.sizeM / info.lengthM : 1;
         pool.setTint(e.h, site.health < 0.5 ? 1 : 0);
-        pool.place(e.h, site.lon, site.lat, gh(site.lon, site.lat), (site.ref.length * 47) % 360, Math.max(trueMul, mul));
+        pool.place(e.h, site.lon, site.lat, gh(site.lon, site.lat), site.heading ?? (site.ref.length * 47) % 360, Math.max(trueMul, mul));
       }
     }
     for (const [ref, e] of real) if (!want.has(ref)) { if (e.h) pool.release(e.h); real.delete(ref); fx.stopFire(`r${ref}`); }
@@ -151,6 +151,26 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
   // ------------------------------------------------------------ water: reservoirs filling, flood waves
   // Each band follows its river: a polygon offset to both sides by half the width (scaled by how full / how fresh).
   let waterPrim: Cesium.GroundPrimitive | null = null, waterKey = '';
+  const WATER = '#3a7ca5', FLOOD = '#5a7f86';
+  // the rivers themselves (HydroRIVERS), as water, wider where more flows; and a centre line for lakes and floods
+  // that stays visible from far away
+  const rivers = scene.primitives.add(new Cesium.PolylineCollection()) as Cesium.PolylineCollection;
+  const waterLines = scene.primitives.add(new Cesium.PolylineCollection()) as Cesium.PolylineCollection;
+  let riversBuilt = false;
+  function buildRivers(g: Game) {
+    if (riversBuilt) return;
+    riversBuilt = true;
+    const rv = g.ctx.world.rivers;
+    const col = Cesium.Color.fromCssColorString(WATER).withAlpha(0.9);
+    for (let c = 0; c < rv.n; c++) {
+      const n = rv.len[c];
+      if (n < 2) continue;
+      const q = rv.q1[c];
+      const deg: number[] = [];
+      for (let k = rv.start[c]; k < rv.start[c] + n; k++) deg.push(rv.lon[k], rv.lat[k]);
+      rivers.add({ positions: Cesium.Cartesian3.fromDegreesArray(deg), width: q >= 5000 ? 4 : q >= 1000 ? 2.6 : q >= 200 ? 1.6 : 1, material: Cesium.Material.fromType('Color', { color: col }) });
+    }
+  }
   function bandRing(pts: [number, number][], w: number[], level: number): number[] {
     const left: number[] = [], right: number[] = [];
     for (let i = 0; i < pts.length; i++) {
@@ -173,12 +193,43 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
     if (key === waterKey) return;
     waterKey = key;
     if (waterPrim) { scene.groundPrimitives.remove(waterPrim); waterPrim = null; }
+    waterLines.removeAll();
+    for (const b of bands) {
+      waterLines.add({
+        positions: Cesium.Cartesian3.fromDegreesArray(b.pts.flatMap((p) => [p[0], p[1]])),
+        width: 3 + 4 * b.level,
+        material: Cesium.Material.fromType('Color', { color: Cesium.Color.fromCssColorString(b.kind === 'reservoir' ? WATER : FLOOD).withAlpha(0.95) }),
+      });
+    }
     if (!bands.length) return;
     const instances = bands.map((b) => new Cesium.GeometryInstance({
       geometry: new Cesium.PolygonGeometry({ polygonHierarchy: new Cesium.PolygonHierarchy(Cesium.Cartesian3.fromDegreesArray(bandRing(b.pts as [number, number][], b.w, Math.max(0.15, b.level)))) }),
-      attributes: { color: Cesium.ColorGeometryInstanceAttribute.fromColor(b.kind === 'reservoir' ? Cesium.Color.fromCssColorString('#2f6f9a').withAlpha(0.78) : Cesium.Color.fromCssColorString('#7a6a4a').withAlpha(0.35 + 0.4 * b.level)) },
+      attributes: { color: Cesium.ColorGeometryInstanceAttribute.fromColor(Cesium.Color.fromCssColorString(b.kind === 'reservoir' ? WATER : FLOOD).withAlpha(b.kind === 'reservoir' ? 0.85 : 0.5 + 0.4 * b.level)) },
     }));
     waterPrim = scene.groundPrimitives.add(new Cesium.GroundPrimitive({ geometryInstances: instances, appearance: new Cesium.PerInstanceColorAppearance({ flat: true, translucent: true }), asynchronous: true }));
+  }
+
+  // ------------------------------------------------------------ roads and railways built in the game
+  const ways = scene.primitives.add(new Cesium.PolylineCollection()) as Cesium.PolylineCollection;
+  let waysKey = '';
+  function syncWays(g: Game) {
+    const r = g.ctx.world.roads;
+    const recs = Object.values(g.state.economy.structures).filter((x) => x.kind === 'road' || x.kind === 'railway');
+    const key = recs.map((x) => `${x.id}:${x.progress >= 1 ? 1 : 0}:${x.damage > 0.5 ? 1 : 0}`).join(',');
+    if (key === waysKey) return;
+    waysKey = key;
+    ways.removeAll();
+    for (const x of recs) {
+      const ends: [number, number][] | null = x.ends ? x.ends : x.nodes ? [[r.nodeLon[x.nodes[0]], r.nodeLat[x.nodes[0]]], [r.nodeLon[x.nodes[1]], r.nodeLat[x.nodes[1]]]] : null;
+      if (!ends) continue;
+      const done = x.progress >= 1, rail = x.kind === 'railway';
+      const color = !done ? Cesium.Color.fromCssColorString('#ffb02e').withAlpha(0.55) : x.damage > 0.5 ? Cesium.Color.fromCssColorString('#8a5a44') : rail ? Cesium.Color.fromCssColorString('#2b2b2b') : Cesium.Color.fromCssColorString('#e6c35c');
+      ways.add({
+        positions: Cesium.Cartesian3.fromDegreesArray([ends[0][0], ends[0][1], ends[1][0], ends[1][1]]),
+        width: rail ? 3 : x.variant === 'access' ? 2 : 3.5,
+        material: rail ? Cesium.Material.fromType('PolylineDash', { color, dashLength: 12 }) : Cesium.Material.fromType('Color', { color }),
+      });
+    }
   }
 
   // ------------------------------------------------------------ scars: burned woods left by battles (zoomed in)
@@ -316,7 +367,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       g.beginPath(); g.arc(x, y, pulse ? 4.5 : 3, 0, Math.PI * 2); g.stroke();
     }
   });
-  const unCam = globe.onCamera(() => { nearStructures(); syncScars(); });
+  const unCam = globe.onCamera(() => { nearStructures(); syncScars(); rivers.show = globe.cameraState().height < 2_500_000; });
 
   function refresh(force = false) {
     const g = getGame();
@@ -324,7 +375,8 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
     const h = g.state.time.hours;
     if (!force && h === lastH) return;
     lastH = h;
-    syncStructures(g); syncBattles(g); syncRadiation(g); syncWater(g); syncScars();
+    buildRivers(g);
+    syncStructures(g); syncBattles(g); syncRadiation(g); syncWater(g); syncScars(); syncWays(g);
     nearStructures();
     globe.minimap.redraw();
     globe.requestRender();
@@ -352,6 +404,9 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       fx.destroy();
       if (waterPrim) scene.groundPrimitives.remove(waterPrim);
       if (scarPrim) scene.groundPrimitives.remove(scarPrim);
+      scene.primitives.remove(ways);
+      scene.primitives.remove(rivers);
+      scene.primitives.remove(waterLines);
       scene.primitives.remove(bills); scene.primitives.remove(labels); scene.primitives.remove(lines);
       renderLock(globe, 'missiles', false);
     },

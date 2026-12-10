@@ -101,5 +101,10 @@ export const URANIUM_SHARE: Record<string, number> = {
   KAZ: 43, CAN: 15, NAM: 11, AUS: 9, UZB: 6, RUS: 5, NER: 4, CHN: 3, IND: 1, ZAF: 1, UKR: 0.8, USA: 0.6, BRA: 0.4,
 };
 /** Multipliers on industrial output for steel and electronics (real manufacturing weight). */
+/** Farm powers whose food output the value of farming understates (cheap staples in volume: grain, soy, meat). */
+export const FOOD_BOOST: Record<string, number> = {
+  BRA: 2.2, ARG: 2.8, USA: 1.5, CAN: 1.7, AUS: 1.8, UKR: 2.0, RUS: 1.3, FRA: 1.3, PRY: 2.6, URY: 2.6, NZL: 2.5, KAZ: 1.5,
+  THA: 1.5, VNM: 1.3, MYS: 1.3, IDN: 1.1, IND: 1.1, POL: 1.2, ROU: 1.3, HUN: 1.3, BOL: 1.3, NLD: 1.4, DNK: 1.4,
+};
 export const STEEL_BOOST: Record<string, number> = { CHN: 3.5, IND: 1.8, JPN: 1.5, USA: 1.2, RUS: 1.6, KOR: 1.6, DEU: 1.2, TUR: 1.5, BRA: 1.3, IRN: 1.6, UKR: 1.3 };
 export const ELEC_BOOST: Record<string, number> = { CHN: 2.5, KOR: 3, JPN: 2, TWN: 4, USA: 1.5, DEU: 1.3, VNM: 2.5, MYS: 3, SGP: 3, MEX: 1.5, IND: 1.2, PHL: 2, THA: 1.5 };

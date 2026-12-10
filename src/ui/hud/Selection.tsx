@@ -1,5 +1,5 @@
 /** Globe → selection: clicks pick the contextual target; hover highlights the province; pick mode for placement. */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { appHost } from '../../app/host';
 import { onGlobe } from '../../render/globe/registry';
 import { playSound } from '../../audio';
@@ -13,6 +13,9 @@ const POINT_KINDS = ['city', 'plant', 'airport', 'port'];
 export function SelectionController() {
   const selection = useUi((s) => s.selection);
   const pick = useUi((s) => s.pickMode);
+  // the placement cursor: what the place under the mouse allows (only while a pick has a preview)
+  const [hint, setHint] = useState<{ x: number; y: number; ok: boolean; title: string; lines: string[] } | null>(null);
+  useEffect(() => { if (!pick?.preview) setHint(null); }, [pick]);
 
   useEffect(() => {
     let offs: Array<() => void> = [];
@@ -21,8 +24,17 @@ export function SelectionController() {
       offs.forEach((f) => f());
       offs = [];
       if (!g) return;
+      let lastHint = 0;
       offs.push(g.on('hover', (e) => {
         if (e.pick.provinceId !== lastHover) { lastHover = e.pick.provinceId; g.highlightProvince(lastHover, 'hover'); }
+        const pm = ui().pickMode;
+        if (!pm?.preview) return;
+        const now = performance.now();
+        if (now - lastHint < 60) return;
+        lastHint = now;
+        if (!e.pick.lonLat) { setHint(null); return; }
+        const r = pm.preview(e.pick.lonLat);
+        setHint({ x: e.x, y: e.y, ...r });
       }));
       offs.push(g.on('click', (e) => {
         const game = appHost.getState().game;
@@ -59,7 +71,17 @@ export function SelectionController() {
   useEffect(() => { mode.picking = !!pick; }, [pick]);
   useEffect(() => onGlobe((g) => g?.highlightProvince(selection?.province ?? null, 'select')), [selection]);
   useEffect(() => () => onGlobe((g) => g?.highlightProvince(null, 'select'))(), []);
-  return pick ? <div className="banner pe" data-testid="pick-banner">{t(pick.labelKey)} <button className="btn sm" onClick={() => ui().setPick(null)}>{t('ui.cancel')}</button></div> : null;
+  return pick ? (
+    <>
+      <div className="banner pe" data-testid="pick-banner">{t(pick.labelKey)} <button className="btn sm" onClick={() => ui().setPick(null)}>{t('ui.cancel')}</button></div>
+      {hint && (
+        <div className="card" data-testid="place-hint" style={{ position: 'fixed', left: hint.x + 18, top: hint.y + 14, pointerEvents: 'none', zIndex: 60, maxWidth: 280, fontSize: 12, borderLeft: `4px solid ${hint.ok ? '#3fbf6f' : '#e5484d'}` }}>
+          <b className={hint.ok ? 'good' : 'bad'}>{hint.title}</b>
+          {hint.lines.map((l, i) => <div key={i} className="dim">{l}</div>)}
+        </div>
+      )}
+    </>
+  ) : null;
 }
 
 /** The right-hand inspector dock: renders the component registered for `selection.kind`. */

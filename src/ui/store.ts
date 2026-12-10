@@ -17,12 +17,19 @@ export interface Selection {
 }
 export interface WinState { x: number; y: number; z: number }
 export interface Toast { id: number; text: string; kind: 'info' | 'error' | 'ok' }
-export interface PickMode { labelKey: string; onPick(p: { lonLat: LonLat; province: string | null; feature?: { kind: string; id?: string | number; data?: unknown } }): void }
+export interface PickMode {
+  labelKey: string;
+  onPick(p: { lonLat: LonLat; province: string | null; feature?: { kind: string; id?: string | number; data?: unknown } }): void;
+  /** Live check under the cursor while choosing (placing a structure): fit or not, and why. */
+  preview?(lonLat: LonLat): { ok: boolean; title: string; lines: string[] };
+}
 
 interface UiState {
   screen: Screen;
   /** In-game menu overlay (Esc). */
   pauseMenu: boolean;
+  /** Save/load window open over the game. */
+  saveDialog: boolean;
   /** Where `settings`/`load` return to. */
   back: Screen;
   wins: Record<string, WinState>;
@@ -33,6 +40,7 @@ interface UiState {
   feedFilter: Record<NewsKind | 'mine', boolean>;
   go(s: Screen): void;
   setPauseMenu(v: boolean): void;
+  setSaveDialog(v: boolean): void;
   openWin(id: string): void;
   closeWin(id: string): void;
   toggleWin(id: string): void;
@@ -48,6 +56,7 @@ let toastId = 1;
 export const useUi = create<UiState>()((set, get) => ({
   screen: 'menu',
   pauseMenu: false,
+  saveDialog: false,
   back: 'menu',
   wins: {},
   zTop: 10,
@@ -57,6 +66,7 @@ export const useUi = create<UiState>()((set, get) => ({
   feedFilter: { mine: true, economy: true, diplomacy: true, research: true, military: true, tactical: true, politics: true, world: true, disaster: true, game: true },
   go: (screen) => set((s) => ({ screen, back: screen === 'settings' || screen === 'load' ? s.screen : s.back })),
   setPauseMenu: (pauseMenu) => set({ pauseMenu }),
+  setSaveDialog: (saveDialog) => set({ saveDialog }),
   openWin(id) {
     const s = get();
     if (s.wins[id]) return get().focusWin(id);

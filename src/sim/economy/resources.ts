@@ -58,6 +58,9 @@ export function refreshFlows(ctx: Ctx, c: CountryId, e: CountryEco): void {
   }
 }
 
+/** Days of food under which the market imports for a player who trades by hand. */
+const FOOD_SAFE_DAYS = 30;
+
 /** Global market clearing for one resource (one resource per day: each clears every 8 days). */
 export function marketStep(ctx: Ctx, only: number): void {
   const s = ctx.state.economy;
@@ -81,16 +84,22 @@ export function marketStep(ctx: Ctx, only: number): void {
     const price = PRICE0[RES_LIST[i]] * s.prices[i];
     const sell = new Map<CountryId, number>();
     const want = new Map<CountryId, number>();
+    const hungry = new Set<CountryId>();
     let E = 0, W = 0;
     for (const c of alive) {
       const e = s.c[c];
-      if (!e || !isAuto(ctx, c, 'eco.trade')) continue;
+      if (!e) continue;
+      const auto = isAuto(ctx, c, 'eco.trade');
+      // food security: even with trade left to the player, the market buys food before the people go hungry
+      const emergency = !auto && i === FOOD && e.cons[i] > 0 && e.stock[i] < FOOD_SAFE_DAYS * e.cons[i];
+      if (!auto && !emergency) continue;
+      if (emergency) hungry.add(c);
       const use = e.cons[i] + plantFuelUse(e, i);
       const throughput = Math.max(use, 0.25 * e.prod[i]);
       if (throughput <= 0 && e.stock[i] <= 0) continue;
       const target = 45 * throughput;
       const blockaded = (s.blockade[c] ?? 0) > ctx.state.time.hours;
-      if (e.stock[i] > 1.4 * target && !blockaded) {
+      if (auto && e.stock[i] > 1.4 * target && !blockaded) {
         const q = (e.stock[i] - 1.4 * target) * 0.4;
         sell.set(c, q); E += q;
       } else if (use > 0 && e.stock[i] < target && !blockaded) {
@@ -117,6 +126,14 @@ export function marketStep(ctx: Ctx, only: number): void {
     for (const [c, got] of filled) {
       const e = s.c[c], cost = got * price;
       e.stock[i] += got; e.treasury -= cost * STATE_SHARE; e.tradeNet -= cost * STATE_SHARE;
+    }
+    // food a hungry player could not get from other governments comes from the world's grain traders, dearer
+    for (const c of hungry) {
+      const q = (want.get(c) ?? 0) - (filled.get(c) ?? 0);
+      if (q <= 0) continue;
+      const e = s.c[c], unit = price * 1.5, afford = Math.max(0, e.treasury) / unit, got = Math.min(q, afford);
+      if (got <= 0) continue;
+      e.stock[i] += got; e.treasury -= got * unit; e.tradeNet -= got * unit;
     }
     for (const [c, q] of sell) {
       const e = s.c[c], sold = q * soldFrac, gain = sold * price;

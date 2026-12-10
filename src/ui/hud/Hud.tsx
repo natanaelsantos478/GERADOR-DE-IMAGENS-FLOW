@@ -91,6 +91,7 @@ function PauseMenu() {
 
 export function GameHud() {
   const pauseMenu = useUi((s) => s.pauseMenu);
+  const saveDialog = useUi((s) => s.saveDialog);
   useShortcuts();
   useGameEffects();
   const tactical = useGame((g) => !!g.state.tactical?.battle);
@@ -118,6 +119,7 @@ export function GameHud() {
       {!tactical && <WarAlerts />}
       <SelectionController />
       {pauseMenu && <PauseMenu />}
+      {saveDialog && <SaveLoadDialog onClose={() => ui().setSaveDialog(false)} />}
     </>
   );
 }

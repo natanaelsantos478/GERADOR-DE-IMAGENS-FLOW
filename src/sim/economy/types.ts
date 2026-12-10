@@ -108,6 +108,12 @@ export interface StructRec {
   damage: number;
   /** Output multiplier of its place, fixed when it was started (siteRules). */
   q?: number;
+  /** Bearing (deg) the structure faces: for a dam, the direction its river flows (the wall stands across it). */
+  hdg?: number;
+  /** Access road: its two ends (the structure it serves, the road it joins); part of that structure's works. */
+  ends?: [[number, number], [number, number]];
+  /** Structure an access road serves. */
+  serves?: StructureId;
   fuel?: Fuel;
   mw?: number;
   nodes?: [number, number];

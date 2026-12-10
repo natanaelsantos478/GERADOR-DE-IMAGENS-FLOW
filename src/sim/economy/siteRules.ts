@@ -118,6 +118,19 @@ export function nearSea(ctx: Ctx, lon: number, lat: number, km = 30): boolean {
   });
 }
 
+/** Distance rules (km): what may not stand too close to what. */
+export const SPACING = { hydro: 15, nuclearCity: 15, airport: 25, port: 5 } as const;
+
+/** Nearest real or built structure of a kind within `km` (real plants by fuel, real airports). */
+function crowded(ctx: Ctx, lon: number, lat: number, km: number, test: { plantFuel?: Fuel; airport?: boolean; kind?: StructureKind; fuel?: Fuel }): boolean {
+  const w = ctx.world, dLat = km / 111, dLon = km / (111 * Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
+  const near = (o: { lon: number; lat: number }) => Math.abs(o.lat - lat) <= dLat && Math.abs(o.lon - lon) <= dLon && haversineKm(lon, lat, o.lon, o.lat) <= km;
+  if (test.plantFuel && w.plants.some((p) => p.fuel === test.plantFuel && near(p))) return true;
+  if (test.airport && w.airports.some((a) => a.size >= 1 && near(a))) return true;
+  if (test.kind) for (const s of Object.values(ctx.state.economy.structures)) if (s.kind === test.kind && (!test.fuel || s.fuel === test.fuel) && near(s)) return true;
+  return false;
+}
+
 export function siteQuality(ctx: Ctx, kind: StructureKind, fuel: Fuel | undefined, mw: number | undefined, lon: number, lat: number): SiteQuality {
   const coastal = nearSea(ctx, lon, lat);
   const notes: string[] = [];
@@ -126,6 +139,8 @@ export function siteQuality(ctx: Ctx, kind: StructureKind, fuel: Fuel | undefine
     if (fuel === 'hydro') {
       const river = riverAt(ctx, lon, lat);
       if (!river) return { blocked: 'eco.err.needsRiver', q: 0, notes };
+      // two dams need room between them on a river (the second would sit in the first one's lake)
+      if (crowded(ctx, lon, lat, SPACING.hydro, { plantFuel: 'hydro', kind: 'powerPlant', fuel: 'hydro' })) return { blocked: 'eco.err.tooCloseHydro', q: 0, notes };
       notes.push(river.strong ? 'eco.site.riverStrong' : 'eco.site.riverWeak');
       const m = Math.max(1, mw ?? 200);
       if (m > river.capMw) notes.push('eco.site.riverCapped');
@@ -133,6 +148,8 @@ export function siteQuality(ctx: Ctx, kind: StructureKind, fuel: Fuel | undefine
     }
     if (fuel === 'nuclear') {
       if (!hasWater(ctx, lon, lat, coastal)) return { blocked: 'eco.err.needsWater', q: 0, notes };
+      // a reactor keeps its distance from big cities (evacuation zone)
+      if (ctx.world.cities.some((c) => c.pop >= 500_000 && Math.abs(c.lat - lat) < 0.3 && haversineKm(lon, lat, c.lon, c.lat) < SPACING.nuclearCity)) return { blocked: 'eco.err.tooCloseCity', q: 0, notes };
       notes.push('eco.site.cooling');
       return { q: 1, notes };
     }
@@ -161,6 +178,8 @@ export function siteQuality(ctx: Ctx, kind: StructureKind, fuel: Fuel | undefine
     return { q: wet ? 1 : 0.85, notes };
   }
   if (kind === 'airport' && ruggedness(ctx, lon, lat) > 900) return { blocked: 'eco.err.tooRugged', q: 0, notes };
+  if (kind === 'airport' && crowded(ctx, lon, lat, SPACING.airport, { airport: true, kind: 'airport' })) return { blocked: 'eco.err.tooCloseAirport', q: 0, notes };
+  if (kind === 'port' && !nearSea(ctx, lon, lat, SPACING.port)) return { blocked: 'eco.err.needsCoast', q: 0, notes };
   if (kind === 'farm') {
     if (alat > 62 || ctx.world.elevationAt(lon, lat) > 3500) return { blocked: 'eco.err.badSoil', q: 0, notes };
     const q = alat < 45 ? 1 : 1 - (alat - 45) / 30;
@@ -263,13 +282,25 @@ function aiPlantSpotNow(ctx: Ctx, c: string, fuel: Fuel): { province: string; lo
   const w = ctx.world, ctl = ctx.state.world.controller;
   const mine = (pid: string | null): pid is string => !!pid && (ctl[pid] ?? w.provinceById.get(pid)?.countryId) === c;
   if (fuel === 'hydro') {
-    let best: { province: string; lon: number; lat: number; size: number } | null = null;
-    for (const d of w.dams) {
-      if (d.countryId !== c || !mine(d.provinceId) || (best && best.size >= d.size)) continue;
-      best = { province: d.provinceId, lon: d.lon, lat: d.lat, size: d.size };
-      if (d.size === 2) break;
+    // the strongest stretches of river inside the country, away from the dams already on them
+    const bb = w.countryById.get(c)?.bbox;
+    const rv = w.rivers;
+    if (!bb) return null;
+    const cand: number[] = [];
+    for (let i = 0; i < rv.lon.length; i += 3) {
+      if (rv.lon[i] < bb[0] || rv.lon[i] > bb[2] || rv.lat[i] < bb[1] || rv.lat[i] > bb[3]) continue;
+      const ch = rv.vChain[i];
+      if (rv.q1[ch] >= 150) cand.push(i);
     }
-    return best;
+    const qAt = (i: number) => { const ch = rv.vChain[i]; return rv.q0[ch] + rv.q1[ch]; };
+    cand.sort((x, y) => qAt(y) - qAt(x));
+    for (const i of cand.slice(0, 120)) {
+      const lon = rv.lon[i], lat = rv.lat[i];
+      const pid = w.locateProvince(lon, lat);
+      if (!mine(pid)) continue;
+      if (!siteQuality(ctx, 'powerPlant', 'hydro', 200, lon, lat).blocked) return { province: pid, lon, lat };
+    }
+    return null;
   }
   if (fuel === 'nuclear') {
     const cities = (w.citiesByCountry.get(c) ?? []).filter((i) => mine(w.cities[i].provinceId)).sort((a, b) => w.cities[b].pop - w.cities[a].pop).slice(0, 12);

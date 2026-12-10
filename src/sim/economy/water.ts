@@ -21,6 +21,8 @@ export interface Reservoir {
   head?: number;
   /** Cities its water has covered (displaced once). */
   under: number[];
+  /** Broken: the lake empties downstream. */
+  drain?: boolean;
 }
 export interface Flood {
   id: number;
@@ -29,6 +31,15 @@ export interface Flood {
   /** Game day it struck and how long the water stays. */
   day0: number;
   days: number;
+  /** km from the dam of each point; km the wave has reached; hour it started. */
+  cum?: number[];
+  front?: number;
+  t0?: number;
+  /** What lies in its way, struck when the wave gets there: [kind 0 city 1 plant 2 port 3 structure 4 road, id, km, blow]. */
+  hits?: (string | number)[][];
+  dead?: number;
+  names?: string[];
+  cause?: string;
 }
 export interface WaterState { res: Reservoir[]; floods: Flood[]; next: number; /** real hydro plants already burst */ burst: number[] }
 
@@ -88,7 +99,11 @@ export function startReservoir(ctx: Ctx, id: StructureId): void {
   });
 }
 
-/** Sends a flood down the river from a point: what it hits and the water left on the map for a while. */
+/** Wave speed (km/h) at `km` of `L` from the dam: fast at first, slower as it spreads. */
+const waveSpeed = (km: number, L: number) => 18 * (1 - 0.5 * Math.min(1, km / L));
+
+/** A dam breaks: a wave starts down the river. Everything in its way is listed with the km where the water reaches
+ * it; the hourly tick strikes each as the wave gets there (troops that move off in time escape). */
 export function floodFrom(ctx: Ctx, lon: number, lat: number, mw: number, cause: string): Flood | null {
   const hit = ctx.world.nearestRiver(lon, lat, 8);
   if (!hit) return null;
@@ -97,62 +112,106 @@ export function floodFrom(ctx: Ctx, lon: number, lat: number, mw: number, cause:
   if (path.length < 2) return null;
   const total = path.length - 1;
   const pts = path.map((x) => x.p);
+  const cum = [0];
+  for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + haversineKm(pts[k - 1][0], pts[k - 1][1], pts[k][0], pts[k][1]));
   // the wave spreads over the flood plain: wider on big rivers, narrowing as it loses strength
   const w = path.map((x, k) => Math.round(Math.max(1.5, Math.min(20, 1.5 + Math.sqrt(x.q) / 8)) * (1 - 0.6 * (k / total)) * 100) / 100);
-  const wd = ctx.api.worldDyn, eco = ctx.api.economy;
-  // the wave loses strength downstream
   const blow = (along: number, depth: number) => Math.max(0, 0.7 * (1 - along) * (0.4 + 0.6 * depth));
-  let drowned = 0;
-  const names: string[] = [];
+  const hits: (string | number)[][] = [];
   for (const c of citiesAlong(ctx, pts, w)) {
     const b = blow(c.along, c.depth);
-    if (b < 0.02) continue;
-    wd.damage('city', c.i, b, cause);
-    const city = ctx.world.cities[c.i];
-    drowned += Math.round(city.pop * b * 0.01);
-    if (names.length < 4) names.push(city.name);
-    if (city.provinceId) eco.addUnrest({ province: city.provinceId }, 6 * b + 2, 'eco.cause.flood', 120);
+    if (b >= 0.02) hits.push([0, c.i, Math.round(c.along * cum[total] * 10) / 10, Math.round(b * 1000) / 1000]);
   }
-  const inBand = (lon2: number, lat2: number) => { const [d, k] = nearPath(pts, lon2, lat2); return d <= w[k] / 2 + 0.5 ? blow(k / total, 1 - d / (w[k] / 2 + 0.5)) : 0; };
-  ctx.world.plants.forEach((p, i) => { if (Math.abs(p.lat - lat) < 4 && Math.abs(p.lon - lon) < 5) { const b = inBand(p.lon, p.lat); if (b > 0.02) wd.damage('plant', i, b, cause); } });
-  ctx.world.ports.forEach((p, i) => { if (Math.abs(p.lat - lat) < 4 && Math.abs(p.lon - lon) < 5) { const b = inBand(p.lon, p.lat); if (b > 0.02) wd.damage('port', i, b, cause); } });
-  for (const s of Object.values(ctx.state.economy.structures)) {
-    if (Math.abs(s.lat - lat) > 4 || Math.abs(s.lon - lon) > 5) continue;
-    const b = inBand(s.lon, s.lat);
-    if (b > 0.02) eco.damageStructure(s.id, b, cause);
-  }
+  const inBand = (lon2: number, lat2: number): [number, number] => { const [d, k] = nearPath(pts, lon2, lat2); return d <= w[k] / 2 + 0.5 ? [blow(k / total, 1 - d / (w[k] / 2 + 0.5)), cum[k]] : [0, 0]; };
+  const add = (kind: number, id: string | number, x: number, y: number, min = 0.02) => { const [b, km] = inBand(x, y); if (b > min) hits.push([kind, id, Math.round(km * 10) / 10, Math.round(b * 1000) / 1000]); };
+  ctx.world.plants.forEach((p, i) => { if (Math.abs(p.lat - lat) < 4 && Math.abs(p.lon - lon) < 5) add(1, i, p.lon, p.lat); });
+  ctx.world.ports.forEach((p, i) => { if (Math.abs(p.lat - lat) < 4 && Math.abs(p.lon - lon) < 5) add(2, i, p.lon, p.lat); });
+  for (const s of Object.values(ctx.state.economy.structures)) if (Math.abs(s.lat - lat) <= 4 && Math.abs(s.lon - lon) <= 5) add(3, s.id, s.lon, s.lat);
   // roads: any stretch whose course runs through the water (bridges, riverside roads)
   const r = ctx.world.roads;
   for (let e = 0; e < r.edgeCount; e++) {
     const a = r.edgeA[e];
     if (Math.abs(r.nodeLat[a] - lat) > 4 || Math.abs(r.nodeLon[a] - lon) > 5) continue;
-    let b = 0;
-    for (let k = r.edgeGeomStart[e], end = k + r.edgeGeomLen[e]; k < end; k++) b = Math.max(b, inBand(r.geom[2 * k], r.geom[2 * k + 1]));
-    if (b > 0.05) wd.damage('road', e, Math.min(1, b * 1.2), cause);
+    let best: [number, number] = [0, 0];
+    for (let k = r.edgeGeomStart[e], end = k + r.edgeGeomLen[e]; k < end; k++) { const x = inBand(r.geom[2 * k], r.geom[2 * k + 1]); if (x[0] > best[0]) best = x; }
+    if (best[0] > 0.05) hits.push([4, e, Math.round(best[1] * 10) / 10, Math.round(Math.min(1, best[0] * 1.2) * 1000) / 1000]);
   }
   const st = waterOf(ctx);
-  const f: Flood = { id: st.next++, pts, w, day0: Math.floor(ctx.state.time.hours / 24), days: FLOOD_DAYS };
+  const f: Flood = { id: st.next++, pts, w, day0: Math.floor(ctx.state.time.hours / 24), days: FLOOD_DAYS, cum, front: 0, t0: ctx.state.time.hours, hits, dead: 0, names: [], cause };
   st.floods.push(f);
-  ctx.bus.emit({ type: 'eco.flood', pts, w, cause });
   const where = ctx.world.locateProvince(lon, lat);
-  const owner = where ? wd.controllerOf(where) : null;
-  ctx.news('disaster', 'eco.news.flood', { cities: names.join(', ') || '—', dead: drowned, km: Math.round(L) }, { lon, lat }, { countries: owner ? [owner] : [], importance: 2 });
+  const owner = where ? ctx.api.worldDyn.controllerOf(where) : null;
+  ctx.news('disaster', 'eco.news.damBreak', { km: Math.round(cum[total]) }, { lon, lat }, { countries: owner ? [owner] : [], importance: 2 });
+  floodTick(ctx, f, 0);
   return f;
 }
 
-/** Daily: reservoirs fill (covering the valley), broken dams burst, old flood water recedes. */
-export function waterDay(ctx: Ctx): void {
-  const st = waterOf(ctx), s = ctx.state.economy, wd = ctx.api.worldDyn;
-  const day = Math.floor(ctx.state.time.hours / 24);
+/** Moves a wave on by `hours` and strikes what it reaches. */
+function floodTick(ctx: Ctx, f: Flood, hours: number): void {
+  if (!f.cum || f.front === undefined || !f.hits) return;
+  const L = f.cum[f.cum.length - 1];
+  if (f.front >= L && !f.hits.length) return;
+  const before = f.front;
+  f.front = Math.min(L, f.front + waveSpeed(f.front, L) * hours);
+  const wd = ctx.api.worldDyn, eco = ctx.api.economy, cause = f.cause ?? 'eco.damBurst';
+  const left: (string | number)[][] = [];
+  for (const h of f.hits) {
+    const [kind, id, km, b] = h as [number, string | number, number, number];
+    if (km > f.front) { left.push(h); continue; }
+    if (kind === 0) {
+      wd.damage('city', id as number, b, cause);
+      const city = ctx.world.cities[id as number];
+      f.dead = (f.dead ?? 0) + Math.round(city.pop * b * 0.01);
+      if ((f.names ??= []).length < 4) f.names.push(city.name);
+      if (city.provinceId) eco.addUnrest({ province: city.provinceId }, 6 * b + 2, 'eco.cause.flood', 120);
+    } else if (kind === 1) wd.damage('plant', id as number, b, cause);
+    else if (kind === 2) wd.damage('port', id as number, b, cause);
+    else if (kind === 3) eco.damageStructure(id as string, b, cause);
+    else wd.damage('road', id as number, b, cause);
+  }
+  f.hits = left;
+  // troops in the stretch the water just covered
+  const i0 = f.cum.findIndex((c) => c >= before), i1 = f.cum.findIndex((c) => c > f.front!);
+  const seg = f.pts.slice(Math.max(0, i0 - 1), i1 < 0 ? f.pts.length : i1 + 1), sw = f.w.slice(Math.max(0, i0 - 1), i1 < 0 ? f.w.length : i1 + 1);
+  if (seg.length >= 2) ctx.bus.emit({ type: 'eco.flood', pts: seg, w: sw, cause });
+  if (f.front >= L && !left.length) {
+    ctx.news('disaster', 'eco.news.flood', { cities: (f.names ?? []).join(', ') || '—', dead: f.dead ?? 0, km: Math.round(L) }, { lon: f.pts[0][0], lat: f.pts[0][1] }, { importance: 2 });
+  }
+}
+
+/** Hourly: waves run down their rivers, broken lakes empty, broken dams are found. */
+export function waterHour(ctx: Ctx): void {
+  const st = waterOf(ctx), s = ctx.state.economy;
   for (const r of st.res.slice()) {
     const rec = s.structures[r.struct];
     if (!rec) { st.res.splice(st.res.indexOf(r), 1); continue; }
-    if (rec.damage >= BREAK) {
-      st.res.splice(st.res.indexOf(r), 1);
-      floodFrom(ctx, r.pts[0][0], r.pts[0][1], r.mw * r.fill + 200, 'eco.damBurst');
+    if (r.drain) {
+      r.fill = Math.max(0, r.fill - 0.04);
+      if (r.fill <= 0) st.res.splice(st.res.indexOf(r), 1);
       continue;
     }
-    if (r.fill >= 1) continue;
+    if (rec.damage >= BREAK) {
+      // the wall gives way: the lake pours down the valley (the bigger and fuller, the stronger the wave)
+      r.drain = true;
+      floodFrom(ctx, r.pts[0][0], r.pts[0][1], r.mw * r.fill + 200, 'eco.damBurst');
+    }
+  }
+  // real dams: a hydro plant wrecked by war lets its old reservoir go
+  for (const k in ctx.state.world.plantDamage) {
+    const i = +k, p = ctx.world.plants[i];
+    if (p.fuel !== 'hydro' || ctx.state.world.plantDamage[i] < BREAK || st.burst.includes(i)) continue;
+    st.burst.push(i);
+    floodFrom(ctx, p.lon, p.lat, p.mw, 'eco.damBurst');
+  }
+  for (const f of st.floods) floodTick(ctx, f, 1);
+}
+
+/** Daily: reservoirs fill (covering the valley), old flood water recedes. */
+export function waterDay(ctx: Ctx): void {
+  const st = waterOf(ctx), wd = ctx.api.worldDyn;
+  const day = Math.floor(ctx.state.time.hours / 24);
+  for (const r of st.res) {
+    if (r.fill >= 1 || r.drain) continue;
     const before = r.fill;
     r.fill = Math.min(1, r.fill + 1 / FILL_DAYS);
     // as the water rises it reaches the towns of the valley: their people move out
@@ -168,14 +227,7 @@ export function waterDay(ctx: Ctx): void {
       ctx.news('economy', hit.length ? 'eco.news.reservoirCovers' : 'eco.news.reservoirFull', { cities: hit.map((c) => ctx.world.cities[c.i].name).join(', ') }, { lon: r.pts[0][0], lat: r.pts[0][1] }, { countries: [r.country], importance: 1 });
     }
   }
-  // real dams: a hydro plant wrecked by war lets its old reservoir go
-  for (const k in ctx.state.world.plantDamage) {
-    const i = +k, p = ctx.world.plants[i];
-    if (p.fuel !== 'hydro' || ctx.state.world.plantDamage[i] < BREAK || st.burst.includes(i)) continue;
-    st.burst.push(i);
-    floodFrom(ctx, p.lon, p.lat, p.mw, 'eco.damBurst');
-  }
-  st.floods = st.floods.filter((f) => day < f.day0 + f.days);
+  st.floods = st.floods.filter((f) => (f.hits?.length ?? 0) > 0 || day < f.day0 + f.days);
 }
 
 /** Reservoirs and recent floods to draw (globe, battle): their bands and how full / how fresh they are. */
@@ -184,6 +236,11 @@ export function waterBands(ctx: Ctx): WaterBand[] {
   const st = waterOf(ctx), day = Math.floor(ctx.state.time.hours / 24);
   return [
     ...st.res.filter((r) => r.fill > 0.02).map((r) => ({ kind: 'reservoir' as const, pts: r.pts, w: r.w, level: r.fill, rise: Math.round((r.head ?? 40) * r.fill) })),
-    ...st.floods.map((f) => { const level = Math.max(0.1, 1 - (day - f.day0) / f.days); return { kind: 'flood' as const, pts: f.pts, w: f.w, level, rise: Math.round(3 * level * 10) / 10 }; }),
+    ...st.floods.map((f) => {
+      const level = Math.max(0.1, 1 - (day - f.day0) / f.days);
+      // only as far as the wave has come
+      const n = f.cum && f.front !== undefined ? Math.max(2, f.cum.findIndex((c) => c > f.front!) < 0 ? f.pts.length : f.cum.findIndex((c) => c > f.front!) + 1) : f.pts.length;
+      return { kind: 'flood' as const, pts: f.pts.slice(0, n), w: f.w.slice(0, n), level, rise: Math.round(3 * level * 10) / 10 };
+    }),
   ];
 }

@@ -76,6 +76,7 @@ export function TopBar() {
       <div className="grow" />
       <button className={`btn ghost m-only ${more ? 'on' : ''}`} data-testid="btn-more" aria-label={t('ui.mobile.more')} onClick={() => setMore(!more)}>⋯</button>
       <Tip tip={`${t('ui.menu.pause')} (Esc)`}>
+        <button className="btn ghost" data-testid="btn-saves" title={t('ui.menu.saveLoad')} aria-label={t('ui.menu.saveLoad')} onClick={() => useUi.getState().setSaveDialog(true)}><Icon name="save" /></button>
         <button className="btn ghost" data-testid="btn-menu" aria-label={t('ui.menu.pause')} onClick={() => useUi.getState().setPauseMenu(true)}><Icon name="settings" /></button>
       </Tip>
       {more && (

@@ -1,7 +1,7 @@
 /** New-game economy slice built from the real country statistics. */
 import type { CountryId, Ctx } from '../../core/contracts';
 import { FUELS } from '../../core/contracts';
-import { CF, DEFAULT_TAX, ELEC_BOOST, MWH_PER_KBBL, MWH_PER_TU, PILLAR_WEIGHT, PRICE0, RARE_EARTH_SHARE, STEEL_BOOST, TAX_BASE, URANIUM_SHARE } from './balance';
+import { CF, DEFAULT_TAX, ELEC_BOOST, MWH_PER_KBBL, MWH_PER_TU, PILLAR_WEIGHT, PRICE0, RARE_EARTH_SHARE, FOOD_BOOST, STEEL_BOOST, TAX_BASE, URANIUM_SHARE } from './balance';
 import type { CountryEco, EconomyState, Pillar, Sector } from './types';
 import { PILLARS, RES_LIST } from './types';
 import { clamp, hash01, ownedWeight } from './util';
@@ -55,7 +55,7 @@ export function createEconomySlice(ctx: Ctx): EconomyState {
     const day = gdp / 365;
     const techF = clamp(Math.log10(Math.max(gdpPc, 500) / 1000) + 0.6, 0.15, 2);
     prod[R('oil')] = (st?.oilProdBpd ?? 0) / 1000;
-    prod[R('food')] = (day * agro * 0.72) / PRICE0.food;
+    prod[R('food')] = ((day * agro * 0.72) / PRICE0.food) * (FOOD_BOOST[id] ?? 1);
     prod[R('steel')] = (day * industry * 0.05 * (STEEL_BOOST[id] ?? 1)) / PRICE0.steel;
     prod[R('electronics')] = day * industry * 0.12 * techF * (ELEC_BOOST[id] ?? 1);
     prod[R('munitions')] = (spend.defense / 365) * 0.25;

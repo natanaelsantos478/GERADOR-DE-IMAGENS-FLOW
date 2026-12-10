@@ -34,7 +34,8 @@ def place_sites(out, data):
         if not (out / "sites" / glb.name).is_file():
             shutil.copy2(glb, out / "sites" / glb.name)
         sites.append({"ref": st["ref"], "model": model, "name": st.get("name", ""), "country": st.get("country"),
-                      "x": round(x, 1), "z": round(z, 1), "size": float(st.get("sizeM", 200)), "health": max(0.0, min(1.0, float(st.get("health", 1))))})
+                      "x": round(x, 1), "z": round(z, 1), "size": float(st.get("sizeM", 200)), "health": max(0.0, min(1.0, float(st.get("health", 1)))),
+                      **({"heading": float(st["heading"])} if isinstance(st.get("heading"), (int, float)) else {})})
     return sites
 
 

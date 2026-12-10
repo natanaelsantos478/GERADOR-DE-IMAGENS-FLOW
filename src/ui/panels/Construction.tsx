@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import type { LonLat } from '../../core/contracts';
-import { build, cancelBuild, constructionOptions, repair, repairCost } from '../../sim/economy';
+import { build, cancelBuild, constructionOptions, placementCheck, repair, repairCost } from '../../sim/economy';
 import type { BuildOption, InfraTarget } from '../../sim/economy';
 import { getGlobe } from '../../render/globe/registry';
-import { fmtInt, fmtMoney, fmtMw, fmtPct } from '../fmt';
+import { fmtDec, fmtInt, fmtMoney, fmtMw, fmtPct } from '../fmt';
+import { haversineKm } from '../../core/geo';
 import { goTo } from '../goto';
 import { t } from '../i18n';
 import { Progress, Table, Tabs } from '../kit/controls';
 import { Icon } from '../kit/Icon';
 import { Tip } from '../kit/Tooltip';
 import { ui, useUi } from '../store';
-import { dispatch, me, theWorld, useGame } from '../useGame';
+import { dispatch, me, theGame, theWorld, useGame } from '../useGame';
 import { AutoToggle, resIcon } from './common';
 
 interface Loc { province: string; lonLat: LonLat | null }
@@ -60,6 +61,50 @@ export function ConstructionPanel() {
   const choose = () => {
     ui().setPick({ labelKey: 'ui.con.pickBanner', onPick: (p) => { if (p.province) setLoc({ province: p.province, lonLat: p.lonLat }); else ui().toast(t('eco.err.badLocation'), 'error'); } });
   };
+  // like placing troops: the structure follows the mouse over the map, telling whether the place serves and why
+  const HARD = new Set(['eco.err.techLocked', 'eco.err.queueFull', 'eco.err.needsBase']);
+  // a highway or railway: click where it starts and where it ends, both near the existing road network
+  const ROAD_SNAP_KM = 15;
+  const snap = (p: [number, number]) => { const w0 = theWorld(), n = w0.nearestRoadNode(p[0], p[1], ROAD_SNAP_KM); return n === null ? null : { n, km: haversineKm(p[0], p[1], w0.roads.nodeLon[n], w0.roads.nodeLat[n]) }; };
+  const placeLine = (o: (typeof d.options)[number]) => {
+    const perKm = (o.cost.money ?? 0) / 50;
+    ui().setPick({
+      labelKey: 'ui.con.lineStart',
+      preview: (p) => { const a = snap(p); return a ? { ok: true, title: t('ui.con.lineStartOk'), lines: [t('ui.con.lineSnap', { km: fmtDec(a.km, 1) })] } : { ok: false, title: t('eco.err.roadEnd'), lines: [] }; },
+      onPick: ({ lonLat: pa }) => {
+        const a = snap(pa);
+        if (!a) { ui().toast(t('eco.err.roadEnd'), 'error'); return; }
+        ui().setPick({
+          labelKey: 'ui.con.lineEnd',
+          preview: (p) => {
+            const b = snap(p);
+            if (!b) return { ok: false, title: t('eco.err.roadEnd'), lines: [] };
+            const km = haversineKm(pa[0], pa[1], p[0], p[1]) * 1.2;
+            return { ok: b.n !== a.n, title: t(`ui.kind.${o.kind}`), lines: [t('ui.con.lineLen', { km: fmtInt(km) }), t('ui.con.lineCost', { cost: fmtMoney(perKm * km) })] };
+          },
+          onPick: ({ lonLat: pb, province }) => {
+            const b = snap(pb);
+            if (!b || b.n === a.n || !province) { ui().toast(t('eco.err.roadEnd'), 'error'); return; }
+            dispatch(build(me(), o.kind, province, { variant: o.variant, nodes: [a.n, b.n] }));
+          },
+        });
+      },
+    });
+  };
+  const place = (o: (typeof d.options)[number]) => (o.kind === 'road' || o.kind === 'railway') ? placeLine(o) : ui().setPick({
+    labelKey: 'ui.con.placeBanner',
+    preview: (p) => {
+      const r = placementCheck(theGame().ctx, me(), o.kind, o.variant, o.mw, p[0], p[1]);
+      return r.blocked
+        ? { ok: false, title: t(r.blocked as never), lines: [] }
+        : { ok: true, title: `${t(o.nameKey)} · ${t('ui.con.yield')} ${fmtInt(r.q * 100)}%`, lines: r.notes.map((k) => t(k as never)) };
+    },
+    onPick: ({ lonLat, province }) => {
+      if (!province) { ui().toast(t('eco.err.badLocation'), 'error'); return; }
+      const r = dispatch(build(me(), o.kind, province, { variant: o.variant, mw: o.mw, lon: lonLat[0], lat: lonLat[1] }));
+      if (r.ok) setLoc({ province, lonLat });
+    },
+  });
   const useSelection = () => { const s = ui().selection; if (s?.province) setLoc({ province: s.province, lonLat: s.lonLat ?? null }); };
   const prov = loc ? w.provinceById.get(loc.province) : null;
   const groups = [...new Set(d.options.map((o) => o.kind))];
@@ -89,8 +134,8 @@ export function ConstructionPanel() {
                   { key: 'd', label: t('ui.days'), right: true, render: (o) => fmtInt(o.days) },
                   { key: 'b', label: '', right: true, render: (o) => (
                     <Tip tip={o.blocked ? t(o.blocked) : ''}>
-                      <button className="btn sm primary" disabled={!!o.blocked} data-testid={`build-${o.id}`}
-                        onClick={() => loc && dispatch(build(me(), o.kind, loc.province, { variant: o.variant, mw: o.mw, lon: loc.lonLat?.[0], lat: loc.lonLat?.[1] }))}>{t('ui.con.build')}</button>
+                      <button className="btn sm primary" disabled={!!o.blocked && HARD.has(o.blocked)} data-testid={`build-${o.id}`} title={t('ui.con.placeHelp')}
+                        onClick={() => place(o)}><Icon name="locate" />{t('ui.con.place')}</button>
                     </Tip>) },
                 ]} />
               {d.options.filter((o) => o.kind === kind && o.blocked).slice(0, 1).map((o) => <div key="b" className="faint" style={{ fontSize: 11 }}>{t('ui.con.blockedHint')}: {t(o.blocked!)}</div>)}

@@ -3,7 +3,7 @@ import type { Cost, CountryId, Ctx, EconomyApi, StockResource, StructureView } f
 import { haversineKm } from '../../core/geo';
 import { defineSystem } from '../../core/registry';
 import { monthlyBudget, budgetLines } from './budget';
-import { autoBuild, autoRepair, dailyBuild, dailyRepairs, damageStructure, getAgg, repairStructure } from './build';
+import { accessRoad, autoBuild, autoRepair, dailyBuild, dailyRepairs, damageStructure, getAgg, repairStructure } from './build';
 import { handleCommand } from './commands';
 import { cityInBlackout, energyWeekly, plantDamageToday, updateEnergy } from './energy';
 import { dailyRuins, flushBattle, onBuildingDestroyed } from './destruction';
@@ -14,12 +14,12 @@ import type { CountryEco, EconomyState, StructRec } from './types';
 import { RES_LIST, resIndex } from './types';
 import { cache, clamp, hash01, invalidateTerritory, isAuto, isPlayer, isSandboxPlayer, sys, tryMod } from './util';
 import { PRICE0 } from './balance';
-import { startReservoir, waterDay } from './water';
+import { startReservoir, waterDay, waterHour } from './water';
 import { disastersDay } from './disasters';
 
 
 function view(ctx: Ctx, s: StructRec): StructureView {
-  const v: StructureView = { id: s.id, kind: s.kind, country: s.country, province: s.province, lon: s.lon, lat: s.lat, progress: s.progress, health: 1 - s.damage };
+  const v: StructureView = { id: s.id, kind: s.kind, country: s.country, province: s.province, lon: s.lon, lat: s.lat, progress: s.progress, health: 1 - s.damage, ...(s.hdg !== undefined ? { heading: s.hdg } : {}) };
   if (s.fuel) { v.fuel = s.fuel; v.mw = s.mw; }
   if (s.nodes) v.nodes = s.nodes;
   return v;
@@ -78,7 +78,7 @@ export const economySystem = defineSystem({
     ctx.bus.on('tac.buildingDestroyed', (e) => onBuildingDestroyed(ctx, e));
     ctx.bus.on('tac.battleEnded', (e) => flushBattle(ctx, e.battleId));
     // a finished dam closes its river: the reservoir starts to fill
-    ctx.bus.on('eco.structureCompleted', (e) => { if (e.kind === 'powerPlant') startReservoir(ctx, e.id); });
+    ctx.bus.on('eco.structureCompleted', (e) => { if (e.kind === 'powerPlant') startReservoir(ctx, e.id); accessRoad(ctx, e.id); });
     ctx.bus.on('world.damaged', (e) => {
       if (e.kind !== 'city') return;
       const city = ctx.world.cities[e.index];
@@ -96,6 +96,12 @@ export const economySystem = defineSystem({
 
   onLoad(ctx) {
     pruneUnrest(ctx);
+  },
+
+  update(ctx, dt) {
+    // water runs by the hour: flood waves down their rivers, broken lakes emptying
+    const end = ctx.state.time.hours + dt, hr = Math.round(end);
+    if (Math.abs(end - hr) < 1e-6) waterHour(ctx);
   },
 
   onDay(ctx) {

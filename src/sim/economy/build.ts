@@ -8,7 +8,11 @@ import {
 import type { BuildOption, CountryEco, InfraTarget, StructRec } from './types';
 import { RES_LIST } from './types';
 import { aiPlantSpot, siteQuality } from './siteRules';
+import { damSpot } from '../../data/rivers';
 import { type Agg, cache, clamp, completeStructure, isAuto, isPlayer, rebuildStructures, structId, tryMod, tryUnlocked, warEnemies } from './util';
+
+/** Food a working farm adds each day (its place's yield applies). */
+const FARM_FOOD_DAY = 40;
 
 const defOf = (kind: StructureKind, variant: string): CatalogDef | undefined => CATALOG.find((d) => d.kind === kind && d.variant === variant);
 
@@ -101,6 +105,38 @@ export function buildOptions(ctx: Ctx, c: CountryId, province: ProvinceId | null
   return out;
 }
 
+/** One option at one point, for the placement cursor: can it stand here, how well it works, what the place does. */
+export function placementCheck(ctx: Ctx, c: CountryId, kind: StructureKind, variant: string | undefined, mw: number | undefined, lon: number, lat: number): { blocked?: string; q: number; notes: string[] } {
+  const province = ctx.world.locateProvince(lon, lat);
+  if (!province) return { blocked: 'eco.err.badLocation', q: 0, notes: [] };
+  const v = variant ?? (kind === 'powerPlant' ? 'gas' : kind);
+  const def = kind === 'powerPlant' ? CATALOG[0] : defOf(kind, v);
+  if (!def) return { blocked: 'eco.err.unknownKind', q: 0, notes: [] };
+  const fuel = kind === 'powerPlant' ? (v as Fuel) : undefined;
+  const bad = blockedReason(ctx, c, def, province, fuel);
+  const sq = siteQuality(ctx, kind, fuel, mw, lon, lat);
+  return { blocked: bad ?? sq.blocked, q: sq.q, notes: sq.notes };
+}
+
+/** Like a city builder: a finished structure far from any road gets an access road to the nearest one, built with
+ * it (no extra cost). Returns the access road's id, if one was needed. */
+export function accessRoad(ctx: Ctx, id: StructureId): StructureId | null {
+  const s = ctx.state.economy, rec = s.structures[id];
+  if (!rec || rec.kind === 'road' || rec.kind === 'railway') return null;
+  const r = ctx.world.roads, n = ctx.world.nearestRoadNode(rec.lon, rec.lat, 300);
+  if (n === null) return null;
+  const km = haversineKm(rec.lon, rec.lat, r.nodeLon[n], r.nodeLat[n]);
+  if (km <= 3 || Object.values(s.structures).some((x) => x.serves === id)) return null;
+  const rid = structId(s.nextStruct++);
+  const road: StructRec = {
+    id: rid, kind: 'road', variant: 'access', country: rec.country, province: rec.province, lon: (rec.lon + r.nodeLon[n]) / 2, lat: (rec.lat + r.nodeLat[n]) / 2,
+    progress: 1, days: 1, paid: 0, damage: 0, startedHours: ctx.state.time.hours, ends: [[rec.lon, rec.lat], [r.nodeLon[n], r.nodeLat[n]]], serves: id,
+  };
+  s.structures[rid] = road;
+  completeStructure(ctx, road);
+  return rid;
+}
+
 export type StartResult = { ok: true; id: StructureId } | { ok: false; reason: string };
 
 export function startBuild(
@@ -137,6 +173,12 @@ export function startBuild(
     if (m !== null) { lon = ctx.world.cities[m].lon; lat = ctx.world.cities[m].lat; }
     else [lon, lat] = prov.centroid;
   }
+  // a dam stands on the river itself, across the flow
+  let hdg: number | undefined;
+  if (fuel === 'hydro') {
+    const spot = damSpot(ctx.world.rivers, ctx.world.nearestRiver, lon, lat, 5);
+    if (spot) { lon = spot.lon; lat = spot.lat; hdg = spot.heading; }
+  }
   // the place decides: no dam without a river, no reactor without cooling water... and how much it yields there
   const sq = a.kind === 'road' || a.kind === 'railway' ? { q: 1 } : siteQuality(ctx, a.kind, fuel, mw, lon, lat);
   if ('blocked' in sq && sq.blocked) return { ok: false, reason: sq.blocked };
@@ -157,6 +199,7 @@ export function startBuild(
     startedHours: ctx.state.time.hours,
   };
   if (sq.q !== 1) rec.q = Math.round(sq.q * 1000) / 1000;
+  if (hdg !== undefined) rec.hdg = hdg;
   if (fuel) { rec.fuel = fuel; rec.mw = mw; }
   if (nodes) rec.nodes = nodes;
   s.structures[id] = rec;
@@ -207,7 +250,8 @@ export function getAgg(ctx: Ctx, c: CountryId): Agg {
     if (def?.gdpYield) a.gdpAdd += s.paid * def.gdpYield * h;
     if (def?.resource) {
       const i = RES_LIST.indexOf(def.resource);
-      a.prodAdd[i] += (s.paid * 0.0015 * h * (s.q ?? 1)) / PRICE0[def.resource];
+      // a farm feeds a town (~40 units a day at full yield); mines and the like follow what they cost
+      a.prodAdd[i] += s.kind === 'farm' ? FARM_FOOD_DAY * h * (s.q ?? 1) : (s.paid * 0.0015 * h * (s.q ?? 1)) / PRICE0[def.resource];
     }
     switch (s.kind) {
       case 'militaryFactory': a.milFactories += h; break;

@@ -280,6 +280,8 @@ export interface StructureView {
   mw?: number;
   /** For road/railway: the two road-graph nodes it links. */
   nodes?: [number, number];
+  /** Bearing it faces (a dam: the flow of its river). */
+  heading?: number;
 }
 export interface StructureFilter {
   country?: CountryId;

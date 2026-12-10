@@ -12,6 +12,7 @@ import { militarySystem } from './system';
 import { completeStructure } from '../economy/util';
 import { productionInfo, productionQueue, scarsNear } from './index';
 import { keepScars } from './tactical';
+import { gameLinks } from './pathing';
 import { scarsToWorld } from '../../app/nativeBattle';
 import { spawnRebels } from './logistics';
 import { milCmd } from './index';
@@ -308,6 +309,29 @@ describe.skipIf(missing.length > 0)('military (dados reais + sistemas reais)', (
     // they survive a save (plain JSON)
     expect(JSON.parse(JSON.stringify(g.state.military.scars))).toEqual(g.state.military.scars);
   });
+
+  it('rodovia nova construída entra na malha: as rotas das tropas passam a usá-la', () => {
+    const g = createGame(world, { systems: [researchSystem, economySystem, diplomacySystem, militarySystem], playerCountryId: 'BRA', difficulty: 'sandbox' });
+    const w = g.ctx.world, r = w.roads;
+    // two road nodes ~60 km apart with no direct edge between them
+    const a = w.nearestRoadNode(-47.06, -22.9, 30)!; // Campinas
+    const b = w.nearestRoadNode(-46.64, -23.55, 30)!; // São Paulo
+    const prov = w.locateProvince(-46.8, -23.2)!;
+    const res = g.dispatch({ type: 'eco.build', country: 'BRA', kind: 'railway', province: prov, nodes: [a, b] } as never);
+    expect(res.ok).toBe(true);
+    const rec = Object.values(g.state.economy.structures).find((s) => s.kind === 'railway')!;
+    rec.progress = 1;
+    const links = gameLinks(g.ctx);
+    expect(links.list.length).toBe(1);
+    expect(links.adj.get(a)).toEqual([0]);
+    // a column from Campinas to São Paulo takes the railway (a virtual edge in its route)
+    const f = g.ctx.api.military.spawn('BRA', 'mech_infantry', { lon: r.nodeLon[a], lat: r.nodeLat[a] })!;
+    expect(g.dispatch(milCmd.move('BRA', [f], [r.nodeLon[b], r.nodeLat[b]], false)).ok).toBe(true);
+    g.advanceHours(1);
+    const rt = g.state.military.forms[f].rt;
+    expect(rt).toBeTruthy();
+    expect(rt!.ed.some((c) => c < 0)).toBe(true);
+  }, 60_000);
 
   it('Lisboa -> Nova York: impossível por terra, possível por mar', () => {
     const m = game.ctx.api.military;

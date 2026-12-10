@@ -19,7 +19,7 @@ export const uiPt: Record<string, string> = {
   'ui.country.armed': 'Forças armadas', 'ui.country.plants': 'Usinas', 'ui.country.tanks': 'Carros de combate', 'ui.country.fighters': 'Caças', 'ui.country.navy': 'Navios e submarinos',
   'ui.country.nukes': 'Ogivas nucleares', 'ui.country.alliances': 'Alianças', 'ui.country.noAlliances': 'Nenhuma aliança',
   // save / load
-  'ui.save.title': 'Salvar jogo', 'ui.load.title': 'Carregar jogo', 'ui.save.slotName': 'Nome do slot', 'ui.save.save': 'Salvar', 'ui.save.export': 'Exportar arquivo', 'ui.save.import': 'Importar arquivo…',
+  'ui.save.title': 'Salvar ou carregar', 'ui.load.title': 'Carregar jogo', 'ui.save.slotName': 'Nome do slot', 'ui.save.save': 'Salvar', 'ui.save.export': 'Exportar arquivo', 'ui.save.import': 'Importar arquivo…',
   'ui.save.slot': 'Slot', 'ui.save.country': 'País', 'ui.save.gameDate': 'Data no jogo', 'ui.save.size': 'Tamanho', 'ui.save.delete': 'Apagar', 'ui.save.empty': 'Nenhum jogo salvo.',
   'ui.load.load': 'Carregar', 'ui.save.saved': 'Jogo salvo em “{name}”.', 'ui.save.loaded': 'Jogo “{name}” carregado.', 'ui.save.error': 'Falha no save: {msg}',
   // cloud saves
@@ -84,14 +84,14 @@ export const uiPt: Record<string, string> = {
   // construction
   'ui.con.new': 'Nova obra', 'ui.con.queue': 'Fila', 'ui.con.repair': 'Reparos', 'ui.con.location': 'Local da obra', 'ui.con.useSelection': 'Usar seleção', 'ui.con.pick': 'Escolher no globo',
   'ui.con.pickBanner': 'Clique no globo para escolher o local da obra.', 'ui.con.name': 'Obra', 'ui.con.cost': 'Custo', 'ui.con.build': 'Construir', 'ui.con.noOptions': 'Nada pode ser construído neste local.',
-  'ui.con.yield': 'Rendimento', 'ui.con.here': 'Neste local',
+  'ui.con.yield': 'Rendimento', 'ui.con.here': 'Neste local', 'ui.con.place': 'Posicionar', 'ui.con.lineStart': 'Clique onde a via começa (perto de uma estrada existente)', 'ui.con.lineEnd': 'Clique onde a via termina', 'ui.con.lineStartOk': 'Início da via', 'ui.con.lineSnap': 'Liga à malha a {km} km', 'ui.con.lineLen': '{km} km', 'ui.con.lineCost': 'Custo aproximado: {cost}', 'ui.con.placeHelp': 'Escolha o ponto no mapa: o cursor mostra se o lugar serve e quanto rende.', 'ui.con.placeBanner': 'Clique no mapa onde construir (verde: serve; vermelho: veja o motivo)',
   'ui.con.blockedHint': 'Bloqueio', 'ui.con.emptyQueue': 'Nenhuma obra em andamento.', 'ui.con.eta': 'Prazo', 'ui.con.noDamage': 'Nenhuma infraestrutura danificada.',
   // population
   'ui.pop.election': 'Próxima eleição', 'ui.pop.weariness': 'Cansaço de guerra', 'ui.pop.nationalCauses': 'O que move a satisfação no país', 'ui.pop.cities': 'Cidades', 'ui.pop.city': 'Cidade', 'ui.pop.population': 'População',
   'ui.pop.hint': 'Mostrando as 150 maiores cidades. Clique para ver detalhes.',
   // trade
   'ui.trade.blockaded': 'Seu comércio exterior está bloqueado.', 'ui.trade.qty': 'Quantidade', 'ui.trade.fees': 'Compra com 8% de ágio; venda com 8% de deságio.', 'ui.trade.resource': 'Recurso',
-  'ui.trade.stock': 'Estoque', 'ui.trade.netDay': 'Saldo/dia', 'ui.trade.unmet': 'Falta', 'ui.trade.price': 'Preço', 'ui.trade.buy': 'Comprar', 'ui.trade.sell': 'Vender',
+  'ui.trade.stock': 'Estoque', 'ui.trade.netDay': 'Saldo/dia', 'ui.trade.days': 'Dias', 'ui.trade.buy30': '+30 dias', 'ui.trade.buy30Help': 'Compra o consumo de 30 dias. Com comida abaixo de 30 dias, o mercado também importa sozinho.', 'ui.trade.unmet': 'Falta', 'ui.trade.price': 'Preço', 'ui.trade.buy': 'Comprar', 'ui.trade.sell': 'Vender',
   'ui.trade.embargoes': 'Embargos impostos por você', 'ui.trade.noEmbargo': 'Nenhum embargo.', 'ui.trade.embargo': 'Embargar',
   'ui.mobile.pausedBg': 'Jogo pausado enquanto o app estava em segundo plano.', 'ui.mobile.install': 'Instalar app', 'ui.mobile.installHelp': 'Instala o Meridiano como app (tela cheia, abre offline o menu).',
   'ui.mobile.more': 'Mais', 'ui.mobile.boxSelect': 'Seleção em caixa', 'ui.mobile.handle': 'Arraste ou toque para fechar', 'ui.mobile.map': 'Mapa',
