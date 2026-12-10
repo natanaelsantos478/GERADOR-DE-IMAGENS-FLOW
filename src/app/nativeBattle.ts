@@ -1,6 +1,7 @@
 import type { Ctx, GameMeta } from '../core/contracts';
 import type { Game } from '../core/game';
 import { UNITS } from '../sim/military/catalog';
+import { damageSite, sitesNear, type Site } from '../sim/sites';
 import { appHost } from './host';
 import { saveToSlot } from './save';
 
@@ -13,9 +14,13 @@ export interface NativePacket {
   version:1; name:string; lon:number; lat:number;
   /** hour: local solar hour (sun); clock: campaign hours in the place's local time (the clock the battle shows) */
   time:{hour:number;dayOfYear:number;clock:number}; weather:Record<string,number>;
+  /** Power plants, ports and built structures standing in the battle area: real, destructible buildings there. */
+  sites?:Site[];
   battle:{strategicBattleId:string; player:number; attacker:number; seed:number; controls?:'easy'|'hard'; sides:{country:string; countries:string[]; strategicSide:'attackers'|'defenders'; position:number[]; intel:number; squads:NativeUnit[]; support:Record<string,number>}[]};
 }
-export interface NativeResult {session:string;strategicBattleId:string;outcome:string;winner:number;reason:string;squads:{ref:string;strength:number;morale:number;fatigue:number}[];collateral:number;}
+export interface NativeResult {session:string;strategicBattleId:string;outcome:string;winner:number;reason:string;squads:{ref:string;strength:number;morale:number;fatigue:number}[];collateral:number;
+  /** Damage the sites of the area took (0..1 of their health), by `Site.ref`. */
+  sites?:{ref:string;damage:number}[];}
 export interface NativeSession {id:string;state:string;stage:string;progress:number;error:string|null;result:NativeResult|null;battleId:string;}
 export interface NativeCampaign {session:string;battleId:string;resume:boolean;applied:boolean;input:NativePacket;}
 declare module '../core/contracts' { interface GameMeta { nativeBattle?:NativeCampaign; } }
@@ -70,7 +75,7 @@ export function nativePacket(ctx:Ctx,id:string):NativePacket {
     return {country:countries[0],countries,strategicSide:key,position,intel:Math.max(...squads.map(s=>s.intelligence)),squads,support:{artillery:0,airstrike:0,drone:0}};
   });
   const w=ctx.api.military.weather(b.pos[0],b.pos[1]);
-  return {version:1,name:'Batalha '+id,lon:b.pos[0],lat:b.pos[1],time:{hour:((ctx.state.time.hours+b.pos[0]/15)%24+24)%24,dayOfYear:Math.floor(ctx.state.time.hours/24)%365+1,clock:ctx.state.time.hours+Math.round(b.pos[0]/15)},weather:{cloud:w.precip,fog:w.fog,rain:w.precip},battle:{strategicBattleId:id,player:0,attacker:defender?1:0,seed:ctx.state.meta.seed,controls:controls(),sides}};
+  return {version:1,name:'Batalha '+id,lon:b.pos[0],lat:b.pos[1],time:{hour:((ctx.state.time.hours+b.pos[0]/15)%24+24)%24,dayOfYear:Math.floor(ctx.state.time.hours/24)%365+1,clock:ctx.state.time.hours+Math.round(b.pos[0]/15)},weather:{cloud:w.precip,fog:w.fog,rain:w.precip},sites:sitesNear(ctx,b.pos[0],b.pos[1],5.6,{plants:true,ports:true,airports:false}),battle:{strategicBattleId:id,player:0,attacker:defender?1:0,seed:ctx.state.meta.seed,controls:controls(),sides}};
 }
 export async function beginNativeBattle(game:Game,id:string):Promise<NativeSession> {
   if(!await nativeAvailable())throw new Error('Abra o Meridiano pelo aplicativo instalado para usar a batalha detalhada.');
@@ -96,9 +101,10 @@ export async function finishNativeSession(game:Game,session:NativeSession):Promi
     if(session.state==='finished'&&r&&r.session===n.session&&r.strategicBattleId===n.battleId) {
       const valid=new Set(n.input.battle.sides.flatMap(s=>s.squads.map(u=>u.ref)));
       if(!Array.isArray(r.squads)||r.squads.length!==valid.size||new Set(r.squads.map(s=>s.ref)).size!==valid.size||r.squads.some(s=>!valid.has(s.ref)||![s.strength,s.morale,s.fatigue].every(v=>Number.isFinite(v)&&v>=0&&v<=1)))throw new Error('Resultado com tropas ou valores inconsistentes');
+      const known=new Set<string>((n.input.sites??[]).map(s=>s.ref));
       const winner=r.winner===-1?'draw':n.input.battle.sides[r.winner]?.strategicSide;
       if(!winner)throw new Error('Vencedor inválido');
-      const result=game.dispatch({type:'mil.applyTacticalResult',country,result:{battle:n.battleId,winner,squads:r.squads,collateral:Math.max(0,Math.min(1,r.collateral||0))}});
+      const result=game.dispatch({type:'mil.applyTacticalResult',country,result:{battle:n.battleId,winner,squads:r.squads,collateral:Math.max(0,Math.min(1,r.collateral||0)),sites:(Array.isArray(r.sites)?r.sites:[]).filter(s=>known.has(s.ref))}});
       if(!result.ok)throw new Error(result.reason);
     } else game.dispatch({type:'mil.setTactical',country,battle:n.battleId,active:false});
     n.applied=true;await saveToSlot('autosave',game);

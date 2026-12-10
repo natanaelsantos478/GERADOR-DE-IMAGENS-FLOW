@@ -33,6 +33,13 @@ function validate(input) {
     }
   }
   if (count > 1500) throw new Error('A batalha excede o limite de 1500 grupos/veículos');
+  // structures of the area: the model name becomes a file name in the pack, so only plain names pass
+  if (input.sites !== undefined) {
+    if (!Array.isArray(input.sites) || input.sites.length > 200) throw new Error('Estruturas inválidas');
+    for (const st of input.sites) {
+      if (!st || typeof st.ref !== 'string' || !/^[a-z_]+$/.test(String(st.model)) || ![st.lon, st.lat, st.sizeM, st.health].every(Number.isFinite)) throw new Error('Estrutura inválida');
+    }
+  }
   return input;
 }
 function publicState(s) {

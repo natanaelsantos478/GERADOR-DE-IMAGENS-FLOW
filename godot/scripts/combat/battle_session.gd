@@ -106,7 +106,7 @@ func _write(outcome: String, winner: int, reason: String) -> void:
      groups += 1
    survivors += maxi(0, count - used)
    rows.append({"ref":entry.ref, "strength":clampf(survivors / maxf(1.0, count), 0.0, 1.0), "morale":clampf(morale / groups if groups > 0 else float(entry.get("morale", 1.0)), 0.0, 1.0), "fatigue":clampf(sim.time / 3600.0, 0.0, 1.0)})
- var result := {"version":1,"session":session,"strategicBattleId":battle.get("strategicBattleId",""),"outcome":outcome,"winner":winner,"reason":reason,"squads":rows,"collateral":minf(1.0,float(sim.destroyed_buildings)/maxf(1.0,float(meta.get("buildingCount",1)))),"durationSeconds":sim.time,"craterCount":sim.crater_count,"destroyedBuildings":sim.destroyed_buildings}
+ var result := {"version":1,"session":session,"strategicBattleId":battle.get("strategicBattleId",""),"outcome":outcome,"winner":winner,"reason":reason,"squads":rows,"collateral":minf(1.0,float(sim.destroyed_buildings)/maxf(1.0,float(meta.get("buildingCount",1)))),"durationSeconds":sim.time,"craterCount":sim.crater_count,"destroyedBuildings":sim.destroyed_buildings,"sites":sim.sites.result() if sim.sites else []}
  var temp := result_path + ".tmp"
  var file := FileAccess.open(temp, FileAccess.WRITE)
  if file == null:

@@ -9,6 +9,7 @@ import { UNITS } from './catalog';
 import { apisOf, dist } from './env';
 import { formationsOf, S } from './forces';
 import { applyOutcome } from './combat';
+import { damageSite } from '../sites';
 import type { TacticalOutcome } from './types';
 
 /** Mapping to the tactical simulation's unit kinds. */
@@ -100,6 +101,10 @@ export function applyTacticalOutcome(ctx: Ctx, o: TacticalOutcome): CommandResul
   const b = S(ctx).battles[o.battle];
   if (!b) return { ok: false, reason: 'err.mil.noSuchBattle' };
   applyOutcome(ctx, apisOf(ctx), b, o.squads, o.winner, o.collateral);
+  // what the battle wrecked stays wrecked: the plant, port or factory keeps the damage it took on the battlefield
+  for (const s of Array.isArray(o.sites) ? o.sites : []) {
+    if (typeof s?.ref === 'string' && Number.isFinite(s.damage)) damageSite(ctx, s.ref, Math.max(0, Math.min(1, s.damage)), 'tac.sites');
+  }
   return { ok: true };
 }
 

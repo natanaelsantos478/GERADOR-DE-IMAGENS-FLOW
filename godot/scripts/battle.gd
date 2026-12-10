@@ -181,6 +181,11 @@ func _ready() -> void:
 	var airport := AirportField.new()
 	add_child(airport)
 	airport.build(world, terrain)
+	# the campaign's plants, ports and factories of the area: real, destructible, their damage goes back
+	var site_field = preload("res://scripts/world/site_field.gd").new()
+	add_child(site_field)
+	site_field.build(pack, terrain)
+	combat.sites = site_field
 	combat.airfield = airport.take_off(combat.homes[0], combat.homes[1] - combat.homes[0])
 
 	await _step(ls, "Preparando gráficos", 0.95)

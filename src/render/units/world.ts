@@ -6,10 +6,11 @@ import { battlePreviews, missilesInFlight, radiationZones } from '../../sim/mili
 import type { Globe } from '../globe/types';
 import { mode, ModelPool, groundOf, badgeCanvas, clamp, renderEvents, renderLock, svgImage } from './common';
 import { createFx } from './fx';
+import { sitesNear, type Site } from '../../sim/sites';
 
 const FAR = Number.POSITIVE_INFINITY;
 const V = (x: number, y: number) => new Cesium.Cartesian2(x, y);
-const STRUCT_NEAR_H = 25_000, STRUCT_ICON_H = 4_000_000, MAX_STRUCT_MODELS = 60, MAX_FIRES = 10;
+const STRUCT_NEAR_H = 25_000, STRUCT_ICON_H = 4_000_000, MAX_STRUCT_MODELS = 60, MAX_FIRES = 10, MAX_REAL_MODELS = 40;
 
 function look(s: StructureView): { model?: string; icon: string } | null {
   switch (s.kind) {
@@ -110,11 +111,40 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       pool.place(e.h, e.s.lon, e.s.lat, gh(e.s.lon, e.s.lat), 0, mul * (building ? 0.35 + 0.65 * e.s.progress : 1));
     }
     for (const e of structs.values()) if (!keep.has(e) && e.h) { pool.release(e.h); e.h = null; }
+    nearRealSites(near ? cam : null, mul);
     // fires on damaged structures, nearest first
     const burning = [...structs.values()].filter((e) => e.s.progress >= 1 && e.s.health < 0.7 && cam.height < 600_000 && inView(e.s)).slice(0, MAX_FIRES);
     const want = new Set(burning.map((e) => `s${e.s.id}`));
     for (const k of fx.fireKeys()) if (k.startsWith('s') && !want.has(k)) fx.stopFire(k);
     for (const e of burning) fx.fire(`s${e.s.id}`, [e.s.lon, e.s.lat], gh(e.s.lon, e.s.lat));
+  }
+
+  // ------------------------------------------------------------ real sites (world data: power plants, ports)
+  // Zoomed in, the plants and ports of the world stand where they really are, at their real size; the icons stay
+  // the markers layer's. Damaged ones are charred and burn.
+  const real = new Map<string, { site: Site; h: ReturnType<ModelPool['acquire']> }>();
+  function nearRealSites(cam: { lon: number; lat: number; height: number } | null, mul: number) {
+    const g = getGame();
+    const want = new Set<string>();
+    if (cam && g) {
+      const km = clamp(cam.height / 1000 * 2.5, 8, 60);
+      for (const site of sitesNear(g.ctx, cam.lon, cam.lat, km, { plants: true, ports: true, airports: false }).filter((x) => !x.built).slice(0, MAX_REAL_MODELS)) {
+        want.add(site.ref);
+        let e = real.get(site.ref);
+        if (!e) real.set(site.ref, (e = { site, h: pool.acquire(site.model, { __site: true, ref: site.ref }) }));
+        e.site = site;
+        if (!e.h) continue;
+        const info = pool.info(site.model);
+        const trueMul = info ? site.sizeM / info.lengthM : 1;
+        pool.setTint(e.h, site.health < 0.5 ? 1 : 0);
+        pool.place(e.h, site.lon, site.lat, gh(site.lon, site.lat), (site.ref.length * 47) % 360, Math.max(trueMul, mul));
+      }
+    }
+    for (const [ref, e] of real) if (!want.has(ref)) { if (e.h) pool.release(e.h); real.delete(ref); fx.stopFire(`r${ref}`); }
+    const burning = [...real.values()].filter((e) => e.site.health < 0.7).slice(0, MAX_FIRES);
+    const lit = new Set(burning.map((e) => `r${e.site.ref}`));
+    for (const k of fx.fireKeys()) if (k.startsWith('r') && !lit.has(k)) fx.stopFire(k);
+    for (const e of burning) fx.fire(`r${e.site.ref}`, [e.site.lon, e.site.lat], gh(e.site.lon, e.site.lat));
   }
 
   // ------------------------------------------------------------ battles

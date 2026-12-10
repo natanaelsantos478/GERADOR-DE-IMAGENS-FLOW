@@ -216,6 +216,8 @@ export interface TacticalOutcome {
   squads: { ref: string; strength: number; morale: number; fatigue?: number }[];
   /** 0..1 damage to the city/infrastructure at the location. */
   collateral?: number;
+  /** Damage (0..1 of health) the structures of the area took in the detailed battle, by site reference (sim/sites.ts). */
+  sites?: { ref: string; damage: number }[];
 }
 
 declare module '../../core/contracts' {

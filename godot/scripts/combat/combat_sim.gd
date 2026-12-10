@@ -33,6 +33,7 @@ var commander: Commander             # the player's controls (selection, orders,
 var many := false                    # several squads and tanks per side, armies far apart
 var player_side := 0
 var buildings: BuildingField         # houses that collapse under strong blasts
+var sites = null                     # SiteField: the campaign's structures in the area (plants, ports, factories)
 var cover := CoverMap.new()
 var tanks: Array[Tank] = []
 var air: Array[Aircraft] = []
@@ -619,6 +620,11 @@ func blast(p: Vector3, radius: float, power: float) -> void:
 	if power >= 80.0:
 		# tank shells, artillery, mortar rounds, rockets and bombs dig a real hole (bigger the stronger the blast)
 		crater(p, radius * 0.3, pow(power / 110.0, 2.0) * 0.9)
+	if power >= 80.0 and sites:
+		# plants, ports and factories wear down blast by blast; a wrecked one goes up in a big explosion
+		for ruin in sites.damage_near(p, radius, power):
+			fx.explosion(ruin[0] + Vector3(0, 6.0, 0), 3.0)
+			log_event("estrutura destruída")
 	if power >= 100.0:
 		# and the heavier ones bring down the houses they land on
 		if buildings:
