@@ -124,12 +124,16 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
   // Zoomed in, the plants and ports of the world stand where they really are, at their real size; the icons stay
   // the markers layer's. Damaged ones are charred and burn.
   const real = new Map<string, { site: Site; h: ReturnType<ModelPool['acquire']> }>();
+  let realKey = '', realList: Site[] = [];
   function nearRealSites(cam: { lon: number; lat: number; height: number } | null, mul: number) {
     const g = getGame();
     const want = new Set<string>();
     if (cam && g) {
       const km = clamp(cam.height / 1000 * 2.5, 8, 60);
-      for (const site of sitesNear(g.ctx, cam.lon, cam.lat, km, { plants: true, ports: true, airports: false }).filter((x) => !x.built).slice(0, MAX_REAL_MODELS)) {
+      // the search (tens of thousands of plants, dams set on their rivers) only when the view or the day changed
+      const key = `${cam.lon.toFixed(2)},${cam.lat.toFixed(2)},${Math.round(km)},${Math.floor(g.state.time.hours / 24)}`;
+      if (key !== realKey) { realKey = key; realList = sitesNear(g.ctx, cam.lon, cam.lat, km, { plants: true, ports: true, airports: false }).filter((x) => !x.built).slice(0, MAX_REAL_MODELS); }
+      for (const site of realList) {
         want.add(site.ref);
         let e = real.get(site.ref);
         if (!e) real.set(site.ref, (e = { site, h: pool.acquire(site.model, { __site: true, ref: site.ref }) }));
@@ -156,19 +160,30 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
   // that stays visible from far away
   const rivers = scene.primitives.add(new Cesium.PolylineCollection()) as Cesium.PolylineCollection;
   const waterLines = scene.primitives.add(new Cesium.PolylineCollection()) as Cesium.PolylineCollection;
-  let riversBuilt = false;
-  function buildRivers(g: Game) {
-    if (riversBuilt) return;
-    riversBuilt = true;
+  // Only close up (the imagery shows big rivers from afar): the stretches inside the view, a few hundred at most.
+  const RIVERS_NEAR_H = 80_000, MAX_RIVER_LINES = 400;
+  let riversKey = '';
+  function nearRivers(g: Game) {
+    const cam = globe.cameraState();
+    const view = cam.view;
+    if (cam.height > RIVERS_NEAR_H || !view) { if (riversKey) { rivers.removeAll(); riversKey = ''; } return; }
+    const key = view.map((v) => v.toFixed(2)).join(',');
+    if (key === riversKey) return;
+    riversKey = key;
+    rivers.removeAll();
     const rv = g.ctx.world.rivers;
-    const col = Cesium.Color.fromCssColorString(WATER).withAlpha(0.9);
-    for (let c = 0; c < rv.n; c++) {
-      const n = rv.len[c];
-      if (n < 2) continue;
-      const q = rv.q1[c];
+    const col = Cesium.Material.fromType('Color', { color: Cesium.Color.fromCssColorString(WATER).withAlpha(0.9) });
+    let n = 0;
+    for (let c = 0; c < rv.n && n < MAX_RIVER_LINES; c++) {
+      const s0 = rv.start[c], len = rv.len[c];
+      let inside = false;
+      for (let k = s0; k < s0 + len; k += 4) if (rv.lon[k] > view[0] && rv.lon[k] < view[2] && rv.lat[k] > view[1] && rv.lat[k] < view[3]) { inside = true; break; }
+      if (!inside || len < 2) continue;
       const deg: number[] = [];
-      for (let k = rv.start[c]; k < rv.start[c] + n; k++) deg.push(rv.lon[k], rv.lat[k]);
-      rivers.add({ positions: Cesium.Cartesian3.fromDegreesArray(deg), width: q >= 5000 ? 4 : q >= 1000 ? 2.6 : q >= 200 ? 1.6 : 1, material: Cesium.Material.fromType('Color', { color: col }) });
+      for (let k = s0; k < s0 + len; k++) deg.push(rv.lon[k], rv.lat[k]);
+      const q = rv.q1[c];
+      rivers.add({ positions: Cesium.Cartesian3.fromDegreesArray(deg), width: q >= 5000 ? 3 : q >= 1000 ? 2 : 1.2, material: col });
+      n++;
     }
   }
   function bandRing(pts: [number, number][], w: number[], level: number): number[] {
@@ -189,7 +204,8 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
   }
   function syncWater(g: Game) {
     const bands = waterBands(g.ctx);
-    const key = bands.map((b) => `${b.kind}${b.pts.length}:${b.level.toFixed(2)}`).join('|');
+    // rebuilding ground-clamped polygons is costly: only when a level moved by 5 % or a band came or went
+    const key = bands.map((b) => `${b.kind}${b.pts.length}:${Math.round(b.level * 20)}`).join('|');
     if (key === waterKey) return;
     waterKey = key;
     if (waterPrim) { scene.groundPrimitives.remove(waterPrim); waterPrim = null; }
@@ -367,7 +383,12 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       g.beginPath(); g.arc(x, y, pulse ? 4.5 : 3, 0, Math.PI * 2); g.stroke();
     }
   });
-  const unCam = globe.onCamera(() => { nearStructures(); syncScars(); rivers.show = globe.cameraState().height < 2_500_000; });
+  // the camera fires many events while it moves: the near-view work waits until it settles
+  let camTimer = 0;
+  const unCam = globe.onCamera(() => {
+    clearTimeout(camTimer);
+    camTimer = window.setTimeout(() => { if (dead) return; nearStructures(); syncScars(); const g = getGame(); if (g) nearRivers(g); }, 180);
+  });
 
   function refresh(force = false) {
     const g = getGame();
@@ -375,7 +396,6 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
     const h = g.state.time.hours;
     if (!force && h === lastH) return;
     lastH = h;
-    buildRivers(g);
     syncStructures(g); syncBattles(g); syncRadiation(g); syncWater(g); syncScars(); syncWays(g);
     nearStructures();
     globe.minimap.redraw();

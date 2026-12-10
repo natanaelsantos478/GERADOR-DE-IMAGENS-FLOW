@@ -4,9 +4,11 @@ import { fmtDec } from '../fmt';
 import { hasText, t } from '../i18n';
 import { Modal } from '../menu/Modal';
 import { Icon } from '../kit/Icon';
-import { countryName, dispatch, me, useGame } from '../useGame';
+import { countryName, dispatch, me, theGame, useGame } from '../useGame';
 
 let hidden = false, hiddenFor = -1;
+/** The event that paused the game (time resumes once it is answered, only if this window paused it). */
+let pausedFor = -1;
 const subs = new Set<() => void>();
 export const eventHidden = () => hidden;
 export function setEventHidden(v: boolean) { hidden = v; subs.forEach((f) => f()); }
@@ -31,6 +33,19 @@ export function EventModal() {
   const ev = useGame((_g, ctx) => selectPendingEvent(ctx));
   const hid = useHidden();
   useEffect(() => { if (ev && ev.id !== hiddenFor) { hiddenFor = ev.id; setEventHidden(false); } }, [ev]);
+  // a decision stops the clock: the game pauses while the event waits for an answer, and runs again after it
+  const evId = ev?.id ?? -1;
+  useEffect(() => {
+    const g = theGame();
+    if (!g) return;
+    if (evId >= 0 && !g.state.time.paused) {
+      pausedFor = evId;
+      dispatch({ type: 'game.pause', country: me() });
+    } else if (evId < 0 && pausedFor >= 0) {
+      pausedFor = -1;
+      if (g.state.time.paused) dispatch({ type: 'game.resume', country: me() });
+    }
+  }, [evId]);
   if (!ev || hid) return null;
   const def = EVENTS.find((e) => e.id === ev.type);
   const params = { country: countryName(ev.country), other: ev.other ? countryName(ev.other) : '' };
