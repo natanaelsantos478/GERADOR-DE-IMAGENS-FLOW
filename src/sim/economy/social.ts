@@ -1,6 +1,7 @@
 /** City satisfaction (with causes), approval, stability, unrest, strikes, revolts, coups, elections, population. */
 import type { CountryId, Ctx } from '../../core/contracts';
 import { taxIndex } from './budget';
+import { cityEnvironment } from './siteRules';
 import { territoryFactor } from './energy';
 import type { CityCause, CountryEco } from './types';
 import { RES_LIST } from './types';
@@ -52,6 +53,9 @@ function cityTarget(ctx: Ctx, k: K, idx: number, fill = false): number {
   if (k.ratio < 1 && ch.prio[idx] > k.ratio) energy = -Math.min(25, 10 + (1 - k.ratio) * 40);
   const hosp = Math.min(6, 3 * Math.round(ch.cityHosp[idx] * 1e4) / 1e4), uni = Math.min(4, 2 * Math.round(ch.cityUni[idx] * 1e4) / 1e4);
   const war = -dmg * 45 - ch.cityForeign[idx] * 10;
+  // what stands around the city: smoke from fossil plants, refineries and factories; jobs from what was built nearby
+  const env = cityEnvironment(ctx);
+  const smog = -Math.min(6, env.poll[idx] * 2.5), work = Math.min(5, env.jobs[idx] * 1.5);
   let local = 0;
   if (ch.unrestCity.size || ch.unrestProv.size) {
     const p = ctx.world.cities[idx].provinceId;
@@ -59,10 +63,10 @@ function cityTarget(ctx: Ctx, k: K, idx: number, fill = false): number {
   }
   if (fill) {
     const s = scratch;
-    s[0] = k.tax; s[1] = k.jobs; s[2] = k.energy + energy; s[3] = k.food; s[4] = k.goods; s[5] = k.health + hosp; s[6] = k.education + uni;
+    s[0] = k.tax; s[1] = k.jobs + work; s[2] = k.energy + energy; s[3] = k.food; s[4] = k.goods; s[5] = k.health + hosp + smog; s[6] = k.education + uni;
     s[7] = k.security; s[8] = k.war + war; s[9] = k.ideology; s[10] = -(k.unrestC * k.unrestMod + local);
   }
-  const t = k.sum + energy + hosp + uni + war - local;
+  const t = k.sum + energy + hosp + uni + war - local + smog + work;
   return t < 0 ? 0 : t > 100 ? 100 : t;
 }
 

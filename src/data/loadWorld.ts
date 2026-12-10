@@ -4,7 +4,7 @@
  */
 import type {
   Airport, AllianceData, City, Country, CountryId, CountryStats, GeoFeatureCollection, LocatedPoint,
-  MilitaryInventory, Port, PowerPlant, Province, ProvinceId, WorldStatic,
+  MilitaryInventory, Dam, Port, PowerPlant, Province, ProvinceId, WorldStatic,
 } from '../core/world-types';
 import { FUELS } from '../core/world-types';
 import { haversineKm } from '../core/geo';
@@ -28,7 +28,7 @@ export interface LoadProgress {
 
 export const DATA_FILES = [
   'countries.json', 'countries.geo.json', 'provinces.json', 'provinces.geo.json', 'cities.json', 'powerplants.json',
-  'airports.json', 'ports.json', 'roads.json', 'navgrid.json', 'elev.json', 'stats.json', 'military.json', 'alliances.json',
+  'airports.json', 'ports.json', 'dams.json', 'roads.json', 'navgrid.json', 'elev.json', 'stats.json', 'military.json', 'alliances.json',
 ] as const;
 const HEAVY: DataFile[] = ['roads.json', 'provinces.geo.json', 'elev.json', 'countries.geo.json'];
 export type DataFile = (typeof DATA_FILES)[number];
@@ -243,6 +243,23 @@ export function buildWorldStatic(raw: Record<DataFile, unknown>): WorldStatic {
   }, 'iso3');
   const airports = points<Airport>('airports.json', (r, b) => ({ ...b, iata: str(r.iata), size: num(r.size) as Airport['size'], military: num(r.military) === 1 || r.military === true }));
   const ports = points<Port>('ports.json', (r, b) => ({ ...b, size: num(r.size) as Port['size'] }));
+  const dams = points<Dam>('dams.json', (r, b) => ({ ...b, size: (num(r.size) >= 2 ? 2 : 1) as Dam['size'] }), 'iso3');
+  // 1° buckets: a nearest-dam query looks at the 3x3 (or wider) cells around the point
+  const damCells = new Map<number, number[]>();
+  const damKey = (x: number, y: number) => (y + 90) * 400 + (x + 180);
+  for (const d of dams) pushTo(damCells, damKey(Math.floor(d.lon), Math.floor(d.lat)), d.index);
+  const nearestDam = (lon: number, lat: number, maxKm: number): [number, number] | null => {
+    const r = Math.ceil(maxKm / 111 / Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
+    const cx = Math.floor(lon), cy = Math.floor(lat), ry = Math.ceil(maxKm / 111);
+    let best: [number, number] | null = null;
+    for (let dy = -ry; dy <= ry; dy++) for (let dx = -r; dx <= r; dx++) {
+      for (const i of damCells.get(damKey(((cx + dx + 180) % 360 + 360) % 360 - 180, cy + dy)) ?? []) {
+        const km = haversineKm(lon, lat, dams[i].lon, dams[i].lat);
+        if (km <= maxKm && (!best || km < best[1])) best = [i, km];
+      }
+    }
+    return best;
+  };
 
   const index = <T extends LocatedPoint>(arr: T[]) => {
     const byP = new Map<ProvinceId, number[]>(), byC = new Map<CountryId, number[]>();
@@ -292,7 +309,7 @@ export function buildWorldStatic(raw: Record<DataFile, unknown>): WorldStatic {
   const dataHash = computeDataHash(countries, provinces, [cities, plants, airports, ports], roads.nodeCount, roads.edgeCount, navGrid.w, elev.w);
 
   return {
-    dataHash, countries, provinces, cities, plants, airports, ports, roads, navGrid, elev, stats, military, alliances,
+    dataHash, countries, provinces, cities, plants, airports, ports, dams, nearestDam, roads, navGrid, elev, stats, military, alliances,
     countriesGeo, provincesGeo, countryById, provinceById, provincesByCountry,
     citiesByProvince, citiesByCountry, plantsByProvince, plantsByCountry, airportsByProvince, airportsByCountry, portsByProvince, portsByCountry,
     locateProvince: (lon, lat) => provIndex.locate(lon, lat),

@@ -106,6 +106,8 @@ export interface StructRec {
   /** Money paid. */
   paid: number;
   damage: number;
+  /** Output multiplier of its place, fixed when it was started (siteRules). */
+  q?: number;
   fuel?: Fuel;
   mw?: number;
   nodes?: [number, number];
@@ -222,6 +224,10 @@ export interface BuildOption {
   /** i18n key explaining why it cannot be built now. */
   blocked?: TextKey;
   nameKey: TextKey;
+  /** Output multiplier of the chosen place (siteRules: sun, wind, river, cooling water, soil). */
+  q?: number;
+  /** What the place does to it (i18n keys). */
+  notes?: string[];
 }
 
 declare module '../../core/contracts' {

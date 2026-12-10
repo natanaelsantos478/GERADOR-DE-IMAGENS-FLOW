@@ -84,6 +84,7 @@ export const uiPt: Record<string, string> = {
   // construction
   'ui.con.new': 'Nova obra', 'ui.con.queue': 'Fila', 'ui.con.repair': 'Reparos', 'ui.con.location': 'Local da obra', 'ui.con.useSelection': 'Usar seleção', 'ui.con.pick': 'Escolher no globo',
   'ui.con.pickBanner': 'Clique no globo para escolher o local da obra.', 'ui.con.name': 'Obra', 'ui.con.cost': 'Custo', 'ui.con.build': 'Construir', 'ui.con.noOptions': 'Nada pode ser construído neste local.',
+  'ui.con.yield': 'Rendimento', 'ui.con.here': 'Neste local',
   'ui.con.blockedHint': 'Bloqueio', 'ui.con.emptyQueue': 'Nenhuma obra em andamento.', 'ui.con.eta': 'Prazo', 'ui.con.noDamage': 'Nenhuma infraestrutura danificada.',
   // population
   'ui.pop.election': 'Próxima eleição', 'ui.pop.weariness': 'Cansaço de guerra', 'ui.pop.nationalCauses': 'O que move a satisfação no país', 'ui.pop.cities': 'Cidades', 'ui.pop.city': 'Cidade', 'ui.pop.population': 'População',

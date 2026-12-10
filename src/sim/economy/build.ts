@@ -7,6 +7,7 @@ import {
 } from './balance';
 import type { BuildOption, CountryEco, InfraTarget, StructRec } from './types';
 import { RES_LIST } from './types';
+import { aiPlantSpot, siteQuality } from './siteRules';
 import { type Agg, cache, clamp, completeStructure, isAuto, isPlayer, rebuildStructures, structId, tryMod, tryUnlocked, warEnemies } from './util';
 
 const defOf = (kind: StructureKind, variant: string): CatalogDef | undefined => CATALOG.find((d) => d.kind === kind && d.variant === variant);
@@ -65,22 +66,37 @@ function blockedReason(ctx: Ctx, c: CountryId, def: CatalogDef, province: Provin
   return undefined;
 }
 
-/** Everything the player can build in a province (with costs, durations and block reasons) for the UI. */
-export function buildOptions(ctx: Ctx, c: CountryId, province: ProvinceId | null): BuildOption[] {
+/** The point a structure goes to when only the province is given: its main city, else its centre. */
+function defaultPoint(ctx: Ctx, province: ProvinceId): [number, number] | null {
+  const prov = ctx.world.provinceById.get(province);
+  if (!prov) return null;
+  const m = ctx.world.mainCityOf(province);
+  return m !== null ? [ctx.world.cities[m].lon, ctx.world.cities[m].lat] : [prov.centroid[0], prov.centroid[1]];
+}
+
+/** Everything the player can build in a province (with costs, durations and block reasons) for the UI; with a point,
+ * also how well each would work right there (siteRules). */
+export function buildOptions(ctx: Ctx, c: CountryId, province: ProvinceId | null, at?: [number, number] | null): BuildOption[] {
   const out: BuildOption[] = [];
+  const pt = at ?? (province ? defaultPoint(ctx, province) : null);
+  const site = (o: BuildOption): BuildOption => {
+    if (!pt) return o;
+    const sq = siteQuality(ctx, o.kind, o.fuel, o.mw, pt[0], pt[1]);
+    return { ...o, q: sq.q, notes: sq.notes, blocked: o.blocked ?? (sq.blocked as BuildOption['blocked']) };
+  };
   for (const def of CATALOG) {
     if (def.kind === 'powerPlant') {
       for (const fuel of BUILDABLE_FUELS) {
         for (const mw of PLANT_SIZES) {
           if (fuel === 'nuclear' && mw < 500) continue;
           const q = quote(ctx, c, def, { fuel, mw });
-          out.push({ id: `powerPlant:${fuel}:${mw}`, kind: 'powerPlant', variant: fuel, fuel, mw, cost: q.cost, days: q.days, nameKey: `eco.build.plant.${fuel}`, blocked: blockedReason(ctx, c, def, province, fuel) });
+          out.push(site({ id: `powerPlant:${fuel}:${mw}`, kind: 'powerPlant', variant: fuel, fuel, mw, cost: q.cost, days: q.days, nameKey: `eco.build.plant.${fuel}`, blocked: blockedReason(ctx, c, def, province, fuel) }));
         }
       }
       continue;
     }
     const q = quote(ctx, c, def, {});
-    out.push({ id: def.variant === def.kind ? def.kind : `${def.kind}:${def.variant}`, kind: def.kind, variant: def.variant, cost: q.cost, days: q.days, nameKey: def.nameKey, blocked: blockedReason(ctx, c, def, province) });
+    out.push(site({ id: def.variant === def.kind ? def.kind : `${def.kind}:${def.variant}`, kind: def.kind, variant: def.variant, cost: q.cost, days: q.days, nameKey: def.nameKey, blocked: blockedReason(ctx, c, def, province) }));
   }
   return out;
 }
@@ -121,6 +137,9 @@ export function startBuild(
     if (m !== null) { lon = ctx.world.cities[m].lon; lat = ctx.world.cities[m].lat; }
     else [lon, lat] = prov.centroid;
   }
+  // the place decides: no dam without a river, no reactor without cooling water... and how much it yields there
+  const sq = a.kind === 'road' || a.kind === 'railway' ? { q: 1 } : siteQuality(ctx, a.kind, fuel, mw, lon, lat);
+  if ('blocked' in sq && sq.blocked) return { ok: false, reason: sq.blocked };
   const q = quote(ctx, c, def, { fuel, mw, km });
   // Missing steel / electronics is bought on the spot at 150 % of the reference price.
   for (const r of ['steel', 'electronics'] as const) {
@@ -137,6 +156,7 @@ export function startBuild(
     id, kind: a.kind, variant, country: c, province: a.province, lon, lat, progress: 0, days: Math.max(1, q.days), paid: q.cost.money ?? 0, damage: 0,
     startedHours: ctx.state.time.hours,
   };
+  if (sq.q !== 1) rec.q = Math.round(sq.q * 1000) / 1000;
   if (fuel) { rec.fuel = fuel; rec.mw = mw; }
   if (nodes) rec.nodes = nodes;
   s.structures[id] = rec;
@@ -187,7 +207,7 @@ export function getAgg(ctx: Ctx, c: CountryId): Agg {
     if (def?.gdpYield) a.gdpAdd += s.paid * def.gdpYield * h;
     if (def?.resource) {
       const i = RES_LIST.indexOf(def.resource);
-      a.prodAdd[i] += (s.paid * 0.0015 * h) / PRICE0[def.resource];
+      a.prodAdd[i] += (s.paid * 0.0015 * h * (s.q ?? 1)) / PRICE0[def.resource];
     }
     switch (s.kind) {
       case 'militaryFactory': a.milFactories += h; break;
@@ -365,10 +385,13 @@ export function autoBuild(ctx: Ctx, c: CountryId, e: CountryEco): void {
       const big = f === 'nuclear' ? (e.gdp > 150000 ? 1 : 0) : 1;
       return locked ? 0 : (FUEL_WEIGHT[f] * 0.6 + have) * big * (f === 'oil' ? (e.stock[0] > 20 * e.cons[0] ? 1 : 0.1) : 1);
     });
+    // dams and reactors go where the place allows (a river, cooling water); without such a place, another fuel
+    for (const f of ['hydro', 'nuclear'] as const) { const k = BUILDABLE_FUELS.indexOf(f); if (weights[k] > 0 && !aiPlantSpot(ctx, c, f)) weights[k] = 0; }
     const wi = ctx.rng.weightedIndex(weights);
-    const p = wi >= 0 ? pickProvince(ctx, c) : null;
-    if (wi < 0 || !p) break;
-    const fuel = BUILDABLE_FUELS[wi];
+    const fuel = wi >= 0 ? BUILDABLE_FUELS[wi] : null;
+    const spot = fuel === 'hydro' || fuel === 'nuclear' ? aiPlantSpot(ctx, c, fuel) : null;
+    const p = spot ? spot.province : wi >= 0 ? pickProvince(ctx, c) : null;
+    if (!fuel || !p) break;
     const nameplate = clamp(roundMw((need * 1.25) / CF[fuel]), fuel === 'nuclear' ? 500 : 1, 5000);
     const q = quote(ctx, c, CATALOG[0], { fuel, mw: nameplate });
     const money = q.cost.money ?? 0;
@@ -376,7 +399,7 @@ export function autoBuild(ctx: Ctx, c: CountryId, e: CountryEco): void {
     const room = Math.max(0, e.gdp * 1.2 - e.debt) * 0.3;
     if (!(afford(q.cost, 1.2) || (money < e.treasury + room && e.rating < 7))) break;
     if (money * 1.05 > e.treasury) { const loan = money * 1.05 - e.treasury; e.debt += loan; e.treasury += loan; }
-    if (!startBuild(ctx, c, { kind: 'powerPlant', variant: fuel, province: p, mw: nameplate }).ok) break;
+    if (!startBuild(ctx, c, { kind: 'powerPlant', variant: fuel, province: p, mw: nameplate, ...(spot ? { lon: spot.lon, lat: spot.lat } : {}) }).ok) break;
   }
   if (queue().filter((s) => s.kind !== 'powerPlant').length >= maxConcurrent(e)) return;
   // 2) Food shortages.

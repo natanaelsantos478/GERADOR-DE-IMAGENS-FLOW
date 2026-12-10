@@ -10,6 +10,7 @@ import type { WorldStatic } from '../../core/contracts';
 import { researchSystem } from '../research/system';
 import { economySystem } from './system';
 import { build, countrySummary, energyByFuel, setTax, constructionOptions, trade, cityCauses } from './index';
+import { cityEnvironment, siteQuality } from './siteRules';
 import { economyPt } from './i18n.pt';
 import { taxIndex } from './budget';
 
@@ -81,4 +82,61 @@ describe.skipIf(missing.length > 0)('economy (dados reais)', () => {
     reloaded.advanceHours(48);
     expect(JSON.stringify(reloaded.state.economy)).toBe(JSON.stringify(g.state.economy));
   }, 240_000);
+});
+
+describe.skipIf(DATA_FILES.some((f) => !existsSync(path.join(DEFAULT_DATA_DIR, f))))('regras do local e efeitos no entorno (dados reais)', () => {
+  let g: Game;
+  beforeAll(async () => {
+    const w = await loadWorldStatic(nodeFetchJson());
+    g = createGame(w, { systems: [researchSystem, economySystem], playerCountryId: 'BRA', difficulty: 'sandbox' });
+  }, 120_000);
+
+  it('hidrelétrica só onde há rio com represa; rio forte sustenta muito, a mesma usina num rio menor rende menos', () => {
+    const ctx = g.ctx;
+    const itaipu = siteQuality(ctx, 'powerPlant', 'hydro', 3000, -54.59, -25.41);
+    expect(itaipu.blocked).toBeUndefined();
+    expect(itaipu.q).toBe(1);
+    expect(itaipu.notes).toContain('eco.site.riverStrong');
+    expect(siteQuality(ctx, 'powerPlant', 'hydro', 500, -44.0, -9.5).blocked).toBe('eco.err.needsRiver'); // sertão, no river
+    // a big plant on a modest river is capped by the river
+    const small = siteQuality(ctx, 'powerPlant', 'hydro', 200, -48.5352, -22.5203), big = siteQuality(ctx, 'powerPlant', 'hydro', 5000, -48.5352, -22.5203);
+    expect(small.q).toBe(1);
+    expect(big.q).toBeLessThan(0.7);
+    expect(big.notes).toContain('eco.site.riverCapped');
+  });
+
+  it('nuclear precisa de água; solar rende mais perto do equador; eólica mais no litoral', () => {
+    const ctx = g.ctx;
+    expect(siteQuality(ctx, 'powerPlant', 'nuclear', 1000, -44.45, -23.0).blocked).toBeUndefined(); // Angra, coast
+    expect(siteQuality(ctx, 'powerPlant', 'nuclear', 1000, -44.0, -9.5).blocked).toBe('eco.err.needsWater');
+    expect(siteQuality(ctx, 'powerPlant', 'solar', 100, -40, -5).q).toBeGreaterThan(siteQuality(ctx, 'powerPlant', 'solar', 100, 10, 60).q);
+    expect(siteQuality(ctx, 'powerPlant', 'wind', 100, -38.5, -3.7).q).toBeGreaterThan(siteQuality(ctx, 'powerPlant', 'wind', 100, -47.9, -15.8).q);
+  });
+
+  it('a obra herda o rendimento do lugar, e o menu mostra o motivo do bloqueio', () => {
+    const ctx = g.ctx, prov = ctx.world.locateProvince(-44.0, -9.5)!;
+    const opts = constructionOptions(ctx, 'BRA', prov, [-44.0, -9.5]);
+    expect(opts.find((o) => o.id.startsWith('powerPlant:hydro'))!.blocked).toBe('eco.err.needsRiver');
+    const solar = opts.find((o) => o.id.startsWith('powerPlant:solar'))!;
+    expect(solar.q).toBeGreaterThan(1.1);
+    const r = g.dispatch(build('BRA', 'powerPlant', prov, { variant: 'solar', mw: solar.mw, lon: -44.0, lat: -9.5 }));
+    expect(r.ok).toBe(true);
+    const rec = Object.values(g.state.economy.structures).find((s) => s.fuel === 'solar' && Math.abs(s.lon + 44) < 1e-6)!;
+    expect(rec.q).toBeCloseTo(solar.q!, 3);
+  });
+
+  it('refinaria polui e dá empregos às cidades em volta', () => {
+    const ctx = g.ctx, w = ctx.world;
+    const city = w.citiesByCountry.get('BRA')!.map((i) => w.cities[i]).find((c) => c.name.startsWith('Campinas'))!;
+    const before = cityEnvironment(ctx);
+    const poll0 = before.poll[city.index], jobs0 = before.jobs[city.index];
+    const r = g.dispatch(build('BRA', 'refinery', city.provinceId!, { lon: city.lon + 0.05, lat: city.lat }));
+    expect(r.ok).toBe(true);
+    const rec = Object.values(g.state.economy.structures).find((s) => s.kind === 'refinery' && s.province === city.provinceId)!;
+    rec.progress = 1;
+    g.advanceHours(24);
+    const after = cityEnvironment(ctx);
+    expect(after.poll[city.index]).toBeGreaterThan(poll0);
+    expect(after.jobs[city.index]).toBeGreaterThan(jobs0);
+  });
 });

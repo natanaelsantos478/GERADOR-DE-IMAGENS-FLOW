@@ -50,7 +50,7 @@ export function ConstructionPanel() {
       }
     }
     return {
-      options: loc ? constructionOptions(ctx, c, loc.province) : [],
+      options: loc ? constructionOptions(ctx, c, loc.province, loc.lonLat) : [],
       queue: owned.filter((s) => s.progress < 1).map((s) => ({ id: s.id, kind: s.kind, fuel: s.fuel, mw: s.mw, progress: s.progress, province: s.province, lon: s.lon, lat: s.lat, days: ctx.state.economy.structures[s.id]?.days ?? 0 })),
       damaged,
       repairs: ctx.state.economy.repairs.filter((r) => r.country === c),
@@ -81,6 +81,10 @@ export function ConstructionPanel() {
               <Table rowKey={(o) => o.id} rows={d.options.filter((o) => o.kind === kind)}
                 columns={[
                   { key: 'n', label: t('ui.con.name'), render: (o) => <span title={o.blocked ? t(o.blocked) : undefined}>{t(o.nameKey)}{o.mw ? <span className="dim"> · {fmtMw(o.mw)}</span> : null}</span> },
+                  { key: 'q', label: t('ui.con.yield'), right: true, render: (o) => o.q === undefined || o.blocked ? '' : (
+                    <Tip tip={(o.notes ?? []).map((k) => t(k)).join(' · ')}>
+                      <b className={o.q >= 1.05 ? 'good' : o.q < 0.9 ? 'bad' : ''}>{fmtInt(o.q * 100)}%</b>
+                    </Tip>) },
                   { key: 'c', label: t('ui.con.cost'), render: (o) => <Cost o={o} /> },
                   { key: 'd', label: t('ui.days'), right: true, render: (o) => fmtInt(o.days) },
                   { key: 'b', label: '', right: true, render: (o) => (
@@ -90,6 +94,7 @@ export function ConstructionPanel() {
                     </Tip>) },
                 ]} />
               {d.options.filter((o) => o.kind === kind && o.blocked).slice(0, 1).map((o) => <div key="b" className="faint" style={{ fontSize: 11 }}>{t('ui.con.blockedHint')}: {t(o.blocked!)}</div>)}
+              {(() => { const o = d.options.find((x) => x.kind === kind && !x.blocked && x.notes?.length); return o ? <div className="dim" style={{ fontSize: 11 }}>{t('ui.con.here')}: {o.notes!.map((k) => t(k)).join(' · ')}</div> : null; })()}
             </div>
           ))}
           {!groups.length && <div className="dim">{t('ui.con.noOptions')}</div>}

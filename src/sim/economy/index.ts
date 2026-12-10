@@ -68,5 +68,5 @@ export const constructionCatalog = (): ConstructionCatalogEntry[] =>
   CATALOG.map((d) => ({ kind: d.kind, variant: d.variant, nameKey: d.nameKey, unlock: d.unlock }));
 
 /** What can be built in a province, with cost, duration and block reasons. */
-export const constructionOptions = (ctx: Ctx, c: CountryId, province: ProvinceId | null): BuildOption[] => buildOptions(ctx, c, province);
+export const constructionOptions = (ctx: Ctx, c: CountryId, province: ProvinceId | null, at?: [number, number] | null): BuildOption[] => buildOptions(ctx, c, province, at);
 export const repairCost = repairQuote;

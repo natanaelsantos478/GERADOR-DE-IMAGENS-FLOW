@@ -13,10 +13,37 @@ const dayOf = (ctx: Ctx) => Math.floor(ctx.state.time.hours / 24);
 /** Friendly = own, or allied (shares depots). */
 const friendly = (A: Apis3, c: CountryId, ctl: CountryId | undefined) => ctl === c || (!!ctl && !!A.dip?.allied(c, ctl));
 
+/** Where a country keeps its built military bases and hospitals (refreshed once a game day). */
+const carePlaces = new WeakMap<object, { day: number; by: Map<CountryId, { bases: LonLat[]; hospitals: LonLat[] }> }>();
+function careOf(ctx: Ctx, A: Apis3, c: CountryId): { bases: LonLat[]; hospitals: LonLat[] } {
+  const day = Math.floor(ctx.state.time.hours / 24);
+  let e = carePlaces.get(ctx.state);
+  if (!e || e.day !== day) carePlaces.set(ctx.state, (e = { day, by: new Map() }));
+  let v = e.by.get(c);
+  if (!v) {
+    const list = A.eco?.structures({ country: c, includeUnfinished: false }) ?? [];
+    const at = (k: string) => list.filter((s) => s.kind === k && s.health >= 0.5).map((s) => [s.lon, s.lat] as LonLat);
+    e.by.set(c, (v = { bases: at('militaryBase'), hospitals: at('hospital') }));
+  }
+  return v;
+}
+const near = (list: LonLat[], p: LonLat, km: number) => list.some((q) => dist(q, p) <= km);
+
+/** How fast a formation's wounded and losses come back where it stands: a hospital near (built, or a large own city
+ * within 30 km) and an own military base near speed it up. */
+function careFactor(ctx: Ctx, A: Apis3, f: Formation): number {
+  const care = careOf(ctx, A, f.c);
+  const w = ctx.world, ctl = ctx.state.world.controller;
+  const bigCity = (w.citiesByProvince.get(f.pr ?? '') ?? []).some((i) => w.cities[i].pop >= 500_000 && (ctl[w.cities[i].provinceId ?? ''] ?? f.c) === f.c && dist([w.cities[i].lon, w.cities[i].lat], f.p) <= 30);
+  return (near(care.hospitals, f.p, 60) || bigCity ? 1.75 : 1) * (near(care.bases, f.p, 80) ? 1.5 : 1);
+}
+
 function landSupplyTarget(ctx: Ctx, A: Apis3, f: Formation): number {
   const ctl = ctx.state.world.controller;
   if (!f.pr) return 0.6;
   if (friendly(A, f.c, ctl[f.pr])) return 1;
+  // an own base nearby keeps troops abroad supplied
+  if (near(careOf(ctx, A, f.c).bases, f.p, 150)) return 0.9;
   // Distance to the closest friendly-controlled province (BFS over neighbours, 4 rings).
   const w = ctx.world;
   let ring = [f.pr];
@@ -111,10 +138,11 @@ function reinforceDay(ctx: Ctx, A: Apis3): void {
     const f = list[i];
     if ((i + day) % STRIDE || f.reb || f.bt || f.rt || f.cr || f.s < 0.5 || f.od.k === 'strike') continue;
     let miss = 0, men = 0, money = 0;
+    const rate = 0.02 * STRIDE * careFactor(ctx, A, f);
     for (const s of f.u) {
       const t = UNITS[s.t];
       if (s.s >= 0.999) continue;
-      const d = Math.min(1 - s.s, 0.02 * STRIDE);
+      const d = Math.min(1 - s.s, rate);
       miss += d;
       men += d * s.k * t.men * 0.5;
       money += d * s.k * (t.cost.money ?? 0) * 0.3;
@@ -128,7 +156,7 @@ function reinforceDay(ctx: Ctx, A: Apis3): void {
     const ratio = need > 0 ? got / need : 1;
     if (ratio <= 0.01) continue;
     eco.charge(f.c, { money: money * ratio }, 'mil.cost.reinforce');
-    for (const s of f.u) if (s.s < 0.999) s.s = r3(Math.min(1, s.s + Math.min(1 - s.s, 0.02 * STRIDE) * ratio));
+    for (const s of f.u) if (s.s < 0.999) s.s = r3(Math.min(1, s.s + Math.min(1 - s.s, rate) * ratio));
   }
 }
 

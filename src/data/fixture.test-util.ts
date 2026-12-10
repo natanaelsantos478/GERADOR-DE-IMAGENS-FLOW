@@ -63,6 +63,7 @@ export function fixtureRaw(): Record<DataFile, unknown> {
     'powerplants.json': [{ name: 'P1', lon: 3, lat: 3, fuel: 'coal', mw: 500, iso3: 'AAA' }, { name: 'P2', lon: 15, lat: 3, fuel: 'weird', mw: 10, iso3: 'BBB' }],
     'airports.json': { n: 1, cols: { name: ['Air'], lon: [7.5], lat: [8], iata: ['AIR'], size: [2], military: [1] } },
     'ports.json': { n: 1, cols: { name: ['Port'], lon: [10], lat: [-0.2], size: [1] } },
+    'dams.json': { n: 1, cols: { name: ['Dam'], lon: [10.5], lat: [0.5], size: [2], iso3: ['AAA'] } },
     'roads.json': {
       nodes: { lon: [2, 7, 18], lat: [5, 5, 5] },
       edges: { a: [0, 1], b: [1, 2], km: [554, 1219], cls: [0, 3], geomStart: [0, 3], geomLen: [3, 0] },

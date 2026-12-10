@@ -94,6 +94,12 @@ export interface Port extends LocatedPoint {
   size: SiteSize;
 }
 
+/** A real dam (Overture/OSM infrastructure, `dams.json`): the sign of a river held by a reservoir.
+ * size 2: 1 km or more across; 1: 0.3-1 km. */
+export interface Dam extends LocatedPoint {
+  size: 1 | 2;
+}
+
 /** 0 motorway, 1 primary, 2 secondary, 3 railway, 4 ferry. */
 export type RoadClass = 0 | 1 | 2 | 3 | 4;
 
@@ -239,6 +245,7 @@ export interface WorldStatic {
   plants: PowerPlant[];
   airports: Airport[];
   ports: Port[];
+  dams: Dam[];
   roads: RoadGraph;
   navGrid: NavGrid;
   elev: ElevGrid;
@@ -269,6 +276,8 @@ export interface WorldStatic {
   /** Nearest road-graph node within `maxKm` (default 500), or null. */
   nearestRoadNode(lon: number, lat: number, maxKm?: number): number | null;
   isSea(lon: number, lat: number): boolean;
+  /** Nearest real dam within `maxKm`, as [index, km], or null. */
+  nearestDam(lon: number, lat: number, maxKm: number): [number, number] | null;
   /** Metres above sea level (bilinear on the 0.25° grid). */
   elevationAt(lon: number, lat: number): number;
   /** City index of the national capital (capital rank 2, else the most populous city), or null. */
