@@ -2,6 +2,13 @@ class_name EnvironmentBuilder
 extends RefCounted
 ## Sky, sun at the real position for the place/date/hour, aerial fog and post-processing.
 
+## Photographic skies (Poly Haven, CC0, assets/sky): [sun u, sun v, sun elevation in degrees] found in each panorama. The one
+## whose sun is nearest to the real elevation is used, turned so that its sun stands where the real sun is.
+const SKIES := {
+	"sky_00d": [0.601, 0.4807, 3.5], "sky_06d": [0.5995, 0.4675, 5.8], "sky_18d": [0.5996, 0.398, 18.4],
+	"sky_43d": [0.6005, 0.2615, 42.9], "sky_night": [0.6256, 0.4426, 10.3],
+}
+
 var sun: DirectionalLight3D
 var world_env: WorldEnvironment
 
@@ -22,7 +29,12 @@ func build(parent: Node3D, pack: BattlePack) -> void:
 	sun.light_angular_distance = 0.53
 	sun.light_specular = 1.6
 	parent.add_child(sun)
-	var d := sun_direction(pack.latitude(), pack.day_of_year(), pack.hour())
+	var hour := pack.hour()
+	var ua := OS.get_cmdline_user_args()
+	for i in ua.size() - 1:
+		if ua[i] == "--hour":
+			hour = float(ua[i + 1])      # tests: any time of day
+	var d := sun_direction(pack.latitude(), pack.day_of_year(), hour)
 	sun.look_at_from_position(Vector3.ZERO, -d, Vector3.UP if absf(d.y) < 0.99 else Vector3.FORWARD)
 	var night := d.y < -0.04
 	if night:
@@ -30,6 +42,7 @@ func build(parent: Node3D, pack: BattlePack) -> void:
 		sun.light_energy = 0.22
 	sun.light_color = Color(1.0, 0.96, 0.9).lerp(Color(1.0, 0.72, 0.5), clampf(1.0 - d.y / 0.35, 0.0, 1.0))
 
+	var photo := _photo_sky(d, night)
 	var sky_mat := PhysicalSkyMaterial.new()
 	sky_mat.rayleigh_coefficient = 2.2
 	sky_mat.mie_coefficient = 0.009
@@ -39,12 +52,14 @@ func build(parent: Node3D, pack: BattlePack) -> void:
 	sky_mat.ground_color = Color(0.25, 0.27, 0.22)
 	sky_mat.energy_multiplier = 1.0
 	var sky := Sky.new()
-	sky.sky_material = sky_mat
+	sky.sky_material = photo if photo != null else sky_mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_1024     # sharper sun glints on paint, glass and wet ground
 
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
+	if photo != null:
+		env.sky_rotation = Vector3(0.0, _sky_turn, 0.0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 1.0
 	env.ambient_light_energy = 0.9
@@ -91,6 +106,35 @@ func build(parent: Node3D, pack: BattlePack) -> void:
 	world_env.name = "WorldEnvironment"
 	world_env.environment = env
 	parent.add_child(world_env)
+
+
+var _sky_turn := 0.0
+
+
+## The panorama whose sun is nearest to the real elevation, or null (the physical sky is the fallback).
+func _photo_sky(d: Vector3, night: bool) -> PanoramaSkyMaterial:
+	var elev := rad_to_deg(asin(clampf(d.y, -1.0, 1.0)))
+	var key := "sky_night"
+	if not night:
+		var best := 1e9
+		for k in SKIES:
+			if k == "sky_night":
+				continue
+			var diff := absf(float(SKIES[k][2]) - elev)
+			if diff < best:
+				best = diff
+				key = k
+	var path := "res://assets/sky/%s.hdr" % key
+	if not ResourceLoader.exists(path):
+		return null
+	var m := PanoramaSkyMaterial.new()
+	m.panorama = load(path)
+	# Godot's panorama faces +Z at u = 0.5 and sky_rotation turns the sky the other way (measured): the sun of the picture
+	# stands at az_pan + 180 degrees minus the rotation, in the north = -Z convention of sun_direction()
+	var az_pan := (float(SKIES[key][0]) - 0.5) * TAU
+	var az_real := atan2(d.x, -d.z) if not night else az_pan + PI
+	_sky_turn = wrapf(az_pan + PI - az_real, -PI, PI)
+	return m
 
 
 ## Unit vector pointing to the sun (+X east, -Z north, +Y up), from latitude, day of year and local solar hour.

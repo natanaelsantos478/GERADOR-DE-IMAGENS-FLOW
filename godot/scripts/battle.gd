@@ -1040,6 +1040,21 @@ func _fly_test(d: String) -> void:
 	j.speed = 330.0
 	await get_tree().create_timer(0.2).timeout
 	await near.call(j, Vector3(-60, 8, -70), "49d_cone_transonico")
+	var sun_l := get_node_or_null("Sun") as DirectionalLight3D
+	if sun_l:
+		cmd.set_process(false)
+		var sd := sun_l.global_basis.z
+		for i in 4:
+			rig.cam.global_position = j.global_position + Vector3(0, 6, 0)
+			rig.cam.look_at(rig.cam.global_position + sd * 100.0, Vector3.UP)
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(d + "/50_sol_alinhado.png")
+		for i in 4:
+			rig.cam.global_position = j.global_position + Vector3(0, 6, 0)
+			rig.cam.look_at(rig.cam.global_position + Vector3(-sd.z, 0.35, sd.x) * 100.0, Vector3.UP)
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(d + "/51_ceu_lado.png")
+		cmd.set_process(true)
 	print("FLY jet speed %.0f alt %.0f ctl %s surf %d" % [j.speed, j.global_position.y - j._ground(j.global_position), j._ctl, j._surf.size()])
 	await get_tree().create_timer(3.0).timeout
 	cmd._cockpit = true
