@@ -28,11 +28,13 @@ function validate(input) {
   for (const side of input.battle.sides) {
     if (!Array.isArray(side.squads) || side.squads.length > 300) throw new Error('Forças inválidas');
     for (const unit of side.squads) {
-      if (!/^[\w-]+:\d+$/.test(unit.ref) || !Number.isInteger(unit.count) || unit.count < 1 || unit.count > 1500) throw new Error('Unidade inválida');
+      if (!/^[\w-]+:\d+$/.test(unit.ref) || !Number.isInteger(unit.count) || unit.count < 1 || unit.count > 5000) throw new Error('Unidade inválida');
       count += unit.count;
     }
   }
-  if (count > 1500) throw new Error('A batalha excede o limite de 1500 grupos/veículos');
+  // Big forces are fine: the game only puts what the machine can run on the field (budget) and keeps the rest as a reserve.
+  if (count > 20000) throw new Error('A batalha excede o limite de 20000 grupos/veículos');
+  if (input.battle.budget !== undefined && !(Number.isInteger(input.battle.budget) && input.battle.budget >= 150 && input.battle.budget <= 3000)) throw new Error('Orçamento inválido');
   // marks of earlier battles: plain number lists, bounded
   if (input.scars !== undefined) {
     for (const k of ['craters', 'ruins', 'burned']) {

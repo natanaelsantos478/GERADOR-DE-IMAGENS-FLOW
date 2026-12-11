@@ -210,7 +210,9 @@ func _ready() -> void:
 	if deploy:
 		var dp := Deployment.new()
 		add_child(dp)
+		combat.budget = clampi(int(pack.meta.get("battle", {}).get("budget", _args().get("budget", "700"))), 150, 3000)
 		dp.begin(combat, Deployment.build_pool(pack.meta, _args(), combat.armour))
+		combat.pools = dp.pool
 		var test_shot: String = _args().get("deploy_test", "")
 		if test_shot != "":
 			# test (--deploy_test dir): the deployment screen with one group placed by hand, then all placed, then the fight
@@ -1021,6 +1023,23 @@ func _fly_test(d: String) -> void:
 	await get_tree().create_timer(0.6).timeout
 	await shot.call("45_caca_curva")
 	await near.call(j, Vector3(-13, 7, -5), "46_superficies")
+	j.burner = true
+	await get_tree().create_timer(2.5).timeout
+	await near.call(j, Vector3(4, 2.5, -18), "47_escape_pos")
+	j.burner = false
+	await get_tree().create_timer(2.5).timeout
+	await near.call(j, Vector3(4, 2.5, -18), "48_escape_cruzeiro")
+	await near.call(j, Vector3(-120, 14, -140), "49_rastro")
+	j.hp = 30.0
+	await get_tree().create_timer(3.0).timeout
+	await near.call(j, Vector3(-120, 14, -140), "49b_rastro_dano")
+	j.hp = 100.0
+	j.speed = 352.0
+	await get_tree().create_timer(0.35).timeout
+	await shot.call("49c_mach1")
+	j.speed = 330.0
+	await get_tree().create_timer(0.2).timeout
+	await near.call(j, Vector3(-60, 8, -70), "49d_cone_transonico")
 	print("FLY jet speed %.0f alt %.0f ctl %s surf %d" % [j.speed, j.global_position.y - j._ground(j.global_position), j._ctl, j._surf.size()])
 	await get_tree().create_timer(3.0).timeout
 	cmd._cockpit = true

@@ -93,7 +93,8 @@ var burner := false                  # afterburner (Shift)
 var brake := false                   # air brake (Ctrl)
 var lock: Node3D                     # the tank a missile would home on
 var _mcool := 0.0
-var _glow: Array = []                # afterburner flames
+var _glow: Array = []                # afterburner light
+var _exhaust: Array = []             # JetExhaust nodes, one per nozzle
 var wing: AirWing                    # the flight a piloted jet belongs to
 var _ctl := Vector3.ZERO             # smoothed pitch, roll, yaw (-1..1): moves the control surfaces
 var _surf: Array = []                # [MeshInstance3D, role, axis]
@@ -207,24 +208,12 @@ func _dress_jet(mdl: Node3D) -> void:
 			p = p.get_parent()
 		eye = xf * mi.mesh.get_aabb().get_center() + Vector3(0, 0.08, -0.75)
 		break
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.albedo_color = Color(1.0, 0.55, 0.25)
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.42
-	cone.bottom_radius = 0.05
-	cone.height = 3.2
 	for x in ENGINES.get(model_key, [0.0]):
-		var f := MeshInstance3D.new()
-		f.mesh = cone
-		f.material_override = mat
-		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		f.rotation.x = PI / 2
-		f.position = Vector3(x, box.position.y + box.size.y * 0.33, box.position.z - 1.5)
-		f.visible = false
-		add_child(f)
-		_glow.append(f)
+		var ex := JetExhaust.new()
+		ex.position = Vector3(x, box.position.y + box.size.y * 0.33, box.position.z - 0.2)
+		ex.width = 0.42 if ENGINES.get(model_key, [0.0]).size() == 1 else 0.36
+		add_child(ex)
+		_exhaust.append(ex)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.6, 0.3)
 	l.light_energy = 3.0
@@ -350,6 +339,8 @@ func _physics_process(dt: float) -> void:
 	if _wreck:
 		return
 	_t += dt
+	if jet:
+		_exhaust_tick(dt)
 	if hp <= 0.0:
 		_falling(dt)
 		return
@@ -476,8 +467,20 @@ func _roll_runway(dt: float) -> void:
 func _set_flames() -> void:
 	for g in _glow:
 		g.visible = burner
-		if g is MeshInstance3D:
-			g.scale = Vector3(1, 1, 1) * randf_range(0.85, 1.1)
+		if g is OmniLight3D:
+			g.light_energy = 3.0 * randf_range(0.8, 1.15)
+
+
+## Called every physics frame of a jet: flame length follows the throttle, smoke trails, damage turns it black and fire.
+func _exhaust_tick(dt: float) -> void:
+	if _exhaust.is_empty():
+		return
+	var power := throttle if piloted else 0.75
+	var dmg := clampf(1.0 - hp / 100.0, 0.0, 1.0)
+	if hp <= 0.0:
+		dmg = 1.0
+	for e in _exhaust:
+		(e as JetExhaust).tick(dt, power, burner, dmg, maxf(speed, 130.0) if not piloted else speed)
 
 
 func take_pilot() -> void:
@@ -633,12 +636,16 @@ func fire_rocket(aim: Vector3) -> void:
 	if _shots <= 0 or _cool > 0.0 or aim == Vector3.INF:
 		return
 	_cool = 0.35
-	_shots -= 1
-	var side_off := global_basis.x * (1.6 if _shots % 2 == 0 else -1.6)
-	var muzzle := global_position + side_off + (aim - global_position).normalized() * 4.0
-	sim.fx._flash(muzzle)
-	var r := AirMissile.fire(sim, side, "rocket", muzzle, aim - muzzle, 120.0, null, aim + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4)))
-	r.by_player = piloted
+	# a twin pod leaves as a pair: one rocket from each wing, together (a single one when only one is left)
+	var pair := 2 if _shots >= 2 else 1
+	_shots -= pair
+	var dir := (aim - global_position).normalized()
+	for k in pair:
+		var side_off := global_basis.x * (0.0 if pair == 1 else (1.6 if k == 0 else -1.6))
+		var muzzle := global_position + side_off + dir * 4.0
+		sim.fx._flash(muzzle)
+		var r := AirMissile.fire(sim, side, "rocket", muzzle, aim - muzzle, 120.0, null, aim + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4)))
+		r.by_player = piloted
 
 
 ## A guided missile (jet: right click; helicopter: F) at the locked tank, or at the ground where the mouse aims.

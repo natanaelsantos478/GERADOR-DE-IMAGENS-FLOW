@@ -26,6 +26,7 @@ var _rmb := false
 var _map: MapView
 var _map_big := false
 var _layer: CanvasLayer
+var _fcam: FlightCam
 var _cross: Label
 var _bar: BattleUnitBar                   # unit cards along the bottom, with the order buttons
 var _banners: Banners               # flags over the units in the 3D view
@@ -108,6 +109,9 @@ func setup(s: CombatSim) -> void:
 	_warn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_warn.visible = false
 	_layer.add_child(_warn)
+	_fcam = FlightCam.new()
+	_layer.add_child(_fcam)
+	_fcam.setup()
 	_shooter = _marker("▼ atirador", 18)
 	_shooter.add_theme_color_override("font_color", Color(1.0, 0.25, 0.2))
 	_nose = _marker("o", 26)
@@ -428,6 +432,7 @@ func _release_control() -> void:
 			_air.release_pilot()
 		_air = null
 		rig.cam.fov = 55.0
+		_fcam.clear()
 	_dead = 0.0
 	_wreck_t = 0.0
 	for l in [_info, _nose, _ccip, _lock, _warn, _shooter]:
@@ -557,6 +562,7 @@ func _key(k: Key) -> float:
 ## with V); the jet steers itself towards that direction, the helicopter turns to it.
 func _fly(dt: float) -> void:
 	if _dead > 0.0 or not is_instance_valid(_air) or _air.hp <= 0.0:
+		_fcam.clear()
 		_death_view(dt)
 		return
 	var a := _air
@@ -583,11 +589,19 @@ func _fly(dt: float) -> void:
 			cam.look_at(cam.global_position + look, Vector3.UP)
 	else:
 		var p := a.global_position - look * (32.0 if a.jet else 22.0) + Vector3(0, 7.0 if a.jet else 5.0, 0)
+		var aim_pt := a.global_position + look * 150.0
+		var cam_up := Vector3.UP
+		if a.jet:
+			p = _fcam.chase_pos(dt, a, look)         # the view swings on a spring round the jet
+			aim_pt = _fcam.look_point(a)
+			cam_up = _fcam.up_vector(a)
 		var g := sim.terrain.data.get_height(p)
 		if not is_nan(g):
 			p.y = maxf(p.y, g + 2.0)
 		cam.global_position = p if a.jet else cam.global_position.lerp(p, 1.0 - exp(-10.0 * dt))
-		cam.look_at(a.global_position + look * 150.0, Vector3.UP)
+		cam.look_at(aim_pt, cam_up)
+	if a.jet:
+		_fcam.apply(dt, a, cam)                      # field of view, buffet, Mach and G effects
 	# sights: + where the mouse aims, o where the nose points, [ ] where a bomb would fall
 	_put(_cross, a.global_position + look * 1500.0, Vector2(8, 18))
 	_put(_nose, a.global_position + a.global_basis.z * 1500.0 if a.jet else Vector3.INF, Vector2(7, 18))

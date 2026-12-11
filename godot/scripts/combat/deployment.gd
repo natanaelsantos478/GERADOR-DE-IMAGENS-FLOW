@@ -18,6 +18,7 @@ const ZONE_D := 550.0         # half depth, along the front
 
 var sim: CombatSim
 var pool := [[], []]          # side -> [{name, kind, count, used, models}]
+var _placed := [0.0, 0.0]      # weighted load placed by the automatic deployment of each side
 var groups: Array = []        # placed groups of the player: {e, made, at, face, form, mission}
 var _picked = null           # the group held / last touched
 var _drag := false            # the picked group follows the mouse
@@ -456,6 +457,12 @@ func _auto_place(side: int) -> void:
 				continue
 			while _avail(e) > 0:
 				var n := mini(_avail(e), 24 if kind in ["inf", "recon"] else (20 if kind == "mbt" else _avail(e)))
+				if kind not in ["heli", "jet", "bomber"] and e.has("ref"):
+					# only what the machine can run goes out now; the rest stays in the pool as the reserve
+					n = mini(n, int((sim.budget - _placed[side]) / CombatSim.unit_cost(kind)))
+					if n <= 0:
+						break
+					_placed[side] += CombatSim.unit_cost(kind) * n
 				var at: Vector3
 				var form := "line"
 				var mission := "attack"

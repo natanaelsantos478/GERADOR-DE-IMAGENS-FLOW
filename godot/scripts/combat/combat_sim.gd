@@ -13,6 +13,13 @@ var terrain: Terrain3D
 var fx: CombatFx
 var rig: CameraRig
 var squads: Array[Squad] = []
+## Load limit per side: what the machine can run at once. What does not fit waits in the pool (the reserve) and comes in
+## from the rear as the units on the field are lost, so a huge force never has to be on the field all at once.
+var budget := 700
+var pools: Array = [[], []]               # Deployment pools; entries of the campaign have a "ref"
+var _reinf_t := 0.0
+const KIND_COST := {"inf": 8.0, "special": 8.0, "recon": 4.0, "mbt": 6.0, "heli": 6.0, "jet": 6.0, "bomber": 6.0}
+const RESERVE_KINDS := ["recon", "special", "inf", "mech", "mbt", "artillery", "mlrs", "sam", "radar", "engineer", "logistics"]
 var support_units: Array[SupportUnit] = []
 var native_groups: Array = []
 var crater_count := 0
@@ -889,10 +896,58 @@ func request_fire(squad: Squad, pos: Vector3) -> bool:
 	return true
 
 
+static func unit_cost(kind: String) -> float:
+	return KIND_COST.get(kind, 4.0)
+
+
+## Weighted load a side has on the field now: soldiers alive, vehicles and aircraft standing.
+func field_load(side: int) -> float:
+	var l := 0.0
+	for g in native_groups:
+		if int(g.side) != side:
+			continue
+		var c := unit_cost(String(g.entry.kind))
+		for u in g.made:
+			if not is_instance_valid(u):
+				continue
+			if u is Squad:
+				l += c * float(u.alive().size()) / maxf(1.0, float(u.members.size()))
+			else:
+				l += c
+	return l
+
+
+## Every few seconds: a side under 65 % of its budget brings the next groups of its reserve in at its rear edge.
+func _reinforce(dt: float) -> void:
+	_reinf_t += dt
+	if _reinf_t < 4.0:
+		return
+	_reinf_t = 0.0
+	for side in 2:
+		var l := field_load(side)
+		if l > budget * 0.65:
+			continue
+		var f := front if side == 0 else -front
+		var r := f.cross(Vector3.UP).normalized()
+		var c: Vector3 = homes[side] - f * 420.0
+		var row := 0
+		for kind in RESERVE_KINDS:
+			for e in pools[side]:
+				if e.kind != kind or not e.has("ref"):
+					continue
+				while int(e.count) - int(e.used) > 0 and l < budget:
+					var n := mini(int(e.count) - int(e.used), 12 if kind in ["inf", "recon", "special"] else 6)
+					var at := c + r * (float(row % 7) - 3.0) * 70.0 - f * float(row / 7) * 50.0
+					spawn_group(side, e, n, at, f, "line", "attack")
+					l += unit_cost(kind) * n
+					row += 1
+
+
 func _physics_process(dt: float) -> void:
 	if not started:
 		return
 	time += dt
+	_reinforce(dt)
 	var t0 := Time.get_ticks_usec()
 	for sq in squads:
 		sq.think(dt)

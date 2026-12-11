@@ -20,6 +20,7 @@ func build(parent: Node3D, pack: BattlePack) -> void:
 	sun.shadow_normal_bias = 1.2
 	sun.light_energy = 1.7
 	sun.light_angular_distance = 0.53
+	sun.light_specular = 1.6
 	parent.add_child(sun)
 	var d := sun_direction(pack.latitude(), pack.day_of_year(), pack.hour())
 	sun.look_at_from_position(Vector3.ZERO, -d, Vector3.UP if absf(d.y) < 0.99 else Vector3.FORWARD)
@@ -31,14 +32,15 @@ func build(parent: Node3D, pack: BattlePack) -> void:
 
 	var sky_mat := PhysicalSkyMaterial.new()
 	sky_mat.rayleigh_coefficient = 2.2
-	sky_mat.mie_coefficient = 0.006
+	sky_mat.mie_coefficient = 0.009
+	sky_mat.sun_disk_scale = 1.6
 	sky_mat.mie_eccentricity = 0.78
 	sky_mat.turbidity = 8.0
 	sky_mat.ground_color = Color(0.25, 0.27, 0.22)
 	sky_mat.energy_multiplier = 1.0
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
-	sky.radiance_size = Sky.RADIANCE_SIZE_512
+	sky.radiance_size = Sky.RADIANCE_SIZE_1024     # sharper sun glints on paint, glass and wet ground
 
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -56,7 +58,7 @@ func build(parent: Node3D, pack: BattlePack) -> void:
 	env.tonemap_white = 6.0
 	# screen-space reflections: wet roads, water, canopies and the aircraft's paint pick up what is around them
 	env.ssr_enabled = true
-	env.ssr_max_steps = 48
+	env.ssr_max_steps = 64
 	env.ssr_fade_in = 0.2
 	env.ssr_fade_out = 2.0
 	env.ssr_depth_tolerance = 0.3
@@ -65,9 +67,11 @@ func build(parent: Node3D, pack: BattlePack) -> void:
 	env.ssao_intensity = 1.6
 	env.ssao_detail = 0.5
 	env.glow_enabled = true
-	env.glow_intensity = 0.35
-	env.glow_bloom = 0.03
-	env.glow_hdr_threshold = 1.2
+	env.glow_intensity = 0.55
+	env.glow_strength = 1.1
+	env.glow_bloom = 0.06
+	env.glow_hdr_threshold = 1.0
+	env.glow_hdr_scale = 2.5
 	# aerial perspective: the field fades into the sky colour, the edge of the 10 km square never shows
 	var fog: Dictionary = pack.meta.get("weather", {})
 	env.fog_enabled = true
@@ -81,8 +85,8 @@ func build(parent: Node3D, pack: BattlePack) -> void:
 	env.fog_height = float(pack.meta.height.min) + 40.0
 	env.fog_height_density = 0.004
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.05
+	env.adjustment_contrast = 1.1
+	env.adjustment_saturation = 1.08
 	world_env = WorldEnvironment.new()
 	world_env.name = "WorldEnvironment"
 	world_env.environment = env
