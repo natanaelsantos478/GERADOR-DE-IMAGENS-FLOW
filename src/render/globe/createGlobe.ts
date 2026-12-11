@@ -1,7 +1,7 @@
 import * as Cesium from 'cesium';
 import type { BBox, CountryId, GeoFeature, ProvinceId, WorldStatic } from '../../core/contracts';
 import type { Game } from '../../core/game';
-import { configureCamera, cameraState, flyToPoint, flyToRect, installKeyboard, lookingAtGlobe, MAX_HEIGHT, resetCamera, setViewPoint } from './camera';
+import { configureCamera, cameraState, flyToPoint, flyToRect, installKeyboard, keepOnPlanet, MAX_HEIGHT, resetCamera, setViewPoint } from './camera';
 import { createCanvasImagery } from './canvasProvider';
 import { createTerrariumTerrain } from './terrain';
 import { chooseSource, offlineProvider, onlineProvider, type ImageryKind } from './imagery';
@@ -358,17 +358,7 @@ export function createGlobe(container: HTMLElement, world: WorldStatic, opts: Gl
   }
   viewer.camera.changed.addEventListener(onCameraChange);
   viewer.camera.moveEnd.addEventListener(onCameraChange);
-  // High above the globe, a camera tilted or pushed until it faces space is pointed back down at the Earth.
-  const screenCenter = new Cesium.Cartesian2();
-  viewer.camera.moveEnd.addEventListener(() => {
-    if (destroyed) return;
-    const p = viewer.camera.positionCartographic;
-    if (p.height < 1.5e6) return;
-    screenCenter.x = viewer.canvas.clientWidth / 2;
-    screenCenter.y = viewer.canvas.clientHeight / 2;
-    if (viewer.camera.pickEllipsoid(screenCenter, globe.ellipsoid)) return;
-    setView(Cesium.Math.toDegrees(p.longitude), Cesium.Math.toDegrees(p.latitude), { height: Math.min(p.height, 2.5e7), pitchDeg: -90, headingDeg: 0 });
-  });
+  const offWall = keepOnPlanet(viewer);
   const offKeys = opts.keyboard === false ? () => {} : installKeyboard(viewer, container);
   setTimeout(() => !destroyed && minimap.redraw(), 200);
 
@@ -463,7 +453,6 @@ export function createGlobe(container: HTMLElement, world: WorldStatic, opts: Gl
     flyToBBox: (b: BBox, o) => flyToRect(viewer, b, o),
     setView,
     resetView: (lon, lat, height) => resetCamera(viewer, lon, lat, height),
-    isLost: () => !lookingAtGlobe(viewer),
     cameraState: () => cameraState(viewer),
     cameraHeight,
     onCamera(cb) {

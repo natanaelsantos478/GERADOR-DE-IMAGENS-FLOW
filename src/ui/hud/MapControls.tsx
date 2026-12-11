@@ -15,17 +15,7 @@ export function MapControls() {
   const [modes, setModes] = useState<ModeInfo[]>([]);
   const [cur, setCur] = useState('');
   const [open, setOpen] = useState(false);
-  const [lost, setLost] = useState(false);
   const layers = useSettings((s) => s.layers);
-  // lost in space (tilted away or too far): the globe is not under the middle of the screen
-  useEffect(() => {
-    let n = 0;
-    const id = setInterval(() => {
-      n = getGlobe()?.isLost() ? n + 1 : 0;
-      setLost(n >= 2);
-    }, 600);
-    return () => clearInterval(id);
-  }, []);
   useEffect(() => {
     let off: (() => void) | undefined;
     let timer: ReturnType<typeof setInterval> | undefined;
@@ -51,12 +41,6 @@ export function MapControls() {
         <button className="btn" data-testid="btn-reset-view" title={t('ui.resetViewHelp')} onClick={() => { playSound('ui_click'); resetView(); }}><Icon name="locate" />{t('ui.resetView')}</button>
         <button className={`btn ${open ? 'on' : ''}`} data-testid="btn-layers" onClick={() => setOpen(!open)}><Icon name="road" />{t('ui.layers')}</button>
       </div>
-      {lost && (
-        <div className="lost-view pe" data-testid="lost-view">
-          <div>{t('ui.lostView')}</div>
-          <button className="btn primary" onClick={() => { playSound('ui_click'); resetView(); }}><Icon name="locate" />{t('ui.lostViewBtn')}</button>
-        </div>
-      )}
       {open && (
         <div className="legend pe col gap4" data-testid="layers-pop">
           {LAYERS.map((id) => (

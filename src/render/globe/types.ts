@@ -158,8 +158,6 @@ export interface Globe {
   setView(lon: number, lat: number, o?: FlyOptions): void;
   /** Gets the camera back: above the point, north up, no tilt (works when it is lost in space or tilted away). */
   resetView(lon: number, lat: number, height?: number): void;
-  /** True when the globe is not under the middle of the screen. */
-  isLost(): boolean;
   cameraState(): CameraState;
   /** Camera height above ellipsoid (m). */
   cameraHeight(): number;

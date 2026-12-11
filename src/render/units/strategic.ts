@@ -91,7 +91,9 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
   const built = new Map<string, HTMLCanvasElement>();
   const glyphs = new Map<string, HTMLImageElement>();
   let lastHours = -1, dirty = true, lastRefresh = 0, dead = false;
-  let mul = 1, navalMul = 1;
+  // models are always at their real size (the brigade symbol is what grows with the zoom); `camH` gates close-up detail
+  const mul = 1, navalMul = 1;
+  let camH = 1e9;
 
   // ------------------------------------------------------------ images
   const barLevel = (v: FormationView) => `${Math.round(v.strength * 10)}:${Math.round(v.organization * 4)}`;
@@ -219,7 +221,7 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
     }
     fs.nVeh = out.length;
     // up close, crews and infantry stand beside the land vehicles (2 per vehicle, the formation's own infantry model)
-    if (fs.v.domain === 'land' && mul < 1.5) {
+    if (fs.v.domain === 'land' && camH < 1500) {
       const inf = out.find((m) => m.startsWith('soldier')) ?? resolveModel('soldier', cc, `${fs.id}:inf`, { mf: pool.manifest });
       const veh = out.filter((m) => !m.startsWith('soldier')).length;
       if (pool.info(inf)) for (let i = 0; i < Math.min(veh * 2, 12); i++) out.push(inf);
@@ -278,10 +280,9 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
     // exaggeration for legibility from afar; it fades out below CITY_H, where the 3D city is drawn at real scale
     // (a 150 m ship x20 became a 3 km hull over the Rio hills)
     // under ~1.5 km they are real size (on the streets); between that and CITY_H a mild boost keeps a 7 m tank readable
-    mul = cam.height >= CITY_H ? clamp(cam.height / 250, 3, 40) : Math.max(clamp(cam.height / 1000, 1, 8), clamp((cam.height / 250) * (cam.height / CITY_H) ** 2, 1, 40));
+    camH = cam.height;
     // ships are 100-330 m long already: x40 made a 6 km hull over Rio from 10 km up. ~4 % of the view width is enough
     // (the icon carries legibility); real size under 2.5 km
-    navalMul = clamp(cam.height / 2500, 1, 40);
     const near = !mode.tactical && cam.height < NEAR_H;
     let budget = MAX_MODELS;
     const W = scene.canvas.clientWidth / 2, H = scene.canvas.clientHeight / 2;
@@ -553,7 +554,7 @@ export function attachStrategic(globe: Globe, getGame: () => Game | null, pool: 
   // ------------------------------------------------------------ close-up combat: formations in a battle shoot at the enemy's models
   let fx: FxApi | null = null;
   const fireTimer = window.setInterval(() => {
-    if (dead || !fx || mul > 3 || document.hidden) return;
+    if (dead || !fx || camH > 3000 || document.hidden) return;
     const fighting = [...states.values()].filter((fs) => fs.v.battleId && fs.v.domain === 'land' && fs.pts.length);
     const kLat = 111_320;
     for (const fs of fighting) {

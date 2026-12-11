@@ -5,16 +5,18 @@ import type { CameraState, FlyOptions } from './types';
 
 const { Math: CM } = Cesium;
 export const MIN_HEIGHT = 5; // close enough to see the troops on the ground (collision detection keeps it above the terrain)
-export const MAX_HEIGHT = 3.2e7;
+export const MAX_HEIGHT = 2.6e7; // a little above the opening view (2.4e7): the whole globe, never empty space
 
 export function configureCamera(viewer: Cesium.Viewer) {
   const c = viewer.scene.screenSpaceCameraController;
   c.minimumZoomDistance = MIN_HEIGHT;
   c.maximumZoomDistance = MAX_HEIGHT;
   c.enableCollisionDetection = true;
-  c.inertiaSpin = 0.88;
-  c.inertiaZoom = 0.75;
-  c.inertiaTranslate = 0.88;
+  // smoother, longer glides; a gentler wheel step so a notch never jumps across scales
+  c.inertiaSpin = 0.92;
+  c.inertiaZoom = 0.82;
+  c.inertiaTranslate = 0.92;
+  c.zoomFactor = 3.6;
   // left drag spins, wheel/pinch zooms, middle or ctrl+left tilts; right button & shift+left are free for orders/box select
   c.rotateEventTypes = Cesium.CameraEventType.LEFT_DRAG;
   c.zoomEventTypes = [Cesium.CameraEventType.WHEEL, Cesium.CameraEventType.PINCH];
@@ -62,11 +64,25 @@ export function flyToPoint(viewer: Cesium.Viewer, groundHeight: number, lon: num
   });
 }
 
-/** Is the globe under the middle of the screen? When the camera is tilted away (or lost in space) it is not. */
-export function lookingAtGlobe(viewer: Cesium.Viewer): boolean {
-  const c = viewer.canvas;
-  const p = viewer.camera.pickEllipsoid(new Cesium.Cartesian2(c.clientWidth / 2, c.clientHeight / 2), viewer.scene.globe.ellipsoid);
-  return !!p;
+/** The camera can never look away from the planet: the tilt is walled off by how big the globe appears from where
+ * the camera is (from far away it is a top-down view only; down low it may look nearly along the ground, never at
+ * the sky), and there is no roll. Applied every frame, so dragging, wheel, keys and flights all stay inside it. */
+export function keepOnPlanet(viewer: Cesium.Viewer): () => void {
+  const R = 6378137, D = Math.PI / 180;
+  const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const fn = () => {
+    const cam = viewer.camera;
+    if (!Cesium.Matrix4.equals(cam.transform, Cesium.Matrix4.IDENTITY)) return;
+    const h = Math.max(1, cam.positionCartographic.height);
+    const horizon = Math.asin(R / (R + h)); // angular radius of the globe as seen from here
+    const maxOff = 88 * D + (horizon * 0.8 - 88 * D) * smooth(1e5, 3e6, h);
+    const off = cam.pitch + Math.PI / 2; // tilt away from straight down
+    if (off > maxOff + 0.002 || Math.abs(cam.roll) > 0.01) {
+      cam.setView({ orientation: { heading: cam.heading, pitch: -Math.PI / 2 + Math.min(off, maxOff), roll: 0 } });
+    }
+  };
+  viewer.scene.preRender.addEventListener(fn);
+  return () => viewer.scene.preRender.removeEventListener(fn);
 }
 
 /** Puts the camera back: straight above a point, north up, no tilt, in the normal reference frame, at once. */
@@ -115,6 +131,18 @@ export function installKeyboard(viewer: Cesium.Viewer, container: HTMLElement): 
     last = now;
     const f = (held.has('ArrowUp') ? 1 : 0) - (held.has('ArrowDown') ? 1 : 0);
     const r = (held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0);
+    const turn = (held.has('KeyE') ? 1 : 0) - (held.has('KeyQ') ? 1 : 0);
+    if (turn && !viewer.isDestroyed()) {
+      // turn the view around the point under the middle of the screen (north stays where it is on the map)
+      const c = viewer.canvas, cam = viewer.camera;
+      const target = cam.pickEllipsoid(new Cesium.Cartesian2(c.clientWidth / 2, c.clientHeight / 2), viewer.scene.globe.ellipsoid);
+      if (target) {
+        const range = Cesium.Cartesian3.distance(cam.positionWC, target);
+        cam.lookAt(target, new Cesium.HeadingPitchRange(cam.heading + turn * 1.1 * dt, cam.pitch, range));
+        cam.lookAtTransform(Cesium.Matrix4.IDENTITY);
+        viewer.scene.requestRender();
+      }
+    }
     if ((f || r) && !viewer.isDestroyed()) {
       const cam = viewer.camera;
       const p = cam.positionCartographic;
@@ -127,11 +155,14 @@ export function installKeyboard(viewer: Cesium.Viewer, container: HTMLElement): 
       cam.setView({ destination: Cesium.Cartesian3.fromRadians(lon, lat, p.height), orientation: { heading: h, pitch: cam.pitch, roll: 0 } });
       viewer.scene.requestRender();
       raf = requestAnimationFrame(tick);
-    } else raf = 0;
+    } else if (turn) raf = requestAnimationFrame(tick);
+    else raf = 0;
   };
   const down = (e: KeyboardEvent) => {
-    if (typing(e.target) || !e.key.startsWith('Arrow')) return;
-    held.add(e.key);
+    if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'KeyQ' || e.code === 'KeyE') held.add(e.code);
+    else if (e.key.startsWith('Arrow')) held.add(e.key);
+    else return;
     if (e.shiftKey) held.add('Shift');
     e.preventDefault();
     if (!raf) {
@@ -141,6 +172,7 @@ export function installKeyboard(viewer: Cesium.Viewer, container: HTMLElement): 
   };
   const up = (e: KeyboardEvent) => {
     held.delete(e.key);
+    held.delete(e.code);
     if (!e.shiftKey) held.delete('Shift');
   };
   window.addEventListener('keydown', down);
