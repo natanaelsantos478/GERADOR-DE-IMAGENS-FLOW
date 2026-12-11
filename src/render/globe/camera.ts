@@ -62,6 +62,21 @@ export function flyToPoint(viewer: Cesium.Viewer, groundHeight: number, lon: num
   });
 }
 
+/** Is the globe under the middle of the screen? When the camera is tilted away (or lost in space) it is not. */
+export function lookingAtGlobe(viewer: Cesium.Viewer): boolean {
+  const c = viewer.canvas;
+  const p = viewer.camera.pickEllipsoid(new Cesium.Cartesian2(c.clientWidth / 2, c.clientHeight / 2), viewer.scene.globe.ellipsoid);
+  return !!p;
+}
+
+/** Puts the camera back: straight above a point, north up, no tilt, in the normal reference frame, at once. */
+export function resetCamera(viewer: Cesium.Viewer, lon: number, lat: number, height = 9_000_000) {
+  viewer.camera.cancelFlight();
+  viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+  viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(lon, lat, height), orientation: { heading: 0, pitch: -Math.PI / 2, roll: 0 } });
+  viewer.scene.requestRender();
+}
+
 export function setViewPoint(viewer: Cesium.Viewer, groundHeight: number, lon: number, lat: number, o: FlyOptions = {}) {
   const height = Math.max(MIN_HEIGHT, o.height ?? 400_000);
   const pitch = CM.toRadians(o.pitchDeg ?? -90);

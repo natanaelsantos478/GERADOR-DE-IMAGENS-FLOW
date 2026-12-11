@@ -1,7 +1,7 @@
 import * as Cesium from 'cesium';
 import type { BBox, CountryId, GeoFeature, ProvinceId, WorldStatic } from '../../core/contracts';
 import type { Game } from '../../core/game';
-import { configureCamera, cameraState, flyToPoint, flyToRect, installKeyboard, MAX_HEIGHT, setViewPoint } from './camera';
+import { configureCamera, cameraState, flyToPoint, flyToRect, installKeyboard, lookingAtGlobe, MAX_HEIGHT, resetCamera, setViewPoint } from './camera';
 import { createCanvasImagery } from './canvasProvider';
 import { createTerrariumTerrain } from './terrain';
 import { chooseSource, offlineProvider, onlineProvider, type ImageryKind } from './imagery';
@@ -451,6 +451,8 @@ export function createGlobe(container: HTMLElement, world: WorldStatic, opts: Gl
     flyTo: (lon, lat, o) => flyToPoint(viewer, groundAt(lon, lat), lon, lat, o),
     flyToBBox: (b: BBox, o) => flyToRect(viewer, b, o),
     setView,
+    resetView: (lon, lat, height) => resetCamera(viewer, lon, lat, height),
+    isLost: () => !lookingAtGlobe(viewer),
     cameraState: () => cameraState(viewer),
     cameraHeight,
     onCamera(cb) {

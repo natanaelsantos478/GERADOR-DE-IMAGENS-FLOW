@@ -1,3 +1,4 @@
+import { resetView } from '../goto';
 import { useEffect, useState } from 'react';
 import { appHost, useAppHost } from '../../app/host';
 import { playSound, setMusic } from '../../audio';
@@ -36,6 +37,9 @@ function useShortcuts() {
           if (front) s.closeWin(front[0]);
           else s.setPauseMenu(!s.pauseMenu);
         }
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        resetView();
       } else if (e.key === ' ') {
         e.preventDefault();
         dispatch({ type: 'game.togglePause', country: me() });

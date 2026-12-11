@@ -303,3 +303,7 @@ div[style*="max-width: 420px"][style*="font-size: 10px"]:hover { width: auto; he
 .feed { border-top: 2px solid var(--accent); background: linear-gradient(#111518f2, #0c0f12f2); }
 .feed-item { border-left: 2px solid transparent; } .feed-item.imp2 { border-left-color: var(--bad); } .feed-item.go:hover { background: #1a1f24; border-left-color: var(--accent); }
 .feed-item .d { font-family: var(--head); letter-spacing: .5px; }
+
+/* lost in space: a big way back */
+.lost-view { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 45; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 34px; background: rgba(10, 13, 16, .94); border: 1px solid var(--accent); box-shadow: var(--shadow); font-family: var(--head); font-size: 18px; letter-spacing: 1.4px; text-transform: uppercase; }
+.lost-view .btn { font-size: 15px; padding: 10px 22px; }

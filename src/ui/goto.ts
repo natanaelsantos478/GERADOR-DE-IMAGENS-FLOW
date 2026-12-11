@@ -17,6 +17,12 @@ export function locateWhere(w: NewsWhere | undefined): LonLat | null {
 export function goTo(lon: number, lat: number, height = 1_500_000) {
   void getGlobe()?.flyTo(lon, lat, { height, durationS: 1.2 });
 }
+/** Gets the camera back over the player's country (works even when it is tilted away or lost in space). */
+export function resetView() {
+  const h = appHost.getState(), g = getGlobe();
+  const c = h.game ? h.world?.countryById.get(h.game.state.meta.playerCountryId) : null;
+  if (g) g.resetView(c ? c.capital.lon : -45, c ? c.capital.lat : -15, 6_000_000);
+}
 export function goToWhere(w: NewsWhere | undefined, height?: number): boolean {
   const p = locateWhere(w);
   if (p) goTo(p[0], p[1], height);

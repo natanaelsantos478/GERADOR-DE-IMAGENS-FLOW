@@ -1,6 +1,7 @@
 /** UI strings (pt-BR). Keys: ui.<area>.<name>. */
 export const uiPt: Record<string, string> = {
   // generic
+  'ui.resetView': 'Reiniciar vista', 'ui.resetViewHelp': 'Volta a câmera para o seu país, de cima e sem inclinação (tecla Home).', 'ui.lostView': 'Você saiu do planeta.', 'ui.lostViewBtn': 'Voltar ao planeta',
   'ui.close': 'Fechar', 'ui.back': 'Voltar', 'ui.cancel': 'Cancelar', 'ui.days': 'dias', 'ui.perMonth': '/mês', 'ui.layers': 'Camadas',
   // menu
   'ui.menu.subtitle': 'Comando Global', 'ui.menu.new': 'Novo jogo', 'ui.menu.continue': 'Continuar', 'ui.menu.load': 'Carregar jogo', 'ui.menu.settings': 'Configurações',
