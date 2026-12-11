@@ -31,6 +31,7 @@ static class Embed {
  [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent,IntPtr after,string cls,string title);
  [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h,ref Pt p);
  [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h,int cmd);
+ [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h,uint msg,IntPtr w,IntPtr l);
  struct Pt { public int X,Y; }
  struct Rect { public int L,T,R,B; }
  static IntPtr Find(Func<IntPtr,string,string,bool> match) {
@@ -55,7 +56,9 @@ static class Embed {
    if(battle==IntPtr.Zero)Thread.Sleep(100);
   }
   if(host==IntPtr.Zero)host=Find((h,c,t)=>c=="Chrome_WidgetWin_1"&&t.StartsWith("MERIDIANO"));
-  if(battle==IntPtr.Zero||host==IntPtr.Zero)return;
+  if(battle==IntPtr.Zero)return;
+  // The window was born off the screen: without the campaign window to sit on it must at least be where it can be seen.
+  if(host==IntPtr.Zero){SetWindowPos(battle,IntPtr.Zero,80,60,1280,720,0x44u);return;}
   // The battle is an owned window laid over the campaign window's client area rather than a child window: a child
   // never gets real focus, so clicks were sometimes lost, the wheel went to the browser and keys stuck. An owned
   // window stays above its owner, minimises and closes with it and has no taskbar button of its own.
@@ -83,6 +86,12 @@ static class Embed {
   // Closing the Meridiano window takes the battle window with it: a battle left without a window is ended (the
   // campaign records it as interrupted and keeps the saved game).
   if(!game.HasExited&&!IsWindow(battle)) { try{game.Kill();}catch{} }
+  // The campaign window is gone but the battle is still there: it must not stay behind as an app of its own. It is
+  // asked to close (it records the battle as interrupted), and ended if it does not.
+  else if(!game.HasExited&&!IsWindow(host)) {
+   PostMessage(battle,0x10,IntPtr.Zero,IntPtr.Zero);
+   try{if(!game.WaitForExit(8000))game.Kill();}catch{}
+  }
  }
 }
 

@@ -94,7 +94,9 @@ export function orderStrike(ctx: Ctx, A: Apis3, f: Formation, target: TargetRef)
   if (def === f.c || !A.dip?.atWar(f.c, def)) return fail('err.mil.notAtWar');
   if (f.o < 0.4) return fail('err.mil.lowOrg');
   if (dist(f.p, pos) > airRadius(A, f)) return fail('err.mil.outOfRange');
-  if (!f.u.some((s) => UNITS[s.t].soft + UNITS[s.t].hard > 4 && s.s > 0.1)) return fail('err.mil.noStrikeUnits');
+  // any aircraft with a ground-attack rating can strike: fighters are multirole (guns, rockets, bombs: 2 + 2), bombers and
+  // attack helicopters much more. Only pure transports, AWACS and the like cannot.
+  if (!f.u.some((s) => UNITS[s.t].soft + UNITS[s.t].hard >= 4 && s.s > 0.1)) return fail('err.mil.noStrikeUnits');
   const r = planAir(A, f, pos);
   if (!r.ok) return fail(r.reason);
   f.od = { k: 'strike', target, phase: 'out' };

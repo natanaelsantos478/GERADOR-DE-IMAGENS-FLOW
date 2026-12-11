@@ -88,18 +88,28 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
     }
     for (const [id, e] of structs) if (!seen.has(id)) { bills.remove(e.b); if (e.h) pool.release(e.h); structs.delete(id); fx.stopFire(`s${id}`); }
   }
+  // Icons ignore the depth test (so terrain never cuts them), hence the ones on the far side of the planet must be hidden
+  // by hand: the same horizon test the troop badges use.
+  const occ = new Cesium.EllipsoidalOccluder(Cesium.Ellipsoid.WGS84, Cesium.Cartesian3.ZERO);
+  const wp = new Cesium.Cartesian3();
+  const onNearSide = (lon: number, lat: number) => occ.isPointVisible(Cesium.Cartesian3.fromDegrees(lon, lat, 0, Cesium.Ellipsoid.WGS84, wp));
+  function cullIcons() {
+    const cam = globe.cameraState();
+    occ.cameraPosition = scene.camera.positionWC;
+    const showIcons = cam.height < STRUCT_ICON_H, near = cam.height < STRUCT_NEAR_H && !!cam.view;
+    for (const e of structs.values()) e.b.show = showIcons && !(near && e.h?.model) && onNearSide(e.s.lon, e.s.lat);
+    for (const b of battles.values()) { const v = onNearSide(b.pos[0], b.pos[1]); b.b.show = v; b.l.show = v; }
+  }
   function nearStructures() {
     const cam = globe.cameraState();
+    cullIcons();
     const showIcons = cam.height < STRUCT_ICON_H;
     const near = cam.height < STRUCT_NEAR_H && cam.view;
     const mul = clamp(cam.height / 3000, 1, 12);
     const view = cam.view;
     const inView = (s: StructureView) => !!view && s.lon > view[0] - 0.05 && s.lon < view[2] + 0.05 && s.lat > view[1] - 0.05 && s.lat < view[3] + 0.05;
     const cand: SS[] = [];
-    for (const e of structs.values()) {
-      e.b.show = showIcons && !(near && e.h?.model);
-      if (near && inView(e.s)) cand.push(e);
-    }
+    for (const e of structs.values()) if (near && inView(e.s)) cand.push(e);
     cand.sort((a, b) => (a.s.lon - cam.lon) ** 2 + (a.s.lat - cam.lat) ** 2 - ((b.s.lon - cam.lon) ** 2 + (b.s.lat - cam.lat) ** 2));
     const keep = new Set<SS>();
     for (const e of cand.slice(0, MAX_STRUCT_MODELS)) {
@@ -363,6 +373,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
   // the camera fires many events while it moves: the near-view work waits until it settles
   let camTimer = 0;
   const unCam = globe.onCamera(() => {
+    cullIcons();
     clearTimeout(camTimer);
     camTimer = window.setTimeout(() => { if (dead) return; nearStructures(); syncScars(); if (waterPrim) waterPrim.show = globe.cameraState().height > 30_000; }, 180);
   });
@@ -375,6 +386,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
     lastH = h;
     syncStructures(g); syncBattles(g); syncRadiation(g); syncWater(g); syncScars(); syncWays(g);
     nearStructures();
+    cullIcons();
     globe.minimap.redraw();
     globe.requestRender();
   }

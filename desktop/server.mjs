@@ -92,11 +92,15 @@ async function launch(s) {
   const pack=path.join(cache,'packs',s.id);
   const mainPack=path.join(root,'runtime','Meridiano.pck');
   const gameArgs=await exists(mainPack)?['--path',path.join(root,'runtime'),'--main-pack',mainPack]:['--path',path.join(root,'godot'),'res://scenes/battle.tscn'];
-  const args=[...gameArgs,'--','--battle',pack,'--keep','--session',s.id,'--result',path.join(s.dir,'result.json')];
-  const child=run(godot,args,{cwd:await exists(mainPack)?path.join(root,'runtime'):root}); s.child=child;s.state='running';s.stage='Batalha aberta no Godot'; await persist(s);
-  // installed app: the battle opens inside the campaign window, not as a separate app
   const host=path.join(root,'Meridiano.exe');
-  if (child.pid && await exists(host)) spawn(host,['--embed',String(child.pid)],{cwd:root,detached:true,stdio:'ignore',windowsHide:true}).unref();
+  const embed=await exists(host);
+  // Installed app: the battle is laid over the campaign window by the Meridiano helper. Until that happens the Godot
+  // window must not be seen as an app of its own (maximised, with a title bar, in the middle of the screen): it is born
+  // windowed and far off the screen, and the helper moves it over the campaign window as soon as it exists.
+  const place=embed?['--windowed','--resolution','1280x720','--position','-20000,-20000']:[];
+  const args=[...gameArgs,...place,'--','--battle',pack,'--keep','--session',s.id,'--result',path.join(s.dir,'result.json')];
+  const child=run(godot,args,{cwd:await exists(mainPack)?path.join(root,'runtime'):root}); s.child=child;s.state='running';s.stage='Batalha aberta no Godot'; await persist(s);
+  if (child.pid && embed) spawn(host,['--embed',String(child.pid)],{cwd:root,detached:true,stdio:'ignore',windowsHide:true}).unref();
   child.stdout.on('data',()=>{});child.stderr.on('data',b=>{s.runtimeLog=((s.runtimeLog||'')+b.toString()).slice(-12000);});
   child.on('error',e=>{s.state='error';s.error=e.message;void persist(s);});
   child.on('close',async()=>{
