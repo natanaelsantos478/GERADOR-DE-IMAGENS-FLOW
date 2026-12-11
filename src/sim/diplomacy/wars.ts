@@ -235,6 +235,57 @@ function occupation(ctx: Ctx, holders: CountryId[], owners: CountryId[]): number
   return total > 0 ? held / total : 0;
 }
 
+/** Where `c` is governed from: the capital, or the city its government fled to when the capital fell. */
+export function seatOf(ctx: Ctx, c: CountryId): number | null {
+  const s = st(ctx).seat?.[c];
+  return s !== undefined ? s : ctx.world.capitalCityOf(c);
+}
+
+/** A government whose seat an enemy took flees to its largest city still free; returns false when there is none. */
+function flee(ctx: Ctx, c: CountryId): boolean {
+  const wd = ctx.api.worldDyn, w = ctx.world;
+  let best: number | null = null;
+  for (const p of wd.provincesOwnedBy(c)) {
+    if (wd.controllerOf(p) !== c) continue;
+    for (const i of w.citiesByProvince.get(p) ?? []) if (best === null || w.cities[i].pop > w.cities[best].pop) best = i;
+  }
+  if (best === null) return false;
+  (st(ctx).seat ??= {})[c] = best;
+  ctx.news('diplomacy', 'dip.news.govFled', { country: c, city: w.cities[best].name }, { lon: w.cities[best].lon, lat: w.cities[best].lat }, { countries: [c], importance: 2 });
+  return true;
+}
+
+/** Daily: governments whose seat fell move on (and go home once the capital is theirs again). */
+function seatsDay(ctx: Ctx, w: WarState): void {
+  const wd = ctx.api.worldDyn;
+  for (const c of [...w.attackers, ...w.defenders]) {
+    const seat = seatOf(ctx, c);
+    const cap = ctx.world.capitalCityOf(c);
+    const capProv = cap === null ? null : ctx.world.cities[cap].provinceId;
+    if (st(ctx).seat?.[c] !== undefined && capProv && wd.controllerOf(capProv) === c) { delete st(ctx).seat![c]; continue; }
+    const prov = seat === null ? null : ctx.world.cities[seat].provinceId;
+    if (prov && wd.controllerOf(prov) !== c) flee(ctx, c);
+  }
+}
+
+/** Daily chance (0..1) that the government of `c` collapses in war: how fragile the regime is (stability,
+ * approval, war weariness) times how hard it is hit (land lost, battles lost, seat of government taken, hunger,
+ * an empty treasury). A rotten regime can fall the day the enemy crosses the border; a solid one holds for long. */
+export function collapseRisk(ctx: Ctx, w: WarState, c: CountryId): number {
+  const e = (ctx.state as { economy?: { c?: Record<CountryId, { stability: number; approval: number; warWeary: number; treasury: number; short: number[] }> } }).economy?.c?.[c];
+  if (!e) return 0;
+  const side = sideOf(w, c);
+  if (!side) return 0;
+  const frag = clamp((1 - e.stability / 100) * 0.5 + (1 - e.approval / 100) * 0.3 + clamp(e.warWeary / 100, 0, 1) * 0.2, 0, 1);
+  const occ = side === 'attackers' ? w.occA : w.occD;
+  const own = side === 'attackers' ? w.tallyA : w.tallyD, foe = side === 'attackers' ? w.tallyD : w.tallyA;
+  const beaten = clamp((foe - own) / (foe + own + 10), 0, 1);
+  const seat = st(ctx).seat?.[c] !== undefined ? 0.25 : 0;
+  const hunger = clamp((e.short?.[1] ?? 0) * 2, 0, 1) * 0.4, broke = e.treasury < 0 ? 0.15 : 0;
+  const pressure = occ * 1.2 + beaten * 0.8 + seat + hunger + broke;
+  return clamp(frag ** 3 * (0.02 + 0.25 * pressure), 0, 0.5);
+}
+
 /** Capitulation rule (PLANO 7.4): capital + ≥ 50 % of urban population occupied (or everything occupied). */
 export function hasCapitulated(ctx: Ctx, x: CountryId, enemies: CountryId[]): boolean {
   const wd = ctx.api.worldDyn;
@@ -253,7 +304,8 @@ export function hasCapitulated(ctx: Ctx, x: CountryId, enemies: CountryId[]): bo
   }
   if (occProv === 0) return false;
   if (occProv === owned.length) return true;
-  const capIdx = ctx.world.capitalCityOf(x);
+  // the seat of government, wherever it fled: a government still free somewhere has not capitulated
+  const capIdx = seatOf(ctx, x);
   const capProv = capIdx === null ? null : ctx.world.cities[capIdx].provinceId;
   const capitalOcc = capProv !== null && wd.ownerOf(capProv) === x && es.has(wd.controllerOf(capProv));
   const share = urbanTotal > 0 ? urbanOcc / urbanTotal : occProv / owned.length;
@@ -283,10 +335,14 @@ export function dailyWars(ctx: Ctx): void {
       continue;
     }
     updateWarScore(ctx, w);
+    seatsDay(ctx, w);
     for (const [side, enemies] of [[w.attackers, w.defenders], [w.defenders, w.attackers]] as [CountryId[], CountryId[]][]) {
       for (const x of side.slice()) {
         if (w.capitulated.includes(x)) continue;
-        if (hasCapitulated(ctx, x, enemies)) {
+        // the government may break first: a consequence of how the country is doing, not only of the map
+        const collapsed = ctx.rng.chance(collapseRisk(ctx, w, x));
+        if (collapsed) ctx.news('diplomacy', 'dip.news.govCollapsed', { country: x }, { country: x }, { countries: [x, ...enemies], importance: 2 });
+        if (collapsed || hasCapitulated(ctx, x, enemies)) {
           w.capitulated.push(x);
           capitulate(ctx, w, x);
           if (!s.wars.includes(w)) break;
@@ -457,7 +513,25 @@ export function endWar(ctx: Ctx, w: WarState, winner: WarSide | null, option: st
 // ---- peace proposals
 
 /** Acceptance score from the point of view of `target` for a peace offered by `from`. */
-export function peaceEval(ctx: Ctx, w: WarState, from: CountryId, target: CountryId, terms: string | PeaceTerms): { score: number; chance: number } {
+/** Whoever has clearly won dictates: war score of 60 or more, the enemy capital taken, or half of the enemy's
+ * provinces held. Then a treaty is imposed (no acceptance), whatever it demands. */
+export function dominates(ctx: Ctx, w: WarState, side: 'attackers' | 'defenders'): boolean {
+  const score = side === 'attackers' ? w.score : -w.score;
+  if (score >= 60) return true;
+  const wd = ctx.api.worldDyn, mine = new Set(side === 'attackers' ? w.attackers : w.defenders);
+  const enemy = side === 'attackers' ? w.defenderLeader : w.attackerLeader;
+  const owned = wd.provincesOwnedBy(enemy);
+  if (!owned.length) return true;
+  const held = owned.filter((p) => mine.has(wd.controllerOf(p))).length;
+  if (held / owned.length >= 0.5) return true;
+  // the seat of government taken with nowhere left to flee
+  const cap = seatOf(ctx, enemy), capProv = cap === null ? null : ctx.world.cities[cap].provinceId;
+  return !!capProv && mine.has(wd.controllerOf(capProv)) && !owned.some((p) => wd.controllerOf(p) === enemy && (ctx.world.citiesByProvince.get(p)?.length ?? 0) > 0);
+}
+
+export function peaceEval(ctx: Ctx, w: WarState, from: CountryId, target: CountryId, terms: string | PeaceTerms): { score: number; chance: number; imposed?: boolean } {
+  const fromSide = sideOf(w, from);
+  if (fromSide && dominates(ctx, w, fromSide)) return { score: 100, chance: 1, imposed: true };
   const side = sideOf(w, target)!;
   const sTarget = side === 'attackers' ? w.score : -w.score;
   const days = (ctx.state.time.hours - w.startedHours) / DAY;
@@ -480,8 +554,8 @@ export function proposePeace(ctx: Ctx, cmd: Command): CommandResult {
   const isLeader = from === w.attackerLeader || from === w.defenderLeader;
   // a full treaty is negotiated by the war leaders; a member leaving the war makes a plain separate peace
   const terms: string | PeaceTerms = cmd.terms && typeof cmd.terms === 'object' && isLeader ? cleanTerms(cmd.terms) : cmd.terms === 'annexOccupied' ? 'annexOccupied' : 'white';
-  if ((side === 'attackers' ? w.score : -w.score) < scoreNeeded(toTerms(terms))) return fail('dip.err.scoreTooLow', { need: scoreNeeded(toTerms(terms)) });
   const ev = peaceEval(ctx, w, from, target, terms);
+  if (!ev.imposed && (side === 'attackers' ? w.score : -w.score) < scoreNeeded(toTerms(terms))) return fail('dip.err.scoreTooLow', { need: scoreNeeded(toTerms(terms)) });
   const player = ctx.state.meta.playerCountryId;
   if (target === player && from !== player) {
     const s = st(ctx);
@@ -489,9 +563,9 @@ export function proposePeace(ctx: Ctx, cmd: Command): CommandResult {
     s.inbox.push({ id: s.nextId++, from, to: target, kind: 'peace', until: ctx.state.time.hours + 20 * DAY, war: w.id });
     return { ok: true, pending: true };
   }
-  if (!ctx.rng.chance(ev.chance)) return fail('dip.err.refused', { chance: Math.round(ev.chance * 100) });
+  if (!ev.imposed && !ctx.rng.chance(ev.chance)) return fail('dip.err.refused', { chance: Math.round(ev.chance * 100) });
   makePeace(ctx, w, from, target, terms);
-  return { ok: true, accepted: true };
+  return { ok: true, accepted: true, ...(ev.imposed ? { imposed: true } : {}) };
 }
 
 /** Applies an agreed peace between `from` and the enemy leader `target`. */
@@ -532,6 +606,26 @@ export function peaceTermsCmd(ctx: Ctx, cmd: Command): CommandResult {
 }
 
 /** Brings the country's own land troops home from `target`'s territory once they have no business there. */
+/** The officers of `target` held prisoner: executed or set free, the captor's own decision (no one to ask). An
+ * execution is a war crime: reputation falls, the victim's people and its friends turn hostile. */
+export function prisonersCmd(ctx: Ctx, cmd: Command): CommandResult {
+  const target = String(cmd.target ?? ''), fate = cmd.fate === 'execute' ? 'execute' : 'return', me = cmd.country;
+  const mil = optApi(ctx, 'military');
+  if (!mil || !target || target === me) return fail('dip.err.noPrisoners');
+  const n = mil.prisoners(target, fate);
+  if (!n) return fail('dip.err.noPrisoners');
+  if (fate === 'execute') {
+    addRep(ctx, me, -Math.min(15, 3 + n));
+    if (isLive(ctx, target)) modRelation(ctx, target, me, -25, 'dip.cause.executions');
+    for (const c of ctx.world.countries) if (c.id !== me && c.id !== target && isLive(ctx, c.id) && (getPair(ctx, c.id, target, false)?.rel ?? 0) > 30) modRelation(ctx, c.id, me, -8, 'dip.cause.executions');
+    ctx.news('diplomacy', 'dip.news.executions', { loser: target, winner: me, n }, { country: target }, { countries: [target, me], importance: 2 });
+  } else {
+    addRep(ctx, me, 1);
+    if (isLive(ctx, target)) modRelation(ctx, target, me, 5, 'dip.cause.peace');
+  }
+  return { ok: true, count: n };
+}
+
 export function withdrawTroopsCmd(ctx: Ctx, cmd: Command): CommandResult {
   const target = String(cmd.target ?? '');
   if (atWar(ctx, cmd.country, target)) return fail('dip.err.atWar');

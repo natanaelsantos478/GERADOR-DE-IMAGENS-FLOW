@@ -10,9 +10,11 @@ import { economySystem } from '../economy/system';
 import { diplomacySystem } from '../diplomacy/system';
 import { militarySystem } from './system';
 import { completeStructure } from '../economy/util';
-import { productionInfo, productionQueue, scarsNear } from './index';
+import { occupationProgress, productionInfo, productionQueue, scarsNear } from './index';
 import { keepScars } from './tactical';
+import { removeFormation } from './forces';
 import { gameLinks } from './pathing';
+import { collapseRisk, dominates, seatOf } from '../diplomacy/wars';
 import { scarsToWorld } from '../../app/nativeBattle';
 import { spawnRebels } from './logistics';
 import { milCmd } from './index';
@@ -332,6 +334,96 @@ describe.skipIf(missing.length > 0)('military (dados reais + sistemas reais)', (
     expect(rt).toBeTruthy();
     expect(rt!.ed.some((c) => c < 0)).toBe(true);
   }, 60_000);
+
+  describe('guerra: correções do histórico Brasil x Bolívia/Paraguai', () => {
+    const fresh = () => createGame(world, { systems: [researchSystem, economySystem, diplomacySystem, militarySystem], playerCountryId: 'BRA', difficulty: 'sandbox' });
+
+    it('ala aérea mista (com helicópteros) atravessa o país em escalas de aeroporto', () => {
+      const g = fresh(), st = g.state.military.forms;
+      const id = g.ctx.api.military.spawn('BRA', 'attack_heli', { kind: 'airport', index: g.ctx.world.airports.findIndex((a) => a.iata === 'GRU') })!;
+      const r = g.dispatch(milCmd.move('BRA', [id], [-47.92, -15.87], false));
+      expect(r.ok).toBe(true);
+      expect((st[id].od as { via?: unknown[] }).via?.length ?? 0).toBeGreaterThan(0);
+      for (let h = 0; h < 72 && st[id].od.k === 'move'; h++) g.advanceHours(1);
+      expect(Math.hypot(st[id].p[0] + 47.92, st[id].p[1] + 15.87)).toBeLessThan(0.6);
+    }, 60_000);
+
+    it('país anexado não deixa tropas para trás', () => {
+      const g = fresh();
+      expect(Object.values(g.state.military.forms).some((f) => f.c === 'BOL')).toBe(true);
+      g.ctx.api.worldDyn.killCountry('BOL', 'BRA');
+      expect(Object.values(g.state.military.forms).some((f) => f.c === 'BOL' && !f.reb)).toBe(false);
+    });
+
+    it('tropa dentro de país sem acesso consegue voltar para casa', () => {
+      const g = fresh(), st = g.state.military.forms;
+      const id = g.ctx.api.military.spawn('BRA', 'infantry', { lon: -54.6, lat: -24.3 })!; // Paraguay, no access
+      st[id].pr = g.ctx.world.locateProvince(-54.6, -24.3);
+      expect(g.ctx.api.diplomacy.atWar('BRA', 'PRY')).toBe(false);
+      expect(g.dispatch(milCmd.move('BRA', [id], [-54.58, -25.52], false)).ok).toBe(true);
+      expect(st[id].ps).toBe('PRY');
+      for (let h = 0; h < 120 && st[id].od.k === 'move'; h++) g.advanceHours(1);
+      expect(g.state.world.controller[g.ctx.world.locateProvince(st[id].p[0], st[id].p[1])!]).toBe('BRA');
+    }, 60_000);
+
+    it('capital tomada: o governo foge e a guerra segue; com metade do país, os termos são impostos', () => {
+      const g = fresh(), wd = g.ctx.api.worldDyn, w = g.ctx.world;
+      expect(g.dispatch({ type: 'dip.declareWar', country: 'BRA', target: 'PRY' } as never).ok).toBe(true);
+      const cap = w.capitalCityOf('PRY')!, capProv = w.cities[cap].provinceId!;
+      // Asunción falls: its defenders are gone and Brazil holds it
+      for (const x of Object.values(g.state.military.forms)) if (x.c === 'PRY' && x.d === 'land') removeFormation(g.ctx, x, true);
+      wd.setController(capProv, 'BRA');
+      g.advanceHours(24);
+      const seat = seatOf(g.ctx, 'PRY')!;
+      expect(seat).not.toBe(cap);
+      expect(wd.controllerOf(w.cities[seat].provinceId!)).toBe('PRY');
+      const war = g.state.diplomacy.wars.find((x) => x.attackers.includes('BRA') && x.defenders.includes('PRY'))!;
+      expect(war).toBeTruthy();
+      expect(dominates(g.ctx, war, 'attackers')).toBe(false);
+      // half of the country held: Brazil dictates, even the purge of the leaders, with no acceptance
+      const provs = wd.provincesOwnedBy('PRY');
+      for (const p of provs.slice(0, Math.ceil(provs.length / 2))) wd.setController(p, 'BRA');
+      expect(dominates(g.ctx, war, 'attackers')).toBe(true);
+      const r = g.dispatch({ type: 'dip.proposePeace', country: 'BRA', war: war.id, terms: { land: 'keep', troops: 'withdraw', gov: 'purge', prisoners: 'return', extra: [] } } as never) as { ok: boolean; imposed?: boolean };
+      expect(r.ok).toBe(true);
+      expect(r.imposed).toBe(true);
+    }, 60_000);
+
+    it('governo frágil sob pressão pode cair (até sem perder a capital); um sólido aguenta', () => {
+      const g = fresh();
+      expect(g.dispatch({ type: 'dip.declareWar', country: 'BRA', target: 'PRY' } as never).ok).toBe(true);
+      const war = g.state.diplomacy.wars.find((x) => x.attackers.includes('BRA') && x.defenders.includes('PRY'))!;
+      const e = g.state.economy.c.PRY as unknown as { stability: number; approval: number; warWeary: number };
+      e.stability = 85; e.approval = 70; e.warWeary = 5;
+      const solid = collapseRisk(g.ctx, war, 'PRY');
+      e.stability = 12; e.approval = 8; e.warWeary = 70;
+      war.occD = 0.1; war.tallyA = 30; war.tallyD = 5;
+      const rotten = collapseRisk(g.ctx, war, 'PRY');
+      expect(solid).toBeLessThan(0.001);
+      expect(rotten).toBeGreaterThan(0.02);
+      // given time, the rotten regime breaks and the country gives up
+      e.stability = 5; e.approval = 3; e.warWeary = 95; war.occD = 0.4;
+      let fell = false;
+      for (let d = 0; d < 60 && !fell; d++) { g.advanceHours(24); fell = !g.state.diplomacy.wars.includes(war) || war.capitulated.includes('PRY'); e.stability = 5; e.approval = 3; }
+      expect(fell).toBe(true);
+    }, 60_000);
+
+    it('ocupação conta em qualquer ponto da província e mostra o progresso', () => {
+      const g = fresh();
+      expect(g.dispatch({ type: 'dip.declareWar', country: 'BRA', target: 'PRY' } as never).ok).toBe(true);
+      // the Chaco, far from any big city: a province taken in a few days by an army standing anywhere in it
+      const pr = g.ctx.world.locateProvince(-60.5, -21.5)!;
+      const f = g.ctx.api.military.spawn('BRA', 'mech_infantry', { lon: -60.5, lat: -21.5 })!;
+      g.state.military.forms[f].pr = pr;
+      // the enemy's own forces in this province are gone (routed): nothing left to dispute it
+      for (const x of Object.values(g.state.military.forms)) if (x.c === 'PRY' && x.pr === pr) removeFormation(g.ctx, x, true);
+      g.advanceHours(30);
+      const prog = occupationProgress(g.ctx, pr);
+      expect(prog?.by).toBe('BRA');
+      g.advanceHours(24 * 15);
+      expect(g.state.world.controller[pr]).toBe('BRA');
+    }, 60_000);
+  });
 
   it('Lisboa -> Nova York: impossível por terra, possível por mar', () => {
     const m = game.ctx.api.military;

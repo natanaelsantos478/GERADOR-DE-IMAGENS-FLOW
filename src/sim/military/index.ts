@@ -8,6 +8,7 @@ import { routePolyline } from './pathing';
 import { validTargets } from './strikes';
 import type { BaseRef, ProdTarget, QueueItem, StockState, TargetRef, TacticalOutcome } from './types';
 import { industryOf, productionSites, queueEta, type ProdSite } from './production';
+import { occupationHours } from './combat';
 
 export { militarySystem } from './system';
 export { weatherAt } from './weather';
@@ -18,6 +19,21 @@ export type { UnitTemplate };
 export type { BaseRef, Formation, MilitaryState, ProdTarget, ProdWait, QueueItem, Scars, StockState, TacticalOutcome, TargetRef } from './types';
 export type { ProdSite } from './production';
 export { scarsNear } from './tactical';
+/** Officers of `c` held prisoner (by whoever captured them in its wars). */
+export function prisonersHeld(ctx: Ctx, c: CountryId): number {
+  const off = (S(ctx) as { cmd?: { off?: Record<string, { c: string; s: number }> } }).cmd?.off ?? {};
+  let n = 0;
+  for (const o of Object.values(off)) if (o.c === c && o.s === 2) n++;
+  return n;
+}
+/** Occupation under way in a province: who, how far along (0..1) and the hours still needed, or null. */
+export function occupationProgress(ctx: Ctx, province: string): { by: CountryId; progress: number; hoursLeft: number } | null {
+  const e = S(ctx).occ[province];
+  if (!e || !(e.h > 0)) return null;
+  const mc = ctx.world.mainCityOf(province);
+  const need = occupationHours(mc !== null ? ctx.world.cities[mc].pop : 0);
+  return { by: e.by, progress: Math.min(1, e.h / need), hoursLeft: Math.max(0, Math.round(need - e.h)) };
+}
 export { FOOT_DUTY, MARCH_DUTY } from './pathing';
 export { battleForces, applyTacticalOutcome, setTacticalActive, TAC_KIND } from './tactical';
 export type { BattleForces, BattleForceUnit, BattleSideForces } from './tactical';

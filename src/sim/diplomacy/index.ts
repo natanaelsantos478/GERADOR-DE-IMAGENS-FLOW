@@ -1,7 +1,7 @@
 import type { Command, CountryId, Ctx, WarId, WarSide } from '../../core/contracts';
 import { ACTION_COMMAND, evaluate, type ActionId } from './actions';
 import { currentEvent, EVENTS } from './events';
-import { casusBelliOptions, joinChance, peaceEval, peaceOptionsFor, type CbOption } from './wars';
+import { casusBelliOptions, collapseRisk, joinChance, peaceEval, peaceOptionsFor, type CbOption } from './wars';
 import { atWar, getPair, relation, sideOf, st, warsOf, baseRelation } from './relations';
 import type { ActionEval, Conference, PeaceOption, PeaceTerms, Proposal, Vote, WarState, WorldEventView } from './types';
 
@@ -36,6 +36,7 @@ export const dipCommands = {
   proposePeace: (c: CountryId, war: WarId, terms: 'white' | 'annexOccupied' | PeaceTerms = 'white') => t('dip.proposePeace', c, { war, terms }),
   peaceTerms: (c: CountryId, conference: number, terms: PeaceTerms) => t('dip.peaceTerms', c, { conference, terms }),
   withdrawTroops: (c: CountryId, target: CountryId) => t('dip.withdrawTroops', c, { target }),
+  prisoners: (c: CountryId, target: CountryId, fate: 'execute' | 'return') => t('dip.prisoners', c, { target, fate }),
   peaceChoose: (c: CountryId, conference: number, option: PeaceOption) => t('dip.peaceChoose', c, { conference, option }),
   respond: (c: CountryId, proposal: number, accept: boolean) => t('dip.respond', c, { proposal, accept }),
   proposeSanction: (c: CountryId, target: CountryId) => t('dip.proposeSanction', c, { target }),
@@ -85,6 +86,11 @@ export function selectPeaceChance(ctx: Ctx, from: CountryId, war: WarId, terms: 
 }
 /** Chance an ally would join a side of a war (for the "call allies" button). */
 export const selectJoinChance = joinChance;
+/** Daily chance each war leader's government collapses (for the war card). */
+export function selectCollapseRisk(ctx: Ctx, war: WarId): { attacker: number; defender: number } | null {
+  const w = st(ctx).wars.find((x) => x.id === war);
+  return w ? { attacker: collapseRisk(ctx, w, w.attackerLeader), defender: collapseRisk(ctx, w, w.defenderLeader) } : null;
+}
 export const selectProposals = (ctx: Ctx, country: CountryId): Proposal[] => st(ctx).inbox.filter((p) => p.to === country);
 export const selectConferences = (ctx: Ctx, country: CountryId): (Conference & { options: PeaceOption[] })[] =>
   st(ctx).conferences.filter((c) => c.receiver === country).map((c) => ({ ...c, options: peaceOptionsFor(c) }));

@@ -1,5 +1,6 @@
 import { registerInspector, useRegistry, type InspectorProps } from '../registry';
 import { cityCauses } from '../../sim/economy';
+import { occupationProgress } from '../../sim/military';
 import { fmtCompact, fmtDec, fmtInt, fmtMoney, fmtMw, fmtPct, levelClass } from '../fmt';
 import { goToWhere } from '../goto';
 import { t } from '../i18n';
@@ -16,6 +17,7 @@ function ProvinceInspector({ sel }: InspectorProps) {
   const d = useGame((_g, ctx) => p && ({
     owner: ctx.api.worldDyn.ownerOf(p.id), controller: ctx.api.worldDyn.controllerOf(p.id),
     built: ctx.api.economy.structures({ province: p.id }).map((s) => ({ id: s.id, kind: s.kind, progress: s.progress })),
+    occ: occupationProgress(ctx, p.id),
   }));
   if (!p || !d) return <InspectorHead title={t('ui.insp.sea')} />;
   const w = W();
@@ -29,6 +31,13 @@ function ProvinceInspector({ sel }: InspectorProps) {
         [t('ui.insp.plants'), fmtInt(w.plantsByProvince.get(p.id)?.length ?? 0)],
         ...(d.controller !== d.owner ? [[t('ui.insp.occupiedBy'), countryName(d.controller)] as [string, string]] : []),
       ]} />
+      {d.occ && (
+        <div className="card col gap4" data-testid="occupation">
+          <div className="row sp"><b>{t('ui.insp.taking', { country: countryName(d.occ.by) })}</b><span>{fmtPct(d.occ.progress)}</span></div>
+          <Progress value={d.occ.progress} />
+          <span className="dim" style={{ fontSize: 11.5 }}>{t('ui.insp.takingHelp', { d: Math.max(1, Math.ceil(d.occ.hoursLeft / 24)) })}</span>
+        </div>
+      )}
       <div className="sect-title">{t('ui.insp.cities')}</div>
       <div className="col gap4">
         {cities.slice(0, 6).map((c) => (

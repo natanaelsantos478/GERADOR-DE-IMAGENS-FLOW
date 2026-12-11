@@ -47,17 +47,23 @@ export const uiPt: Record<string, string> = {
   'ui.credits.title': 'Créditos e atribuições', 'ui.credits.data': 'Dados', 'ui.credits.imagery': 'Imagens de satélite e relevo', 'ui.credits.models': 'Modelos 3D', 'ui.credits.audio': 'Áudio',
   'ui.credits.icons': 'Ícones', 'ui.credits.software': 'Software', 'ui.credits.original': 'Obra original',
   // top bar
-  'ui.top.gotoCapital': 'Ir para a capital', 'ui.top.pause': 'Pausar / continuar', 'ui.top.speed': 'Velocidade {n}', 'ui.top.rate.1': '1 hora por segundo', 'ui.top.rate.2': '4 horas por segundo', 'ui.top.rate.3': '12 horas por segundo', 'ui.top.rate.4': '1 dia por segundo', 'ui.top.rate.5': '4 dias por segundo', 'ui.top.money': 'Finanças', 'ui.top.treasury': 'Tesouro', 'ui.top.balance': 'Saldo',
+  'ui.top.gotoCapital': 'Ir para a capital', 'ui.top.command': 'Comando nacional', 'ui.top.approvalShort': 'Aprovação', 'ui.top.manpower': 'Efetivo', 'ui.group.manage': 'Governo', 'ui.group.state': 'Estado', 'ui.group.military': 'Defesa', 'ui.top.pause': 'Pausar / continuar', 'ui.top.speed': 'Velocidade {n}', 'ui.top.rate.1': '1 hora por segundo', 'ui.top.rate.2': '4 horas por segundo', 'ui.top.rate.3': '12 horas por segundo', 'ui.top.rate.4': '1 dia por segundo', 'ui.top.rate.5': '4 dias por segundo', 'ui.top.money': 'Finanças', 'ui.top.treasury': 'Tesouro', 'ui.top.balance': 'Saldo',
   'ui.top.debt': 'Dívida', 'ui.top.energy': 'Energia', 'ui.top.supply': 'Oferta', 'ui.top.demand': 'Demanda', 'ui.top.coverage': 'Cobertura', 'ui.top.stability': 'Estabilidade',
   'ui.top.approval': 'Aprovação do governo', 'ui.top.manpowerTip': 'Mão de obra disponível para recrutamento',
   // sidebar panels
-  'ui.panel.economy': 'Economia', 'ui.panel.budget': 'Orçamento', 'ui.panel.energy': 'Energia', 'ui.panel.construction': 'Construção', 'ui.panel.population': 'População', 'ui.panel.trade': 'Comércio',
+  'ui.panel.economy': 'Economia', 'ui.panel.budget': 'Orçamento', 'ui.panel.energy': 'Energia', 'ui.panel.construction': 'Construção', 'ui.panel.population': 'População', 'ui.panel.trade': 'Comércio', 'ui.panel.supplies': 'Insumos',
+  'ui.sup.made': 'produz', 'ui.sup.used': 'consome', 'ui.sup.day': 'dia', 'ui.sup.days': '{d} dias', 'ui.sup.stock': 'estoque {n}', 'ui.sup.short': 'Faltando {n}/dia: a população sente.',
+  'ui.sup.buy30': 'Comprar 30 dias ({cost})', 'ui.sup.sellSurplus': 'Vender excedente', 'ui.sup.build': 'Construir',
+  'ui.sup.buildFor.farm': 'Construir fazenda', 'ui.sup.buildFor.refinery': 'Construir refinaria', 'ui.sup.buildFor.mine': 'Construir mina', 'ui.sup.buildFor.civilFactory': 'Construir fábrica', 'ui.sup.buildFor.militaryFactory': 'Fábrica militar',
+  'ui.sup.power': 'Energia', 'ui.sup.powerLine': 'Gera {s} MW · precisa {d} MW', 'ui.sup.fixPower': 'Ver usinas',
+  'ui.sup.jobs': 'Empregos', 'ui.sup.jobsOk': 'O emprego ajuda a satisfação.', 'ui.sup.jobsBad': 'Desemprego derruba a satisfação: fábricas, portos e menos impostos ajudam.', 'ui.sup.buildJobs': 'Construir fábrica', 'ui.sup.taxes': 'Impostos',
+  'ui.sup.help': 'Verde: sobra · amarelo: acabando · vermelho: faltando. Com comida abaixo de 30 dias o mercado importa sozinho; com o comércio automático, todos os insumos se repõem sozinhos.',
   'ui.panel.diplomacy': 'Diplomacia', 'ui.panel.research': 'Pesquisa', 'ui.panel.forces': 'Forças Armadas', 'ui.panel.production': 'Produção', 'ui.panel.intelligence': 'Inteligência',
   // feed
   'ui.feed.title': 'Notícias', 'ui.feed.mine': 'Meu país', 'ui.feed.all': 'Mundo', 'ui.feed.empty': 'Sem notícias por enquanto.',
   'ui.news.economy': 'Economia', 'ui.news.diplomacy': 'Diplomacia', 'ui.news.research': 'Pesquisa', 'ui.news.military': 'Militar', 'ui.news.tactical': 'Batalhas', 'ui.news.politics': 'Política', 'ui.news.world': 'Mundo', 'ui.news.disaster': 'Desastres', 'ui.news.game': 'Jogo',
   // inspectors
-  'ui.insp.sea': 'Mar aberto', 'ui.insp.area': 'Área', 'ui.insp.elev': 'Altitude média', 'ui.insp.urbanPop': 'População urbana', 'ui.insp.plants': 'Usinas', 'ui.insp.occupiedBy': 'Ocupada por',
+  'ui.insp.sea': 'Mar aberto', 'ui.insp.area': 'Área', 'ui.insp.elev': 'Altitude média', 'ui.insp.taking': 'Sendo tomada por {country}', 'ui.insp.takingHelp': 'Mantenha tropas terrestres na província sem forças inimigas por perto: faltam ~{d} dias.', 'ui.insp.urbanPop': 'População urbana', 'ui.insp.plants': 'Usinas', 'ui.insp.occupiedBy': 'Ocupada por',
   'ui.insp.cities': 'Cidades', 'ui.insp.buildings': 'Construções', 'ui.insp.done': 'concluída', 'ui.insp.inhabitants': 'habitantes', 'ui.insp.satisfaction': 'Satisfação', 'ui.insp.blackout': 'Apagão',
   'ui.insp.causes': 'Causas', 'ui.insp.damage': 'Dano', 'ui.insp.condition': 'Estado', 'ui.insp.health': 'Integridade', 'ui.insp.repair': 'Reparar', 'ui.insp.repairing': 'Em reparo',
   'ui.insp.capacity': 'Capacidade', 'ui.insp.fuel': 'Combustível', 'ui.insp.size': 'Porte', 'ui.insp.iata': 'Código IATA', 'ui.insp.type': 'Tipo', 'ui.insp.military': 'Militar', 'ui.insp.civil': 'Civil',

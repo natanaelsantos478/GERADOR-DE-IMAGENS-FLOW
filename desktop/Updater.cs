@@ -182,6 +182,8 @@ static class Updater {
  }
 
  static bool StopService(string root) {
+  // never pull the service out from under an open game window: the update waits for the next start
+  if (Single.GameWindow() != IntPtr.Zero) return false;
   try {
    using (var client = new WebClient()) {
     var status = Json().Deserialize<Dictionary<string, object>>(client.DownloadString("http://127.0.0.1:8766/status"));

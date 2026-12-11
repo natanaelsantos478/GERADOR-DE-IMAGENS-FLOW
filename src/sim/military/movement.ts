@@ -13,6 +13,29 @@ import type { Formation, Route } from './types';
 
 const fail = (reason: string): CommandResult => ({ ok: false, reason });
 
+/** A chain of airfields the formation may use, each within one flight of the last, ending within one flight of
+ * `dest` (null when there is none). Greedy: each hop goes to the usable airfield in reach nearest the destination. */
+export function airHops(ctx: Ctx, A: Apis3, f: Formation, dest: LonLat): LonLat[] | null {
+  const leg = 2 * airRadius(A, f) * 0.95, ctl = ctx.state.world.controller;
+  const usable = ctx.world.airports.filter((a) => (!a.provinceId || mayEnter(A, f.c, ctl[a.provinceId] ?? f.c)) && (ctx.state.world.airportDamage[a.index] ?? 0) <= 0.9);
+  const out: LonLat[] = [];
+  let at: LonLat = f.p;
+  for (let k = 0; k < 12; k++) {
+    if (dist(at, dest) <= leg) return out;
+    let best: LonLat | null = null, bd = dist(at, dest) - 1;
+    for (const a of usable) {
+      const p: LonLat = [a.lon, a.lat];
+      if (dist(at, p) > leg) continue;
+      const d = dist(p, dest);
+      if (d < bd) (bd = d), (best = p);
+    }
+    if (!best) return null;
+    out.push([r4(best[0]), r4(best[1])]);
+    at = best;
+  }
+  return null;
+}
+
 export function nearestAirfield(ctx: Ctx, A: Apis3, f: Formation, p: LonLat, maxKm: number): number | null {
   let best: number | null = null, bd = maxKm;
   for (const a of ctx.world.airports) {
@@ -33,6 +56,15 @@ export function orderMove(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, opts: { 
   // a safe-conduct covers only the way home it was given for
   if (opts.pass) f.ps = opts.pass;
   else delete f.ps;
+  // troops caught inside a country they may no longer enter (a truce, access withdrawn) can always leave it: an
+  // order to a place they may enter carries a safe-conduct through the country they stand in
+  if (!opts.pass && f.d === 'land' && f.pr && !f.reb) {
+    const ctl = ctx.state.world.controller, here = ctl[f.pr] ?? f.c;
+    if (here !== f.c && !mayEnter(A, f.c, here)) {
+      const dpr = ctx.world.locateProvince(to[0], to[1]), there = dpr ? ctl[dpr] ?? f.c : null;
+      if (there && there !== here && mayEnter(A, f.c, there)) f.ps = here;
+    }
+  }
   if (f.bt && !opts.retreat) return fail('err.mil.inBattle');
   if (!(Number.isFinite(to[0]) && Number.isFinite(to[1]))) return fail('err.command.badArgs');
   let dest = to;
@@ -46,7 +78,14 @@ export function orderMove(ctx: Ctx, A: Apis3, f: Formation, to: LonLat, opts: { 
       if (ai === null) return fail('err.mil.noAirbase');
       const a = ctx.world.airports[ai];
       dest = [a.lon, a.lat];
-      if (dist(f.p, dest) > 2 * airRadius(A, f)) return fail('err.mil.outOfRange');
+      if (dist(f.p, dest) > 2 * airRadius(A, f)) {
+        // too far in one flight: hop from airfield to airfield (the way squadrons really redeploy)
+        const hops = airHops(ctx, A, f, dest);
+        if (!hops) return fail('err.mil.outOfRange');
+        f.od = { k: 'move', to: hops[0], via: [...hops.slice(1), [r4(dest[0]), r4(dest[1])]] };
+        f.rt = null; f.pend = true; f.e = 0;
+        return { ok: true };
+      }
     }
   }
   f.od = { k: 'move', to: [r4(dest[0]), r4(dest[1])] };
@@ -86,7 +125,8 @@ export function planPending(ctx: Ctx, A: Apis3, budget: Budget): void {
       const pr = r.reason === 'err.mil.noAccess' ? ctx.world.locateProvince(to[0], to[1]) : null;
       const target = pr ? ctx.state.world.controller[pr] : undefined;
       // with a closed border, the order (destination, attack) goes with the news so it can be given again after war
-      ctx.news('military', 'mil.news.noPath', { name: f.n, reason: r.reason, ...(target ? { target, lon: to[0], lat: to[1], attack } : {}) }, { formation: f.id }, { countries: [f.c], importance: 1 });
+      // only the player hears about it: the computer's failed orders flooded the news and pushed real events out
+      if (f.c === ctx.state.meta.playerCountryId) ctx.news('military', 'mil.news.noPath', { name: f.n, reason: r.reason, ...(target ? { target, lon: to[0], lat: to[1], attack } : {}) }, { formation: f.id }, { countries: [f.c], importance: 1 });
     }
   }
 }
@@ -217,6 +257,13 @@ function arrive(ctx: Ctx, A: Apis3, f: Formation, end: LonLat): void {
     const ai = nearestAirfield(ctx, A, f, f.p, 8);
     if (ai !== null) f.home = { kind: 'airport', index: ai };
     f.pr = null;
+    // a redeployment in hops: on to the next airfield
+    if (f.od.k === 'move' && f.od.via?.length) {
+      const [next, ...rest] = f.od.via;
+      f.od = { k: 'move', to: next, ...(rest.length ? { via: rest } : {}) };
+      f.pend = true;
+      return;
+    }
   }
   // reinforcements: merge into the formation they were sent to, or keep after it if it moved on
   if (f.od.k === 'move' && f.od.join) {

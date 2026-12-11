@@ -11,7 +11,7 @@ import {
 } from './relations';
 import type { DiplomacyState, Pair, WarState } from './types';
 import {
-  callAllies, dailyConferences, dailyWars, declareWar, endedByDeath, joinWarCmd, makePeace, onBattleResult, onCapture, peaceChoose, peaceTermsCmd, proposePeace, withdrawTroopsCmd,
+  callAllies, dailyConferences, dailyWars, declareWar, endedByDeath, joinWarCmd, makePeace, onBattleResult, onCapture, peaceChoose, peaceTermsCmd, prisonersCmd, proposePeace, withdrawTroopsCmd,
 } from './wars';
 
 function createSlice(ctx: Ctx): DiplomacyState {
@@ -106,6 +106,7 @@ export const diplomacySystem = defineSystem({
       case 'dip.peaceChoose': return peaceChoose(ctx, cmd);
       case 'dip.peaceTerms': return peaceTermsCmd(ctx, cmd);
       case 'dip.withdrawTroops': return withdrawTroopsCmd(ctx, cmd);
+      case 'dip.prisoners': return prisonersCmd(ctx, cmd);
       case 'dip.proposeSanction': return proposeSanctionCmd(ctx, cmd);
       case 'dip.vote': return voteCmd(ctx, cmd);
       case 'dip.eventChoose': return eventChoose(ctx, cmd);

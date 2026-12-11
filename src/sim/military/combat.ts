@@ -417,23 +417,31 @@ export function occupationTick(ctx: Ctx, A: Apis3, dt: number): void {
   if (hash.size === 0) return;
   const occupiers: Formation[] = [];
   for (const c of envOf(ctx.world).warring.set) for (const f of formationsOf(ctx, c)) occupiers.push(f);
+  // land forces able to fight, by province: anyone hostile in the same province holds it (no ping-pong)
+  provForces.clear();
+  for (const g of allForms(ctx)) {
+    if (g.d !== 'land' || !g.pr || g.cr || g.o <= 0.1) continue;
+    const l = provForces.get(g.pr);
+    if (l) l.push(g); else provForces.set(g.pr, [g]);
+  }
   for (const f of occupiers) {
     if (f.d !== 'land' || !f.pr || f.bt || f.cr || f.reb || f.o < 0.25) continue;
     const cur = ctl[f.pr];
     if (cur === undefined || cur === f.c) continue;
     if (!A.dip.atWar(f.c, cur)) continue;
+    // anywhere in the province counts (before: only within 18 km of its main city, which players never knew)
     const mc = w.mainCityOf(f.pr);
-    const anchor: LonLat = mc !== null ? [w.cities[mc].lon, w.cities[mc].lat] : w.provinceById.get(f.pr)!.centroid;
-    if (dist(f.p, anchor) > 18) continue;
+    const anchor: LonLat = f.p;
     const entry = (st.occ[f.pr] ??= { by: f.c, h: 0 });
     if (entry.by !== f.c) {
       entry.by = f.c;
       entry.h = 0;
     }
-    if (contested(A, f, anchor)) continue;
+    if (contested(A, f, anchor, true)) continue;
     // Several formations on the same anchor must not stack the timer.
     if (entry.t !== ctx.state.time.hours) (entry.h += dt), (entry.t = ctx.state.time.hours);
-    const need = 240 + Math.min(800, (mc !== null ? w.cities[mc].pop : 0) / 12_000);
+    // 3 days for open country up to ~2 weeks for a big city
+    const need = occupationHours(mc !== null ? w.cities[mc].pop : 0);
     if (entry.h < need) continue;
     flipProvince(ctx, A, f.pr, f.c);
   }
@@ -463,12 +471,27 @@ function flipProvince(ctx: Ctx, A: Apis3, pr: string, by: CountryId): void {
   ctx.news('military', 'mil.news.occupied', { province: pr, by: newCtl }, { province: pr }, { countries: [newCtl, cur], importance: 1 });
 }
 
-function contested(A: Apis3, f: Formation, anchor: LonLat): boolean {
+/** Hours of uncontested presence it takes to take a province, by the population of its main city. */
+export const occupationHours = (pop: number) => 72 + Math.min(260, pop / 15_000);
+
+/** An enemy army still able to fight holds the province: a real land force near, not a shattered remnant (a
+ * band of rebels at a quarter strength does not stop an army from taking a province). */
+const provForces = new Map<string, Formation[]>();
+function contested(A: Apis3, f: Formation, anchor: LonLat, wholeProvince = false): boolean {
+  for (const g of (wholeProvince && f.pr ? provForces.get(f.pr) : undefined) ?? []) {
+    if (g === f || !hostile(A, f, g)) continue;
+    if (g.reb && strengthOf(g) < 0.35 * strengthOf(f)) continue;
+    return true;
+  }
   const cx = Math.floor((anchor[0] + 180) / CELL), cy = Math.floor((anchor[1] + 90) / CELL);
   for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
     const l = hash.get((cx + dx) * 2000 + cy + dy);
     if (!l) continue;
-    for (const g of l) if (g.d === 'land' && g.o > 0.1 && hostile(A, f, g) && dist(g.p, anchor) < 15) return true;
+    for (const g of l) {
+      if (g.d !== 'land' || g.o <= 0.1 || !hostile(A, f, g) || dist(g.p, anchor) >= 25) continue;
+      if (g.reb && strengthOf(g) < 0.35 * strengthOf(f)) continue;
+      return true;
+    }
   }
   return false;
 }

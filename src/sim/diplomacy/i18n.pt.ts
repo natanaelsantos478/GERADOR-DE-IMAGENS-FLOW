@@ -56,6 +56,8 @@ const base: Record<string, string> = {
   'dip.news.peace.annexAll': '{winner} anexou todo o território de {loser}.', 'dip.news.peace.annexOccupied': '{winner} anexou território ocupado de {loser}.',
   'dip.news.peace.puppet': '{loser} tornou-se Estado fantoche de {winner}.', 'dip.news.peace.regime': '{winner} impôs mudança de regime em {loser}.',
   'dip.news.peace.reparations': '{loser} pagará reparações a {winner}.', 'dip.news.peace.white': 'Paz branca entre {winner} e {loser}.',
+  'dip.news.govCollapsed': 'O governo de {country} desmoronou: sem apoio, o país se rende.',
+  'dip.news.govFled': 'O governo de {country} fugiu para {city} e segue em guerra.', 'dip.err.noPrisoners': 'Nenhum oficial deste país está preso.', 'dip.cause.executions': 'Execuções de prisioneiros',
   'dip.news.treaty': 'Tratado de paz: {winner} impôs seus termos a {loser}.', 'dip.news.purge': '{winner} julgou e executou {n} líderes de {loser}.',
   'dip.news.executions': '{winner} executou {n} oficiais de {loser} que mantinha presos.',
   'dip.news.massExecutions': 'Execuções em massa: {winner} executou os prisioneiros de guerra de {loser} ({n} oficiais e {army}% do exército). O mundo condena.',

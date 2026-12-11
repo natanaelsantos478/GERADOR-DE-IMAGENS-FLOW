@@ -21,7 +21,8 @@ export function PeaceTreaty({ war, score, conference, onDone }: { war?: string; 
   const [terms, setTerms] = useState<PeaceTerms>({ ...WHITE_TERMS, extra: [] });
   const ev = useGame((_g, ctx) => (war ? selectPeaceChance(ctx, me(), war, terms) : null));
   const need = scoreNeeded(terms);
-  const short = war !== undefined && (score ?? 0) < need;
+  const imposed = !!ev?.imposed;
+  const short = war !== undefined && !imposed && (score ?? 0) < need;
   const set = <K extends Choice>(k: K, v: PeaceTerms[K]) => setTerms((p) => ({ ...p, [k]: v }));
   const toggle = (x: PeaceExtra) => setTerms((p) => ({ ...p, extra: p.extra.includes(x) ? p.extra.filter((y) => y !== x) : [...p.extra, x] }));
   const send = () => {
@@ -47,14 +48,15 @@ export function PeaceTreaty({ war, score, conference, onDone }: { war?: string; 
           </label>
         ))}
       </div>
-      {war !== undefined && (
+      {imposed && <div className="good" style={{ fontSize: 12 }}>{t('ui.peace.dominant')}</div>}
+      {war !== undefined && !imposed && (
         <div className="row sp" style={{ fontSize: 12 }}>
           <span className={short ? 'bad' : 'dim'}>{t('ui.peace.need', { need, score: Math.round(score ?? 0) })}</span>
           {ev && <span>{t('ui.peace.chance')} <b className={ev.chance >= 0.6 ? 'good' : ev.chance >= 0.3 ? 'warn' : 'bad'}>{fmtPct(ev.chance)}</b></span>}
         </div>
       )}
       <button className="btn sm primary" data-testid="peace-send" disabled={short} onClick={send}>
-        <Icon name="peace" />{t(conference !== undefined ? 'ui.peace.impose' : 'ui.peace.propose')}
+        <Icon name="peace" />{t(conference !== undefined || imposed ? 'ui.peace.impose' : 'ui.peace.propose')}
       </button>
     </div>
   );

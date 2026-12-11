@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  dipCommands, selectConferences, selectPeaceChance, selectProposals, selectVote, selectWars, type PeaceOption,
+  dipCommands, selectCollapseRisk, selectConferences, selectPeaceChance, selectProposals, selectVote, selectWars, type PeaceOption,
 } from '../../sim/diplomacy';
 import { fmtDate, fmtPct } from '../fmt';
 import { t } from '../i18n';
@@ -54,7 +54,7 @@ function Countries({ onOpen }: { onOpen(id: string): void }) {
 
 function Wars() {
   const d = useGame((_g, ctx) => ({ mine: selectWars(ctx, me()), all: selectWars(ctx).length, now: ctx.state.time.hours }));
-  const peace = useGame((_g, ctx) => Object.fromEntries(selectWars(ctx, me()).map((w) => [w.war.id, { white: selectPeaceChance(ctx, me(), w.war.id, 'white') }])));
+  const peace = useGame((_g, ctx) => Object.fromEntries(selectWars(ctx, me()).map((w) => [w.war.id, { white: selectPeaceChance(ctx, me(), w.war.id, 'white'), risk: selectCollapseRisk(ctx, w.war.id) }])));
   const [treaty, setTreaty] = useState<string | null>(null);
   if (!d) return null;
   return (
@@ -72,6 +72,12 @@ function Wars() {
             </div>
             <div className="row sp"><span className="dim">{t('ui.dip.score')}</span><b className={w.score > 5 ? 'good' : w.score < -5 ? 'bad' : ''}>{w.score > 0 ? '+' : ''}{Math.round(w.score)}</b></div>
             <Progress value={(w.score + 100) / 200} tone={w.score > 5 ? 'good' : w.score < -5 ? 'bad' : 'warn'} />
+            {p?.risk && (
+              <div className="row sp" style={{ fontSize: 12 }} title={t('ui.dip.collapseHelp')}>
+                <span className="dim">{t('ui.dip.collapse')}</span>
+                <span>{countryName(w.war.attackerLeader)} <b className={p.risk.attacker > 0.02 ? 'bad' : p.risk.attacker > 0.004 ? 'warn' : 'good'}>{fmtPct(p.risk.attacker * 30)}</b> · {countryName(w.war.defenderLeader)} <b className={p.risk.defender > 0.02 ? 'bad' : p.risk.defender > 0.004 ? 'warn' : 'good'}>{fmtPct(p.risk.defender * 30)}</b></span>
+              </div>
+            )}
             <div className="row sp dim" style={{ fontSize: 12 }}><span>{t(w.war.casusBelli)}</span><span>{w.days} {t('ui.days')} · {t('ui.dip.occupation')} {fmtPct(w.war.occA)} / {fmtPct(w.war.occD)}</span></div>
             {w.side && leader === me() && (
               <div className="row wrap gap4">

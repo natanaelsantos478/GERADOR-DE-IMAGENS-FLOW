@@ -25,7 +25,7 @@ export function Window({ id, titleKey, icon, width = 460, children }: { id: stri
     <div className={`win${w.z === useUi.getState().zTop ? ' front' : ''}`} data-testid={`win-${id}`} style={{ left: w.x, top: w.y, width, zIndex: w.z, maxHeight: Math.max(200, window.innerHeight - w.y - 12) }} onPointerDown={() => useUi.getState().focusWin(id)}>
       <button className="sheet-grab m-only" aria-label={t('ui.close')} onClick={() => { playSound('ui_close'); useUi.getState().closeWin(id); }}><i /></button>
       <div className="win-head" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => (drag.current = null)}>
-        {icon && <Icon name={icon} size={16} />}
+        {icon && <span className="win-emblem"><Icon name={icon} size={15} /></span>}
         <h3>{t(titleKey)}</h3>
         <button className="btn ghost sm" aria-label={t('ui.close')} onClick={() => { playSound('ui_close'); useUi.getState().closeWin(id); }}><Icon name="close" /></button>
       </div>

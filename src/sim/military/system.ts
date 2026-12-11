@@ -5,6 +5,7 @@ import { battleView, detectContacts, occupationTick, retreatFormation, runBattle
 import { type Apis3, apisOf, dist, envOf, mod, warmRoadProvinces } from './env';
 import {
   emptyState, formationsOf, initForces, listFormations, mergeFormations, S, spawnUnit, splitFormation, stockOf, touch, viewOf,
+  removeFormation,
 } from './forces';
 import { blockadeRatio, logisticsDay, powerOfCountry, rebelsDay, spawnRebels, upkeepPerDay, visibleTo } from './logistics';
 import { disarm, disembark, embark, followTargets, orderMove, orderStop, planPending, stepMovers, strayDay, withdrawFrom } from './movement';
@@ -146,6 +147,8 @@ export const militarySystem = defineSystem({
   init(ctx) {
     warmRoadProvinces(ctx.world);
     ctx.bus.onPrefix('mil', (e: GameEvent) => onWarEvent(ctx, e));
+    // a country that no longer exists has no army left: its last squadrons and brigades stand down
+    ctx.bus.on('world.countryKilled', (e) => disbandDead(ctx, e.country));
     ctx.bus.onPrefix('eco', (e: GameEvent) => {
       if (e.type === 'eco.coup') onCoup(ctx, (e as unknown as { country: string }).country);
       if (e.type === 'eco.flood') floodTroops(ctx, e as unknown as { pts: [number, number][]; w: number[] });
@@ -169,6 +172,8 @@ export const militarySystem = defineSystem({
     env.stateRef = null;
     touch(ctx);
     if (!S(ctx).cmd) initCommanders(ctx);
+    // older saves kept the forces of countries already annexed
+    for (const f of Object.values(S(ctx).forms)) if (!f.reb && !ctx.state.world.alive[f.c]) disbandDead(ctx, f.c);
   },
   update(ctx, dt) {
     const A = apisOf(ctx);
@@ -259,3 +264,8 @@ export const militarySystem = defineSystem({
     return { officers: nOff, formations: n, battles: Object.keys(st.battles).length, flights: st.flights.length, stateKB: Math.round(JSON.stringify(st).length / 1024) };
   },
 });
+
+/** Removes every formation of a country that no longer exists (rebels raised in its name are not its army). */
+function disbandDead(ctx: Ctx, c: CountryId): void {
+  for (const f of Object.values(S(ctx).forms)) if (f.c === c && !f.reb) removeFormation(ctx, f, false);
+}

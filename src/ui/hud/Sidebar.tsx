@@ -16,7 +16,7 @@ export function Sidebar() {
     <nav className="sidebar pe" data-testid="sidebar">
       {groups.map((g, gi) => (
         <div key={g} style={{ display: 'contents' }}>
-          {gi > 0 && <div className="sb-sep" />}
+          <div className={`sb-group${gi === 0 ? ' first' : ''}`}>{t(`ui.group.${g}`)}</div>
           {panels.filter((p) => p.group === g).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map((p) => (
             <Tip key={p.id} tip={t(p.titleKey)}>
               <button aria-label={t(p.titleKey)} className={`sb-item ${wins[p.id] ? 'on' : ''}`} data-testid={`sb-${p.id}`} onClick={() => { playSound(wins[p.id] ? 'ui_close' : 'ui_open'); useUi.getState().toggleWin(p.id); }}>

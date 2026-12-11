@@ -37,11 +37,15 @@ export function TopBar() {
   return (
     <div className="topbar pe" data-testid="topbar">
       <Tip tip={t('ui.top.gotoCapital')}>
-        <button className="btn ghost m-hide" onClick={() => goToWhere({ country: d.c }, 2_500_000)}><Flag id={d.c} width={26} /><b className="m-hide">{country.namePt}</b></button>
+        <button className="tb-emblem m-hide" onClick={() => goToWhere({ country: d.c }, 2_500_000)}>
+          <Flag id={d.c} width={40} />
+          <span className="tb-emblem-text"><b>{country.namePt}</b><span className="tb-sub">{t('ui.top.command')}</span></span>
+        </button>
       </Tip>
-      <div className="sep m-hide" />
-      {/* local time of the capital (the detailed battle shows the same clock at its own place) */}
-      <span className="mono" data-testid="game-date" title={`Hora local de ${country.capital.name}`} style={{ minWidth: 170, fontSize: 14 }}>{fmtDate(time.hours + Math.round(country.capital.lon / 15), true)}</span>
+      <WarChip />
+      {/* the clock module: local time of the capital over the speed controls */}
+      <div className="tb-clock">
+      <span className="tb-date" data-testid="game-date" title={`Hora local de ${country.capital.name}`}>{fmtDate(time.hours + Math.round(country.capital.lon / 15), true)}</span>
       <div className="speedbar m-hide">
         <Tip tip={`${t('ui.top.pause')} (Espaço)`}>
           <button className={`btn sm ${time.paused ? 'on' : ''}`} data-testid="btn-pause" onClick={() => dispatch({ type: 'game.togglePause', country: me() })}><Icon name={time.paused ? 'play' : 'pause'} /></button>
@@ -56,23 +60,24 @@ export function TopBar() {
         <button className={`btn sm ${time.paused ? 'on' : ''}`} data-testid="btn-pause-m" aria-label={t('ui.top.pause')} onClick={() => dispatch({ type: 'game.togglePause', country: me() })}><Icon name={time.paused ? 'play' : 'pause'} /></button>
         <button className="btn sm mono" data-testid="btn-speed-cycle" aria-label={t('ui.top.speed', { n: time.speed })} onClick={() => setSpeed((time.speed % 5 + 1) as Speed)}>{'×' + time.speed}</button>
       </span>
-      <div className="sep m-hide" />
+      </div>
+      <div className="tb-gauges">
       <Tip tip={<TipLines title={t('ui.top.money')} lines={[[t('ui.top.treasury'), fmtMoney(s.treasury)], [t('ui.top.balance'), fmtMoney(s.balance, true), s.balance >= 0 ? 'good' : 'bad'], [t('ui.top.debt'), fmtMoney(s.debt)], ...d.ledger.map((l) => [t(l.key), fmtMoney(l.amount, true), l.amount >= 0 ? 'good' : 'bad'] as [string, string, string])]} />}>
-        <span className="stat" data-testid="stat-money"><Icon name="money" /><b>{fmtMoney(s.treasury)}</b><span className={`m-hide ${s.balance >= 0 ? 'good' : 'bad'}`}>{fmtMoney(s.balance, true)}{t('ui.perMonth')}</span></span>
+        <span className="stat gauge" data-testid="stat-money"><span className="g-label"><Icon name="money" />{t('ui.top.treasury')}</span><span className="g-val"><b>{fmtMoney(s.treasury)}</b><span className={`m-hide g-delta ${s.balance >= 0 ? 'good' : 'bad'}`}>{fmtMoney(s.balance, true)}{t('ui.perMonth')}</span></span></span>
       </Tip>
       <Tip tip={<TipLines title={t('ui.top.energy')} lines={[[t('ui.top.supply'), fmtMw(s.energy.supplyMw)], [t('ui.top.demand'), fmtMw(s.energy.demandMw)], [t('ui.top.coverage'), fmtPct(s.energy.ratio), energyTone]]} />}>
-        <span className="stat m-hide"><Icon name="energy" /><b className={energyTone}>{fmtMw(s.energy.supplyMw)}</b><span className="dim">/ {fmtMw(s.energy.demandMw)}</span></span>
+        <span className="stat gauge m-hide"><span className="g-label"><Icon name="energy" />{t('ui.top.energy')}</span><span className="g-val"><b className={energyTone}>{fmtMw(s.energy.supplyMw)}</b><span className="dim g-delta">/ {fmtMw(s.energy.demandMw)}</span></span><i className={`g-bar ${energyTone}`} style={{ width: `${Math.min(100, s.energy.ratio * 100)}%` }} /></span>
       </Tip>
       <Tip tip={<TipLines title={t('ui.top.stability')} lines={causeLines(d.causes)} />}>
-        <span className="stat m-hide"><Icon name="stability" /><b className={levelClass(s.stability)}>{fmtInt(clamp(s.stability, 0, 100))}</b></span>
+        <span className="stat gauge m-hide"><span className="g-label"><Icon name="stability" />{t('ui.top.stability')}</span><span className="g-val"><b className={levelClass(s.stability)}>{fmtInt(clamp(s.stability, 0, 100))}</b></span><i className={`g-bar ${levelClass(s.stability)}`} style={{ width: `${clamp(s.stability, 0, 100)}%` }} /></span>
       </Tip>
       <Tip tip={<TipLines title={t('ui.top.approval')} lines={causeLines(d.causes)} />}>
-        <span className="stat m-hide"><Icon name="approval" /><b className={levelClass(s.approval)}>{fmtInt(clamp(s.approval, 0, 100))}%</b></span>
+        <span className="stat gauge m-hide"><span className="g-label"><Icon name="approval" />{t('ui.top.approvalShort')}</span><span className="g-val"><b className={levelClass(s.approval)}>{fmtInt(clamp(s.approval, 0, 100))}%</b></span><i className={`g-bar ${levelClass(s.approval)}`} style={{ width: `${clamp(s.approval, 0, 100)}%` }} /></span>
       </Tip>
       <Tip tip={t('ui.top.manpowerTip')}>
-        <span className="stat m-hide"><Icon name="manpower" /><b>{fmtCompact(s.manpower)}</b></span>
+        <span className="stat gauge m-hide"><span className="g-label"><Icon name="manpower" />{t('ui.top.manpower')}</span><span className="g-val"><b>{fmtCompact(s.manpower)}</b></span></span>
       </Tip>
-      <WarChip />
+      </div>
       <div className="grow" />
       <button className={`btn ghost m-only ${more ? 'on' : ''}`} data-testid="btn-more" aria-label={t('ui.mobile.more')} onClick={() => setMore(!more)}>⋯</button>
       <Tip tip={`${t('ui.menu.pause')} (Esc)`}>

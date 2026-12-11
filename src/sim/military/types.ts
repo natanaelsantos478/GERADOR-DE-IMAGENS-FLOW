@@ -21,7 +21,7 @@ export type TargetRef =
 
 export type Order =
   | { k: 'idle' }
-  | { k: 'move'; to: LonLat; attack?: boolean; retreat?: boolean; /** enemy formation being chased: the destination follows it */ chase?: FormationId; /** own formation to reinforce: merges into it on arrival */ join?: FormationId }
+  | { k: 'move'; to: LonLat; attack?: boolean; retreat?: boolean; /** enemy formation being chased: the destination follows it */ chase?: FormationId; /** own formation to reinforce: merges into it on arrival */ join?: FormationId; /** air rebasing beyond range: the airfields still to hop through */ via?: LonLat[] }
   | { k: 'defend' }
   | { k: 'blockade'; port: number }
   | { k: 'strike'; target: TargetRef; phase: 'out' | 'back' };

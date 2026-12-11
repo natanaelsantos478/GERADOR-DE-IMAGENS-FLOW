@@ -95,7 +95,11 @@ static class Meridiano {
   string root=AppDomain.CurrentDomain.BaseDirectory;
   try {
    if(args.Length>0 && args[0]=="--uninstall") { Uninstall(root); return; }
-   if(args.Length>0 && args[0]=="--update-only") { Updater.CheckAndApply(root); return; }
+   // one app only: with Meridiano already open, opening it again brings that window forward (no second window,
+   // no update in the middle of a game: the update waits for the next start)
+   IntPtr open=Single.GameWindow();
+   if(args.Length>0 && args[0]=="--update-only") { if(open==IntPtr.Zero) Updater.CheckAndApply(root); return; }
+   if(open!=IntPtr.Zero) { Single.EnsureServer(root); Single.Front(open); return; }
    Updater.CheckAndApply(root);
    if(!Eula.Accepted(root)) return;
    bool ready=false;
@@ -174,5 +178,32 @@ static class Eula {
   }
   if(ok){try{File.WriteAllText(mark,hash);}catch{}}
   return ok;
+ }
+}
+
+// The open Meridiano window (Chrome app window titled after the game), its server, and bringing it forward.
+static class Single {
+ delegate bool EnumProc(IntPtr h,IntPtr l);
+ [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc p,IntPtr l);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h,StringBuilder s,int n);
+ [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+ [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+ [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h,int cmd);
+ [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+ public static IntPtr GameWindow(){
+  IntPtr found=IntPtr.Zero;
+  EnumWindows((h,l)=>{ if(!IsWindowVisible(h)) return true; var s=new StringBuilder(256); GetWindowText(h,s,256); var t=s.ToString();
+   if(t.StartsWith("MERIDIANO",StringComparison.Ordinal)&&!t.Contains("Instalador")) { found=h; return false; } return true; },IntPtr.Zero);
+  return found;
+ }
+ public static void Front(IntPtr h){ if(IsIconic(h)) ShowWindow(h,9); SetForegroundWindow(h); }
+ static bool Up(){ try { var r=(HttpWebRequest)WebRequest.Create("http://127.0.0.1:8766/status"); r.Timeout=1200; using(r.GetResponse()) return true; } catch { return false; } }
+ /// The window may be open while its server died (an older updater shut it down): start it again.
+ public static void EnsureServer(string root){
+  if(Up()) return;
+  var server=new ProcessStartInfo(Path.Combine(root,"runtime","node.exe"),"\""+Path.Combine(root,"desktop","server.mjs")+"\" --serve");
+  server.WorkingDirectory=root;server.UseShellExecute=false;server.CreateNoWindow=true;
+  Process.Start(server);
+  for(int i=0;i<60&&!Up();i++) Thread.Sleep(250);
  }
 }

@@ -10,6 +10,7 @@ import { Flag, Icon } from '../kit/Icon';
 import { Tip, TipLines } from '../kit/Tooltip';
 import { ui } from '../store';
 import { countryName, dispatch, me, theWorld, useGame } from '../useGame';
+import { prisonersHeld } from '../../sim/military';
 
 const CMD: Record<Exclude<ActionId, 'territory'>, (c: string, to: string) => ReturnType<typeof dipCommands.improveRelations>> = {
   improve: dipCommands.improveRelations, trade: dipCommands.proposeTrade, nap: dipCommands.proposeNap, access: dipCommands.requestAccess,
@@ -48,6 +49,7 @@ export function CountryFile({ id, onBack }: { id: string; onBack(): void }) {
       overlord: ctx.api.worldDyn.overlordOf(id), alive: ctx.api.worldDyn.isAlive(id),
       // land troops each side keeps in the other's territory (after a war, or with a military access)
       troops: troopsAcross(ctx, M, id),
+      prisoners: prisonersHeld(ctx, id),
     };
   });
   if (!c || !d) return null;
@@ -100,6 +102,15 @@ export function CountryFile({ id, onBack }: { id: string; onBack(): void }) {
             <button className="btn sm" data-testid="dip-bring-home" onClick={() => dispatch(dipCommands.withdrawTroops(me(), id))}><Icon name="retreat" />{t('ui.dip.bringHome')}</button></div>
         )}
         {d.troops.theirs > 0 && <div className="dim" style={{ fontSize: 12 }}>{t('ui.dip.theirTroopsHere', { n: d.troops.theirs })}</div>}
+      </>}
+      {d.prisoners > 0 && <>
+        <div className="sect-title">{t('ui.dip.prisoners')}</div>
+        <div className="row sp"><span>{t('ui.dip.prisonersHeld', { n: d.prisoners })}</span>
+          <span className="row gap4">
+            <button className="btn sm" data-testid="dip-free" onClick={() => dispatch(dipCommands.prisoners(me(), id, 'return'))}>{t('ui.dip.free')}</button>
+            <button className="btn sm danger" data-testid="dip-execute" title={t('ui.dip.executeHelp')} onClick={() => dispatch(dipCommands.prisoners(me(), id, 'execute'))}>{t('ui.dip.execute')}</button>
+          </span>
+        </div>
       </>}
       <div className="sect-title">{t('ui.dip.actions')}</div>
       <table className="tbl" data-testid="dip-actions">

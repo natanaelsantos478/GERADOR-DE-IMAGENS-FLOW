@@ -93,6 +93,8 @@ export interface PendingEvent {
 }
 
 export interface DiplomacyState {
+  /** Seat of government moved after the capital fell (city index), absent = the real capital. */
+  seat?: Record<CountryId, number>;
   pairs: Record<string, Pair>;
   /** Sparse international opinion −100..100 (absent = 0). */
   rep: Record<CountryId, number>;
@@ -160,6 +162,7 @@ declare module '../../core/contracts' {
     'dip.proposePeace': { war: WarId; terms?: 'white' | 'annexOccupied' | PeaceTerms };
     /** Brings the country's own troops home from `target`'s territory (where they no longer have access). */
     'dip.withdrawTroops': { target: CountryId };
+    'dip.prisoners': { target: CountryId; fate: 'execute' | 'return' };
     'dip.peaceChoose': { conference: number; option: PeaceOption };
     /** The winner of a capitulation dictates the full treaty. */
     'dip.peaceTerms': { conference: number; terms: PeaceTerms };
