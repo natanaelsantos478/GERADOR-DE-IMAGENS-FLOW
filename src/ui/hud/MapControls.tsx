@@ -6,9 +6,19 @@ import { hasText, t } from '../i18n';
 import { Icon } from '../kit/Icon';
 import { LAYERS } from '../menu/Settings';
 import { useSettings } from '../settings';
+import { me, theWorld } from '../useGame';
 
 type ModeInfo = { id: string; label: string; labelKey?: string; available: boolean; legend: Legend | null };
 const tr = (key: string | undefined, fallback: string) => (key && hasText(key) ? t(key) : fallback);
+
+/** Back to the player's country seen from above, north up (button and Home key). */
+export function resetView() {
+  const g = getGlobe();
+  if (!g) return;
+  let cap: { lon: number; lat: number } | undefined;
+  try { cap = theWorld().countryById.get(me())?.capital; } catch { cap = undefined; }
+  void g.flyTo(cap?.lon ?? -40, cap?.lat ?? 0, { height: 9_000_000, pitchDeg: -90, headingDeg: 0, durationS: 1.2 });
+}
 
 export function MapControls() {
   const [modes, setModes] = useState<ModeInfo[]>([]);
@@ -29,6 +39,15 @@ export function MapControls() {
     });
     return () => { un(); off?.(); clearInterval(timer); };
   }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Home' || (e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)))) return;
+      e.preventDefault();
+      resetView();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const mode = modes.find((m) => m.id === cur);
   const g = getGlobe();
   return (
@@ -37,6 +56,7 @@ export function MapControls() {
         <select className="select grow" data-testid="mapmode" value={cur} onChange={(e) => { playSound('ui_click'); g?.setMapMode(e.target.value); setCur(e.target.value); }}>
           {modes.map((m) => <option key={m.id} value={m.id} disabled={!m.available}>{tr(m.labelKey, m.label)}</option>)}
         </select>
+        <button className="btn" data-testid="btn-reset-view" title={t('ui.resetViewHelp')} onClick={() => { playSound('ui_click'); resetView(); }}><Icon name="locate" />{t('ui.resetView')}</button>
         <button className={`btn ${open ? 'on' : ''}`} data-testid="btn-layers" onClick={() => setOpen(!open)}><Icon name="road" />{t('ui.layers')}</button>
       </div>
       {open && (

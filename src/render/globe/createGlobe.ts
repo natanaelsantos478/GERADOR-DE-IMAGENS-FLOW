@@ -358,6 +358,17 @@ export function createGlobe(container: HTMLElement, world: WorldStatic, opts: Gl
   }
   viewer.camera.changed.addEventListener(onCameraChange);
   viewer.camera.moveEnd.addEventListener(onCameraChange);
+  // High above the globe, a camera tilted or pushed until it faces space is pointed back down at the Earth.
+  const screenCenter = new Cesium.Cartesian2();
+  viewer.camera.moveEnd.addEventListener(() => {
+    if (destroyed) return;
+    const p = viewer.camera.positionCartographic;
+    if (p.height < 1.5e6) return;
+    screenCenter.x = viewer.canvas.clientWidth / 2;
+    screenCenter.y = viewer.canvas.clientHeight / 2;
+    if (viewer.camera.pickEllipsoid(screenCenter, globe.ellipsoid)) return;
+    setView(Cesium.Math.toDegrees(p.longitude), Cesium.Math.toDegrees(p.latitude), { height: Math.min(p.height, 2.5e7), pitchDeg: -90, headingDeg: 0 });
+  });
   const offKeys = opts.keyboard === false ? () => {} : installKeyboard(viewer, container);
   setTimeout(() => !destroyed && minimap.redraw(), 200);
 

@@ -1,7 +1,7 @@
 /** UI strings (pt-BR). Keys: ui.<area>.<name>. */
 export const uiPt: Record<string, string> = {
   // generic
-  'ui.close': 'Fechar', 'ui.back': 'Voltar', 'ui.cancel': 'Cancelar', 'ui.days': 'dias', 'ui.perMonth': '/mês', 'ui.layers': 'Camadas',
+  'ui.close': 'Fechar', 'ui.back': 'Voltar', 'ui.cancel': 'Cancelar', 'ui.days': 'dias', 'ui.perMonth': '/mês', 'ui.layers': 'Camadas', 'ui.resetView': 'Reiniciar vista', 'ui.resetViewHelp': 'Volta a câmera para o seu país, vista de cima (tecla Home)',
   // menu
   'ui.menu.subtitle': 'Comando Global', 'ui.menu.new': 'Novo jogo', 'ui.menu.continue': 'Continuar', 'ui.menu.load': 'Carregar jogo', 'ui.menu.settings': 'Configurações',
   'ui.menu.credits': 'Créditos', 'ui.menu.pause': 'Menu', 'ui.menu.resume': 'Voltar ao jogo', 'ui.menu.saveLoad': 'Salvar / carregar', 'ui.menu.quit': 'Sair para o menu principal',
