@@ -62,6 +62,13 @@ export function createGlobe(container: HTMLElement, world: WorldStatic, opts: Gl
   configureCamera(viewer);
   for (const c of CREDITS) viewer.creditDisplay.addStaticCredit(new Cesium.Credit(c, false));
   viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(-35, 12, 2.4e7) });
+  // A drawing error stops Cesium's render loop: the globe freezes and the camera looks stuck. Recover instead:
+  // tell the game layers to drop what they added (they rebuild it), then start drawing again.
+  viewer.scene.renderError.addEventListener((_scene: Cesium.Scene, err: unknown) => {
+    console.error('render error, recovering', err);
+    window.dispatchEvent(new CustomEvent('meridiano:render-error'));
+    setTimeout(() => { viewer.useDefaultRenderLoop = true; viewer.scene.requestRender(); }, 50);
+  });
 
   // ------------------------------------------------------------ imagery layers (bottom → top)
   const layers = viewer.imageryLayers;

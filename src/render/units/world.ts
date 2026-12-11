@@ -6,7 +6,7 @@ import { battlePreviews, missilesInFlight, radiationZones, scarsNear } from '../
 import type { Globe } from '../globe/types';
 import { mode, ModelPool, groundOf, badgeCanvas, clamp, renderEvents, renderLock, svgImage } from './common';
 import { createFx } from './fx';
-import { sitesNear, type Site } from '../../sim/sites';
+import { builtSizeM, sitesNear, type Site } from '../../sim/sites';
 import { waterBands } from '../../sim/economy/water';
 import { setGameWater } from '../city3d/gameWater';
 
@@ -110,7 +110,9 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       keep.add(e);
       const building = e.s.progress < 1;
       pool.setTint(e.h, building ? 2 : e.s.health < 0.5 ? 1 : 0);
-      pool.place(e.h, e.s.lon, e.s.lat, gh(e.s.lon, e.s.lat), e.s.heading ?? 0, mul * (building ? 0.35 + 0.65 * e.s.progress : 1));
+      const info = pool.info(m), real = builtSizeM(e.s);
+      const trueMul = info && real ? real / info.lengthM : 1;
+      pool.place(e.h, e.s.lon, e.s.lat, gh(e.s.lon, e.s.lat), e.s.heading ?? 0, trueMul * (building ? 0.35 + 0.65 * e.s.progress : 1));
     }
     for (const e of structs.values()) if (!keep.has(e) && e.h) { pool.release(e.h); e.h = null; }
     nearRealSites(near ? cam : null, mul);
@@ -143,7 +145,8 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
         const info = pool.info(site.model);
         const trueMul = info ? site.sizeM / info.lengthM : 1;
         pool.setTint(e.h, site.health < 0.5 ? 1 : 0);
-        pool.place(e.h, site.lon, site.lat, gh(site.lon, site.lat), site.heading ?? (site.ref.length * 47) % 360, Math.max(trueMul, mul));
+        // always at its real size, so it matches the roads, towns and river around it at any zoom
+        pool.place(e.h, site.lon, site.lat, gh(site.lon, site.lat), site.heading ?? (site.ref.length * 47) % 360, trueMul);
       }
     }
     for (const [ref, e] of real) if (!want.has(ref)) { if (e.h) pool.release(e.h); real.delete(ref); fx.stopFire(`r${ref}`); }
@@ -350,6 +353,13 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       g.beginPath(); g.arc(x, y, pulse ? 4.5 : 3, 0, Math.PI * 2); g.stroke();
     }
   });
+  // after a drawing error the ground layers added here go (one of them may be the cause) and are rebuilt clean
+  const onRenderError = () => {
+    if (waterPrim) { scene.groundPrimitives.remove(waterPrim); waterPrim = null; } waterKey = '';
+    if (scarPrim) { scene.groundPrimitives.remove(scarPrim); scarPrim = null; } scarKey = 'x';
+    ways.removeAll(); waysKey = 'x';
+  };
+  window.addEventListener('meridiano:render-error', onRenderError);
   // the camera fires many events while it moves: the near-view work waits until it settles
   let camTimer = 0;
   const unCam = globe.onCamera(() => {
@@ -392,6 +402,7 @@ export function attachWorldLayer(globe: Globe, getGame: () => Game | null, pool:
       if (waterPrim) scene.groundPrimitives.remove(waterPrim);
       if (scarPrim) scene.groundPrimitives.remove(scarPrim);
       scene.primitives.remove(ways);
+      window.removeEventListener('meridiano:render-error', onRenderError);
       scene.primitives.remove(bills); scene.primitives.remove(labels); scene.primitives.remove(lines);
       renderLock(globe, 'missiles', false);
     },

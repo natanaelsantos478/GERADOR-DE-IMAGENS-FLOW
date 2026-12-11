@@ -62,6 +62,11 @@ function builtSite(s: StructureView, name: string): Site | null {
   return { ref: `struct:${s.id}`, model, name, country: s.country, lon: s.lon, lat: s.lat, sizeM, health: s.health, built: true, ...(s.heading !== undefined ? { heading: s.heading } : {}) };
 }
 
+/** Real size (m) of a built structure's model, the same the battle uses (null: it has no model). */
+export function builtSizeM(s: StructureView): number | null {
+  return builtSite({ ...s, progress: 1 }, '')?.sizeM ?? null;
+}
+
 /** Sites within `km` of a point, nearest first. `kinds` limits the real-world sets (built structures always count). */
 export function sitesNear(ctx: Ctx, lon: number, lat: number, km: number, kinds: { plants?: boolean; ports?: boolean; airports?: boolean } = { plants: true, ports: true, airports: true }): Site[] {
   const w = ctx.world, dyn = ctx.state.world;
